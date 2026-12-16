@@ -59,7 +59,7 @@ function ColumnHead({
   });
   const text = (
     <>
-      <span className="text-fg block whitespace-nowrap">{column.title}</span>
+      <span className="text-fg block">{column.title}</span>
       <span className="block font-normal whitespace-nowrap">{meta}</span>
     </>
   );

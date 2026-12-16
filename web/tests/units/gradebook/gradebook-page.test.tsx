@@ -185,6 +185,19 @@ describe("the gradebook page (T-R9.7)", () => {
     expect(queries[0]?.has("termId")).toBe(false);
   });
 
+  it("lets a long column title wrap, as the deck's does, and keeps its share on one line", async () => {
+    serveGradebook();
+    renderGradebook();
+    const grid = await table();
+    const title = within(grid).getByText("Vocab: Travel");
+    const share = title.nextElementSibling;
+    expect(share).toHaveTextContent("Bài tập · 20%");
+    // A title like "Present Perfect vs Past Simple" held on one line pushed
+    // the Final column out of the card at 1280 and 1440 (T-R9.13).
+    expect(title).not.toHaveClass("whitespace-nowrap");
+    expect(share).toHaveClass("whitespace-nowrap");
+  });
+
   it("writes a Final the server leaves null as a dash", async () => {
     serveGradebook(() => {
       const data = gradebook();

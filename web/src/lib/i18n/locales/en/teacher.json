@@ -4085,6 +4085,12 @@
         "hint": "Shown on the test's intro page",
         "label": "Note",
         "none": "No note"
+      },
+      "gradebook": {
+        "title": "Gradebook",
+        "hint": "How this counts towards the final grade",
+        "weightSub": "Of the final grade in its term",
+        "zeroSub": "Left out of the final grade"
       }
     },
     "reopenStudent": {
@@ -4514,6 +4520,20 @@
       },
       "failed": "Could not save the change. Please try again."
     }
+  },
+  "gradebook": {
+    "title": "Gradebook",
+    "countsAs": "Counts as",
+    "countsHint": "Tests and homework are totalled apart in the gradebook’s heading",
+    "category": {
+      "test": "Test",
+      "homework": "Homework"
+    },
+    "weight": "Weight",
+    "weightHint": "Share of the final grade in its term. 0 keeps it out of the final grade.",
+    "percent": "{{value}}%",
+    "share": "{{category}} · {{weight}}%",
+    "saved": "Gradebook saved."
   },
   "reports": {
     "sub": "{{scope}} · last {{weeks}} weeks",

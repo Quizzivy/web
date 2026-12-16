@@ -17,7 +17,7 @@ import {
 import { BrandLockup } from "@/components/shared/Brand";
 import { LandingHeader } from "../components/LandingHeader";
 import { useLocale, type Locale } from "../i18n";
-import { contacts, PRIVACY_NOTICE, type Contacts } from "../site";
+import { contacts, PRIVACY_NOTICE, type Contacts, siteHost } from "../site";
 
 type Block =
   | { kind: "p"; key: string }
@@ -130,7 +130,7 @@ export default function PrivacyPage() {
   const locale = useLocale();
   const centre = contacts(locale);
   const { email, phone } = centre;
-  const address = `${window.location.host}/privacy`;
+  const address = `${siteHost()}/privacy`;
 
   useEffect(() => {
     const root = document.documentElement;

@@ -23,6 +23,17 @@ function subscribe(listener: () => void): () => void {
   };
 }
 
+/**
+ * The address a page is rendered at outside a browser, where there is no
+ * window: the build's prerender (prerender.tsx) sets it before each page.
+ */
+let renderedAt = "/";
+
+/** renderAt names the address the next render outside a browser is at. */
+export function renderAt(address: string): void {
+  renderedAt = address;
+}
+
 /** navigate opens an address of the landing site without loading the page again. */
 export function navigate(to: string): void {
   const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
@@ -32,7 +43,11 @@ export function navigate(to: string): void {
 
 /** usePathname is the path of the page on screen. */
 export function usePathname(): string {
-  return useSyncExternalStore(subscribe, () => window.location.pathname);
+  return useSyncExternalStore(
+    subscribe,
+    () => window.location.pathname,
+    () => renderedAt.split("#")[0] ?? "/",
+  );
 }
 
 /**
@@ -43,5 +58,6 @@ export function useAddress(): string {
   return useSyncExternalStore(
     subscribe,
     () => `${window.location.pathname}${window.location.hash}`,
+    () => renderedAt,
   );
 }

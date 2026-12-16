@@ -15,6 +15,7 @@
 node_modules/
 dist/
 dist-landing/
+dist-landing-prerender/
 .vite/
 *.tsbuildinfo
 .eslintcache

@@ -267,6 +267,16 @@ jobs:
             exit 1; }
           grep -qF "<loc>$LANDING_ORIGIN/</loc>" dist-landing/sitemap.xml || {
             echo "::error::the landing site's sitemap does not list $LANDING_ORIGIN/"; exit 1; }
+          # The listed pages arrive written (Quizzivy/web#192): a crawler that
+          # runs no script reads their heading and their canonical address.
+          for page in index privacy; do
+            grep -q '<div id="root"><' "dist-landing/$page.html" && grep -q '<h1' "dist-landing/$page.html" || {
+              echo "::error::dist-landing/$page.html holds no prerendered page"; exit 1; }
+          done
+          grep -qF "<link rel=\"canonical\" href=\"$LANDING_ORIGIN/\" />" dist-landing/index.html || {
+            echo "::error::the landing site's index.html names no canonical $LANDING_ORIGIN/"; exit 1; }
+          grep -qF 'application/ld+json' dist-landing/index.html || {
+            echo "::error::the landing site's index.html carries no structured data"; exit 1; }
           echo "the landing site targets $API_ORIGIN and links to $STUDENT_ORIGIN and $STAFF_ORIGIN"
 
       # A pinned direct call, with no installer between us and the deploy tool.

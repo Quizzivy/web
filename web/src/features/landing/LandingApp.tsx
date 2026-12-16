@@ -4,33 +4,13 @@ import { useTranslation } from "react-i18next";
 import { useResolvedTheme } from "@/lib/theme";
 import { LandingFooter } from "./components/LandingFooter";
 import { useAddress, usePathname } from "./navigation";
+import { CANONICAL, pageOf, titleOf } from "./head";
 import { siteOrigin } from "./site";
 import LandingPage from "./pages/LandingPage";
 
 const PrivacyPage = lazy(() => import("./pages/PrivacyPage"));
 const StatusPage = lazy(() => import("./pages/StatusPage"));
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
-
-function pageOf(pathname: string): "landing" | "privacy" | "status" | "notFound" {
-  const path =
-    pathname.length > 1 && pathname.endsWith("/") ? pathname.slice(0, -1) : pathname;
-  if (path === "/") return "landing";
-  if (path === "/privacy") return "privacy";
-  if (path === "/status") return "status";
-  return "notFound";
-}
-
-/**
- * CANONICAL is the address a page names as its own, under the site's
- * published address: the Landing and the notice. The status page and the
- * not-found page name none.
- */
-const CANONICAL = {
-  landing: "/",
-  privacy: "/privacy",
-  status: null,
-  notFound: null,
-} as const;
 
 function Framed({ children }: Readonly<{ children: ReactNode }>) {
   return (
@@ -60,13 +40,7 @@ export function LandingApp() {
   const page = pageOf(usePathname());
   const address = useAddress();
 
-  const titles = {
-    landing: t("landing.meta.title"),
-    privacy: `${t("privacy.title")} · ${t("app.name")}`,
-    status: `${t("landing.footer.status")} · ${t("app.name")}`,
-    notFound: `${t("notFound.title")} · ${t("app.name")}`,
-  };
-  const title = titles[page];
+  const title = titleOf(page, t);
 
   useEffect(() => {
     document.title = title;

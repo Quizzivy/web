@@ -385,6 +385,11 @@ const teacherTree: RouteObject = {
           ),
         },
         {
+          path: "reports",
+          handle: { crumb: [{ key: "teacherShell.nav.reports" }] },
+          lazy: page(() => import("@/features/reports/pages/teacher/ReportsPage")),
+        },
+        {
           path: "classes",
           handle: { crumb: [{ key: "teacherShell.nav.classes" }] },
           lazy: page(() => import("@/features/classes/pages/teacher/ClassesPage")),

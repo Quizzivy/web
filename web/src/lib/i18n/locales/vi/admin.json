@@ -1354,6 +1354,10 @@
         "name": "Tin nhắn của học viên",
         "blurb": "Tin nhắn riêng với giáo viên và thông báo của các lớp, chỉ để đọc."
       },
+      "student-grades": {
+        "name": "Điểm số",
+        "blurb": "Kết quả của học viên theo lớp, chỉ những điểm giáo viên đã công bố."
+      },
       "teacher-imports": {
         "name": "Nhập từ Word",
         "blurb": "Tải tệp lên, xử lý, duyệt và lưu."
@@ -1381,6 +1385,14 @@
       "teacher-schedule": {
         "name": "Lịch học",
         "blurb": "Buổi học của lớp, lịch tuần và điểm danh."
+      },
+      "teacher-gradebook": {
+        "name": "Sổ điểm",
+        "blurb": "Điểm có trọng số của một lớp theo học kỳ, và bản xuất CSV, Excel."
+      },
+      "teacher-reports": {
+        "name": "Báo cáo",
+        "blurb": "Chỉ số của các lớp theo khoảng thời gian: điểm, mức hoàn thành, hoạt động, chuyên cần."
       },
       "teacher-ai": {
         "name": "Trợ lý AI",

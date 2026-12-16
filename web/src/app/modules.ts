@@ -13,6 +13,6 @@ export const modules: Record<ModuleKey, boolean> = {
   notifications: true,
   messages: true,
   schedule: true,
-  grades: false,
+  grades: true,
   learn: false,
 };

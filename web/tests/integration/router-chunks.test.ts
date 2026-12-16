@@ -58,6 +58,7 @@ const STUDENT_PAGES = [
   "features/assignments/pages/StudentHomePage",
   "features/classes/pages/StudentClassesPage",
   "features/calendar/pages/student/ThisWeekPage",
+  "features/gradebook/pages/student/GradesPage",
   "features/assignments/pages/AssignmentIntroPage",
   "features/results/pages/ResultPage",
   "features/auth/pages/StudentSettingsPage",

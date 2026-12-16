@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { ArrowRight, type LucideIcon } from "lucide-react";
 import { LiveDot } from "@/components/shared/LiveDot";
@@ -5,13 +6,21 @@ import { cn } from "@/lib/utils";
 
 type KpiTone = "warning" | "danger" | "success" | "muted";
 
+/**
+ * KpiFigure is what a tile shows: its label, with an icon in a tone when it
+ * has one, the value, the hint under it, and a `delta` set beside the value
+ * (Reports' change against the previous period). `compact` sets the value a
+ * size down, as Reports draws its four.
+ */
 type KpiFigure = {
   label: string;
-  icon: LucideIcon;
-  tone: KpiTone;
+  icon?: LucideIcon | undefined;
+  tone?: KpiTone | undefined;
   value: string;
   hint: string;
   live?: boolean | undefined;
+  delta?: ReactNode;
+  compact?: boolean | undefined;
 };
 
 type KpiDestination = { to: string; action: string } | { to?: never; action?: never };
@@ -36,13 +45,19 @@ export type KpiTileProps = Readonly<KpiFigure & KpiDestination>;
 export function KpiTile({
   label,
   icon: Icon,
-  tone,
+  tone = "muted",
   value,
   hint,
   live = false,
+  delta,
+  compact = false,
   to,
   action,
 }: KpiTileProps) {
+  const figureClass = cn(
+    compact ? "text-kpi-sm" : "text-kpi",
+    "leading-[1.15] font-semibold tracking-[-0.02em] tabular-nums",
+  );
   const figure = (
     <>
       <div className="text-muted-fg flex items-center justify-between gap-2 text-sm leading-4 font-medium">
@@ -52,11 +67,18 @@ export function KpiTile({
           )}
           <span className="line-clamp-2 min-w-0 break-words">{label}</span>
         </div>
-        <Icon aria-hidden="true" className={cn("size-4 shrink-0", ICONS[tone])} />
+        {Icon !== undefined && (
+          <Icon aria-hidden="true" className={cn("size-4 shrink-0", ICONS[tone])} />
+        )}
       </div>
-      <div className="text-kpi leading-[1.15] font-semibold tracking-[-0.02em] tabular-nums">
-        {value}
-      </div>
+      {delta === undefined ? (
+        <div className={figureClass}>{value}</div>
+      ) : (
+        <div className="flex flex-wrap items-baseline gap-x-2">
+          <span className={figureClass}>{value}</span>
+          {delta}
+        </div>
+      )}
     </>
   );
 

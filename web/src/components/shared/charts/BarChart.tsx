@@ -1,12 +1,25 @@
 import { cn } from "@/lib/utils";
-import { barHeights, labelShown, stackHeights } from "./bars";
+import {
+  barHeights,
+  domainHeights,
+  labelShown,
+  labelShownFromEnd,
+  stackHeights,
+} from "./bars";
 
-/** BarChartDatum describes a keyed column with its label, value and tooltip. */
+/**
+ * BarChartDatum describes a keyed column with its label, value and tooltip.
+ * A null value is a column with nothing to show: no bar. `display` is the
+ * value as written, and `short` its shorter form above the bar, when the
+ * chart writes it there and room is tight.
+ */
 export type BarChartDatum = Readonly<{
   key: string;
   label: string;
-  value: number;
+  value: number | null;
   title: string;
+  display?: string | undefined;
+  short?: string | undefined;
   parts?: readonly number[] | undefined;
 }>;
 
@@ -19,7 +32,16 @@ export type BarChartSeries = Readonly<{
   tone: keyof typeof SERIES_FILLS;
 }>;
 
-/** BarChartProps supplies accessible table text, ordered columns and label cadence. */
+/**
+ * BarChartProps supplies accessible table text, ordered columns and label
+ * cadence. `domain` scales the bars over that range instead of from zero to
+ * the largest value, and keeps a bar at its foot 4px high, so it does not
+ * read as a column with nothing. `valueEvery` writes each column's
+ * `display` above it, on that cadence. `gapClassName` spaces the columns
+ * and their labels alike, and `barClassName` shapes a single bar.
+ * `cadenceFromEnd` counts both cadences back from the last column, so the
+ * latest always keeps its label and value.
+ */
 export type BarChartProps = Readonly<{
   caption: string;
   columns: readonly [string, string];
@@ -27,6 +49,11 @@ export type BarChartProps = Readonly<{
   series?: readonly BarChartSeries[] | undefined;
   plotClassName?: string | undefined;
   labelEvery?: number | undefined;
+  domain?: readonly [number, number] | undefined;
+  valueEvery?: number | undefined;
+  gapClassName?: string | undefined;
+  barClassName?: string | undefined;
+  cadenceFromEnd?: boolean | undefined;
   className?: string | undefined;
 }>;
 
@@ -91,42 +118,68 @@ export function BarChart({
   series,
   plotClassName,
   labelEvery = 1,
+  domain,
+  valueEvery,
+  gapClassName = "gap-1.5",
+  barClassName,
+  cadenceFromEnd = false,
   className,
 }: BarChartProps) {
-  const heights = barHeights(data.map((datum) => datum.value));
+  const values = data.map((datum) => datum.value);
+  const heights =
+    domain === undefined
+      ? barHeights(values.map((value) => value ?? 0))
+      : domainHeights(values, domain);
   const stacks = stackHeights(data.map((datum) => datum.parts ?? []));
   const last = data.length - 1;
+  const shown = (index: number, every: number) =>
+    cadenceFromEnd ? labelShownFromEnd(index, last, every) : labelShown(index, every);
   return (
     <div className={cn("relative", className)}>
       <div aria-hidden="true">
-        <div className={cn("flex h-45 items-end gap-1.5 border-b pb-1", plotClassName)}>
+        <div
+          className={cn(
+            "flex h-45 items-end border-b pb-1",
+            gapClassName,
+            plotClassName,
+          )}
+        >
           {data.map((datum, index) => (
             <div
               key={datum.key}
               title={datum.title}
+              data-empty={datum.value === null ? "" : undefined}
               className="flex h-full min-w-0 flex-1 flex-col justify-end gap-0.5"
             >
-              {series === undefined ? (
+              {valueEvery !== undefined && (
+                <span className="text-muted-fg text-caption text-center whitespace-nowrap tabular-nums">
+                  {shown(index, valueEvery) ? (datum.short ?? datum.display) : null}
+                </span>
+              )}
+              {series === undefined && datum.value !== null && (
                 <div
                   className={cn(
-                    "rounded-t-[0.25rem] rounded-b-[0.125rem] transition-[height] duration-200 ease-[ease] motion-reduce:transition-none",
+                    "w-full rounded-t-[0.25rem] rounded-b-[0.125rem] transition-[height] duration-200 ease-[ease] motion-reduce:transition-none",
+                    domain !== undefined && "min-h-1",
                     index === last ? "bg-brand" : "bg-hover",
+                    barClassName,
                   )}
                   style={{ height: `${heights[index] ?? 0}%` }}
                 />
-              ) : (
+              )}
+              {series !== undefined && (
                 <StackedParts series={series} heights={stacks[index] ?? []} />
               )}
             </div>
           ))}
         </div>
-        <div className="mt-1.5 flex gap-1.5">
+        <div className={cn("mt-1.5 flex", gapClassName)}>
           {data.map((datum, index) => (
             <span
               key={datum.key}
               className="text-muted-fg text-2xs min-w-0 flex-1 overflow-hidden text-center leading-normal whitespace-nowrap"
             >
-              {labelShown(index, labelEvery) ? datum.label : null}
+              {shown(index, labelEvery) ? datum.label : null}
             </span>
           ))}
         </div>
@@ -153,7 +206,7 @@ export function BarChart({
                 {series?.map((part, position) => (
                   <td key={part.key}>{datum.parts?.[position] ?? 0}</td>
                 ))}
-                <td>{datum.value}</td>
+                <td>{datum.display ?? datum.value}</td>
               </tr>
             ))}
           </tbody>

@@ -3880,6 +3880,12 @@
         "hint": "Hiện trên trang giới thiệu bài",
         "label": "Lời nhắn",
         "none": "Không có lời nhắn"
+      },
+      "gradebook": {
+        "title": "Sổ điểm",
+        "hint": "Bài này tính vào điểm tổng kết thế nào",
+        "weightSub": "Trong điểm tổng kết của học kỳ",
+        "zeroSub": "Không tính vào điểm tổng kết"
       }
     },
     "reopenStudent": {
@@ -4287,5 +4293,19 @@
       },
       "failed": "Không lưu được thay đổi. Vui lòng thử lại."
     }
+  },
+  "gradebook": {
+    "title": "Sổ điểm",
+    "countsAs": "Tính là",
+    "countsHint": "Bài kiểm tra và bài tập được cộng riêng ở đầu sổ điểm",
+    "category": {
+      "test": "Bài kiểm tra",
+      "homework": "Bài tập"
+    },
+    "weight": "Trọng số",
+    "weightHint": "Phần của bài này trong điểm tổng kết của học kỳ. Đặt 0 để không tính vào điểm tổng kết.",
+    "percent": "{{value}}%",
+    "share": "{{category}} · {{weight}}%",
+    "saved": "Đã lưu Sổ điểm."
   }
 }

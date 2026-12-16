@@ -13,6 +13,7 @@ import {
   Minus,
   Pencil,
   ShieldCheck,
+  Table2,
   type LucideIcon,
 } from "lucide-react";
 import { Callout } from "@/components/shared/Callout";
@@ -34,6 +35,7 @@ import { useLocale } from "@/lib/i18n/useLocale";
 import { cn } from "@/lib/utils";
 import { updateAssignment, type Assignment } from "../api";
 import { draftOf, type AssignmentDraft } from "../draft";
+import { categoryLabel } from "../gradebook";
 import { settingsBody, type SettingsGroup } from "../settingsBody";
 import type { statusAt } from "../status";
 import { windowIsValid, type RulesPatch } from "../wizardValues";
@@ -43,7 +45,13 @@ import {
   ResultRules,
   StudentNoteField,
 } from "./wizard/RulesStep";
-import { TimingRules, WindowFields, type SchedulePatch } from "./wizard/ScheduleStep";
+import {
+  GradebookRules,
+  TimingRules,
+  WindowFields,
+  type SchedulePatch,
+} from "./wizard/ScheduleStep";
+import { GradebookDialog } from "./GradebookDialog";
 
 type Status = ReturnType<typeof statusAt>;
 type Pill = { on: boolean; text: string };
@@ -60,13 +68,15 @@ const GROUPS: readonly { group: SettingsGroup; icon: LucideIcon }[] = [
   { group: "window", icon: CalendarClock },
   { group: "integrity", icon: ShieldCheck },
   { group: "results", icon: Eye },
+  { group: "gradebook", icon: Table2 },
   { group: "note", icon: MessageSquareText },
 ];
 
 /**
  * SettingsGroups is the assignment's Settings tab: Test & timing, Window,
- * Integrity, Results and the note to students (DG-71), each a card whose Edit
- * opens the wizard's own controls for that group (DG-162). Test & timing is
+ * Integrity, Results, Gradebook (DG-93) and the note to students (DG-71),
+ * each a card whose Edit opens the wizard's own controls for that group
+ * (DG-162). Gradebook never locks and saves through GradebookDialog. Test & timing is
  * locked while the assignment is open (DG-65), and Window once it is closed,
  * since a closed assignment's close moves only through Extend or a reopening,
  * which keep the reason (DG-160): a locked card shows a Lock pill with its
@@ -105,7 +115,14 @@ export function SettingsGroups({
           />
         ))}
       </div>
-      {editing !== null && (
+      {editing === "gradebook" && (
+        <GradebookDialog
+          assignment={a}
+          initial={a.gradebook}
+          onClose={() => setEditing(null)}
+        />
+      )}
+      {editing !== null && editing !== "gradebook" && (
         <SettingsEditDialog
           key={editing}
           a={a}
@@ -449,6 +466,21 @@ function useRows(
         pill: on(review.showClassAverage ?? false, shown, hidden),
       },
     ],
+    gradebook: [
+      {
+        label: t("gradebook.countsAs"),
+        value: categoryLabel(a.gradebook.category, t),
+        sub: t("gradebook.countsHint"),
+      },
+      {
+        label: t("gradebook.weight"),
+        value: t("gradebook.percent", { value: a.gradebook.weight }),
+        sub:
+          a.gradebook.weight === 0
+            ? t("assignmentDetail.settings.gradebook.zeroSub")
+            : t("assignmentDetail.settings.gradebook.weightSub"),
+      },
+    ],
     note: [
       {
         label: t("assignmentDetail.settings.note.label"),
@@ -591,6 +623,13 @@ function GroupControls({
       return <IntegrityRules draft={draft} onChange={onChange} />;
     case "results":
       return <ResultRules draft={draft} onChange={onChange} />;
+    case "gradebook":
+      return (
+        <GradebookRules
+          value={draft.gradebook}
+          onChange={(gradebook) => onChange({ gradebook })}
+        />
+      );
     case "note":
       return <StudentNoteField draft={draft} onChange={onChange} />;
   }

@@ -715,6 +715,8 @@ To view one, start the server above and open, for example,
   opened by its address, on both screens, at 1280 and 360, light and dark, Vietnamese and English.
   It retires the five-tab rule of `proposals/R9 Gradebook Screen.dc.html`. Three questions for
   Thuong with the default drawn; none is decided.
+- 2026-12-16 — Thuong approved `proposals/R9 One Class Picker.dc.html` as drawn, with the default
+  of each of its three questions ("Approve as drawn", Quizzivy/web#208).
 
 ## The brand
 

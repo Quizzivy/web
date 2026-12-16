@@ -203,10 +203,10 @@ body{margin:0;-webkit-font-smoothing:antialiased}
 <section data-screen-label="Open questions" style="display:flex;flex-direction:column;gap:14px">
   <div style="display:flex;flex-direction:column;gap:6px;max-width:800px">
     <h2 style="margin:0;font-size:22px;font-weight:600;letter-spacing:-0.015em">Questions for the owner</h2>
-    <p style="margin:0;color:var(--muted-fg);text-wrap:pretty">Each has a default, and the frames draw the default.</p>
+    <p style="margin:0;color:var(--muted-fg);text-wrap:pretty">Each had a default, and the frames draw it. Thuong approved the page as drawn, with all three defaults, on 16 Dec 2026 (“Approve as drawn”, Quizzivy/web#208).</p>
   </div>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(400px,100%),1fr));gap:16px;align-items:start">
-    <sc-for list="{{ questions }}" as="q" hint-placeholder-count="3"><div style="background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:16px 18px;display:flex;flex-direction:column;gap:8px"><span style="font-size:12px;font-weight:600;color:var(--muted-fg);letter-spacing:.04em;text-transform:uppercase">{{ q.id }}</span><strong style="font-size:15px;font-weight:600;line-height:1.4;text-wrap:pretty">{{ q.q }}</strong><span style="color:var(--muted-fg);text-wrap:pretty">{{ q.why }}</span><span style="text-wrap:pretty"><b style="font-weight:600">Default drawn:</b> {{ q.def }}</span></div></sc-for>
+    <sc-for list="{{ questions }}" as="q" hint-placeholder-count="3"><div style="background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:16px 18px;display:flex;flex-direction:column;gap:8px"><span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;font-weight:600;color:var(--muted-fg);letter-spacing:.04em;text-transform:uppercase">{{ q.id }}<sc-if value="{{ q.decided }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:999px;background:var(--success-soft);color:var(--success-ink);letter-spacing:0;text-transform:none"><i class="icon-check" style="font-size:13px"></i>Decided</span></sc-if></span><strong style="font-size:15px;font-weight:600;line-height:1.4;text-wrap:pretty">{{ q.q }}</strong><span style="color:var(--muted-fg);text-wrap:pretty">{{ q.why }}</span><span style="text-wrap:pretty"><b style="font-weight:600">{{ q.label }}</b> {{ q.def }}</span></div></sc-for>
   </div>
 </section>
 
@@ -332,11 +332,11 @@ const WHENS = [
   ['Reports, “Tất cả lớp” chosen', 'The button reads “Tất cả lớp”.', 'As today’s menu.'],
   ['Below 768px', 'The button and the list are the full width; rows are 44px high.', 'The product’s menus on a phone.']
 ];
-// [id, question, why it matters, default drawn]
+// [id, question, why it matters, default drawn, who decided it and when]
 const QUESTIONS = [
-  ['Q1 · Where Reports’ class sits', 'Does Reports’ class move from the heading to the place under the title, as on the Gradebook?', 'The decision is one picker for the two Insights screens. Under the title, the long name has a row of its own and the two screens look alike. In the heading it would sit beside the range and push it to a second line.', 'Under the title on both screens; the range stays in Reports’ heading.'],
-  ['Q2 · When the search box appears', 'From how many classes does the list open with “Tìm lớp”?', 'With three classes a search box is one more thing to look past. With eight the list is taller than the space under the button on a laptop, and has to be read through.', 'From eight classes. Below that, the list alone.'],
-  ['Q3 · The list on a phone', 'On a phone, is the list a menu under the button, or a sheet from the bottom of the screen?', 'The product has no sheet; its selects and menus open under their button on a phone too.', 'A menu under the button, the full width, 44px rows.']
+  ['Q1 · Where Reports’ class sits', 'Does Reports’ class move from the heading to the place under the title, as on the Gradebook?', 'The decision is one picker for the two Insights screens. Under the title, the long name has a row of its own and the two screens look alike. In the heading it would sit beside the range and push it to a second line.', 'Under the title on both screens; the range stays in Reports’ heading.', 'Thuong, 16 Dec 2026'],
+  ['Q2 · When the search box appears', 'From how many classes does the list open with “Tìm lớp”?', 'With three classes a search box is one more thing to look past. With eight the list is taller than the space under the button on a laptop, and has to be read through.', 'From eight classes. Below that, the list alone.', 'Thuong, 16 Dec 2026'],
+  ['Q3 · The list on a phone', 'On a phone, is the list a menu under the button, or a sheet from the bottom of the screen?', 'The product has no sheet; its selects and menus open under their button on a phone too.', 'A menu under the button, the full width, 44px rows.', 'Thuong, 16 Dec 2026']
 ];
 // [part, what it takes from this page]
 const HANDOFF = [
@@ -450,7 +450,7 @@ class Component extends DCLogic {
       notesTitle: (isGb ? 'Gradebook' : 'Reports') + ' · ' + stLabel, notes: noteList.map((x, i) => ({ n: String(i + 1), text: x[1] })),
       adds: ADDS.map(r => ({ part: r[0], deck: r[1], page: r[2] })), whens: WHENS.map(r => ({ when: r[0], what: r[1], cause: r[2] })),
       copyRows: STR.map(r => ({ where: r[1], vi: r[2], en: r[3], status: r[4], tone: tone[r[4]] })),
-      questions: QUESTIONS.map(q => ({ id: q[0], q: q[1], why: q[2], def: q[3] })),
+      questions: QUESTIONS.map(q => ({ id: q[0], q: q[1], why: q[2], def: q[3], decided: !!q[4], label: q[4] ? 'Decided (' + q[4] + '), as drawn:' : 'Default drawn:' })),
       handoff: HANDOFF.map(h => ({ what: h[0], takes: h[1] })), method: METHOD.map(x => ({ head: x[0], text: x[1] }))
     };
   }

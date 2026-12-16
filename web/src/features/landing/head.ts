@@ -3,7 +3,7 @@ import type { TFunction } from "i18next";
 /*
  * What each page of the landing site names in the head of the document:
  * LandingApp sets it in the browser, and prerender.tsx writes it into the
- * built HTML (Quizzivy/web#192).
+ * built HTML (issue 192 of Quizzivy/web).
  */
 
 /** Page is one of the site's pages. */

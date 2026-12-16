@@ -10,7 +10,7 @@ import { contacts, siteOrigin } from "./site";
 /**
  * The landing site's pages rendered ahead of time, in Vietnamese and the
  * light theme, so the HTML a crawler or a slow phone receives already holds
- * the page's words (Quizzivy/web#192). The build runs this module in Node
+ * the page's words (issue 192 of Quizzivy/web). The build runs this module in Node
  * (scripts/prerender-landing.mjs) and writes what it returns into each listed
  * page; in the browser main.tsx draws the page over it.
  */

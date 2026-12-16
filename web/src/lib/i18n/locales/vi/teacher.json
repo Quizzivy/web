@@ -372,6 +372,7 @@
       "sharedWithMe": "Được chia sẻ với tôi",
       "questionBank": "Ngân hàng câu hỏi",
       "media": "Thư viện media",
+      "gradebook": "Sổ điểm",
       "reports": "Báo cáo"
     },
     "count": {
@@ -4308,7 +4309,50 @@
     "weightHint": "Phần của bài này trong điểm tổng kết của học kỳ. Đặt 0 để không tính vào điểm tổng kết.",
     "percent": "{{value}}%",
     "share": "{{category}} · {{weight}}%",
-    "saved": "Đã lưu Sổ điểm."
+    "saved": "Đã lưu Sổ điểm.",
+    "page": {
+      "sub": "{{term}} · điểm tổng kết gồm bài kiểm tra {{test}}%, bài tập {{homework}}%.",
+      "export": "Xuất",
+      "termLabel": "Học kỳ",
+      "allTerms": "Tất cả học kỳ",
+      "termCurrent": "Đang diễn ra",
+      "classLabel": "Lớp",
+      "student": "Học viên",
+      "final": "Tổng kết",
+      "pending": "Chờ chấm",
+      "tableLabel": "Điểm của lớp",
+      "editColumn": "Sửa cách tính của {{title}}",
+      "tip": {
+        "graded": "{{score}} / {{max}} · nộp {{date}}",
+        "awaiting": "1 lượt đang chờ chấm",
+        "pending": "Chờ chấm",
+        "missing": "Chưa nộp"
+      },
+      "legend": {
+        "label": "Chú thích",
+        "good": "Từ 80% trở lên",
+        "low": "Dưới 60%",
+        "pending": "Chờ chấm",
+        "missing": "Chưa nộp"
+      },
+      "noClasses": "Tạo lớp để xem điểm.",
+      "newClass": "Lớp mới",
+      "noWork": "Chưa giao bài nào cho lớp này trong {{term}}.",
+      "assign": "Giao bài",
+      "failed": "Không tải được sổ điểm."
+    },
+    "export": {
+      "title": "Xuất sổ điểm",
+      "format": "Định dạng",
+      "csv": "CSV",
+      "xlsx": "Excel",
+      "scope": "Lớp",
+      "thisClass": "Lớp này",
+      "allClasses": "Tất cả lớp",
+      "comments": "Kèm nhận xét của giáo viên",
+      "submit": "Xuất",
+      "done": "Đã xuất {{file}}"
+    }
   },
   "reports": {
     "sub": "{{scope}} · {{weeks}} tuần qua",

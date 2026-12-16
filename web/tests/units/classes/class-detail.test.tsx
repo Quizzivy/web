@@ -43,6 +43,7 @@ let stored: typeof klass = klass;
 
 function assignmentRow(over: Record<string, unknown>) {
   return {
+    gradebook: { category: "test", weight: 10 },
     id: "018f0000-0000-7000-8000-0000000000d1",
     testId: "018f0000-0000-7000-8000-0000000000a1",
     testVersionId: "018f0000-0000-7000-8000-0000000000f1",

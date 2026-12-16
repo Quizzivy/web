@@ -41,6 +41,11 @@ import {
  * when and where a class meets and carry no count, roster or attendance, and
  * reads the public join preview of a class whose dates hold a note, a
  * cancellation and a one-off: the weekly pattern and the room, nothing else.
+ *
+ * Since R9 (T-R9.5, T-R9.9) the hidden result's case also reads the
+ * student's Grades: no part of the grading key, and the row of the
+ * assignment that hides the score carries no score, maximum, percentage or
+ * band at all, so nothing withheld can be read off the list either.
  */
 const BANNED = new Set(["iscorrect", "sampleanswer", "transcript", "acceptedanswers"]);
 const RESULT_ONLY = new Set([
@@ -223,6 +228,27 @@ test("E2E 9: a graded result with the score, answers and explanations hidden car
   const essay = body.questions?.find((question) => question.type === "essay");
   expect(essay?.answer).toBeTruthy();
   expect(offendingPaths(body, both)).toEqual([]);
+
+  // Grades lists the same attempt, graded, with its score still withheld.
+  const grades = apiRead(student, "/app/grades");
+  await student.goto("/grades");
+  const gradesResponse = await grades;
+  expect(gradesResponse.status()).toBe(200);
+  const list = (await gradesResponse.json()) as {
+    items: Record<string, unknown>[];
+  };
+  const row = list.items.find(
+    (item) => item["assignmentId"] === ASSIGNMENT.everyType.hidden,
+  );
+  expect(row, "the hidden assignment's row in Grades").toBeTruthy();
+  expect(row!["display"]).not.toBe("score");
+  expect(
+    Object.keys(row!).filter((key) =>
+      ["score", "max", "percent", "band"].includes(key),
+    ),
+  ).toEqual([]);
+  expect(offendingPaths(list, BANNED)).toEqual([]);
+  await student.close();
 });
 
 test("E2E 9: a student's Messages carry no part of the grading key and nothing only staff read", async ({

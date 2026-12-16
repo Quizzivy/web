@@ -72,6 +72,7 @@ const PAGE_ORDER = [
   "messages",
   "media",
   "calendar",
+  "gradebook",
 ] as const;
 
 type TestRow = Awaited<ReturnType<typeof listTests>>["items"][number];

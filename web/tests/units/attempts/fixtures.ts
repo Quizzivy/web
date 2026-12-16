@@ -14,6 +14,7 @@ export function assignment(
 ): components["schemas"]["Assignment"] {
   return {
     mode: "strict",
+    gradebook: { category: "test", weight: 10 },
     id: ASSIGNMENT_ID,
     testId: "018f0000-0000-7000-8000-0000000000a1",
     testVersionId: "018f0000-0000-7000-8000-0000000000f1",

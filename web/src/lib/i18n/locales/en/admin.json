@@ -1419,6 +1419,10 @@
         "name": "Student messages",
         "blurb": "Direct threads with teachers and the classes' announcements, read-only."
       },
+      "student-grades": {
+        "name": "Grades",
+        "blurb": "A student's results by class, only the scores their teacher has released."
+      },
       "teacher-imports": {
         "name": "Word import",
         "blurb": "Upload, processing, review and commit."
@@ -1446,6 +1450,14 @@
       "teacher-schedule": {
         "name": "Schedule",
         "blurb": "Class sessions, the weekly calendar and attendance."
+      },
+      "teacher-gradebook": {
+        "name": "Gradebook",
+        "blurb": "A class's weighted grades for a term, and their CSV and Excel export."
+      },
+      "teacher-reports": {
+        "name": "Reports",
+        "blurb": "Figures over your classes for a range: scores, completion, activity, attendance."
       },
       "teacher-ai": {
         "name": "AI assistant",

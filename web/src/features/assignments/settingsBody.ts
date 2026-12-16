@@ -1,10 +1,12 @@
 import type { Assignment, AssignmentInput } from "./api";
 import { windowMoment, type AssignmentDraft } from "./draft";
+import { gradebookSchema } from "./gradebook";
 import { toInput } from "./input";
 import type { statusAt } from "./status";
 
 /** SettingsGroup names one card of the assignment's Settings tab and the dialog that edits it. */
-export type SettingsGroup = "timing" | "window" | "integrity" | "results" | "note";
+export type SettingsGroup =
+  "timing" | "window" | "integrity" | "results" | "gradebook" | "note";
 
 /**
  * settingsBody is the PATCH body that saves `group` from `draft` and keeps
@@ -49,6 +51,8 @@ export function settingsBody(
       return { ...base, integrity: draft.integrity };
     case "results":
       return { ...base, review: draft.review };
+    case "gradebook":
+      return { ...base, gradebook: gradebookSchema.parse(draft.gradebook) };
     case "note":
       return {
         ...base,

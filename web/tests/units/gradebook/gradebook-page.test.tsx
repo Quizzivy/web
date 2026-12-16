@@ -266,7 +266,17 @@ describe("the gradebook page (T-R9.7)", () => {
     expect(screen.queryByRole("button", { name: /^Học kỳ/ })).toBeNull();
   });
 
-  it("draws the classes as tabs, and reads the class picked", async () => {
+  it("names its one class with nothing to press (Quizzivy/web#208)", async () => {
+    serveGradebook(() => gradebook({ classes: [CLASSES[0]!] }));
+    renderGradebook();
+    await table();
+    expect(screen.getByText(CLASSES[0]!.name)).toBeVisible();
+    expect(screen.queryByRole("button", { name: /^Lớp: / })).toBeNull();
+    expect(screen.queryByRole("group", { name: "Lớp" })).toBeNull();
+    expect(screen.queryByRole("combobox", { name: "Lớp" })).toBeNull();
+  });
+
+  it("picks the class from one button with the whole name, and reads the class picked", async () => {
     const queries = serveGradebook((query) =>
       gradebook({
         class: {
@@ -277,38 +287,67 @@ describe("the gradebook page (T-R9.7)", () => {
       }),
     );
     const { user, router } = renderGradebook();
-    const tabs = await screen.findByRole("group", { name: "Lớp" });
-    expect(
-      within(tabs).getByRole("button", { name: CLASSES[0]!.name }),
-    ).toHaveAttribute("aria-pressed", "true");
-    await user.click(within(tabs).getByRole("button", { name: CLASSES[2]!.name }));
+    const picker = await screen.findByRole("button", {
+      name: `Lớp: ${CLASSES[0]!.name}`,
+    });
+    expect(screen.queryByRole("group", { name: "Lớp" })).toBeNull();
+    await user.click(picker);
+    const list = screen.getByRole("listbox", { name: "Lớp" });
+    expect(within(list).getAllByRole("option")).toHaveLength(CLASSES.length);
+    await user.click(within(list).getByRole("option", { name: CLASSES[2]!.name }));
     await waitFor(() => expect(queries.at(-1)?.get("classId")).toBe(CLASSES[2]!.id));
     expect(router.state.location.search).toBe(`?class=${CLASSES[2]!.id}`);
+    expect(
+      await screen.findByRole("button", { name: `Lớp: ${CLASSES[2]!.name}` }),
+    ).toBeVisible();
   });
 
-  it("turns the tabs into a select on a phone", async () => {
+  it("keeps the same button on a phone", async () => {
     viewport("phone");
     serveGradebook();
     renderGradebook();
-    expect(await screen.findByRole("combobox", { name: "Lớp" })).toHaveTextContent(
-      CLASSES[0]!.name,
-    );
+    expect(
+      await screen.findByRole("button", { name: `Lớp: ${CLASSES[0]!.name}` }),
+    ).toBeVisible();
     expect(screen.queryByRole("group", { name: "Lớp" })).toBeNull();
   });
 
-  it("turns the tabs into a select from the sixth class", async () => {
-    serveGradebook(() =>
-      gradebook({
-        classes: [
-          ...CLASSES,
-          { id: "018f0000-0000-7000-8000-0000000000c5", name: "Kids Movers" },
-          { id: "018f0000-0000-7000-8000-0000000000c6", name: "IELTS 7.0" },
-        ],
-      }),
+  it("searches the list from eight classes", async () => {
+    const more = ["Kids Movers", "IELTS 7.0", "Giao tiếp tối thứ 6", "TOEIC 450"].map(
+      (name, index) => ({ id: `018f0000-0000-7000-8000-0000000000d${index}`, name }),
     );
-    renderGradebook();
-    expect(await screen.findByRole("combobox", { name: "Lớp" })).toBeVisible();
-    expect(screen.queryByRole("group", { name: "Lớp" })).toBeNull();
+    serveGradebook(() => gradebook({ classes: [...CLASSES, ...more] }));
+    const { user } = renderGradebook();
+    await user.click(
+      await screen.findByRole("button", { name: `Lớp: ${CLASSES[0]!.name}` }),
+    );
+    const search = screen.getByPlaceholderText("Tìm lớp");
+    expect(search).toHaveFocus();
+    await user.keyboard("ielts");
+    expect(
+      within(screen.getByRole("listbox", { name: "Lớp" }))
+        .getAllByRole("option")
+        .map((option) => option.textContent),
+    ).toEqual(["IELTS 6.5 Evening", "IELTS Foundation A", "IELTS 7.0"]);
+  });
+
+  it("names an archived class opened by its address, and lists it last", async () => {
+    const archived = {
+      id: "018f0000-0000-7000-8000-0000000000a9",
+      name: "IELTS 6.0 Hè 2026",
+    };
+    serveGradebook(() => gradebook({ class: { ...archived, archived: true } }));
+    const { user } = renderGradebook(`?class=${archived.id}`);
+    const picker = await screen.findByRole("button", {
+      name: `Lớp: ${archived.name}, Đã lưu trữ`,
+    });
+    await user.click(picker);
+    const options = within(screen.getByRole("listbox", { name: "Lớp" })).getAllByRole(
+      "option",
+    );
+    expect(options).toHaveLength(CLASSES.length + 1);
+    expect(options.at(-1)).toHaveAccessibleName(`${archived.name}, Đã lưu trữ`);
+    expect(options.at(-1)).toHaveAttribute("aria-selected", "true");
   });
 
   it("opens a column's Gradebook dialog from its header, and reads the gradebook again after the save", async () => {
@@ -421,7 +460,9 @@ describe("the gradebook page (T-R9.7)", () => {
     ).toBeVisible();
     expect(screen.getByText("Thu 2026", { selector: "p" })).toBeVisible();
     expect(screen.getByRole("button", { name: "Học kỳ: Thu 2026" })).toBeVisible();
-    expect(screen.getByRole("group", { name: "Lớp" })).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: `Lớp: ${CLASSES[0]!.name}` }),
+    ).toBeVisible();
     await user.click(screen.getByRole("link", { name: "Giao bài" }));
     expect(router.state.location.pathname).toBe("/teacher/assignments/new");
     expect(router.state.location.search).toBe(`?class=${CLASSES[0]!.id}`);

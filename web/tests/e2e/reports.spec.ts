@@ -187,7 +187,7 @@ test("the menus write the address, the address drives the read, and This term wa
   await expect(page.getByText("+4 điểm")).toBeVisible();
 
   await page.getByRole("button", { name: /^Lớp của báo cáo/ }).click();
-  await page.getByRole("menuitemradio", { name: "Kids Starters B" }).click();
+  await page.getByRole("option", { name: "Kids Starters B" }).click();
   await expect(page.getByText("Kids Starters B · 8 tuần qua")).toBeVisible();
 
   await page.getByRole("button", { name: /^Khoảng thời gian của báo cáo/ }).click();

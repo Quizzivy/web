@@ -669,6 +669,10 @@
       "archived": "Archived"
     },
     "archivedBadge": "Archived",
+    "switcher": {
+      "search": "Search classes",
+      "noMatch": "No class matches “{{query}}”."
+    },
     "archive": "Archive",
     "restore": "Restore",
     "archiveTitle": "Archive {{name}}?",

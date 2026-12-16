@@ -24,6 +24,7 @@ type Assignment = components["schemas"]["Assignment"];
 function assignment(over: Partial<Assignment> = {}): Assignment {
   return {
     mode: "strict",
+    gradebook: { category: "test", weight: 10 },
     id: ID,
     testId: TEST_ID,
     testVersionId: VERSION_ID,

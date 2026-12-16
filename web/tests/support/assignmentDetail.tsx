@@ -49,6 +49,7 @@ export function detailOverride(
 export function detailAssignment(over: Partial<Assignment> = {}): Assignment {
   return {
     mode: "strict",
+    gradebook: { category: "test", weight: 10 },
     id: DETAIL_ID,
     testId: DETAIL_TEST_ID,
     testVersionId: DETAIL_VERSION_ID,

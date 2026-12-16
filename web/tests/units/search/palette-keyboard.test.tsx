@@ -29,6 +29,7 @@ const LOAD = { timeout: 5000 };
 
 function assignment() {
   return {
+    gradebook: { category: "test", weight: 10 },
     id: ASSIGNMENT_ID,
     testId: TEST_ID,
     testVersionId: "018f0000-0000-7000-8000-0000000000f1",

@@ -69,6 +69,13 @@
       "empty": "Nothing scheduled this week.",
       "failed": "Could not load this week."
     },
+    "grades": {
+      "lead": "Every result, by class.",
+      "allClasses": "All classes",
+      "average": "Average",
+      "empty": "No results yet. They appear here after you hand in a test.",
+      "failed": "Could not load your grades."
+    },
     "myClasses": "Classes",
     "dueToday_one": "You have {{count}} test due today.",
     "dueToday_other": "You have {{count}} tests due today.",

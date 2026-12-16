@@ -2,13 +2,15 @@ import { useTranslation } from "react-i18next";
 import { Eye, SquarePen } from "lucide-react";
 import { StickyAside } from "@/components/shared/StickyAside";
 import type { AssignmentDraft } from "@/features/assignments/draft";
+import { gradebookLine } from "@/features/assignments/gradebook";
 import { previewRules } from "@/features/assignments/studentRules";
 import { windowDays } from "@/features/assignments/wizardValues";
 import type { Locale } from "@/lib/i18n";
 
 /**
  * WizardAside is the deck's column beside the wizard: the summary lines,
- * with "Until the close" for the time limit under flexible, what students
+ * with "Until the close" for the time limit under flexible and how the
+ * assignment counts in the gradebook last (DG-93), what students
  * will read on the Test intro (the same sentences, from
  * `previewRules`), and how much grading by hand the assignment will make.
  * `students` is the roster's count, or null while it is being counted.
@@ -42,6 +44,7 @@ export function WizardAside({
       t("assignments.wizard.aside.manual"),
       t("assignments.wizard.aside.perAttempt", { count: manual }),
     ],
+    [t("gradebook.title"), gradebookLine(draft.gradebook, t)],
   ];
 
   return (

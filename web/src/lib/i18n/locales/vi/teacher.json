@@ -357,7 +357,8 @@
     "switchWorkspace": "Chuyển không gian làm việc",
     "group": {
       "teaching": "Giảng dạy",
-      "content": "Nội dung"
+      "content": "Nội dung",
+      "insights": "Thống kê"
     },
     "nav": {
       "dashboard": "Tổng quan",
@@ -370,7 +371,9 @@
       "tests": "Đề thi",
       "sharedWithMe": "Được chia sẻ với tôi",
       "questionBank": "Ngân hàng câu hỏi",
-      "media": "Thư viện media"
+      "media": "Thư viện media",
+      "gradebook": "Sổ điểm",
+      "reports": "Báo cáo"
     },
     "count": {
       "live_other": "{{count}} bài giao đang mở",
@@ -3880,6 +3883,12 @@
         "hint": "Hiện trên trang giới thiệu bài",
         "label": "Lời nhắn",
         "none": "Không có lời nhắn"
+      },
+      "gradebook": {
+        "title": "Sổ điểm",
+        "hint": "Bài này tính vào điểm tổng kết thế nào",
+        "weightSub": "Trong điểm tổng kết của học kỳ",
+        "zeroSub": "Không tính vào điểm tổng kết"
       }
     },
     "reopenStudent": {
@@ -4287,5 +4296,102 @@
       },
       "failed": "Không lưu được thay đổi. Vui lòng thử lại."
     }
+  },
+  "gradebook": {
+    "title": "Sổ điểm",
+    "countsAs": "Tính là",
+    "countsHint": "Bài kiểm tra và bài tập được cộng riêng ở đầu sổ điểm",
+    "category": {
+      "test": "Bài kiểm tra",
+      "homework": "Bài tập"
+    },
+    "weight": "Trọng số",
+    "weightHint": "Phần của bài này trong điểm tổng kết của học kỳ. Đặt 0 để không tính vào điểm tổng kết.",
+    "percent": "{{value}}%",
+    "share": "{{category}} · {{weight}}%",
+    "saved": "Đã lưu Sổ điểm.",
+    "page": {
+      "sub": "{{term}} · điểm tổng kết gồm bài kiểm tra {{test}}%, bài tập {{homework}}%.",
+      "export": "Xuất",
+      "termLabel": "Học kỳ",
+      "allTerms": "Tất cả học kỳ",
+      "termCurrent": "Đang diễn ra",
+      "classLabel": "Lớp",
+      "student": "Học viên",
+      "final": "Tổng kết",
+      "pending": "Chờ chấm",
+      "tableLabel": "Điểm của lớp",
+      "editColumn": "Sửa cách tính của {{title}}",
+      "tip": {
+        "graded": "{{score}} / {{max}} · nộp {{date}}",
+        "awaiting": "1 lượt đang chờ chấm",
+        "pending": "Chờ chấm",
+        "missing": "Chưa nộp"
+      },
+      "legend": {
+        "label": "Chú thích",
+        "good": "Từ 80% trở lên",
+        "low": "Dưới 60%",
+        "pending": "Chờ chấm",
+        "missing": "Chưa nộp"
+      },
+      "noClasses": "Tạo lớp để xem điểm.",
+      "newClass": "Lớp mới",
+      "noWork": "Chưa giao bài nào cho lớp này trong {{term}}.",
+      "assign": "Giao bài",
+      "failed": "Không tải được sổ điểm."
+    },
+    "export": {
+      "title": "Xuất sổ điểm",
+      "format": "Định dạng",
+      "csv": "CSV",
+      "xlsx": "Excel",
+      "scope": "Lớp",
+      "thisClass": "Lớp này",
+      "allClasses": "Tất cả lớp",
+      "comments": "Kèm nhận xét của giáo viên",
+      "submit": "Xuất",
+      "done": "Đã xuất {{file}}"
+    }
+  },
+  "reports": {
+    "sub": "{{scope}} · {{weeks}} tuần qua",
+    "subTerm": "{{scope}} · {{term}}",
+    "allClasses": "Tất cả lớp",
+    "classMenu": "Lớp của báo cáo",
+    "rangeMenu": "Khoảng thời gian của báo cáo",
+    "weeks_other": "{{count}} tuần",
+    "thisTerm": "Học kỳ này",
+    "termOff": "Chưa có học kỳ nào đang diễn ra.",
+    "kpi": {
+      "average": "Điểm trung bình",
+      "averageHint_other": "so với {{count}} tuần trước đó",
+      "averageHintTerm": "so với học kỳ trước",
+      "completion": "Tỷ lệ hoàn thành",
+      "completionHint": "Bài giao nộp đúng hạn",
+      "active": "Học viên hoạt động",
+      "activeHint": "Đăng nhập trong tuần này",
+      "attendance": "Điểm danh",
+      "attendanceHint_other": "Trên {{count}} buổi học",
+      "attendanceNone": "Chưa điểm danh buổi nào",
+      "points": "{{delta}} điểm"
+    },
+    "chartTitle": "Điểm trung bình theo tuần",
+    "week": "Tuần",
+    "weekTip": "Tuần từ {{date}}: {{value}}",
+    "skillTitle": "Theo kỹ năng",
+    "watchTitle": "Học viên cần quan tâm",
+    "reason": {
+      "average_dropped_other": "Trung bình giảm {{count}} điểm",
+      "flagged_attempts_other": "{{count}} lượt làm bài bị gắn cờ",
+      "missed_assignments_other": "Bỏ lỡ {{count}} bài giao",
+      "never_signed_in": "Chưa từng đăng nhập"
+    },
+    "message": "Nhắn tin",
+    "messageTo": "Nhắn tin cho {{name}}",
+    "noResults": "Chưa có kết quả nào trong khoảng này.",
+    "watchEmpty": "Hiện chưa có ai cần quan tâm.",
+    "noClasses": "Tạo lớp để xem báo cáo.",
+    "failed": "Không tải được báo cáo."
   }
 }

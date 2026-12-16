@@ -146,12 +146,17 @@ for (const width of [767, 768]) {
       await expect(destinations.getByRole("link")).toHaveText([
         /Trang chủ$/,
         "Lớp",
+        "Điểm số",
         "Tôi",
       ]);
       expect(box.y + box.height).toBe(900);
       expect(box.height).toBe(65);
     } else {
-      await expect(destinations.getByRole("link")).toHaveText([/^Trang chủ/, "Lớp"]);
+      await expect(destinations.getByRole("link")).toHaveText([
+        /^Trang chủ/,
+        "Lớp",
+        "Điểm số",
+      ]);
       expect(box.y + box.height).toBeLessThan(60);
     }
     await fits(page);
@@ -208,7 +213,7 @@ test("the student console follows the dark theme", async ({ page }) => {
 test("a destination whose module has not shipped is not a page", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await student(page);
-  for (const path of ["/learn", "/grades"]) {
+  for (const path of ["/learn"]) {
     await page.goto(path);
     await expect(
       page.getByRole("heading", { name: "Trang này không tồn tại" }),

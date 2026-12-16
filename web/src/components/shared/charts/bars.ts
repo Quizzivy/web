@@ -9,10 +9,35 @@ export function barHeights(values: readonly number[]): number[] {
   return drawn.map((value) => (top > 0 ? Math.round((value / top) * 100) : 0));
 }
 
+/**
+ * domainHeights scales each value over `[low, high]`, clamped to 0..100; a
+ * null value, or one that is not a number, has no height.
+ */
+export function domainHeights(
+  values: readonly (number | null)[],
+  [low, high]: readonly [number, number],
+): number[] {
+  const span = high - low;
+  return values.map((value) =>
+    value === null || !Number.isFinite(value) || span <= 0
+      ? 0
+      : Math.min(100, Math.max(0, Math.round(((value - low) / span) * 100))),
+  );
+}
+
 /** labelShown selects the last label of each cadence, treating a cadence below one as one. */
 export function labelShown(index: number, every: number): boolean {
   const step = Math.max(1, Math.floor(every) || 1);
   return index % step === step - 1;
+}
+
+/**
+ * labelShownFromEnd is `labelShown` counted back from `last`: the last label,
+ * and each one a cadence before it.
+ */
+export function labelShownFromEnd(index: number, last: number, every: number): boolean {
+  const step = Math.max(1, Math.floor(every) || 1);
+  return (last - index) % step === 0;
 }
 
 /**

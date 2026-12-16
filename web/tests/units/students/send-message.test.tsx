@@ -79,7 +79,7 @@ describe("Send message on a student's row", () => {
 
     const menu = await menuOf(user, "Trần Thị Bình");
     expect(within(menu).queryByRole("menuitem", { name: "Gửi tin nhắn" })).toBeNull();
-    expect(within(menu).getByRole("menuitem", { name: "Xem kết quả" })).toBeVisible();
+    expect(within(menu).queryByRole("menuitem", { name: "Xem kết quả" })).toBeNull();
   });
 
   it("is not offered for a student the API does not allow, though the row places them in a class", async () => {

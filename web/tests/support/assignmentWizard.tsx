@@ -252,6 +252,7 @@ export function stored(body: Record<string, unknown>, id = CREATED): Assignment 
   const input = body as unknown as components["schemas"]["AssignmentInput"];
   return {
     mode: input.mode ?? "strict",
+    gradebook: input.gradebook ?? { category: "test", weight: 10 },
     id,
     testId: TEST_ID,
     testVersionId: input.testVersionId,

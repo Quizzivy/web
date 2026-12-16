@@ -65,6 +65,13 @@
       "empty": "Tuần này không có lịch.",
       "failed": "Không tải được lịch tuần này."
     },
+    "grades": {
+      "lead": "Mọi kết quả, theo từng lớp.",
+      "allClasses": "Tất cả lớp",
+      "average": "Trung bình",
+      "empty": "Chưa có kết quả nào. Kết quả sẽ hiện ở đây sau khi bạn nộp bài.",
+      "failed": "Không tải được điểm số."
+    },
     "myClasses": "Lớp của tôi",
     "dueToday_other": "Bạn có {{count}} bài đến hạn hôm nay.",
     "resume": "Tiếp tục làm bài",

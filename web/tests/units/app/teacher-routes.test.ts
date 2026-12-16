@@ -77,6 +77,8 @@ const TEACHER_TREE = [
   ["/teacher/grading", "features/attempts/pages/teacher/GradingPage"],
   ["/teacher/students", "features/students/pages/teacher/StudentsPage"],
   ["/teacher/attendance", "features/attendance/pages/teacher/AttendancePage"],
+  ["/teacher/gradebook", "features/gradebook/pages/teacher/GradebookPage"],
+  ["/teacher/reports", "features/reports/pages/teacher/ReportsPage"],
   ["/teacher/classes", "features/classes/pages/teacher/ClassesPage"],
   ["/teacher/classes/:id", "features/classes/pages/teacher/ClassDetailPage"],
   [

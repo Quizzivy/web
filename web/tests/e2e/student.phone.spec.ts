@@ -65,7 +65,12 @@ test("the destinations are a tab bar at the foot, and each tab opens its screen"
   await expect(buttons.nth(1)).toHaveAccessibleName(/^Tài khoản của/);
   await expect(buttons.nth(0)).toBeVisible();
   await expect(buttons.nth(1)).toBeVisible();
-  await expect(tabs.getByRole("link")).toHaveText([/Trang chủ$/, "Lớp", "Tôi"]);
+  await expect(tabs.getByRole("link")).toHaveText([
+    /Trang chủ$/,
+    "Lớp",
+    "Điểm số",
+    "Tôi",
+  ]);
   const bar = (await tabs.boundingBox())!;
   expect(bar.y + bar.height).toBeCloseTo(page.viewportSize()!.height, 0);
 
@@ -181,7 +186,7 @@ test("every tab is at least 44px tall", async ({ page }) => {
   const heights = await tabBar(page)
     .getByRole("link")
     .evaluateAll((tabs) => tabs.map((tab) => tab.getBoundingClientRect().height));
-  expect(heights).toHaveLength(3);
+  expect(heights).toHaveLength(4);
   for (const height of heights) expect(height).toBeGreaterThanOrEqual(44);
 });
 

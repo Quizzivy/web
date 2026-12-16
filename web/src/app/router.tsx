@@ -1,5 +1,6 @@
 import { createBrowserRouter, redirect, type RouteObject } from "react-router";
 import { ADMIN_PATHS } from "@/app/adminPaths";
+import { modules } from "@/app/modules";
 import { hostKind, type HostKind } from "@/app/host";
 import { loadSurface, type Surface } from "@/lib/i18n";
 import { ErrorBoundary } from "@/app/ErrorBoundary";
@@ -384,6 +385,16 @@ const teacherTree: RouteObject = {
           ),
         },
         {
+          path: "gradebook",
+          handle: { crumb: [{ key: "teacherShell.nav.gradebook" }] },
+          lazy: page(() => import("@/features/gradebook/pages/teacher/GradebookPage")),
+        },
+        {
+          path: "reports",
+          handle: { crumb: [{ key: "teacherShell.nav.reports" }] },
+          lazy: page(() => import("@/features/reports/pages/teacher/ReportsPage")),
+        },
+        {
           path: "classes",
           handle: { crumb: [{ key: "teacherShell.nav.classes" }] },
           lazy: page(() => import("@/features/classes/pages/teacher/ClassesPage")),
@@ -557,6 +568,18 @@ const studentTree: RouteObject = {
           handle: { detail: { titleKey: "student.week.title", back: "/classes" } },
           lazy: page(() => import("@/features/calendar/pages/student/ThisWeekPage")),
         },
+        // Grades is a destination of its own, with no way back (T-R9.9, DG-81),
+        // and no page at all until its module ships.
+        ...(modules.grades
+          ? [
+              {
+                path: "grades",
+                lazy: page(
+                  () => import("@/features/gradebook/pages/student/GradesPage"),
+                ),
+              },
+            ]
+          : []),
         {
           path: "assignments/:id",
           handle: { detail: { titleKey: "student.shell.test", back: "/" } },

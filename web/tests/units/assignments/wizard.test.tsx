@@ -159,12 +159,14 @@ describe("the new assignment wizard", () => {
         minAwayMs: 3000,
       },
       studentNote: null,
+      gradebook: { category: "test", weight: 10 },
     });
     expect(
       Object.keys(requests.posted[0] ?? {}).sort((a, b) => a.localeCompare(b)),
     ).toEqual([
       "draft",
       "durationMinutes",
+      "gradebook",
       "integrity",
       "maxAttempts",
       "mode",

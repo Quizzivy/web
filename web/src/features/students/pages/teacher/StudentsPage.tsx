@@ -26,6 +26,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/sonner";
 import { useCan } from "@/features/auth/permissions";
 import { fetchClasses } from "@/features/classes/api";
+import { gradebookPath } from "@/features/gradebook/paths";
 import {
   DIRECT_TAB,
   MESSAGES_PATH,
@@ -175,24 +176,31 @@ function ListSkeleton() {
 
 function StudentMenuItems({
   student,
+  canGrade,
   canMessage,
   canMove,
   canReset,
   onAct,
 }: Readonly<{
   student: Student;
+  canGrade: boolean;
   canMessage: boolean;
   canMove: boolean;
   canReset: boolean;
-  onAct: (kind: "view" | "move" | "reset" | "remove") => void;
+  onAct: (kind: "move" | "reset" | "remove") => void;
 }>) {
   const { t } = useTranslation();
+  const firstClass = student.classes[0];
   return (
     <>
-      <DropdownMenuItem onSelect={() => onAct("view")}>
-        <ChartColumn aria-hidden="true" />
-        {t("students.menu.results")}
-      </DropdownMenuItem>
+      {canGrade && firstClass !== undefined ? (
+        <DropdownMenuItem asChild>
+          <Link to={gradebookPath(firstClass.id, student.id)}>
+            <ChartColumn aria-hidden="true" />
+            {t("students.menu.results")}
+          </Link>
+        </DropdownMenuItem>
+      ) : null}
       {canMessage && mayMessage(student) ? (
         <DropdownMenuItem asChild>
           <Link to={directThreadPath(student.id)}>
@@ -431,6 +439,7 @@ export default function StudentsPage() {
   const canCreate = useCan("people.students.create");
   const canReset = useCan("people.students.reset_password");
   const canMove = useCan("teaching.classes.write");
+  const canGrade = useCan("teaching.grading");
   const canManage = useCan("people.users.manage");
   const canMessage = useOpensMessages();
   const navigate = useNavigate();
@@ -618,6 +627,7 @@ export default function StudentsPage() {
           menu={(student, { triggerRef }) => (
             <StudentMenuItems
               student={student}
+              canGrade={canGrade}
               canMessage={canMessage}
               canMove={canMove}
               canReset={canReset}

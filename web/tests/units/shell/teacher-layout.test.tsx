@@ -51,6 +51,7 @@ const NAMES = [
   /^Được chia sẻ với tôi$/,
   /^Ngân hàng câu hỏi$/,
   /^Thư viện media$/,
+  /^Báo cáo$/,
 ];
 const LABELS = [
   "Tổng quan",
@@ -65,6 +66,7 @@ const LABELS = [
   "Được chia sẻ với tôi",
   "Ngân hàng câu hỏi",
   "Thư viện media",
+  "Báo cáo",
 ];
 
 const CLASSES = { path: "classes", handle: crumbed("teacherShell.nav.classes") };
@@ -166,14 +168,16 @@ describe("the teacher shell from 768", () => {
       ["Được chia sẻ với tôi", "/teacher/shared-with-me"],
       ["Ngân hàng câu hỏi", "/teacher/question-bank"],
       ["Thư viện media", "/teacher/media"],
+      ["Báo cáo", "/teacher/reports"],
     ]);
     expect(
       within(nav())
         .getAllByRole("list")
         .map((list) => within(list).getAllByRole("link").length),
-    ).toEqual([3, 5, 4]);
+    ).toEqual([3, 5, 4, 1]);
     expect(within(nav()).getByText("Giảng dạy")).toBeInTheDocument();
     expect(within(nav()).getByText("Nội dung")).toBeInTheDocument();
+    expect(within(nav()).getByText("Thống kê")).toBeInTheDocument();
     expect(
       links()
         .filter((link) => link.getAttribute("aria-current") === "page")
@@ -198,7 +202,7 @@ describe("the teacher shell from 768", () => {
     for (const link of links()) expect(link).not.toHaveAttribute("aria-current");
   });
 
-  it("leaves out Students for a role that may not read them", async () => {
+  it("leaves out Students and Reports for a role that may not read students", async () => {
     serveSummary(QUIET);
     renderShell("/teacher", [home()], {
       ...teacherUser,
@@ -208,7 +212,7 @@ describe("the teacher shell from 768", () => {
     });
     await screen.findByRole("main");
     expect(links().map((link) => link.textContent)).toEqual(
-      LABELS.filter((label) => label !== "Học viên"),
+      LABELS.filter((label) => label !== "Học viên" && label !== "Báo cáo"),
     );
   });
 

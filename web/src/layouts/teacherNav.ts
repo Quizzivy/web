@@ -2,6 +2,7 @@ import {
   AudioLines,
   CalendarCheck,
   CalendarDays,
+  ChartColumn,
   ClipboardList,
   FileText,
   GraduationCap,
@@ -168,6 +169,20 @@ export const TEACHER_NAV: readonly TeacherNavGroup[] = [
         icon: AudioLines,
         operation: "listMedia",
         requires: "workspace.teacher",
+      },
+    ],
+  },
+  {
+    id: "insights",
+    label: "teacherShell.group.insights",
+    items: [
+      {
+        id: "reports",
+        to: "/teacher/reports",
+        label: "teacherShell.nav.reports",
+        icon: ChartColumn,
+        operation: "getReports",
+        requires: "people.students.read",
       },
     ],
   },

@@ -357,7 +357,8 @@
     "switchWorkspace": "Chuyển không gian làm việc",
     "group": {
       "teaching": "Giảng dạy",
-      "content": "Nội dung"
+      "content": "Nội dung",
+      "insights": "Thống kê"
     },
     "nav": {
       "dashboard": "Tổng quan",
@@ -370,7 +371,8 @@
       "tests": "Đề thi",
       "sharedWithMe": "Được chia sẻ với tôi",
       "questionBank": "Ngân hàng câu hỏi",
-      "media": "Thư viện media"
+      "media": "Thư viện media",
+      "reports": "Báo cáo"
     },
     "count": {
       "live_other": "{{count}} bài giao đang mở",
@@ -4307,5 +4309,45 @@
     "percent": "{{value}}%",
     "share": "{{category}} · {{weight}}%",
     "saved": "Đã lưu Sổ điểm."
+  },
+  "reports": {
+    "sub": "{{scope}} · {{weeks}} tuần qua",
+    "subTerm": "{{scope}} · {{term}}",
+    "allClasses": "Tất cả lớp",
+    "classMenu": "Lớp của báo cáo",
+    "rangeMenu": "Khoảng thời gian của báo cáo",
+    "weeks_other": "{{count}} tuần",
+    "thisTerm": "Học kỳ này",
+    "termOff": "Chưa có học kỳ nào đang diễn ra.",
+    "kpi": {
+      "average": "Điểm trung bình",
+      "averageHint_other": "so với {{count}} tuần trước đó",
+      "averageHintTerm": "so với học kỳ trước",
+      "completion": "Tỷ lệ hoàn thành",
+      "completionHint": "Bài giao nộp đúng hạn",
+      "active": "Học viên hoạt động",
+      "activeHint": "Đăng nhập trong tuần này",
+      "attendance": "Điểm danh",
+      "attendanceHint_other": "Trên {{count}} buổi học",
+      "attendanceNone": "Chưa điểm danh buổi nào",
+      "points": "{{delta}} điểm"
+    },
+    "chartTitle": "Điểm trung bình theo tuần",
+    "week": "Tuần",
+    "weekTip": "Tuần từ {{date}}: {{value}}",
+    "skillTitle": "Theo kỹ năng",
+    "watchTitle": "Học viên cần quan tâm",
+    "reason": {
+      "average_dropped_other": "Trung bình giảm {{count}} điểm",
+      "flagged_attempts_other": "{{count}} lượt làm bài bị gắn cờ",
+      "missed_assignments_other": "Bỏ lỡ {{count}} bài giao",
+      "never_signed_in": "Chưa từng đăng nhập"
+    },
+    "message": "Nhắn tin",
+    "messageTo": "Nhắn tin cho {{name}}",
+    "noResults": "Chưa có kết quả nào trong khoảng này.",
+    "watchEmpty": "Hiện chưa có ai cần quan tâm.",
+    "noClasses": "Tạo lớp để xem báo cáo.",
+    "failed": "Không tải được báo cáo."
   }
 }

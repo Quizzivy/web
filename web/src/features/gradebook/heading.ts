@@ -5,9 +5,6 @@ import { getDisplayTimeZone } from "@/lib/i18n/datetime";
 import type { Gradebook } from "./api";
 import { percentText } from "./cells";
 
-/** MAX_TABS is the most classes drawn as tabs; from the sixth they are one select. */
-export const MAX_TABS = 5;
-
 /** termName is the name of the term shown, or "All terms" when every term is. */
 export function termName(data: Gradebook, t: TFunction): string {
   return data.term === null ? t("gradebook.page.allTerms") : data.term.name;

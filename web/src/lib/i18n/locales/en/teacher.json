@@ -381,7 +381,8 @@
     "switchWorkspace": "Switch workspace",
     "group": {
       "teaching": "Teaching",
-      "content": "Content"
+      "content": "Content",
+      "insights": "Insights"
     },
     "nav": {
       "dashboard": "Dashboard",
@@ -394,7 +395,8 @@
       "tests": "Tests",
       "sharedWithMe": "Shared with me",
       "questionBank": "Question bank",
-      "media": "Media"
+      "media": "Media",
+      "gradebook": "Gradebook"
     },
     "count": {
       "live_one": "{{count}} live assignment",
@@ -4531,6 +4533,49 @@
     "weightHint": "Share of the final grade in its term. 0 keeps it out of the final grade.",
     "percent": "{{value}}%",
     "share": "{{category}} · {{weight}}%",
-    "saved": "Gradebook saved."
+    "saved": "Gradebook saved.",
+    "page": {
+      "sub": "{{term}} · final grade weights tests {{test}}%, homework {{homework}}%.",
+      "export": "Export",
+      "termLabel": "Term",
+      "allTerms": "All terms",
+      "termCurrent": "Current",
+      "classLabel": "Class",
+      "student": "Student",
+      "final": "Final",
+      "pending": "Pending",
+      "tableLabel": "The class’s grades",
+      "editColumn": "Change how {{title}} counts",
+      "tip": {
+        "graded": "{{score}} / {{max}} · submitted {{date}}",
+        "awaiting": "1 attempt waiting for grading",
+        "pending": "Waiting for grading",
+        "missing": "Not submitted"
+      },
+      "legend": {
+        "label": "Legend",
+        "good": "80% and above",
+        "low": "Below 60%",
+        "pending": "Waiting for grading",
+        "missing": "Not submitted"
+      },
+      "noClasses": "Create a class to see grades.",
+      "newClass": "New class",
+      "noWork": "Nothing assigned to this class in {{term}}.",
+      "assign": "Assign test",
+      "failed": "Could not load the gradebook."
+    },
+    "export": {
+      "title": "Export gradebook",
+      "format": "Format",
+      "csv": "CSV",
+      "xlsx": "Excel",
+      "scope": "Classes",
+      "thisClass": "This class",
+      "allClasses": "All classes",
+      "comments": "Include teacher comments",
+      "submit": "Export",
+      "done": "Exported {{file}}"
+    }
   }
 }

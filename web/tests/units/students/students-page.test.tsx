@@ -220,15 +220,36 @@ describe("the Students list", () => {
     ]);
   });
 
-  it("opens the student's record from the row and from View results", async () => {
+  it("opens the student's record from the row", async () => {
     serveStudents([AN]);
     const { user, router } = renderStudents(teacherUser);
 
-    const menu = await menuOf(user, "Nguyễn Văn An");
-    await user.click(within(menu).getByRole("menuitem", { name: "Xem kết quả" }));
+    await user.click(await rowOf("Nguyễn Văn An"));
 
     expect(await screen.findByRole("dialog", { name: "Nguyễn Văn An" })).toBeVisible();
     expect(router.state.location.search).toBe(`?studentId=${AN.id}`);
+  });
+
+  it("opens the gradebook of the student's first class at their row from View results (T-R9.7)", async () => {
+    serveStudents([AN]);
+    const { user } = renderStudents(teacherUser);
+
+    const menu = await menuOf(user, "Nguyễn Văn An");
+    expect(within(menu).getByRole("menuitem", { name: "Xem kết quả" })).toHaveAttribute(
+      "href",
+      `/teacher/gradebook?class=${CLASS_A.id}&student=${AN.id}`,
+    );
+  });
+
+  it("offers no View results to a role without teaching.grading", async () => {
+    serveStudents([AN]);
+    const { user } = renderStudents({
+      ...teacherUser,
+      permissions: teacherUser.permissions.filter((key) => key !== "teaching.grading"),
+    });
+
+    const menu = await menuOf(user, "Nguyễn Văn An");
+    expect(within(menu).queryByRole("menuitem", { name: "Xem kết quả" })).toBeNull();
   });
 
   it("gives the Assistant, who only reads students, none of the controls (#285)", async () => {

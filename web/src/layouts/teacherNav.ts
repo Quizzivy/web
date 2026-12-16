@@ -9,6 +9,7 @@ import {
   Library,
   MessageSquare,
   SquarePen,
+  Table,
   Users,
   UsersRound,
 } from "lucide-react";
@@ -168,6 +169,20 @@ export const TEACHER_NAV: readonly TeacherNavGroup[] = [
         icon: AudioLines,
         operation: "listMedia",
         requires: "workspace.teacher",
+      },
+    ],
+  },
+  {
+    id: "insights",
+    label: "teacherShell.group.insights",
+    items: [
+      {
+        id: "gradebook",
+        to: "/teacher/gradebook",
+        label: "teacherShell.nav.gradebook",
+        icon: Table,
+        operation: "getGradebook",
+        requires: "teaching.grading",
       },
     ],
   },

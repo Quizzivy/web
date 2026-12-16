@@ -319,6 +319,7 @@ describe("the command palette as it opens", () => {
       "Tin nhắn",
       "Thư viện media",
       "Lịch",
+      "Sổ điểm",
       "Cài đặt",
     ]);
     expect(asked.some(({ path }) => path === "/teacher/tests")).toBe(false);

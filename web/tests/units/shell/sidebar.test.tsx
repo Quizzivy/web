@@ -34,7 +34,7 @@ describe("the sidebar's groups (V-01)", () => {
     expect(within(nav()).queryByText("Giảng dạy")).toBeNull();
     expect(within(nav()).queryByText("Nội dung")).toBeNull();
     const lines = separators(nav());
-    expect(lines).toHaveLength(2);
+    expect(lines).toHaveLength(3);
     for (const line of lines) {
       expect(line).toHaveClass("bg-border", "h-px", "mx-2.5", "mb-1");
       expect(line.nextElementSibling?.tagName).toBe("UL");
@@ -42,7 +42,7 @@ describe("the sidebar's groups (V-01)", () => {
     const groups = within(nav())
       .getAllByRole("list")
       .map((list) => list.parentElement!);
-    expect(groups.map((group) => separators(group).length)).toEqual([0, 1, 1]);
+    expect(groups.map((group) => separators(group).length)).toEqual([0, 1, 1, 1]);
   });
 
   it("draws the same for an admin in the teacher workspace", async () => {
@@ -52,7 +52,7 @@ describe("the sidebar's groups (V-01)", () => {
     renderShell("/teacher", [home()], adminUser);
     await screen.findByRole("main");
 
-    expect(separators(nav())).toHaveLength(2);
+    expect(separators(nav())).toHaveLength(3);
   });
 
   it("draws labels and no separator while expanded", async () => {

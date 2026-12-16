@@ -65,6 +65,7 @@ const LABELS = [
   "Được chia sẻ với tôi",
   "Ngân hàng câu hỏi",
   "Thư viện media",
+  "Sổ điểm",
 ];
 
 const CLASSES = { path: "classes", handle: crumbed("teacherShell.nav.classes") };
@@ -146,7 +147,7 @@ describe("the teacher shell from 768", () => {
     );
   });
 
-  it("lists the twelve destinations under their groups, the current one lit", async () => {
+  it("lists the thirteen destinations under their groups, the current one lit", async () => {
     serveSummary(QUIET);
     renderShell("/teacher/classes", [home(), { ...CLASSES, element: <p>các lớp</p> }]);
     await screen.findByText("các lớp");
@@ -166,14 +167,16 @@ describe("the teacher shell from 768", () => {
       ["Được chia sẻ với tôi", "/teacher/shared-with-me"],
       ["Ngân hàng câu hỏi", "/teacher/question-bank"],
       ["Thư viện media", "/teacher/media"],
+      ["Sổ điểm", "/teacher/gradebook"],
     ]);
     expect(
       within(nav())
         .getAllByRole("list")
         .map((list) => within(list).getAllByRole("link").length),
-    ).toEqual([3, 5, 4]);
+    ).toEqual([3, 5, 4, 1]);
     expect(within(nav()).getByText("Giảng dạy")).toBeInTheDocument();
     expect(within(nav()).getByText("Nội dung")).toBeInTheDocument();
+    expect(within(nav()).getByText("Thống kê")).toBeInTheDocument();
     expect(
       links()
         .filter((link) => link.getAttribute("aria-current") === "page")

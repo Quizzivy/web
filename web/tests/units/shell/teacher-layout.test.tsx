@@ -51,6 +51,7 @@ const NAMES = [
   /^Được chia sẻ với tôi$/,
   /^Ngân hàng câu hỏi$/,
   /^Thư viện media$/,
+  /^Báo cáo$/,
 ];
 const LABELS = [
   "Tổng quan",
@@ -66,6 +67,7 @@ const LABELS = [
   "Ngân hàng câu hỏi",
   "Thư viện media",
   "Sổ điểm",
+  "Báo cáo",
 ];
 
 const CLASSES = { path: "classes", handle: crumbed("teacherShell.nav.classes") };
@@ -147,7 +149,7 @@ describe("the teacher shell from 768", () => {
     );
   });
 
-  it("lists the thirteen destinations under their groups, the current one lit", async () => {
+  it("lists the fourteen destinations under their groups, the current one lit", async () => {
     serveSummary(QUIET);
     renderShell("/teacher/classes", [home(), { ...CLASSES, element: <p>các lớp</p> }]);
     await screen.findByText("các lớp");
@@ -168,12 +170,13 @@ describe("the teacher shell from 768", () => {
       ["Ngân hàng câu hỏi", "/teacher/question-bank"],
       ["Thư viện media", "/teacher/media"],
       ["Sổ điểm", "/teacher/gradebook"],
+      ["Báo cáo", "/teacher/reports"],
     ]);
     expect(
       within(nav())
         .getAllByRole("list")
         .map((list) => within(list).getAllByRole("link").length),
-    ).toEqual([3, 5, 4, 1]);
+    ).toEqual([3, 5, 4, 2]);
     expect(within(nav()).getByText("Giảng dạy")).toBeInTheDocument();
     expect(within(nav()).getByText("Nội dung")).toBeInTheDocument();
     expect(within(nav()).getByText("Thống kê")).toBeInTheDocument();
@@ -201,7 +204,7 @@ describe("the teacher shell from 768", () => {
     for (const link of links()) expect(link).not.toHaveAttribute("aria-current");
   });
 
-  it("leaves out Students for a role that may not read them", async () => {
+  it("leaves out Students and Reports for a role that may not read students", async () => {
     serveSummary(QUIET);
     renderShell("/teacher", [home()], {
       ...teacherUser,
@@ -211,7 +214,7 @@ describe("the teacher shell from 768", () => {
     });
     await screen.findByRole("main");
     expect(links().map((link) => link.textContent)).toEqual(
-      LABELS.filter((label) => label !== "Học viên"),
+      LABELS.filter((label) => label !== "Học viên" && label !== "Báo cáo"),
     );
   });
 

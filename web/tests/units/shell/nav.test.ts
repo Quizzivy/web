@@ -7,7 +7,7 @@ const WHOLE = [
   ["home", ["dashboard", "calendar", "messages"]],
   ["teaching", ["assignments", "grading", "classes", "students", "attendance"]],
   ["content", ["tests", "shared", "bank", "media"]],
-  ["insights", ["gradebook"]],
+  ["insights", ["gradebook", "reports"]],
 ];
 
 function role(permissions: PermissionKey[], workspaces: Workspace[] = ["teacher"]) {
@@ -19,7 +19,7 @@ function shown(user: Parameters<typeof navFor>[0]) {
 }
 
 describe("the teacher sidebar's destinations", () => {
-  it("are the deck's thirteen for R9, Calendar after Dashboard, Attendance after Students and Gradebook under Insights, in its order, under its four groups", () => {
+  it("are the deck's fourteen for R9, Calendar after Dashboard, Attendance after Students and Gradebook and Reports under Insights, in its order, under its four groups", () => {
     expect(
       TEACHER_NAV.map((group) => [
         group.label,
@@ -55,7 +55,10 @@ describe("the teacher sidebar's destinations", () => {
       ],
       [
         "teacherShell.group.insights",
-        [["teacherShell.nav.gradebook", "/teacher/gradebook"]],
+        [
+          ["teacherShell.nav.gradebook", "/teacher/gradebook"],
+          ["teacherShell.nav.reports", "/teacher/reports"],
+        ],
       ],
     ]);
   });
@@ -132,6 +135,7 @@ describe("the sidebar a user sees", () => {
         ["home", ["dashboard", "calendar", "messages"]],
         ["teaching", ["assignments", "classes", "students"]],
         ["content", ["tests", "shared", "bank", "media"]],
+        ["insights", ["reports"]],
       ],
     );
   });
@@ -171,7 +175,7 @@ describe("the sidebar a user sees", () => {
       shown(role(["people.students.read", "teaching.grading"], ["admin"])),
     ).toEqual([
       ["teaching", ["grading", "students"]],
-      ["insights", ["gradebook"]],
+      ["insights", ["gradebook", "reports"]],
     ]);
     expect(shown(role([], ["app"]))).toEqual([]);
     expect(shown(null)).toEqual([]);

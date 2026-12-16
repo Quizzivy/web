@@ -396,7 +396,8 @@
       "sharedWithMe": "Shared with me",
       "questionBank": "Question bank",
       "media": "Media",
-      "gradebook": "Gradebook"
+      "gradebook": "Gradebook",
+      "reports": "Reports"
     },
     "count": {
       "live_one": "{{count}} live assignment",
@@ -4577,5 +4578,51 @@
       "submit": "Export",
       "done": "Exported {{file}}"
     }
+  },
+  "reports": {
+    "sub": "{{scope}} · last {{weeks}} weeks",
+    "subTerm": "{{scope}} · {{term}}",
+    "allClasses": "All classes",
+    "classMenu": "Class of the report",
+    "rangeMenu": "Range of the report",
+    "weeks_one": "{{count}} week",
+    "weeks_other": "{{count}} weeks",
+    "thisTerm": "This term",
+    "termOff": "No term is running now.",
+    "kpi": {
+      "average": "Average score",
+      "averageHint_one": "vs the previous week",
+      "averageHint_other": "vs previous {{count}} weeks",
+      "averageHintTerm": "vs the previous term",
+      "completion": "Completion rate",
+      "completionHint": "Assignments submitted on time",
+      "active": "Active students",
+      "activeHint": "Signed in this week",
+      "attendance": "Attendance",
+      "attendanceHint_one": "Across {{count}} session",
+      "attendanceHint_other": "Across {{count}} sessions",
+      "attendanceNone": "No attendance taken",
+      "points": "{{delta}} pts"
+    },
+    "chartTitle": "Average score by week",
+    "week": "Week",
+    "weekTip": "Week of {{date}}: {{value}}",
+    "skillTitle": "By skill",
+    "watchTitle": "Students to check in with",
+    "reason": {
+      "average_dropped_one": "Average dropped {{count}} pt",
+      "average_dropped_other": "Average dropped {{count}} pts",
+      "flagged_attempts_one": "{{count}} flagged attempt",
+      "flagged_attempts_other": "{{count}} flagged attempts",
+      "missed_assignments_one": "Missed {{count}} assignment",
+      "missed_assignments_other": "Missed {{count}} assignments",
+      "never_signed_in": "Has never signed in"
+    },
+    "message": "Message",
+    "messageTo": "Message {{name}}",
+    "noResults": "No results in this range yet.",
+    "watchEmpty": "No one to check in with right now.",
+    "noClasses": "Create a class to see reports.",
+    "failed": "Could not load the reports."
   }
 }

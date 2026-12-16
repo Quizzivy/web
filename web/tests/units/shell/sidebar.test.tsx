@@ -33,6 +33,7 @@ describe("the sidebar's groups (V-01)", () => {
     expect(sidebar()).toHaveAttribute("data-state", "collapsed");
     expect(within(nav()).queryByText("Giảng dạy")).toBeNull();
     expect(within(nav()).queryByText("Nội dung")).toBeNull();
+    expect(within(nav()).queryByText("Thống kê")).toBeNull();
     const lines = separators(nav());
     expect(lines).toHaveLength(3);
     for (const line of lines) {
@@ -64,6 +65,7 @@ describe("the sidebar's groups (V-01)", () => {
     expect(sidebar()).toHaveAttribute("data-state", "expanded");
     expect(within(nav()).getByText("Giảng dạy")).toBeInTheDocument();
     expect(within(nav()).getByText("Nội dung")).toBeInTheDocument();
+    expect(within(nav()).getByText("Thống kê")).toBeInTheDocument();
     expect(separators(nav())).toHaveLength(0);
   });
 

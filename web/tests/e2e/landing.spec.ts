@@ -410,3 +410,35 @@ test("the site names the centre by the build's name, in its tags and in both lan
   await expect(footer).toContainText(`testing system of ${LANDING_CENTRE}.`);
   expect(await otherCentre()).toBe(false);
 });
+
+// A crawler that runs no script reads only the HTML the host sends
+// (Quizzivy/web#192): each listed page has to arrive with its heading, its
+// words, its canonical address and, on the Landing, the data that names the
+// product and the centre; the app's hosts ask not to be indexed at all.
+test("the listed pages reach a crawler already written, and the app's hosts ask not to be indexed", async ({
+  request,
+}) => {
+  const home = await (await request.get(`${LANDING_HOST}/`)).text();
+  expect(home).toMatch(/<h1[^>]*>Học tiếng Anh trên lớp/);
+  expect(home).toContain("Câu hỏi thường gặp");
+  expect(home).toContain('<link rel="canonical" href="https://quizzivy.com/" />');
+  expect(home).not.toContain('name="robots"');
+  const data = /<script type="application\/ld\+json">(.*?)<\/script>/.exec(home)?.[1];
+  const graph = (JSON.parse(data ?? "{}") as { "@graph"?: { name?: string }[] })[
+    "@graph"
+  ];
+  expect(graph?.map((node) => node.name)).toEqual(["Quizzivy", LANDING_CENTRE]);
+
+  const notice = await (await request.get(`${LANDING_HOST}/privacy`)).text();
+  expect(notice).toMatch(/<h1[^>]*>Thông báo về quyền riêng tư/);
+  expect(notice).toContain(
+    '<link rel="canonical" href="https://quizzivy.com/privacy" />',
+  );
+  expect(notice).toContain("<title>Thông báo về quyền riêng tư · Quizzivy</title>");
+  expect(notice).not.toContain("application/ld+json");
+
+  for (const host of [STUDENT_HOST, STAFF_HOST]) {
+    const app = await (await request.get(`${host}/login`)).text();
+    expect(app).toContain('<meta name="robots" content="noindex" />');
+  }
+});

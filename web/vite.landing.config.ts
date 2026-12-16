@@ -60,8 +60,13 @@ function inAttribute(text: string): string {
  * tags get this one, before Vite reads the page.
  */
 function landingSite(site: string | null, centre: string): Plugin {
+  // The prerender's server build (`--ssr`) writes none of the site's files.
+  let server = false;
   return {
     name: "quizzivy:landing-site",
+    configResolved(config) {
+      server = Boolean(config.build.ssr);
+    },
     configureServer(server) {
       server.middlewares.use((request, _response, next) => {
         const pathname = (request.url ?? "/").split("?")[0] ?? "/";
@@ -89,7 +94,7 @@ function landingSite(site: string | null, centre: string): Plugin {
       },
     },
     generateBundle() {
-      if (site === null) return;
+      if (site === null || server) return;
       const urls = LISTED.map((page) => `  <url><loc>${site}${page}</loc></url>`);
       this.emitFile({
         type: "asset",
@@ -109,6 +114,7 @@ function landingSite(site: string | null, centre: string): Plugin {
       });
     },
     closeBundle() {
+      if (server) return;
       const built = path.resolve(ROOT, OUT, PAGE);
       if (!existsSync(built)) return;
       renameSync(built, path.resolve(ROOT, OUT, "index.html"));

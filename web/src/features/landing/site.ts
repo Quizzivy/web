@@ -20,7 +20,8 @@ export const SECTIONS = ["features", "integrity", "faq"] as const;
 function origin(raw: string | undefined): string {
   let value = raw?.trim() ?? "";
   while (value.endsWith("/")) value = value.slice(0, -1);
-  return value === "" ? window.location.origin : value;
+  if (value !== "") return value;
+  return typeof window === "undefined" ? "" : window.location.origin;
 }
 
 /**
@@ -82,6 +83,16 @@ export function contacts(locale: Locale): Contacts {
 export function siteOrigin(): string | null {
   const set = line(import.meta.env["VITE_LANDING_URL"]);
   return set === null ? null : origin(set);
+}
+
+/**
+ * siteHost is the host the site is read at: the page's own in a browser, the
+ * published address's when the build renders a page ahead of time.
+ */
+export function siteHost(): string {
+  if (typeof window !== "undefined") return window.location.host;
+  const site = siteOrigin();
+  return site === null ? "" : new URL(site).host;
 }
 
 /** orgName is the centre's name as the build set it, or null. */

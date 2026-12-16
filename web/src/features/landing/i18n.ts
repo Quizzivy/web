@@ -119,5 +119,9 @@ export function useLocale(): Locale {
  * while the page shows the previous one. The language switch binds to it.
  */
 export function useChosenLocale(): Locale {
-  return useSyncExternalStore(subscribe, () => chosen);
+  return useSyncExternalStore(
+    subscribe,
+    () => chosen,
+    () => chosen,
+  );
 }

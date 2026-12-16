@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="https://unpkg.com/lucide-static@0.469.0/font/lucide.css">
+<style>
+html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;-webkit-font-smoothing:antialiased}
+[data-qz]{--bg:#ffffff;--sidebar:#f7f8f8;--card:#ffffff;--muted:#f2f4f4;--hover:#eceff0;--fg:#1b2123;--muted-fg:#646c6e;--border:#e4e7e8;--primary:#252c2e;--primary-fg:#fafbfb;--ring:#9aa3a5;--shadow:0 1px 2px rgba(20,28,30,.05);--shadow-lg:0 12px 32px -8px rgba(20,28,30,.18),0 2px 6px rgba(20,28,30,.06);--overlay:rgba(15,20,22,.4);--accent-c:#a4ca3e;--accent-soft:#f1f7e0;--accent-ink:#4f6c12;--success:oklch(.62 .14 155);--success-soft:oklch(.96 .03 155);--success-ink:oklch(.42 .1 155);--warning:oklch(.74 .15 70);--warning-soft:oklch(.96 .04 80);--warning-ink:oklch(.48 .11 60);--danger:oklch(.59 .2 27);--danger-soft:oklch(.96 .03 27);--danger-ink:oklch(.48 .17 27);--info-soft:oklch(.94 .03 230);--info-ink:oklch(.45 .09 235);--focus:var(--muted-fg);--anno:oklch(.6 .19 330);color-scheme:light}
+[data-qz="dark"]{--bg:#0e1213;--sidebar:#0a0d0e;--card:#131819;--muted:#1a2022;--hover:#20282a;--fg:#ecefef;--muted-fg:#98a0a2;--border:#252d2f;--primary:#ecefef;--primary-fg:#141a1b;--ring:#5d6769;--shadow:0 1px 2px rgba(0,0,0,.3);--shadow-lg:0 16px 40px -8px rgba(0,0,0,.6);--overlay:rgba(0,0,0,.6);--accent-soft:rgba(164,202,62,.13);--accent-ink:#c2e070;--success-soft:oklch(.3 .05 155);--success-ink:oklch(.8 .12 155);--warning-soft:oklch(.32 .06 70);--warning-ink:oklch(.85 .12 80);--danger-soft:oklch(.3 .08 27);--danger-ink:oklch(.78 .13 27);--info-soft:oklch(.34 .06 235);--info-ink:oklch(.8 .08 230);--anno:oklch(.74 .17 330);color-scheme:dark}
+[data-qz] *{box-sizing:border-box}
+[data-qz] :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+[data-qz] button{font:inherit;color:inherit}
+[data-qz] [class^="icon-"]{line-height:1;display:inline-block}
+</style>
+</helmet>
+<div data-qz="{{ theme }}" style="min-height:100vh;background:var(--sidebar);color:var(--fg);font-family:'Be Vietnam Pro',ui-sans-serif,system-ui,sans-serif;font-size:14px;line-height:1.5">
+<div style="max-width:1440px;margin:0 auto;padding:40px clamp(16px,3vw,40px) 80px;display:flex;flex-direction:column;gap:52px">
+
+
+<header data-screen-label="Cover" style="display:flex;flex-direction:column;gap:16px;max-width:920px">
+  <div style="display:flex;align-items:center;gap:12px">
+    <span style="display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:10px;background:var(--card);border:1px solid var(--border)"><sc-if value="{{ isLight }}" hint-placeholder-val="{{ true }}"><img src="../quizzivy-mark-color.svg" alt="" style="height:24px;width:auto"></sc-if><sc-if value="{{ isDark }}" hint-placeholder-val="{{ false }}"><img src="../quizzivy-mark-on-dark.svg" alt="" style="height:24px;width:auto"></sc-if></span>
+    <span style="font-size:13px;color:var(--muted-fg)">Quizzivy · R9 Insights · One class picker · Proposal · 16 Dec 2026</span>
+  </div>
+  <h1 style="margin:0;font-size:40px;line-height:1.1;font-weight:600;letter-spacing:-0.025em;text-wrap:balance">The Gradebook and Reports: one class picker, for one class or twenty</h1>
+  <p style="margin:0;font-size:17px;line-height:1.55;color:var(--muted-fg);text-wrap:pretty">Production (v0.16.1) chooses the Gradebook’s class with tabs up to five classes and a 280px select beyond, and Reports’ with a menu in its heading. The centre’s class names are long (“Ngoc Anh - Tối thứ 2 + tối thứ 3 (19h30 - 20h15)”) and a teacher can have fifteen or twenty classes: one class shows one tab that does nothing, two or three long names overflow the tabs, and twenty have to be read through by eye. Thuong decided on 16 Dec 2026 that both screens get one picker, whatever the number. This page draws it at one, three and twenty classes, in Vietnamese first.</p>
+  <div style="display:flex;flex-wrap:wrap;gap:6px">
+    <sc-for list="{{ chips }}" as="c" hint-placeholder-count="4"><span style="display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;background:var(--card);border:1px solid var(--border);font-size:12px;color:var(--muted-fg);white-space:nowrap">{{ c }}</span></sc-for>
+  </div>
+</header>
+
+<section data-screen-label="Decisions" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:16px;align-items:start">
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:18px 20px;display:flex;flex-direction:column;gap:10px">
+    <span style="font-size:12px;font-weight:600;color:var(--muted-fg);letter-spacing:.04em;text-transform:uppercase">One class</span>
+    <strong style="font-size:17px;font-weight:600;line-height:1.35">Its name, and nothing to press.</strong>
+    <ul style="margin:0;padding:0 0 0 18px;display:flex;flex-direction:column;gap:7px;color:var(--muted-fg);text-wrap:pretty">
+      <li>The graduation cap and the whole name, as text. No border, no chevron, no tab.</li>
+      <li><span style="color:var(--fg)">On Reports too:</span> with one class, “Tất cả lớp” and the class are the same report, so the sentence under the title names the class.</li>
+    </ul>
+  </div>
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:18px 20px;display:flex;flex-direction:column;gap:10px">
+    <span style="font-size:12px;font-weight:600;color:var(--muted-fg);letter-spacing:.04em;text-transform:uppercase">Two or more</span>
+    <strong style="font-size:17px;font-weight:600;line-height:1.35">One button with the whole name, on both screens.</strong>
+    <ul style="margin:0;padding:0 0 0 18px;display:flex;flex-direction:column;gap:7px;color:var(--muted-fg);text-wrap:pretty">
+      <li>The cap, the class’s whole name and the up-down chevrons: today’s select, as wide as its name up to 480px. A longer name wraps; nothing is cut.</li>
+      <li><span style="color:var(--fg)">The same place on both screens:</span> under the title. Reports’ class leaves the heading; its range stays there (Q1).</li>
+      <li>No tabs at any count or width. <code style="font-size:12.5px">MAX_TABS</code> goes.</li>
+    </ul>
+  </div>
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:18px 20px;display:flex;flex-direction:column;gap:10px">
+    <span style="font-size:12px;font-weight:600;color:var(--muted-fg);letter-spacing:.04em;text-transform:uppercase">Many classes</span>
+    <strong style="font-size:17px;font-weight:600;line-height:1.35">The list opens with a search box.</strong>
+    <ul style="margin:0;padding:0 0 0 18px;display:flex;flex-direction:column;gap:7px;color:var(--muted-fg);text-wrap:pretty">
+      <li>From eight classes (Q2) the list starts with “Tìm lớp”, and typing goes there. It ignores accents and case: “thu 7” finds every “thứ 7”.</li>
+      <li><span style="color:var(--fg)">An archived class opened by its address</span> is still named on the button, marked “Đã lưu trữ”, and comes last in the list.</li>
+    </ul>
+  </div>
+</section>
+
+<div style="position:sticky;top:12px;z-index:30;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 14px;background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-lg)">
+  <sc-for list="{{ ctl }}" as="cg" hint-placeholder-count="5"><div style="display:flex;align-items:center;gap:6px"><span style="font-size:12px;font-weight:500;color:var(--muted-fg);white-space:nowrap">{{ cg.label }}</span><div role="group" aria-label="{{ cg.label }}" style="display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;background:var(--muted);border-radius:9px"><sc-for list="{{ cg.opts }}" as="o" hint-placeholder-count="2"><button type="button" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}" style="height:28px;padding:0 10px;border:0;border-radius:7px;font-size:12.5px;font-weight:500;cursor:pointer;white-space:nowrap;background:{{ o.bg }};color:{{ o.fg }};box-shadow:{{ o.ring }}">{{ o.label }}</button></sc-for></div></div></sc-for>
+  <div style="display:flex;gap:8px;margin-left:auto">
+    <button type="button" onClick="{{ reset }}" style="height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap"><i class="icon-rotate-ccw" style="font-size:14px"></i>Reset</button>
+    <button type="button" aria-pressed="{{ anno }}" onClick="{{ toggleAnno }}" style="height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap"><span style="width:10px;height:10px;border-radius:50%;background:var(--anno)"></span>{{ annoLabel }}</button>
+  </div>
+</div>
+
+<section data-screen-label="Frames" style="display:flex;flex-direction:column;gap:16px">
+  <div style="display:flex;flex-direction:column;gap:6px;max-width:800px">
+    <h2 style="margin:0;font-size:22px;font-weight:600;letter-spacing:-0.015em">{{ framesTitle }} at 1280 and 360</h2>
+    <p style="margin:0;color:var(--muted-fg);text-wrap:pretty">The two frames share one state; pick the screen and the state in the bar above. Every name is a real-length name of the kind the centre uses. What is new carries a number on the 1280 frame.</p>
+  </div>
+  <div ref="{{ stageRef }}" style="width:100%;display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
+    <sc-for list="{{ frames }}" as="f" hint-placeholder-count="2">
+      <figure style="margin:0;display:flex;flex-direction:column;gap:8px;width:{{ f.ow }}px;max-width:100%">
+        <figcaption style="font-size:12.5px;color:var(--muted-fg)"><strong style="color:var(--fg);font-weight:600">{{ f.title }}</strong> · {{ f.sub }}</figcaption>
+        <div style="width:{{ f.ow }}px;overflow:hidden;border-radius:12px;border:1px solid var(--border);box-shadow:var(--shadow-lg);background:var(--bg)">
+          <div data-screen-label="{{ f.screen }}" style="width:{{ f.w }}px;height:{{ f.h }}px;zoom:{{ f.s }};display:flex;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font-size:14px">
+
+            <sc-if value="{{ f.sidebar }}" hint-placeholder-val="{{ true }}">
+              <aside aria-hidden="true" style="width:248px;flex:none;border-right:1px solid var(--border);background:var(--sidebar);display:flex;flex-direction:column;gap:14px;padding:14px 10px">
+                <div style="display:flex;align-items:center;gap:9px;padding:2px 8px 4px"><sc-if value="{{ isLight }}" hint-placeholder-val="{{ true }}"><img src="../quizzivy-mark-color.svg" alt="" style="height:24px;width:auto"></sc-if><sc-if value="{{ isDark }}" hint-placeholder-val="{{ false }}"><img src="../quizzivy-mark-on-dark.svg" alt="" style="height:24px;width:auto"></sc-if><span style="font-weight:700;font-size:16px;letter-spacing:-0.01em">Quizzivy</span></div>
+                <sc-for list="{{ nav }}" as="g" hint-placeholder-count="3"><div style="display:flex;flex-direction:column;gap:2px"><sc-if value="{{ g.hasLabel }}" hint-placeholder-val="{{ false }}"><div style="padding:0 10px 4px;font-size:11.5px;font-weight:600;color:var(--muted-fg);letter-spacing:.04em;text-transform:uppercase">{{ g.label }}</div></sc-if><sc-for list="{{ g.items }}" as="n" hint-placeholder-count="3"><span style="display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:8px;font-size:13.5px;background:{{ n.bg }};color:{{ n.fg }};font-weight:{{ n.weight }}"><i class="icon-{{ n.icon }}" style="font-size:16px;flex:none"></i><span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ n.label }}</span><sc-if value="{{ n.hasCount }}" hint-placeholder-val="{{ false }}"><span style="min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--muted);color:var(--muted-fg);font-size:11px;font-weight:600;display:grid;place-items:center;font-variant-numeric:tabular-nums">{{ n.count }}</span></sc-if></span></sc-for></div></sc-for>
+              </aside>
+            </sc-if>
+
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column">
+              <div style="height:56px;flex:none;display:flex;align-items:center;gap:8px;padding:{{ f.barPad }};border-bottom:1px solid var(--border);background:var(--bg)">
+                <sc-if value="{{ f.phone }}" hint-placeholder-val="{{ false }}"><span style="width:44px;height:44px;flex:none;margin-left:-8px;display:grid;place-items:center;border-radius:8px"><i class="icon-menu" style="font-size:20px"></i></span></sc-if>
+                <span style="font-size:13px;font-weight:500;white-space:nowrap">{{ m.title }}</span>
+                <span style="flex:1"></span>
+                <span style="width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:8px;color:var(--muted-fg)"><i class="icon-bell" style="font-size:18px"></i></span>
+                <span style="width:32px;height:32px;flex:none;border-radius:50%;background:var(--muted);display:grid;place-items:center;font-size:11.5px;font-weight:600">NA</span>
+              </div>
+
+              <div style="flex:1;min-height:0;overflow:hidden;padding:{{ f.pad }}">
+                <div style="width:100%;max-width:1600px;display:flex;flex-direction:column;gap:16px">
+
+                  <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap">
+                    <div style="min-width:0;flex:1 1 320px"><div style="font-size:{{ f.h1 }};font-weight:600;letter-spacing:-0.02em;line-height:1.25">{{ m.title }}</div><div style="display:flex;align-items:center;gap:8px;margin-top:2px;color:var(--muted-fg);font-size:14px"><span style="min-width:0;text-wrap:pretty">{{ m.sub }}</span><sc-if value="{{ f.pins }}" hint-placeholder-val="{{ false }}"><sc-if value="{{ pin.sub.on }}" hint-placeholder-val="{{ false }}"><span style="display:inline-grid;place-items:center;width:20px;height:20px;flex:none;border-radius:50%;background:var(--anno);color:#fff;font-size:11px;font-weight:700">{{ pin.sub.n }}</span></sc-if></sc-if></div></div>
+                    <div style="display:flex;gap:8px;align-items:center">
+                      <sc-if value="{{ m.isGb }}" hint-placeholder-val="{{ true }}"><span style="display:inline-flex;align-items:center;gap:6px;height:{{ f.btnH }};padding:0 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);font-size:13px;font-weight:500;white-space:nowrap"><i class="icon-calendar-range" style="font-size:14px;color:var(--muted-fg)"></i>{{ m.termName }}<i class="icon-chevron-down" style="font-size:14px;color:var(--muted-fg)"></i></span><span style="display:inline-flex;align-items:center;gap:6px;height:{{ f.btnH }};padding:0 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);font-size:13px;font-weight:500;white-space:nowrap;box-shadow:var(--shadow)"><i class="icon-download" style="font-size:15px"></i>{{ tx.export }}</span></sc-if>
+                      <sc-if value="{{ m.isRp }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:6px;height:{{ f.btnH }};padding:0 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);font-size:13px;white-space:nowrap;box-shadow:var(--shadow)"><i class="icon-calendar" style="font-size:14px;color:var(--muted-fg)"></i>{{ m.range }}<i class="icon-chevron-down" style="font-size:14px;color:var(--muted-fg)"></i></span></sc-if>
+                    </div>
+                  </div>
+
+                  <div style="position:relative;z-index:5;display:flex;align-items:center;gap:8px;min-width:0">
+                    <sc-if value="{{ m.single }}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:flex-start;gap:8px;min-width:0;padding:7px 0;font-size:14px;line-height:1.4"><i class="icon-graduation-cap" style="font-size:16px;color:var(--muted-fg);flex:none;margin-top:1px"></i><span style="min-width:0;font-weight:500;text-wrap:pretty">{{ m.name }}</span></div><sc-if value="{{ f.pins }}" hint-placeholder-val="{{ false }}"><sc-if value="{{ pin.single.on }}" hint-placeholder-val="{{ false }}"><span style="display:inline-grid;place-items:center;width:20px;height:20px;flex:none;border-radius:50%;background:var(--anno);color:#fff;font-size:11px;font-weight:700">{{ pin.single.n }}</span></sc-if></sc-if></sc-if>
+                    <sc-if value="{{ m.many }}" hint-placeholder-val="{{ true }}"><span style="position:relative;display:flex;flex:{{ f.trigFlex }};min-width:0;max-width:{{ f.trigMax }}">
+                      <span role="combobox" aria-expanded="{{ m.open }}" style="flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:{{ f.btnH }};padding:6px 10px 6px 12px;border:1px solid {{ m.trigBorder }};border-radius:8px;background:{{ m.trigBg }};box-shadow:var(--shadow);font-size:13.5px;line-height:1.35"><i class="icon-graduation-cap" style="font-size:15px;color:var(--muted-fg);flex:none"></i><span style="flex:1;min-width:0;font-weight:500;text-wrap:pretty">{{ m.name }}</span><sc-if value="{{ m.archived }}" hint-placeholder-val="{{ false }}"><span style="flex:none;display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:999px;background:var(--muted);color:var(--muted-fg);font-size:11.5px;font-weight:500;white-space:nowrap">{{ tx.archived }}</span></sc-if><i class="icon-chevrons-up-down" style="font-size:14px;color:var(--muted-fg);flex:none"></i></span>
+                      <sc-if value="{{ m.open }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;left:0;top:calc(100% + 4px);width:{{ f.popW }};z-index:6;background:var(--card);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow-lg);padding:5px;text-align:left">
+                        <sc-if value="{{ m.hasSearch }}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;gap:6px;margin-bottom:4px"><div style="flex:1;min-width:0;display:flex;align-items:center;gap:7px;height:{{ f.searchH }};padding:0 8px;border:1px solid var(--ring);border-radius:6px;background:var(--card)"><i class="icon-search" style="font-size:14px;color:var(--muted-fg);flex:none"></i><span style="flex:1;min-width:0;display:flex;align-items:center;font-size:13px;white-space:nowrap;overflow:hidden;color:{{ m.qFg }}"><sc-if value="{{ m.qEmpty }}" hint-placeholder-val="{{ false }}"><span style="display:inline-block;width:1px;height:15px;margin-right:1px;background:var(--fg)"></span></sc-if>{{ m.qText }}<sc-if value="{{ m.qTyped }}" hint-placeholder-val="{{ false }}"><span style="display:inline-block;width:1px;height:15px;margin-left:1px;background:var(--fg)"></span></sc-if></span></div><sc-if value="{{ f.pins }}" hint-placeholder-val="{{ false }}"><sc-if value="{{ pin.search.on }}" hint-placeholder-val="{{ false }}"><span style="display:inline-grid;place-items:center;width:20px;height:20px;flex:none;border-radius:50%;background:var(--anno);color:#fff;font-size:11px;font-weight:700">{{ pin.search.n }}</span></sc-if></sc-if></div></sc-if>
+                        <div role="listbox" aria-label="{{ tx.classLabel }}" style="position:relative;max-height:{{ f.listMax }};overflow:hidden;display:flex;flex-direction:column;gap:1px">
+                          <sc-for list="{{ m.items }}" as="it" hint-placeholder-count="3"><sc-if value="{{ it.sep }}" hint-placeholder-val="{{ false }}"><div style="flex:none;height:1px;background:var(--border);margin:4px 2px"></div></sc-if><sc-if value="{{ it.hasHead }}" hint-placeholder-val="{{ false }}"><div style="flex:none;padding:3px 8px 2px;font-size:11.5px;color:var(--muted-fg)">{{ it.head }}</div></sc-if><span role="option" aria-selected="{{ it.on }}" style="flex:none;display:flex;align-items:center;gap:9px;min-height:{{ f.itemH }};padding:6px 8px;border-radius:6px;font-size:13px;line-height:1.4;background:{{ it.bg }}"><span style="flex:1;min-width:0;text-wrap:pretty;font-weight:{{ it.weight }}">{{ it.label }}</span><sc-if value="{{ it.badge }}" hint-placeholder-val="{{ false }}"><span style="flex:none;display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:999px;background:var(--muted);color:var(--muted-fg);font-size:11.5px;font-weight:500;white-space:nowrap">{{ tx.archived }}</span></sc-if><sc-if value="{{ it.on }}" hint-placeholder-val="{{ false }}"><i class="icon-check" style="font-size:14px;flex:none"></i></sc-if><sc-if value="{{ f.pins }}" hint-placeholder-val="{{ false }}"><sc-if value="{{ it.pinOn }}" hint-placeholder-val="{{ false }}"><span style="display:inline-grid;place-items:center;width:20px;height:20px;flex:none;border-radius:50%;background:var(--anno);color:#fff;font-size:11px;font-weight:700">{{ it.pinN }}</span></sc-if></sc-if></span></sc-for>
+                          <sc-if value="{{ m.noMatch }}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;gap:8px;padding:10px 8px;font-size:12.5px;color:var(--muted-fg)"><span style="min-width:0;text-wrap:pretty">{{ m.noMatchText }}</span><sc-if value="{{ f.pins }}" hint-placeholder-val="{{ false }}"><sc-if value="{{ pin.nomatch.on }}" hint-placeholder-val="{{ false }}"><span style="display:inline-grid;place-items:center;width:20px;height:20px;flex:none;border-radius:50%;background:var(--anno);color:#fff;font-size:11px;font-weight:700">{{ pin.nomatch.n }}</span></sc-if></sc-if></div></sc-if>
+                          <sc-if value="{{ m.scrolls }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position:absolute;right:1px;top:2px;width:4px;height:{{ f.thumb }};border-radius:4px;background:var(--ring);opacity:.55"></span></sc-if>
+                        </div>
+                      </div></sc-if>
+                    </span><sc-if value="{{ f.pins }}" hint-placeholder-val="{{ false }}"><sc-if value="{{ pin.trigger.on }}" hint-placeholder-val="{{ false }}"><span style="display:inline-grid;place-items:center;width:20px;height:20px;flex:none;border-radius:50%;background:var(--anno);color:#fff;font-size:11px;font-weight:700">{{ pin.trigger.n }}</span></sc-if></sc-if><sc-if value="{{ f.pins }}" hint-placeholder-val="{{ false }}"><sc-if value="{{ pin.place.on }}" hint-placeholder-val="{{ false }}"><span style="display:inline-grid;place-items:center;width:20px;height:20px;flex:none;border-radius:50%;background:var(--anno);color:#fff;font-size:11px;font-weight:700">{{ pin.place.n }}</span></sc-if></sc-if></sc-if>
+                  </div>
+
+                  <sc-if value="{{ m.isGb }}" hint-placeholder-val="{{ true }}">
+                    <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);overflow:hidden">
+                      <div style="overflow:hidden"><table style="border-collapse:separate;border-spacing:0;width:100%;min-width:{{ f.tableMin }};font-size:13.5px">
+                        <thead><tr><th style="background:var(--muted);text-align:left;font-weight:500;font-size:12.5px;color:var(--muted-fg);padding:10px {{ f.cellPad }};min-width:{{ f.stuW }}">{{ tx.student }}</th>
+                          <sc-for list="{{ m.cols }}" as="col" hint-placeholder-count="6"><th style="background:var(--muted);text-align:center;font-weight:500;font-size:12px;color:var(--muted-fg);padding:8px 4px;min-width:96px;line-height:1.3"><span style="display:block;color:var(--fg);white-space:nowrap">{{ col.name }}</span><span style="display:block;font-weight:400;white-space:nowrap">{{ col.meta }}</span></th></sc-for>
+                          <th style="background:var(--muted);text-align:right;font-weight:600;font-size:12.5px;padding:10px 16px;min-width:90px;border-left:1px solid var(--border)">{{ tx.final }}</th></tr></thead>
+                        <tbody><sc-for list="{{ m.rows }}" as="gr" hint-placeholder-count="8"><tr><td style="padding:0 {{ f.cellPad }};height:48px;border-top:1px solid var(--border)"><span style="display:flex;align-items:center;gap:10px"><sc-if value="{{ f.desk }}" hint-placeholder-val="{{ true }}"><span style="width:28px;height:28px;flex:none;border-radius:50%;background:var(--muted);display:grid;place-items:center;font-size:11px;font-weight:600">{{ gr.initials }}</span></sc-if><span style="min-width:0;max-width:{{ f.nameMax }};font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ gr.name }}</span></span></td><sc-for list="{{ gr.cells }}" as="ce" hint-placeholder-count="6"><td style="border-top:1px solid var(--border);padding:6px;text-align:center"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:56px;height:28px;border-radius:6px;font-variant-numeric:tabular-nums;font-size:13px;font-weight:500;background:{{ ce.bg }};color:{{ ce.fg }};border:{{ ce.ring }}">{{ ce.label }}</span></td></sc-for><td style="border-top:1px solid var(--border);border-left:1px solid var(--border);padding:0 16px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums">{{ gr.final }}</td></tr></sc-for></tbody>
+                      </table></div>
+                    </div>
+                  </sc-if>
+
+                  <sc-if value="{{ m.isRp }}" hint-placeholder-val="{{ false }}">
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax({{ f.kpiMin }},1fr));gap:12px"><sc-for list="{{ m.kpis }}" as="k" hint-placeholder-count="4"><div style="padding:16px 18px;border-radius:12px;border:1px solid var(--border);background:var(--card);box-shadow:var(--shadow)"><div style="font-size:13px;color:var(--muted-fg);font-weight:500">{{ k.label }}</div><div style="display:flex;align-items:baseline;gap:8px;margin-top:4px"><span style="font-size:28px;font-weight:600;letter-spacing:-0.02em;font-variant-numeric:tabular-nums">{{ k.value }}</span><sc-if value="{{ k.hasDelta }}" hint-placeholder-val="{{ false }}"><span style="font-size:12.5px;font-weight:500;color:var(--success-ink);display:flex;align-items:center;gap:2px"><i class="icon-trending-up" style="font-size:13px"></i>{{ k.delta }}</span></sc-if></div><div style="font-size:12.5px;color:var(--muted-fg)">{{ k.hint }}</div></div></sc-for></div>
+                    <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:18px"><div style="font-size:15px;font-weight:600">{{ tx.chartTitle }}</div><div style="display:flex;align-items:flex-end;gap:{{ f.barGap }};height:180px;margin-top:18px;border-bottom:1px solid var(--border)"><sc-for list="{{ m.trend }}" as="b" hint-placeholder-count="8"><div style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px"><span style="font-size:11.5px;color:var(--muted-fg);font-variant-numeric:tabular-nums;white-space:nowrap">{{ b.v }}</span><div style="width:100%;max-width:44px;height:{{ b.h }};background:{{ b.color }};border-radius:4px 4px 2px 2px"></div></div></sc-for></div></div>
+                  </sc-if>
+
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </sc-for>
+    <aside data-screen-label="Notes" style="flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:12px;padding-top:26px">
+      <h3 style="margin:0;font-size:16px;font-weight:600;letter-spacing:-0.01em">{{ notesTitle }}</h3>
+      <ol style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px">
+        <sc-for list="{{ notes }}" as="n" hint-placeholder-count="3"><li style="display:flex;gap:10px;align-items:flex-start"><span style="display:inline-grid;place-items:center;width:20px;height:20px;flex:none;border-radius:50%;background:var(--anno);color:#fff;font-size:11px;font-weight:700;margin-top:1px">{{ n.n }}</span><span style="color:var(--muted-fg);text-wrap:pretty">{{ n.text }}</span></li></sc-for>
+      </ol>
+      <p style="margin:0;font-size:12.5px;color:var(--muted-fg);text-wrap:pretty">The numbers are on the 1280 frame. At 360 the button is the frame’s whole width, a long name takes two lines, the list is as wide as the button and its rows are 44px high.</p>
+    </aside>
+  </div>
+</section>
+
+<section data-screen-label="Adds" style="display:flex;flex-direction:column;gap:14px">
+  <div style="display:flex;flex-direction:column;gap:6px;max-width:800px">
+    <h2 style="margin:0;font-size:22px;font-weight:600;letter-spacing:-0.015em">What production does, and what this page changes</h2>
+    <p style="margin:0;color:var(--muted-fg);text-wrap:pretty">The middle column is v0.16.1, built from “R9 Gradebook Screen” and “R9 Reports and Grades”. The right is this page.</p>
+  </div>
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);overflow-x:auto">
+    <div style="min-width:820px">
+      <div style="display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.4fr) minmax(0,1.6fr);gap:16px;padding:10px 16px;background:var(--muted);font-size:12px;font-weight:500;color:var(--muted-fg)"><span>Case</span><span>Today</span><span>This page</span></div>
+      <sc-for list="{{ adds }}" as="r" hint-placeholder-count="8"><div style="display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.4fr) minmax(0,1.6fr);gap:16px;padding:11px 16px;border-top:1px solid var(--border);font-size:13.5px;align-items:baseline"><span style="font-weight:600;text-wrap:pretty">{{ r.part }}</span><span style="color:var(--muted-fg);text-wrap:pretty">{{ r.deck }}</span><span style="text-wrap:pretty">{{ r.page }}</span></div></sc-for>
+    </div>
+  </div>
+</section>
+
+<section data-screen-label="States" style="display:flex;flex-direction:column;gap:14px">
+  <div style="display:flex;flex-direction:column;gap:6px;max-width:800px">
+    <h2 style="margin:0;font-size:22px;font-weight:600;letter-spacing:-0.015em">How the picker behaves</h2>
+    <p style="margin:0;color:var(--muted-fg);text-wrap:pretty">The same on both screens, except where a row says Reports.</p>
+  </div>
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);overflow-x:auto">
+    <div style="min-width:820px">
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,1fr);gap:16px;padding:10px 16px;background:var(--muted);font-size:12px;font-weight:500;color:var(--muted-fg)"><span>When</span><span>What happens</span><span>Rule</span></div>
+      <sc-for list="{{ whens }}" as="r" hint-placeholder-count="12"><div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,1fr);gap:16px;padding:11px 16px;border-top:1px solid var(--border);font-size:13.5px;align-items:baseline"><span style="font-weight:600;text-wrap:pretty">{{ r.when }}</span><span style="text-wrap:pretty">{{ r.what }}</span><span style="color:var(--muted-fg);text-wrap:pretty">{{ r.cause }}</span></div></sc-for>
+    </div>
+  </div>
+</section>
+
+<section data-screen-label="Copy" style="display:flex;flex-direction:column;gap:14px">
+  <div style="display:flex;flex-direction:column;gap:6px;max-width:800px">
+    <h2 style="margin:0;font-size:22px;font-weight:600;letter-spacing:-0.015em">The words, Vietnamese first</h2>
+    <p style="margin:0;color:var(--muted-fg);text-wrap:pretty">“As today” means both strings are in the locale files now; “New” that both are proposed here. Two strings are new.</p>
+  </div>
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);overflow-x:auto">
+    <div style="min-width:860px">
+      <div style="display:grid;grid-template-columns:110px minmax(0,1.5fr) minmax(0,1.5fr) 88px;gap:14px;padding:10px 16px;background:var(--muted);font-size:12px;font-weight:500;color:var(--muted-fg)"><span>Where</span><span>Tiếng Việt</span><span>English</span><span>English from</span></div>
+      <sc-for list="{{ copyRows }}" as="c" hint-placeholder-count="12"><div style="display:grid;grid-template-columns:110px minmax(0,1.5fr) minmax(0,1.5fr) 88px;gap:14px;padding:9px 16px;border-top:1px solid var(--border);font-size:13px;align-items:baseline"><span style="color:var(--muted-fg)">{{ c.where }}</span><span lang="vi" style="text-wrap:pretty">{{ c.vi }}</span><span style="text-wrap:pretty">{{ c.en }}</span><span style="font-size:12px;font-weight:500;color:{{ c.tone }}">{{ c.status }}</span></div></sc-for>
+    </div>
+  </div>
+</section>
+
+<section data-screen-label="Open questions" style="display:flex;flex-direction:column;gap:14px">
+  <div style="display:flex;flex-direction:column;gap:6px;max-width:800px">
+    <h2 style="margin:0;font-size:22px;font-weight:600;letter-spacing:-0.015em">Questions for the owner</h2>
+    <p style="margin:0;color:var(--muted-fg);text-wrap:pretty">Each had a default, and the frames draw it. Thuong approved the page as drawn, with all three defaults, on 16 Dec 2026 (“Approve as drawn”, Quizzivy/web#208).</p>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(400px,100%),1fr));gap:16px;align-items:start">
+    <sc-for list="{{ questions }}" as="q" hint-placeholder-count="3"><div style="background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:16px 18px;display:flex;flex-direction:column;gap:8px"><span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;font-weight:600;color:var(--muted-fg);letter-spacing:.04em;text-transform:uppercase">{{ q.id }}<sc-if value="{{ q.decided }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:999px;background:var(--success-soft);color:var(--success-ink);letter-spacing:0;text-transform:none"><i class="icon-check" style="font-size:13px"></i>Decided</span></sc-if></span><strong style="font-size:15px;font-weight:600;line-height:1.4;text-wrap:pretty">{{ q.q }}</strong><span style="color:var(--muted-fg);text-wrap:pretty">{{ q.why }}</span><span style="text-wrap:pretty"><b style="font-weight:600">{{ q.label }}</b> {{ q.def }}</span></div></sc-for>
+  </div>
+</section>
+
+<section data-screen-label="Handoff" style="display:flex;flex-direction:column;gap:14px">
+  <div style="display:flex;flex-direction:column;gap:6px;max-width:800px">
+    <h2 style="margin:0;font-size:22px;font-weight:600;letter-spacing:-0.015em">For Quizzivy/web#208</h2>
+    <p style="margin:0;color:var(--muted-fg);text-wrap:pretty">What each part of the web takes from this page. No operation changes.</p>
+  </div>
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);overflow-x:auto">
+    <div style="min-width:720px">
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:16px;padding:10px 16px;background:var(--muted);font-size:12px;font-weight:500;color:var(--muted-fg)"><span>Part</span><span>From this page</span></div>
+      <sc-for list="{{ handoff }}" as="h" hint-placeholder-count="6"><div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:16px;padding:11px 16px;border-top:1px solid var(--border);font-size:13.5px;align-items:baseline"><span style="font-family:ui-monospace,Menlo,monospace;font-size:12px;overflow-wrap:anywhere">{{ h.what }}</span><span style="text-wrap:pretty">{{ h.takes }}</span></div></sc-for>
+    </div>
+  </div>
+  <div style="max-width:920px;display:flex;flex-direction:column;gap:8px">
+    <sc-for list="{{ method }}" as="mm" hint-placeholder-count="3"><p style="margin:0;font-size:13px;color:var(--muted-fg);text-wrap:pretty"><b style="font-weight:600;color:var(--fg)">{{ mm.head }}</b> {{ mm.text }}</p></sc-for>
+  </div>
+</section>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;light&quot;,&quot;dark&quot;],&quot;default&quot;:&quot;light&quot;,&quot;tsType&quot;:&quot;'light' | 'dark'&quot;}}">
+// R9 · The Gradebook and Reports: one class picker, for one class or twenty. A proposal page for Quizzivy/web#208.
+// [key, where, Tiếng Việt, English, where the English comes from]
+const STR = [
+  ['gbTitle', 'Heading', 'Sổ điểm', 'Gradebook', 'As today'],
+  ['gbSub', 'Heading', '{term} · điểm tổng kết gồm bài kiểm tra {t}%, bài tập {h}%.', '{term} · final grade weights tests {t}%, homework {h}%.', 'As today'],
+  ['export', 'Heading', 'Xuất', 'Export', 'As today'],
+  ['rpTitle', 'Heading', 'Báo cáo', 'Reports', 'As today'],
+  ['rpSub', 'Heading', '{scope} · {weeks} tuần qua', '{scope} · last {weeks} weeks', 'As today'],
+  ['weeks', 'Range menu', '{count} tuần', '{count} weeks', 'As today'],
+  ['classLabel', 'Picker', 'Lớp', 'Class', 'As today'],
+  ['classMenu', 'Picker', 'Lớp của báo cáo', 'Class of the report', 'As today'],
+  ['allClasses', 'Picker', 'Tất cả lớp', 'All classes', 'As today'],
+  ['archived', 'Picker', 'Đã lưu trữ', 'Archived', 'As today'],
+  ['search', 'Picker', 'Tìm lớp', 'Search classes', 'New'],
+  ['noMatch', 'Picker', 'Không có lớp nào khớp “{query}”.', 'No class matches “{query}”.', 'New'],
+  ['student', 'Table', 'Học viên', 'Student', 'As today'],
+  ['final', 'Table', 'Tổng kết', 'Final', 'As today'],
+  ['catTest', 'Table', 'Bài kiểm tra', 'Test', 'As today'],
+  ['catHomework', 'Table', 'Bài tập', 'Homework', 'As today'],
+  ['pending', 'Table', 'Chờ chấm', 'Pending', 'As today'],
+  ['kpiAvg', 'Figures', 'Điểm trung bình', 'Average score', 'As today'],
+  ['kpiDone', 'Figures', 'Tỷ lệ hoàn thành', 'Completion rate', 'As today'],
+  ['kpiDoneHint', 'Figures', 'Bài giao nộp đúng hạn', 'Assignments handed in on time', 'As today'],
+  ['kpiActive', 'Figures', 'Học viên hoạt động', 'Active students', 'As today'],
+  ['kpiActiveHint', 'Figures', 'Đăng nhập trong tuần này', 'Signed in this week', 'As today'],
+  ['kpiAtt', 'Figures', 'Điểm danh', 'Attendance', 'As today'],
+  ['chartTitle', 'Chart', 'Điểm trung bình theo tuần', 'Average score by week', 'As today']
+];
+const fmt = (str, p) => String(str).replace(/\{(\w+)\}/g, (m, k) => (p && p[k] != null ? p[k] : m));
+const fold = x => String(x).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+// Twenty classes of one teacher, named the way the centre names them: the teacher, then the days and the hours.
+const CLASSES = [
+  'Ngoc Anh - Tối thứ 2 + tối thứ 3 (19h30 - 20h15)',
+  'Ngoc Anh - Tối thứ 2 + tối thứ 4 (18h00 - 19h30)',
+  'Ngoc Anh - Tối thứ 3 + tối thứ 5 (19h30 - 21h00)',
+  'Ngoc Anh - Tối thứ 4 + tối thứ 6 (19h30 - 20h15)',
+  'Ngoc Anh - Tối thứ 5 + tối thứ 6 (18h00 - 19h30)',
+  'Ngoc Anh - Sáng thứ 7 (8h00 - 9h30)',
+  'Ngoc Anh - Sáng thứ 7 (9h45 - 11h15)',
+  'Ngoc Anh - Chiều thứ 7 (14h00 - 15h30)',
+  'Ngoc Anh - Chiều thứ 7 (15h45 - 17h15)',
+  'Ngoc Anh - Tối thứ 7 (18h00 - 19h30)',
+  'Ngoc Anh - Sáng CN (8h00 - 9h30)',
+  'Ngoc Anh - Sáng CN (9h45 - 11h15)',
+  'Ngoc Anh - Chiều CN (14h00 - 15h30)',
+  'Ngoc Anh - Chiều CN (15h45 - 17h15)',
+  'Ngoc Anh - IELTS 6.5 tối thứ 2, 4, 6 (20h30 - 21h45)',
+  'Ngoc Anh - IELTS Foundation tối thứ 3 + tối thứ 5 (17h45 - 19h15)',
+  'Ngoc Anh - TOEIC 600 trưa thứ 2 + trưa thứ 4 (11h30 - 12h45)',
+  'Ngoc Anh - Giao tiếp người đi làm tối thứ 6 (20h00 - 21h30)',
+  'Ngoc Anh - Kids Starters chiều thứ 4 + chiều thứ 6 (16h30 - 17h45)',
+  'Ngoc Anh - Kids Movers chiều thứ 3 + chiều thứ 5 (16h30 - 17h45)'
+];
+const THREE = [CLASSES[0], CLASSES[14], CLASSES[18]];
+const ARCHIVED = 'Ngoc Anh - Hè 2026 tối thứ 2 + tối thứ 4 (19h30 - 21h00)';
+const QUERY = 'thu 7', MISS = 'pre ielts';
+const SEARCH_FROM = 8;
+// the deck's gradebook
+const COLS = [['Unit 1 Quiz', 'test', 10], ['Unit 2 Listening', 'test', 10], ['Vocab: Travel', 'homework', 20], ['Reading Mock', 'test', 25], ['Writing T1', 'test', 15], ['Grammar: PP', 'homework', 20]];
+const GB = [['Trần Minh Anh', [92, 85, 90, 90, 'P', 88]], ['Lê Hoàng Nam', [78, 64, 70, 'P', 60, 72]], ['Phạm Thu Hà', [81, 77, null, null, 68, 80]], ['Nguyễn Gia Bảo', [66, 58, 61, 'P', 55, 70]], ['Võ Khánh Linh', [88, 90, 84, 85, 78, 86]], ['Đặng Quốc Huy', [55, 49, null, 'P', 52, 58]], ['Bùi Ngọc Mai', [74, 80, 76, null, 70, 79]], ['Đỗ Phương Thảo', [95, 92, 94, 95, 85, 93]]];
+const INIT = n => { const p = n.split(' '); return (p[p.length - 1][0] + p[0][0]).toUpperCase(); };
+const TREND = [68, 71, 66, 72, 70, 74, 73, 76];
+const STATES = [['one', 'One class'], ['three', 'Three classes'], ['twenty', 'Twenty classes'], ['search', 'Searching'], ['none', 'No match'], ['archived', 'An archived class']];
+const SCREENS = [['gb', 'Gradebook'], ['rp', 'Reports']];
+const NOTES = {
+  'gb:one': [['single', 'One class: the graduation cap and the class’s whole name, as text. There is nothing to choose, so there is nothing to press. Today this is one tab that looks like a button and does nothing.']],
+  'rp:one': [['single', 'The same on Reports: the class’s name in the place the picker takes with two or more.'], ['sub', 'With one class, “Tất cả lớp” and the class are the same report, so the sentence names the class.']],
+  'gb:three': [['trigger', 'Two or more classes: one button with the cap, the whole name and the up-down chevrons, like today’s select. It is as wide as the name, up to 480px (DG-205’s field); a longer name wraps to a second line rather than being cut.'], ['check', 'The list opens under the button, every name whole. The class shown is ticked. No search with fewer than eight classes (Q2).']],
+  'rp:three': [['place', 'Reports’ class leaves the heading for the place the Gradebook gives it, under the title, so the two Insights screens match (Q1). The range stays in the heading.'], ['all', '“Tất cả lớp” comes first, set apart by a line, as it does in today’s menu.'], ['check', 'The class shown is ticked; the sentence under the title names it.']],
+  'gb:twenty': [['search', 'From eight classes the list opens with “Tìm lớp” at its top, and the focus is there: typing searches at once. The arrow keys move down the list and Enter picks.'], ['trigger', 'The button does not change with the count: the same cap, name and chevrons.'], ['check', 'The list scrolls under the search box; the class shown is ticked and scrolled into view.']],
+  'rp:twenty': [['search', 'The same search on Reports. It searches the classes; “Tất cả lớp” stays first while the box is empty.'], ['all', '“Tất cả lớp”, then a line, then the twenty classes.']],
+  'gb:search': [['fold', 'The search ignores accents and case, as the bank’s tag search does: “thu 7” finds every “thứ 7” class, in the list’s own order. The first match is lit, so Enter picks it.']],
+  'rp:search': [['fold', 'The same on Reports. While the box holds text, “Tất cả lớp” steps out of the list, which shows classes only.']],
+  'gb:none': [['nomatch', 'Nothing matches: one line that repeats what was typed. Esc empties the box first, then closes the list.']],
+  'rp:none': [['nomatch', 'The same line on Reports.']],
+  'gb:archived': [['trigger', 'A class archived after the term, opened by its address (from a bookmark, or from the class’s own page). The button still names it, marked “Đã lưu trữ”.'], ['archived', 'It comes last in the list, under its own heading, and leaves the list once another class is chosen. It counts toward “two or more”: one active class and this one make a picker.']],
+  'rp:archived': [['trigger', 'The same on Reports. Today Reports’ menu lists active classes only, so an archived class opened by its address reads “Tất cả lớp” while the report is the class’s.'], ['archived', 'Last in the list under its own heading, as on the Gradebook.']]
+};
+const PIN_KEYS = ['single', 'sub', 'trigger', 'check', 'search', 'fold', 'nomatch', 'archived', 'all', 'place'];
+// [case, today, this page]
+const ADDS = [
+  ['One class', 'Gradebook: one tab, which does nothing. Reports: a menu of “Tất cả lớp” and the class, which are the same report.', 'Its name as text with the cap, on both screens. No control.'],
+  ['Two to five classes, 768px and wider', 'Gradebook: tabs, cut at the frame’s edge when the names are long. Reports: a menu in the heading.', 'One button with the whole name, under the title on both screens.'],
+  ['Six classes and more', 'Gradebook: a 280px select whose name is cut; no search. Reports: the same menu, no search.', 'The same button. From eight classes the list opens with “Tìm lớp”.'],
+  ['Below 768px', 'Gradebook: the select, the full width. Reports: the menu, under the heading.', 'The button, the full width; the name may take two lines; 44px rows.'],
+  ['A long name', 'Cut with an ellipsis in the select, and runs past the tabs.', 'Whole, on the button and in the list. It wraps.'],
+  ['An archived class by its address', 'Gradebook: added to the tabs or the select, unmarked. Reports: not named; the menu reads “Tất cả lớp”.', 'Named on the button with “Đã lưu trữ”, and last in the list under its own heading, on both screens.'],
+  ['Reports’ heading', 'The class menu and the range menu, side by side.', 'The range menu only. The class is under the title (Q1).']
+];
+// [when, what happens, rule]
+const WHENS = [
+  ['The teacher has one class', 'Its name and the cap, as text.', 'Gradebook: the read’s classes, with an archived class from the address counted. Reports: the teacher’s classes.'],
+  ['Two or more', 'The button. It opens the list on a click, on Enter or Space, and on Alt+Down.', 'Thuong, 16 Dec 2026.'],
+  ['Eight or more', 'The list opens with “Tìm lớp”, focused.', 'Q2.'],
+  ['Something is typed', 'Only the classes whose name holds it, accents and case aside, in the list’s order; the first one lit. Reports drops “Tất cả lớp” while the box holds text.', 'The bank’s tag search folds the same way.'],
+  ['Nothing matches', '“Không có lớp nào khớp “…”.”', 'New string.'],
+  ['A class is picked', 'The list closes, the focus returns to the button, and the address’s ?class= changes, as it does today.', 'Gradebook ?class=, Reports ?class= (DG-70).'],
+  ['Esc', 'With text in the box, empties it; else closes the list and returns the focus.', 'As the bank’s tag search.'],
+  ['The address names an archived class', 'Named on the button with “Đã lưu trữ”, and last in the list under its own heading.', 'The Gradebook’s read answers an archived class, read-only (T-R9.2). Reports reads the class’s name from the teacher’s classes, archived included.'],
+  ['Reports, “Tất cả lớp” chosen', 'The button reads “Tất cả lớp”.', 'As today’s menu.'],
+  ['Below 768px', 'The button and the list are the full width; rows are 44px high.', 'The product’s menus on a phone.']
+];
+// [id, question, why it matters, default drawn, who decided it and when]
+const QUESTIONS = [
+  ['Q1 · Where Reports’ class sits', 'Does Reports’ class move from the heading to the place under the title, as on the Gradebook?', 'The decision is one picker for the two Insights screens. Under the title, the long name has a row of its own and the two screens look alike. In the heading it would sit beside the range and push it to a second line.', 'Under the title on both screens; the range stays in Reports’ heading.', 'Thuong, 16 Dec 2026'],
+  ['Q2 · When the search box appears', 'From how many classes does the list open with “Tìm lớp”?', 'With three classes a search box is one more thing to look past. With eight the list is taller than the space under the button on a laptop, and has to be read through.', 'From eight classes. Below that, the list alone.', 'Thuong, 16 Dec 2026'],
+  ['Q3 · The list on a phone', 'On a phone, is the list a menu under the button, or a sheet from the bottom of the screen?', 'The product has no sheet; its selects and menus open under their button on a phone too.', 'A menu under the button, the full width, 44px rows.', 'Thuong, 16 Dec 2026']
+];
+// [part, what it takes from this page]
+const HANDOFF = [
+  ['features/classes/components/ClassSwitcher', 'One component for both screens: the name as text with one class; else a button (cap, whole name, “Đã lưu trữ” when archived, chevrons) that opens a Popover with SearchInput from eight classes and a listbox, wrapping names, a tick on the class shown, the archived class last under its heading. Keys as the bank’s tag search. Built from components/ui and SearchInput only.'],
+  ['gradebook/components/ClassPicker', 'Uses ClassSwitcher. The tabs, the select and MAX_TABS go; wide no longer changes the control.'],
+  ['reports/components/ClassMenu', 'Uses ClassSwitcher with “Tất cả lớp” first. Moves from the heading’s actions to the row under the title.'],
+  ['ReportsPage', 'Reads the teacher’s classes with the archived ones, so a class opened by its address is named; the list shows an archived class only when it is the one shown.'],
+  ['Locales', 'Two new strings: “Tìm lớp” and “Không có lớp nào khớp “{query}”.”, vi and en.'],
+  ['Tests', 'Unit and E2E: one class (no control), several classes, search, an archived class opened by its address.']
+];
+const METHOD = [
+  ['What this was drawn from.', 'Production v0.16.1’s Gradebook and Reports (their code: gradebook ClassPicker, reports ClassMenu), the proposal pages “R9 Gradebook Screen” and “R9 Reports and Grades” for the frames and the words, the bank’s tag search for the searching list, and Thuong’s decision of 16 Dec 2026 on Quizzivy/web#208.'],
+  ['What it leaves alone.', 'The table, the figures, the chart, the term and range menus, and every operation.'],
+  ['What it retires.', 'The rule “tabs up to five classes, a select from the sixth and below 768px” in “R9 Gradebook Screen” and in R9’s plan (T-R9.7).']
+];
+
+class Component extends DCLogic {
+  state = { theme: null, lang: 'vi', scr: 'gb', st: 'three', anno: true, stageW: 1280 };
+  stageRef = React.createRef();
+
+  componentDidMount() {
+    const el = this.stageRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    this.ro = new ResizeObserver(es => { const w = Math.round(es[0].contentRect.width); if (w && w !== this.state.stageW) this.setState({ stageW: w }); });
+    this.ro.observe(el);
+  }
+  componentWillUnmount() { if (this.ro) this.ro.disconnect(); }
+
+  seg(opts, cur, set) {
+    return opts.map(([v, label]) => { const on = v === cur; return { label, on, pick: () => set(v), bg: on ? 'var(--card)' : 'transparent', fg: on ? 'var(--fg)' : 'var(--muted-fg)', ring: on ? 'var(--shadow), 0 0 0 1px var(--border)' : 'none' }; });
+  }
+
+  renderVals() {
+    const s = this.state, p = this.props || {};
+    const theme = s.theme ?? p.theme ?? 'light';
+    const vi = s.lang !== 'en';
+    const tx = {}; STR.forEach(r => { tx[r[0]] = r[vi ? 2 : 3]; });
+    const st = s.st, scr = s.scr, isGb = scr === 'gb', isRp = !isGb;
+    const noteList = NOTES[scr + ':' + st] || [];
+    const pin = {}; PIN_KEYS.forEach(k => { pin[k] = { on: false, n: '' }; });
+    noteList.forEach((x, i) => { pin[x[0]] = { on: true, n: String(i + 1) }; });
+    const D = (a, b) => (vi ? a : b);
+
+    // ---- the classes and the list
+    const active = st === 'one' ? [CLASSES[0]] : st === 'three' || st === 'archived' ? THREE : CLASSES;
+    const shownName = st === 'archived' ? ARCHIVED : CLASSES[0];
+    const count = active.length + (st === 'archived' ? 1 : 0);
+    const hasSearch = count >= SEARCH_FROM;
+    const query = st === 'search' ? QUERY : st === 'none' ? MISS : '';
+    const found = query ? active.filter(n => fold(n).includes(fold(query))) : active;
+    const items = [];
+    const row = (label, extra) => Object.assign({ label, on: false, bg: 'transparent', weight: 400, sep: false, hasHead: false, head: '', badge: false, pinOn: false, pinN: '' }, extra || {});
+    const pinned = k => (pin[k] && pin[k].on ? { pinOn: true, pinN: pin[k].n } : {});
+    if (isRp && !query) items.push(row(tx.allClasses, pinned('all')));
+    found.forEach((n, i) => {
+      const on = n === shownName;
+      items.push(row(n, Object.assign({ on, weight: on ? 600 : 400, sep: isRp && !query && i === 0, bg: query && i === 0 ? 'var(--hover)' : 'transparent' }, on ? pinned('check') : {}, query && i === 0 ? pinned('fold') : {})));
+    });
+    if (st === 'archived') items.push(row(ARCHIVED, Object.assign({ on: true, weight: 600, sep: true, hasHead: true, head: tx.archived }, pinned('archived'))));
+    const open = st !== 'one';
+    const m = {
+      isGb, isRp, title: isGb ? tx.gbTitle : tx.rpTitle,
+      sub: isGb ? fmt(tx.gbSub, { term: D('Thu 2026', 'Autumn 2026'), t: 60, h: 40 }) : fmt(tx.rpSub, { scope: shownName, weeks: 8 }),
+      termName: D('Thu 2026', 'Autumn 2026'), range: fmt(tx.weeks, { count: 8 }),
+      single: st === 'one', many: st !== 'one', name: shownName, archived: st === 'archived',
+      open, trigBorder: open ? 'var(--ring)' : 'var(--border)', trigBg: 'var(--card)',
+      hasSearch, qText: query || tx.search, qEmpty: !query, qTyped: !!query, qFg: query ? 'var(--fg)' : 'var(--muted-fg)',
+      items, noMatch: !!query && found.length === 0, noMatchText: fmt(tx.noMatch, { query }),
+      scrolls: hasSearch && !query,
+      cols: COLS.map(c => ({ name: c[0], meta: (c[1] === 'test' ? tx.catTest : tx.catHomework) + ' · ' + c[2] + '%' })),
+      rows: GB.map(([n, vals]) => { let sum = 0, ws = 0; vals.forEach((v, i) => { if (typeof v === 'number') { sum += v * COLS[i][2]; ws += COLS[i][2]; } });
+        return { name: n, initials: INIT(n), final: ws ? Math.round(sum / ws) + '%' : '—',
+          cells: vals.map(v => { const b = v == null ? ['—', 'transparent', 'var(--muted-fg)', '1px dashed var(--ring)'] : v === 'P' ? [tx.pending, 'var(--warning-soft)', 'var(--warning-ink)', '0'] : [v + '%', v >= 80 ? 'var(--success-soft)' : v < 60 ? 'var(--danger-soft)' : 'transparent', v >= 80 ? 'var(--success-ink)' : v < 60 ? 'var(--danger-ink)' : 'var(--fg)', '0']; return { label: b[0], bg: b[1], fg: b[2], ring: b[3] }; }) }; }),
+      kpis: [[tx.kpiAvg, '74%', true, D('+3 điểm', '+3 points'), D('so với 8 tuần trước đó', 'vs previous 8 weeks')], [tx.kpiDone, '86%', false, '', tx.kpiDoneHint], [tx.kpiActive, '21/24', false, '', tx.kpiActiveHint], [tx.kpiAtt, '92%', false, '', D('Trên 16 buổi học', 'Across 16 sessions')]].map(k => ({ label: k[0], value: k[1], hasDelta: k[2], delta: k[3], hint: k[4] })),
+      trend: TREND.map((v, i) => ({ v: v + '%', h: Math.round((v - 40) * 2.6) + 'px', color: i === TREND.length - 1 ? 'var(--accent-c)' : 'var(--hover)' }))
+    };
+
+    // ---- the shell
+    const navOn = isGb ? 'gradebook' : 'reports';
+    const item = (id, icon, label, count) => ({ icon, label, bg: id === navOn ? 'var(--hover)' : 'transparent', fg: id === navOn ? 'var(--fg)' : 'var(--muted-fg)', weight: id === navOn ? 600 : 500, hasCount: !!count, count: String(count || '') });
+    const nav = [
+      { hasLabel: false, label: '', items: [item('dashboard', 'layout-dashboard', D('Tổng quan', 'Dashboard')), item('calendar', 'calendar-days', D('Lịch', 'Calendar')), item('messages', 'message-square', D('Tin nhắn', 'Messages'))] },
+      { hasLabel: true, label: D('Giảng dạy', 'Teaching'), items: [item('assignments', 'clipboard-list', D('Bài giao', 'Assignments')), item('grading', 'square-pen', D('Chấm bài', 'Grading')), item('classes', 'graduation-cap', D('Lớp học', 'Classes')), item('students', 'users', D('Học viên', 'Students')), item('attendance', 'calendar-check', D('Điểm danh', 'Attendance'))] },
+      { hasLabel: true, label: D('Nội dung', 'Content'), items: [item('tests', 'file-text', D('Đề thi', 'Tests')), item('bank', 'library', D('Ngân hàng câu hỏi', 'Question bank')), item('media', 'audio-lines', D('Thư viện media', 'Media'))] },
+      { hasLabel: true, label: D('Thống kê', 'Insights'), items: [item('gradebook', 'table', tx.gbTitle), item('reports', 'chart-column', tx.rpTitle)] }
+    ];
+
+    const W = s.stageW || 1280;
+    const mk = (w, h, sc, phone, sub) => ({
+      w, h, s: sc, ow: Math.floor(w * sc), title: String(w), sub, screen: 'Teacher · ' + (isGb ? 'Gradebook' : 'Reports') + ' · ' + w, desk: !phone, phone, pins: s.anno && !phone, sidebar: !phone,
+      barPad: phone ? '0 14px' : '0 28px', pad: phone ? '14px' : '24px 28px 28px', h1: phone ? '20px' : '24px', btnH: phone ? '40px' : '36px', itemH: phone ? '44px' : '34px', searchH: phone ? '40px' : '32px',
+      trigFlex: phone ? '1 1 auto' : '0 1 auto', trigMax: phone ? '100%' : '480px', popW: phone ? '100%' : '480px', listMax: phone ? '400px' : '344px', thumb: phone ? '150px' : '110px',
+      tableMin: phone ? '0' : '860px', stuW: phone ? '128px' : '180px', cellPad: phone ? '12px' : '16px', nameMax: phone ? '104px' : 'none',
+      kpiMin: phone ? '140px' : '210px', barGap: phone ? '6px' : '10px'
+    });
+    const frames = [mk(1280, 780, Math.min(1, W / 1280), false, 'the teacher’s shell'), mk(360, 780, Math.min(1, W / 360), true, 'a phone')];
+    const ctl = [
+      { label: 'Screen', opts: this.seg(SCREENS, scr, v => this.setState({ scr: v })) },
+      { label: 'State', opts: this.seg(STATES, st, v => this.setState({ st: v })) },
+      { label: 'Language', opts: this.seg([['vi', 'Tiếng Việt'], ['en', 'English']], s.lang, v => this.setState({ lang: v })) },
+      { label: 'Theme', opts: this.seg([['light', 'Light'], ['dark', 'Dark']], theme, v => this.setState({ theme: v })) }
+    ];
+    const tone = { New: 'var(--accent-ink)', 'As today': 'var(--muted-fg)' };
+    const stLabel = (STATES.find(x => x[0] === st) || ['', ''])[1];
+    return {
+      theme, isLight: theme !== 'dark', isDark: theme === 'dark', tx, m, pin, nav, frames, ctl, stageRef: this.stageRef,
+      chips: ['R9 · after v0.16.1', 'Quizzivy/web#208', 'Retires the five-tab rule', 'No change to the server', 'Vietnamese first'],
+      framesTitle: isGb ? 'The Gradebook' : 'Reports',
+      reset: () => this.setState({ lang: 'vi', theme: null, scr: 'gb', st: 'three' }),
+      anno: s.anno, annoLabel: s.anno ? 'Hide annotations' : 'Show annotations', toggleAnno: () => this.setState(x => ({ anno: !x.anno })),
+      notesTitle: (isGb ? 'Gradebook' : 'Reports') + ' · ' + stLabel, notes: noteList.map((x, i) => ({ n: String(i + 1), text: x[1] })),
+      adds: ADDS.map(r => ({ part: r[0], deck: r[1], page: r[2] })), whens: WHENS.map(r => ({ when: r[0], what: r[1], cause: r[2] })),
+      copyRows: STR.map(r => ({ where: r[1], vi: r[2], en: r[3], status: r[4], tone: tone[r[4]] })),
+      questions: QUESTIONS.map(q => ({ id: q[0], q: q[1], why: q[2], def: q[3], decided: !!q[4], label: q[4] ? 'Decided (' + q[4] + '), as drawn:' : 'Default drawn:' })),
+      handoff: HANDOFF.map(h => ({ what: h[0], takes: h[1] })), method: METHOD.map(x => ({ head: x[0], text: x[1] }))
+    };
+  }
+}
+</script>
+</body>
+</html>

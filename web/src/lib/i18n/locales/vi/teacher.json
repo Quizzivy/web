@@ -629,6 +629,10 @@
       "archived": "Đã lưu trữ"
     },
     "archivedBadge": "Đã lưu trữ",
+    "switcher": {
+      "search": "Tìm lớp",
+      "noMatch": "Không có lớp nào khớp “{{query}}”."
+    },
     "archive": "Lưu trữ",
     "restore": "Khôi phục",
     "archiveTitle": "Lưu trữ lớp {{name}}?",

@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { useCan } from "@/features/auth/permissions";
 import { calendarQuery, termOn } from "@/features/calendar/api";
 import { addDays } from "@/features/calendar/week";
-import { fetchClasses } from "@/features/classes/api";
+import { fetchClass, fetchClasses } from "@/features/classes/api";
 import { NewClassDialog } from "@/features/classes/components/NewClassDialog";
 import { useOpensMessages } from "@/features/messages/entry";
 import { PageHead } from "@/layouts/shell/PageHead";
@@ -27,6 +27,7 @@ import {
   type TeacherReport,
 } from "../../api";
 import { ClassMenu } from "../../components/ClassMenu";
+import type { ShownClass } from "@/features/classes/components/ClassSwitcher";
 import { RangeMenu } from "../../components/RangeMenu";
 import { KpiSkeleton, ReportKpis } from "../../components/ReportKpis";
 import { SkillBars, SkillSkeleton } from "../../components/SkillBars";
@@ -41,10 +42,11 @@ type SetParams = ReturnType<typeof useSearchParams>[1];
 /**
  * ReportsPage is the teacher's Reports (T-R9.8): four figures, the weekly
  * average, the skills and the students to check in with, over one class or
- * all of them and a range. The two menus write the address and the address
+ * all of them and a range. The class picker under the title (web issue 208)
+ * and the range menu in the heading write the address, and the address
  * drives the read (DG-70). One read fills every card, so they wait in their
  * own shapes together and fail together, with one sentence and "Thử lại"
- * where they were (Q2); the heading and the menus stay. A class the caller
+ * where they were (Q2); the heading, the picker and the menu stay. A class the caller
  * cannot report on, or "This term" while no term is running, falls back to
  * every class and the default range. A teacher with no class reads how to
  * make one.
@@ -59,6 +61,16 @@ export default function ReportsPage() {
   const classes = useQuery({
     queryKey: ["teacher-classes", "picker", { limit: 100 }],
     queryFn: ({ signal }) => fetchClasses({ limit: 100 }, signal),
+    staleTime: 60_000,
+  });
+  const outside =
+    classId !== null &&
+    classes.isSuccess &&
+    !classes.data.items.some((klass) => klass.id === classId);
+  const addressed = useQuery({
+    queryKey: ["teacher-class", classId],
+    queryFn: ({ signal }) => fetchClass(classId ?? "", signal),
+    enabled: outside,
     staleTime: 60_000,
   });
   const calendar = useQuery(calendarQuery(today, addDays(today, 1)));
@@ -78,8 +90,8 @@ export default function ReportsPage() {
   if (classes.isSuccess && classes.data.total === 0) return <NoClasses title={title} />;
 
   const ownClasses = classes.data?.items ?? [];
-  const chosen = ownClasses.find((klass) => klass.id === classId);
-  const scope = classId === null ? t("reports.allClasses") : (chosen?.name ?? null);
+  const shown = shownClass(ownClasses, classId, classes.isSuccess, addressed.data);
+  const scope = scopeOf(t, ownClasses, classId, shown);
   const write = (key: "class" | "range", value: string | null) =>
     setParams((current) => {
       const next = new URLSearchParams(current);
@@ -94,22 +106,22 @@ export default function ReportsPage() {
         title={title}
         description={subLine(t, scope, weeksOf(range), term?.name)}
         actions={
-          <div className="flex max-w-full min-w-0 flex-wrap gap-2">
-            <ClassMenu
-              classes={ownClasses}
-              value={classId}
-              onChange={(next) => write("class", next)}
-            />
-            <RangeMenu
-              value={range}
-              termOff={termOff}
-              onChange={(next: ReportRange) =>
-                write("range", next === DEFAULT_RANGE ? null : next)
-              }
-            />
-          </div>
+          <RangeMenu
+            value={range}
+            termOff={termOff}
+            onChange={(next: ReportRange) =>
+              write("range", next === DEFAULT_RANGE ? null : next)
+            }
+          />
         }
       />
+      {shown === undefined ? null : (
+        <ClassMenu
+          classes={ownClasses}
+          shown={shown}
+          onChange={(next) => write("class", next)}
+        />
+      )}
       {report.isError && !gone && !refused ? (
         <Notice
           alert
@@ -155,6 +167,45 @@ function useFallback(gone: boolean, refused: boolean, setParams: SetParams) {
       { replace: true },
     );
   }, [gone, refused, setParams]);
+}
+
+/**
+ * shownClass is the class the report is on, for the menu: null for every
+ * class, one of the caller's classes, or a class opened by its address that
+ * is not among them (an archived one), read on its own. Undefined while
+ * that is not known yet.
+ */
+function shownClass(
+  own: readonly { id: string; name: string }[],
+  classId: string | null,
+  ready: boolean,
+  addressed: { id: string; name: string; archivedAt: string | null } | undefined,
+): ShownClass | null | undefined {
+  if (classId === null) return null;
+  const mine = own.find((klass) => klass.id === classId);
+  if (mine !== undefined) return { id: mine.id, name: mine.name, archived: false };
+  if (!ready || addressed === undefined) return undefined;
+  return {
+    id: addressed.id,
+    name: addressed.name,
+    archived: addressed.archivedAt !== null,
+  };
+}
+
+/**
+ * scopeOf names what the report is over: the class shown, "All classes", or
+ * with one class that class, since the two are the same report. Null while
+ * the class's name is unknown.
+ */
+function scopeOf(
+  t: TFunction,
+  own: readonly { name: string }[],
+  classId: string | null,
+  shown: ShownClass | null | undefined,
+): string | null {
+  if (shown !== null && shown !== undefined) return shown.name;
+  if (classId !== null) return null;
+  return own.length === 1 ? own[0]!.name : t("reports.allClasses");
 }
 
 /**

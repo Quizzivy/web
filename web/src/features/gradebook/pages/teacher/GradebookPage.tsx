@@ -95,7 +95,7 @@ function GradebookView({
 
   return (
     <Frame description={gradebookSub(data, t, locale)} actions={tools} wide={wide}>
-      <ClassPicker data={data} wide={wide} onChange={(id) => onChange({ class: id })} />
+      <ClassPicker data={data} onChange={(id) => onChange({ class: id })} />
       {data.columns.length === 0 ? (
         <NoWork classId={data.class.id} term={termName(data, t)} />
       ) : (
@@ -120,8 +120,8 @@ function GradebookView({
  * GradebookPage is `/teacher/gradebook?class=&term=&page=&student=` (T-R9.7):
  * one class's weighted grades for one term, from the deck's Gradebook and
  * the proposal "R9 Gradebook Screen". The heading carries the term's
- * sentence, the term menu and Export; the classes are tabs, or a select from
- * the sixth class and below 768px; then the table and the legend. `?student=`
+ * sentence, the term menu and Export; the class is one picker whatever their
+ * number (web issue 208); then the table and the legend. `?student=`
  * without `?page=` first finds the page that holds the student's row, which
  * the table tints. The gradebook is read again on focus and after a weight
  * changes, never on a timer. Its states are the deck's: a skeleton, no

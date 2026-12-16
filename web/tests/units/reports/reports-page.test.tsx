@@ -447,9 +447,7 @@ describe("Reports", () => {
     await screen.findByText("72%");
 
     await user.click(screen.getByRole("button", { name: /^Lớp của báo cáo/ }));
-    await user.click(
-      await screen.findByRole("menuitemradio", { name: "IELTS 6.5 Evening" }),
-    );
+    await user.click(await screen.findByRole("option", { name: "IELTS 6.5 Evening" }));
     await waitFor(() => expect(address().searchParams.get("class")).toBe(EVENING.id));
     await waitFor(() =>
       expect(reads.at(-1)).toEqual({ classId: EVENING.id, range: "8w" }),
@@ -473,7 +471,7 @@ describe("Reports", () => {
     await waitFor(() => expect(address().searchParams.has("range")).toBe(false));
 
     await user.click(screen.getByRole("button", { name: /^Lớp của báo cáo/ }));
-    await user.click(await screen.findByRole("menuitemradio", { name: "Tất cả lớp" }));
+    await user.click(await screen.findByRole("option", { name: "Tất cả lớp" }));
     await waitFor(() => expect(address().search).toBe(""));
   });
 
@@ -486,6 +484,68 @@ describe("Reports", () => {
       screen.getByRole("button", { name: "Lớp của báo cáo: Kids Starters B" }),
     ).toBeVisible();
     await screen.findByText("so với 4 tuần trước đó");
+  });
+
+  it("puts the class under the title and leaves the range in the heading (Quizzivy/web#208)", async () => {
+    serve();
+    open();
+    await screen.findByText("72%");
+    const heading = screen.getByRole("heading", { level: 1, name: "Báo cáo" });
+    const range = screen.getByRole("button", { name: /^Khoảng thời gian của báo cáo/ });
+    const picker = screen.getByRole("button", { name: "Lớp của báo cáo: Tất cả lớp" });
+    const head = range.closest('[data-slot="page-head"]');
+    expect(head).toContainElement(heading);
+    expect(head).not.toContainElement(picker);
+  });
+
+  it("names a teacher's one class with nothing to press, and under the title", async () => {
+    serve({ classes: [deckClass("evening")] });
+    open();
+    expect(await screen.findByText("IELTS 6.5 Evening · 8 tuần qua")).toBeVisible();
+    expect(
+      screen.getByText(
+        (_, node) =>
+          node?.tagName === "P" &&
+          node.textContent === "Lớp của báo cáo: IELTS 6.5 Evening",
+      ),
+    ).toBeVisible();
+    expect(screen.queryByRole("button", { name: /^Lớp của báo cáo/ })).toBeNull();
+    expect(reads[0]).toEqual({ classId: null, range: "8w" });
+  });
+
+  it("names an archived class opened by its address, and lists it last", async () => {
+    const archived = {
+      ...deckClass("kids"),
+      id: "019535d9-3df7-79fb-b466-fa907fa170a9",
+      name: "Kids Starters A · Hè 2025",
+      archivedAt: "2025-08-30T03:00:00Z",
+    };
+    serve();
+    server.use(
+      http.get(`${BASE}/teacher/classes/${archived.id}`, () =>
+        contractJson("/teacher/classes/{id}", "get", 200, archived),
+      ),
+    );
+    const { user } = open(`/teacher/reports?class=${archived.id}`);
+    expect(
+      await screen.findByText("Kids Starters A · Hè 2025 · 8 tuần qua"),
+    ).toBeVisible();
+    expect(reads[0]).toEqual({ classId: archived.id, range: "8w" });
+    await user.click(
+      screen.getByRole("button", {
+        name: "Lớp của báo cáo: Kids Starters A · Hè 2025, Đã lưu trữ",
+      }),
+    );
+    const options = within(
+      screen.getByRole("listbox", { name: "Lớp của báo cáo" }),
+    ).getAllByRole("option");
+    expect(options.map((option) => option.textContent)).toEqual([
+      "Tất cả lớp",
+      "IELTS 6.5 Evening",
+      "Kids Starters B",
+      "Kids Starters A · Hè 2025",
+    ]);
+    expect(options.at(-1)).toHaveAttribute("aria-selected", "true");
   });
 
   it("reads every class over eight weeks for an address that names neither", async () => {

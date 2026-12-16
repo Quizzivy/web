@@ -22,11 +22,9 @@ export const ALL_TERMS = "all";
  * TermMenu is the gradebook's term button and its menu (R9 Gradebook Screen,
  * Q1): the term's name between a calendar and a chevron, opening "Term", the
  * centre's terms newest first with the current one marked, and "All terms"
- * last while every term is shown. `getGradebook` takes no way to ask for
- * every term while a term holds today or has passed, so "All terms" is
- * offered only when the server already shows them (a contract gap reported
- * for T-R9.7). `value` is the id of the term shown or ALL_TERMS. The page
- * draws no TermMenu when the centre has set no term.
+ * last, which the page reads with `allTerms`. `value` is the id of the term
+ * shown or ALL_TERMS. The page draws no TermMenu when the centre has set no
+ * term.
  */
 export function TermMenu({
   terms,
@@ -73,16 +71,10 @@ export function TermMenu({
               ) : null}
             </DropdownMenuRadioItem>
           ))}
-          {value === ALL_TERMS ? (
-            <>
-              <DropdownMenuSeparator />
-              <DropdownMenuRadioItem value={ALL_TERMS}>
-                <DropdownMenuItemText>
-                  {t("gradebook.page.allTerms")}
-                </DropdownMenuItemText>
-              </DropdownMenuRadioItem>
-            </>
-          ) : null}
+          <DropdownMenuSeparator />
+          <DropdownMenuRadioItem value={ALL_TERMS}>
+            <DropdownMenuItemText>{t("gradebook.page.allTerms")}</DropdownMenuItemText>
+          </DropdownMenuRadioItem>
         </DropdownMenuRadioGroup>
       </DropdownMenuContent>
     </DropdownMenu>

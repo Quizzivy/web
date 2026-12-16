@@ -24,18 +24,20 @@ const INITIAL: Values = { format: "csv", scope: "class", comments: false };
  * token in a header, and a toast names it ("Exported gradebook.csv"). A
  * refusal, such as `EXPORT_TOO_LARGE`, keeps the dialog open with the
  * server's message. `classId` and `termId` are the class and term shown;
- * a null term exports every term.
+ * `allTerms` exports every term, as the gradebook shows them with no term.
  */
 export function ExportGradebookDialog({
   open,
   classId,
   termId,
+  allTerms,
   onOpenChange,
   returnFocus,
 }: Readonly<{
   open: boolean;
   classId: string | null;
   termId: string | null;
+  allTerms: boolean;
   onOpenChange: (open: boolean) => void;
   returnFocus?: RefObject<HTMLElement | null>;
 }>) {
@@ -71,7 +73,7 @@ export function ExportGradebookDialog({
     if (sending.current) return;
     sending.current = true;
     setError(null);
-    const request = { ...values, classId, termId };
+    const request = { ...values, classId, termId, allTerms };
     try {
       await download.mutateAsync(request);
       onOpenChange(false);

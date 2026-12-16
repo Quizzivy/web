@@ -16,6 +16,8 @@ export const GRADEBOOK_PAGE_SIZE = 25;
 export interface GradebookParams {
   classId?: string | null | undefined;
   termId?: string | null | undefined;
+  /** allTerms asks for every term at once; `termId` is then left out. */
+  allTerms?: boolean | undefined;
   page?: number | undefined;
   limit?: number | undefined;
 }
@@ -23,7 +25,8 @@ export interface GradebookParams {
 function queryOf(params: GradebookParams): Record<string, unknown> {
   const query: Record<string, unknown> = {};
   if (params.classId) query["classId"] = params.classId;
-  if (params.termId) query["termId"] = params.termId;
+  if (params.allTerms === true) query["allTerms"] = true;
+  else if (params.termId) query["termId"] = params.termId;
   if (params.page !== undefined && params.page > 1) query["page"] = params.page;
   query["limit"] = params.limit ?? GRADEBOOK_PAGE_SIZE;
   return query;
@@ -43,7 +46,11 @@ export function getGradebook(params: GradebookParams, signal?: AbortSignal) {
  * or term does not, so no grade is ever drawn under the wrong class.
  */
 export function gradebookQuery(params: GradebookParams) {
-  const scope = { classId: params.classId ?? null, termId: params.termId ?? null };
+  const scope = {
+    classId: params.classId ?? null,
+    termId: params.allTerms === true ? null : (params.termId ?? null),
+    allTerms: params.allTerms === true,
+  };
   return queryOptions({
     queryKey: [
       GRADEBOOK_QUERY_ROOT,
@@ -57,7 +64,9 @@ export function gradebookQuery(params: GradebookParams) {
     refetchOnWindowFocus: true,
     placeholderData: (previous, query) => {
       const key = query?.queryKey[1];
-      return key?.classId === scope.classId && key.termId === scope.termId
+      return key?.classId === scope.classId &&
+        key.termId === scope.termId &&
+        key.allTerms === scope.allTerms
         ? previous
         : undefined;
     },
@@ -96,6 +105,8 @@ export interface GradebookExport {
   scope: ExportScope;
   classId: string | null;
   termId: string | null;
+  /** allTerms exports every term at once, as the gradebook shows it with no term. */
+  allTerms: boolean;
   comments: boolean;
 }
 
@@ -122,7 +133,8 @@ export async function exportGradebook(request: GradebookExport) {
   };
   if (request.classId !== null && request.scope === "class")
     query["classId"] = request.classId;
-  if (request.termId !== null) query["termId"] = request.termId;
+  if (request.allTerms) query["allTerms"] = true;
+  else if (request.termId !== null) query["termId"] = request.termId;
   if (request.comments) query["comments"] = true;
   const file = await downloadFile("/teacher/gradebook/export", query);
   saveDownloadedFile(file, exportFileName(request));

@@ -108,6 +108,7 @@ function GradebookView({
         open={exporting}
         classId={data.class.id}
         termId={data.term?.id ?? null}
+        allTerms={data.term === null}
         onOpenChange={setExporting}
         returnFocus={exportButton}
       />
@@ -132,17 +133,24 @@ export default function GradebookPage() {
   const [params, setParams] = useSearchParams();
   const classId = params.get("class");
   const term = params.get("term");
-  const termId = term === ALL_TERMS ? null : term;
+  const allTerms = term === ALL_TERMS;
+  const termId = allTerms ? null : term;
   const student = params.get("student");
   const locating = student !== null && params.get("page") === null;
   const located = useQuery({
-    queryKey: [GRADEBOOK_QUERY_ROOT, "locate", { classId, termId, student }],
-    queryFn: ({ signal }) => pageOfStudent({ classId, termId }, student ?? "", signal),
+    queryKey: [GRADEBOOK_QUERY_ROOT, "locate", { classId, termId, allTerms, student }],
+    queryFn: ({ signal }) =>
+      pageOfStudent({ classId, termId, allTerms }, student ?? "", signal),
     enabled: locating,
     staleTime: Infinity,
   });
   const gradebook = useQuery({
-    ...gradebookQuery({ classId, termId, page: parsePage(params.get("page")) }),
+    ...gradebookQuery({
+      classId,
+      termId,
+      allTerms,
+      page: parsePage(params.get("page")),
+    }),
     enabled: !locating || (located.isFetched && (located.data ?? 1) <= 1),
   });
   const target = locating ? located.data : undefined;

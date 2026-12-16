@@ -230,6 +230,7 @@ describe("the gradebook page (T-R9.7)", () => {
       "Xuân 2027",
       "Thu 2026Đang diễn ra",
       "Hè 2026",
+      "Tất cả học kỳ",
     ]);
     expect(items[1]).toHaveAttribute("aria-checked", "true");
 
@@ -539,6 +540,46 @@ describe("the gradebook's Export dialog", () => {
       termId: AUTUMN.id,
     });
     expect(await screen.findByText("Đã xuất gradebook.csv")).toBeVisible();
+    clicked.mockRestore();
+  });
+
+  it("reads every term at once from All terms, and exports them the same way", async () => {
+    const queries = serveGradebook((query) =>
+      query.get("allTerms") === "true" ? gradebook({ term: null }) : gradebook(),
+    );
+    const requests = served();
+    Object.assign(URL, {
+      createObjectURL: vi.fn(() => "blob:gb"),
+      revokeObjectURL: vi.fn(),
+    });
+    const clicked = vi
+      .spyOn(HTMLAnchorElement.prototype, "click")
+      .mockImplementation(() => undefined);
+    const { user, router } = renderGradebook();
+    await user.click(await screen.findByRole("button", { name: "Học kỳ: Thu 2026" }));
+    const menu = await screen.findByRole("menu");
+    await user.click(
+      within(menu).getByRole("menuitemradio", { name: "Tất cả học kỳ" }),
+    );
+
+    expect(
+      await screen.findByRole("button", { name: "Học kỳ: Tất cả học kỳ" }),
+    ).toBeVisible();
+    expect(router.state.location.search).toBe("?term=all");
+    expect(queries.at(-1)?.get("allTerms")).toBe("true");
+    expect(queries.at(-1)?.has("termId")).toBe(false);
+
+    await table();
+    await user.click(screen.getByRole("button", { name: "Xuất" }));
+    const dialog = await screen.findByRole("dialog", { name: "Xuất sổ điểm" });
+    await user.click(within(dialog).getByRole("button", { name: "Xuất" }));
+    await waitFor(() => expect(requests).toHaveLength(1));
+    expect(Object.fromEntries(requests[0]!.query)).toEqual({
+      format: "csv",
+      scope: "class",
+      classId: CLASSES[0]!.id,
+      allTerms: "true",
+    });
     clicked.mockRestore();
   });
 

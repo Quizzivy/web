@@ -1,6 +1,7 @@
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { cursorQuery, type Cursor } from "./api";
+import { linkCache, type AttachmentVariant } from "./attachmentLinks";
 
 export type StudentThread = components["schemas"]["StudentThread"];
 export type StudentMessage = components["schemas"]["StudentMessage"];
@@ -101,7 +102,19 @@ export function markStudentThreadRead(ref: StudentRef, messageId: string) {
       });
 }
 
-/** getStudentAttachmentUrl asks for a five-minute link that downloads a teacher's file. */
-export function getStudentAttachmentUrl(id: string) {
-  return api("get", "/app/messages/attachments/{id}", { path: { id } });
+/**
+ * getStudentAttachmentUrl asks for a five-minute link to a teacher's file: the
+ * file as it was sent, or a picture's preview (DG-234).
+ */
+export function getStudentAttachmentUrl(
+  id: string,
+  variant: AttachmentVariant = "original",
+) {
+  return api("get", "/app/messages/attachments/{id}", {
+    path: { id },
+    query: { variant },
+  });
 }
+
+/** studentLinks keeps the student side's links for four of their five minutes. */
+export const studentLinks = linkCache(getStudentAttachmentUrl);

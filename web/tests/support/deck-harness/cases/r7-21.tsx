@@ -39,12 +39,14 @@ const VOCAB: Schemas["MessageAttachment"] = {
   id: uid(901),
   filename: "Từ vựng Unit 4.pdf",
   bytes: 1_258_291,
+  preview: null,
   mimeType: "application/pdf",
 };
 const KEY: Schemas["MessageAttachment"] = {
   id: uid(902),
   filename: "Đáp án Unit 4.docx",
   bytes: 348_160,
+  preview: null,
   mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 };
 

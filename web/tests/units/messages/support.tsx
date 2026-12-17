@@ -30,6 +30,7 @@ export const GUIDE: Schemas["MessageAttachment"] = {
   id: uid(901),
   filename: "Hướng dẫn thi thử.pdf",
   bytes: 1_258_291,
+  preview: null,
   mimeType: "application/pdf",
 };
 

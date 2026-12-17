@@ -59,6 +59,7 @@
     "micromark-extension-gfm-strikethrough": "2.1.0",
     "micromark-extension-gfm-table": "2.1.2",
     "parse5": "8.0.1",
+    "pdfjs-dist": "^6.5.438",
     "qrcode.react": "^4.2.0",
     "radix-ui": "^1.6.7",
     "react": "^19.2.8",

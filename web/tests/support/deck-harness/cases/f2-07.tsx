@@ -116,6 +116,7 @@ function file(n: number, filename: string, bytes: number, word: boolean): Attach
     id: uid(n),
     filename,
     bytes,
+    preview: null,
     mimeType: word
       ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
       : "application/pdf",

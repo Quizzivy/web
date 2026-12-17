@@ -1,5 +1,6 @@
 import { api, uploadFile, type UploadOptions } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
+import { linkCache, type AttachmentVariant } from "./attachmentLinks";
 
 export type StaffThread = components["schemas"]["StaffThread"];
 export type StaffMessage = components["schemas"]["StaffMessage"];
@@ -284,10 +285,22 @@ export function uploadMessageAttachment(file: File, options?: UploadOptions) {
   return uploadFile<MessageAttachment>("/teacher/messages/attachments", file, options);
 }
 
-/** getStaffAttachmentUrl asks for a five-minute link that downloads one file. */
-export function getStaffAttachmentUrl(id: string) {
-  return api("get", "/teacher/messages/attachments/{id}", { path: { id } });
+/**
+ * getStaffAttachmentUrl asks for a five-minute link to one file: the file as
+ * it was sent, or a picture's preview (DG-234).
+ */
+export function getStaffAttachmentUrl(
+  id: string,
+  variant: AttachmentVariant = "original",
+) {
+  return api("get", "/teacher/messages/attachments/{id}", {
+    path: { id },
+    query: { variant },
+  });
 }
+
+/** staffLinks keeps the staff side's links for four of their five minutes. */
+export const staffLinks = linkCache(getStaffAttachmentUrl);
 
 /** ATTACHMENT_MAX_BYTES is the largest file a message may carry, 20 MiB. */
 export const ATTACHMENT_MAX_BYTES = 20 * 1024 * 1024;

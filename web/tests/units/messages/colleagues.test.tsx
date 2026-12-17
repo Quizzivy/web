@@ -44,6 +44,7 @@ const KEY: Schemas["MessageAttachment"] = {
   id: uid(902),
   filename: "Tiêu chí chấm Writing Task 2.docx",
   bytes: 122_880,
+  preview: null,
   mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 };
 

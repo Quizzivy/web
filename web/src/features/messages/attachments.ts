@@ -51,3 +51,21 @@ export function useAttachmentMeta() {
     });
   };
 }
+
+const local = new Map<string, string>();
+
+/**
+ * keepLocalPicture holds a picture the teacher has just uploaded as a link to
+ * the file on the device, so the composer's thumbnail and the bubble on its
+ * way draw it with nothing fetched (DG-234). Other kinds are not held.
+ */
+export function keepLocalPicture(id: string, file: Blob): void {
+  if (local.has(id) || !/^image\/(png|jpeg)$/.test(file.type)) return;
+  if (typeof URL.createObjectURL !== "function") return;
+  local.set(id, URL.createObjectURL(file));
+}
+
+/** localPicture is the device's link to a picture kept by keepLocalPicture, or null. */
+export function localPicture(id: string): string | null {
+  return local.get(id) ?? null;
+}

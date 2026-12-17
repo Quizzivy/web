@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { MessageAttachment } from "../api";
 import { Linkified } from "../linkify";
-import { AttachmentChip } from "./AttachmentChip";
+import { isPicture, useMedia } from "../media";
+import { AttachmentMedia } from "./AttachmentMedia";
 
 /** SendStatus is where a message of the reader's own stands: sent, on its way, or refused. */
 export type SendStatus = "sent" | "sending" | "failed";
@@ -51,9 +52,11 @@ export function SendLine({
 /**
  * MessageBubble is one message of a direct thread: the reader's own on the
  * right in `primary`, the other side's on the left in a bordered card, the
- * time below (DG-91). A file sits in its sender's bubble as a chip, with the
- * text the message carried above it. The body is plain text whose web
- * addresses are links.
+ * time below (DG-91). A file sits in its sender's bubble (AttachmentMedia),
+ * with the text the message carried above it, and the bubble is as wide as
+ * the file: the text wraps to it, so no space is left beside the file. A
+ * picture with no text has no bubble round it (DG-234). The body is plain
+ * text whose web addresses are links.
  */
 export function MessageBubble({
   mine,
@@ -74,6 +77,15 @@ export function MessageBubble({
   onDownload?: ((attachment: MessageAttachment) => void) | undefined;
   downloading?: boolean;
 }>) {
+  const media = useMedia();
+  const picture = media !== null && attachment !== null && isPicture(attachment);
+  const alone = picture && body === null;
+  let shape = "px-3 py-2";
+  if (alone) shape = "p-0";
+  else if (picture) shape = "gap-1 p-1";
+  else if (attachment !== null) shape = "p-2";
+  let ground = mine ? "bg-primary text-primary-fg border-primary" : "bg-card text-fg";
+  if (alone) ground = mine ? "text-primary-fg border-0" : "text-fg border-0";
   return (
     <div
       data-slot="message-bubble"
@@ -84,27 +96,32 @@ export function MessageBubble({
       )}
     >
       <div
+        data-slot="bubble-body"
         className={cn(
-          "flex min-w-0 flex-col gap-2 rounded-2xl border text-base leading-normal text-pretty",
-          attachment === null ? "px-3 py-2" : "p-2",
-          mine ? "bg-primary text-primary-fg border-primary" : "bg-card text-fg",
+          "flex max-w-full min-w-0 flex-col gap-2 rounded-2xl border text-base leading-normal text-pretty",
+          shape,
+          ground,
           status === "sending" && "opacity-60",
         )}
       >
         {body !== null && (
           <span
+            data-slot="bubble-text"
             className={cn(
               "[overflow-wrap:anywhere] break-words whitespace-pre-wrap",
-              attachment !== null && "px-1 pt-1",
+              attachment !== null && "[contain:inline-size]",
+              attachment !== null && (picture ? "px-2 pt-1 pb-0.5" : "px-1 pt-1"),
             )}
           >
             <Linkified body={body} linkClassName="underline underline-offset-2" />
           </span>
         )}
         {attachment !== null && (
-          <AttachmentChip
-            file={attachment}
+          <AttachmentMedia
+            attachment={attachment}
             inverse={mine}
+            alone={alone}
+            sent={status === "sent"}
             action={
               onDownload === undefined || status !== "sent"
                 ? null

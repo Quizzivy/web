@@ -575,6 +575,27 @@
         "audio": "Audio"
       },
       "downloadFailed": "The file could not be downloaded. Try again."
+    },
+    "media": {
+      "viewImage": "View image {{name}}",
+      "viewPdf": "View {{name}}",
+      "pdfMeta_one": "PDF · {{count}} page · {{size}}",
+      "pdfMeta_other": "PDF · {{count}} pages · {{size}}",
+      "imgError": "The image could not be loaded.",
+      "viewerLabel": "{{name}}, image {{n}} of {{total}}",
+      "count": "{{n}} / {{total}}",
+      "prev": "Previous image",
+      "next": "Next image",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "zoomFit": "Fit to screen",
+      "thumb": "Image {{n}}: {{name}}",
+      "loadingFull": "Loading the full image…",
+      "swipeHint": "Swipe sideways for the other images, down to close.",
+      "page": "Page {{n}} of {{total}}",
+      "pdfLoading": "Opening the file…",
+      "pdfError": "This file cannot be previewed. You can still download it.",
+      "sentBy": "{{name}} · {{when}}"
     }
   }
 }

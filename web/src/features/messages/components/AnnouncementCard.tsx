@@ -3,12 +3,13 @@ import { Eye, Megaphone } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { MessageAttachment } from "../api";
 import { Linkified } from "../linkify";
-import { AttachmentChip } from "./AttachmentChip";
+import { AttachmentMedia } from "./AttachmentMedia";
 import { SendLine, type SendStatus } from "./MessageBubble";
 
 /**
  * AnnouncementCard is a post of a class channel, centred in the stream:
- * "Announcement · {time}", the text, a file it carries, and for staff the eye
+ * "Announcement · {time}", the text, a file it carries (AttachmentMedia: a
+ * picture, a PDF's first page, a player, DG-234), and for staff the eye
  * with `seen`, "Seen by {seen} of {of}", which the staff page words. A
  * student's channel passes none (DG-91: read receipts are the teacher's, and
  * so is the sentence). An announcement of the reader's own that is on its
@@ -55,9 +56,9 @@ export function AnnouncementCard({
           </p>
         )}
         {attachment !== null && (
-          <AttachmentChip
-            file={attachment}
-            className="max-w-85"
+          <AttachmentMedia
+            attachment={attachment}
+            sent={status === "sent"}
             action={
               onDownload === undefined || status !== "sent"
                 ? null

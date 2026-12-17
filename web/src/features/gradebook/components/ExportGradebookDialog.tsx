@@ -6,7 +6,6 @@ import { FormDialog, type FormField } from "@/components/shared/form/FormDialog"
 import { toast } from "@/components/ui/sonner";
 import { failureMessage } from "@/lib/api/errors";
 import {
-  exportFileName,
   exportGradebook,
   type ExportFormat,
   type ExportScope,
@@ -21,7 +20,8 @@ const INITIAL: Values = { format: "csv", scope: "class", comments: false };
  * ExportGradebookDialog is the deck's "Export gradebook": Format CSV or
  * Excel, Classes "This class" or "All classes", and "Include teacher
  * comments", off. The file comes through the API client with the bearer
- * token in a header, and a toast names it ("Exported gradebook.csv"). A
+ * token in a header, and a toast names the file saved, under the server's
+ * name (web issue 199), e.g. "Exported gradebook-ielts-6-5-term-3.csv". A
  * refusal, such as `EXPORT_TOO_LARGE`, keeps the dialog open with the
  * server's message. `classId` and `termId` are the class and term shown;
  * `allTerms` exports every term, as the gradebook shows them with no term.
@@ -75,9 +75,9 @@ export function ExportGradebookDialog({
     setError(null);
     const request = { ...values, classId, termId, allTerms };
     try {
-      await download.mutateAsync(request);
+      const file = await download.mutateAsync(request);
       onOpenChange(false);
-      toast(t("gradebook.export.done", { file: exportFileName(request) }));
+      toast(t("gradebook.export.done", { file }));
     } catch (cause) {
       setError(failureMessage(cause, t("common.actionFailed")));
     } finally {

@@ -112,7 +112,7 @@ export interface GradebookExport {
 
 /**
  * exportFileName is the name an export is saved under when the server gives
- * none, and the name its toast reads: "gradebook.csv", "gradebook.xlsx", or
+ * none: "gradebook.csv", "gradebook.xlsx", or
  * "gradebook.zip" for every class as CSV, which the server sends as a ZIP of
  * one CSV per class.
  */
@@ -123,10 +123,11 @@ export function exportFileName(request: Pick<GradebookExport, "format" | "scope"
 
 /**
  * exportGradebook downloads the gradebook through the API client, with the
- * bearer token in the request's header and never in an address, and saves
- * it under the name the server gives or else `exportFileName`.
+ * bearer token in the request's header and never in an address, saves it
+ * under the name the server gives or else `exportFileName`, and returns the
+ * name it was saved under.
  */
-export async function exportGradebook(request: GradebookExport) {
+export async function exportGradebook(request: GradebookExport): Promise<string> {
   const query: Record<string, unknown> = {
     format: request.format,
     scope: request.scope,
@@ -137,5 +138,5 @@ export async function exportGradebook(request: GradebookExport) {
   else if (request.termId !== null) query["termId"] = request.termId;
   if (request.comments) query["comments"] = true;
   const file = await downloadFile("/teacher/gradebook/export", query);
-  saveDownloadedFile(file, exportFileName(request));
+  return saveDownloadedFile(file, exportFileName(request));
 }

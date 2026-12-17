@@ -1,0 +1,8 @@
+{
+  "name": "quizzivy-web-deploy",
+  "private": true,
+  "description": "The deploy tool alone, installed from this lockfile with --ignore-scripts",
+  "dependencies": {
+    "wrangler": "3.90.0"
+  }
+}

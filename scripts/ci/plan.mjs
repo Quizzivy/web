@@ -16,6 +16,7 @@ const NOT_CODE = [
   '.github/pull_request_template.md',
   '.github/workflows/deploy.yml',
   '.github/workflows/slow-tail.yml',
+  'deploy/',
 ];
 
 /**

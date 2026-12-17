@@ -74,6 +74,7 @@ test('the longest rule decides, and the base decides where none matches', () => 
   assert.equal(inSet(SETS.code, 'api-ref'), true);
   assert.equal(inSet(SETS.code, 'web/src/main.tsx'), true);
   assert.equal(inSet(SETS.code, '.github/workflows/deploy.yml'), false);
+  assert.equal(inSet(SETS.code, 'deploy/wrangler/package-lock.json'), false);
   assert.equal(inSet(SETS.code, 'web/README.md'), true);
   assert.equal(inSet(nested, 'web/package.json'), true);
   assert.equal(inSet(nested, 'web/src/main.tsx'), false);

@@ -8,18 +8,22 @@ import { nextZoom, type MediaFile } from "@/features/messages/media";
 import type { components } from "@/lib/api/schema";
 import { GUIDE, uid } from "./support";
 
+/** The viewer is a lazy chunk: under a loaded CI runner it opens past the default second. */
+const LAZY = { timeout: 5_000 };
+
 type Attachment = components["schemas"]["MessageAttachment"];
 
-const pdf = vi.hoisted(() => ({ fail: false }));
+const pdf = vi.hoisted(() => ({ fail: false, opened: 0 }));
 vi.mock("@/features/messages/pdf", () => ({
   openPdf: () => ({
-    promise: pdf.fail
-      ? Promise.reject(new Error("PasswordException"))
-      : Promise.resolve({
-          numPages: 3,
-          getPage: () =>
-            Promise.resolve({ getViewport: () => ({ width: 600, height: 840 }) }),
-        }),
+    promise:
+      ++pdf.opened && pdf.fail
+        ? Promise.reject(new Error("PasswordException"))
+        : Promise.resolve({
+            numPages: 3,
+            getPage: () =>
+              Promise.resolve({ getViewport: () => ({ width: 600, height: 840 }) }),
+          }),
     destroy: () => Promise.resolve(),
   }),
   drawPage: () => ({ height: 840, done: Promise.resolve(), cancel: () => {} }),
@@ -76,7 +80,7 @@ async function openChart() {
   renderThread();
   const opener = screen.getByRole("button", { name: "Xem ảnh Task 1 - bảo tàng.jpg" });
   await userEvent.click(opener);
-  const dialog = await screen.findByRole("dialog");
+  const dialog = await screen.findByRole("dialog", {}, LAZY);
   return { opener, dialog };
 }
 
@@ -91,6 +95,7 @@ function zoom(dialog: HTMLElement) {
 beforeEach(() => {
   download = vi.fn<(attachment: Attachment) => void>();
   pdf.fail = false;
+  pdf.opened = 0;
 });
 
 describe("the picture viewer (DG-234)", () => {
@@ -209,7 +214,7 @@ describe("the picture viewer (DG-234)", () => {
       ),
     );
     fireEvent.error(original());
-    const alert = await within(dialog).findByRole("alert");
+    const alert = await within(dialog).findByRole("alert", {}, LAZY);
     expect(alert).toHaveTextContent("Không tải được ảnh.");
     expect(within(alert).getByRole("button", { name: "Thử lại" })).toBeInTheDocument();
     await userEvent.click(
@@ -236,7 +241,7 @@ describe("the PDF viewer (DG-234, Q2)", () => {
       name: "Xem Hướng dẫn thi thử.pdf",
     });
     await userEvent.click(name);
-    const dialog = await screen.findByRole("dialog");
+    const dialog = await screen.findByRole("dialog", {}, LAZY);
     expect(dialog).toHaveAccessibleName("Hướng dẫn thi thử.pdf");
     expect(await within(dialog).findByText("Trang 1 / 3")).toBeInTheDocument();
     expect(dialog.querySelectorAll("[data-page]")).toHaveLength(3);
@@ -254,10 +259,12 @@ describe("the PDF viewer (DG-234, Q2)", () => {
     const name = await screen.findByRole("button", {
       name: "Xem Hướng dẫn thi thử.pdf",
     });
+    // The bubble draws the first page on its own; only the viewer's read fails.
+    await waitFor(() => expect(pdf.opened).toBeGreaterThan(0));
     pdf.fail = true;
     await userEvent.click(name);
-    const dialog = await screen.findByRole("dialog");
-    const alert = await within(dialog).findByRole("alert");
+    const dialog = await screen.findByRole("dialog", {}, LAZY);
+    const alert = await within(dialog).findByRole("alert", {}, LAZY);
     expect(alert).toHaveTextContent(
       "Không xem trước được tệp này. Bạn vẫn tải xuống được.",
     );

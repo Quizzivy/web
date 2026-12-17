@@ -717,6 +717,13 @@ To view one, start the server above and open, for example,
   Thuong with the default drawn; none is decided.
 - 2026-12-16 — Thuong approved `proposals/R9 One Class Picker.dc.html` as drawn, with the default
   of each of its three questions ("Approve as drawn", Quizzivy/web#208).
+- 2026-12-17 — Proposal page `proposals/Assignment Settings Balance.dc.html`, for
+  Quizzivy/web#220. On production (v0.16.3) Thuong found the assignment's Settings tab unbalanced:
+  its six cards have one to five rows in an auto-fit grid, so the short ones leave holes and the
+  second row starts at three heights. The page draws the deck's four-card drawing, today's tab and
+  three ways to balance it (equal rows; two columns by purpose, the default; three columns on wide
+  screens), with one 144px label column, in three states, at 1280, 1024, 768 and 360, light and
+  dark, Vietnamese and English. Four questions for Thuong with the default drawn; none is decided.
 
 ## The brand
 

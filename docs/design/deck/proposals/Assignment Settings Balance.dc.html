@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="https://unpkg.com/lucide-static@0.469.0/font/lucide.css">
+<style>
+html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;-webkit-font-smoothing:antialiased}
+[data-qz]{--bg:#ffffff;--sidebar:#f7f8f8;--card:#ffffff;--muted:#f2f4f4;--hover:#eceff0;--fg:#1b2123;--muted-fg:#646c6e;--border:#e4e7e8;--primary:#252c2e;--primary-fg:#fafbfb;--ring:#9aa3a5;--shadow:0 1px 2px rgba(20,28,30,.05);--shadow-lg:0 12px 32px -8px rgba(20,28,30,.18),0 2px 6px rgba(20,28,30,.06);--overlay:rgba(15,20,22,.4);--accent-c:#a4ca3e;--accent-soft:#f1f7e0;--accent-ink:#4f6c12;--success:oklch(.62 .14 155);--success-soft:oklch(.96 .03 155);--success-ink:oklch(.42 .1 155);--warning:oklch(.74 .15 70);--warning-soft:oklch(.96 .04 80);--warning-ink:oklch(.48 .11 60);--danger:oklch(.59 .2 27);--danger-soft:oklch(.96 .03 27);--danger-ink:oklch(.48 .17 27);--info-soft:oklch(.94 .03 230);--info-ink:oklch(.45 .09 235);--focus:var(--muted-fg);--anno:oklch(.6 .19 330);color-scheme:light}
+[data-qz="dark"]{--bg:#0e1213;--sidebar:#0a0d0e;--card:#131819;--muted:#1a2022;--hover:#20282a;--fg:#ecefef;--muted-fg:#98a0a2;--border:#252d2f;--primary:#ecefef;--primary-fg:#141a1b;--ring:#5d6769;--shadow:0 1px 2px rgba(0,0,0,.3);--shadow-lg:0 16px 40px -8px rgba(0,0,0,.6);--overlay:rgba(0,0,0,.6);--accent-soft:rgba(164,202,62,.13);--accent-ink:#c2e070;--success-soft:oklch(.3 .05 155);--success-ink:oklch(.8 .12 155);--warning-soft:oklch(.32 .06 70);--warning-ink:oklch(.85 .12 80);--danger-soft:oklch(.3 .08 27);--danger-ink:oklch(.78 .13 27);--info-soft:oklch(.34 .06 235);--info-ink:oklch(.8 .08 230);--anno:oklch(.74 .17 330);color-scheme:dark}
+[data-qz] *{box-sizing:border-box}
+[data-qz] :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+[data-qz] button{font:inherit;color:inherit}
+[data-qz] [class^="icon-"]{line-height:1;display:inline-block}
+</style>
+</helmet>
+<div data-qz="{{ theme }}" style="min-height:100vh;background:var(--sidebar);color:var(--fg);font-family:'Be Vietnam Pro',ui-sans-serif,system-ui,sans-serif;font-size:14px;line-height:1.5">
+<div style="max-width:1440px;margin:0 auto;padding:40px clamp(16px,3vw,40px) 80px;display:flex;flex-direction:column;gap:52px">
+
+
+<header data-screen-label="Cover" style="display:flex;flex-direction:column;gap:16px;max-width:920px">
+  <div style="display:flex;align-items:center;gap:12px">
+    <span style="display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:10px;background:var(--card);border:1px solid var(--border)"><sc-if value="{{ isLight }}" hint-placeholder-val="{{ true }}"><img src="../quizzivy-mark-color.svg" alt="" style="height:24px;width:auto"></sc-if><sc-if value="{{ isDark }}" hint-placeholder-val="{{ false }}"><img src="../quizzivy-mark-on-dark.svg" alt="" style="height:24px;width:auto"></sc-if></span>
+    <span style="font-size:13px;color:var(--muted-fg)">Quizzivy · Assignments · Settings tab · Proposal · 17 Dec 2026</span>
+  </div>
+  <h1 style="margin:0;font-size:40px;line-height:1.1;font-weight:600;letter-spacing:-0.025em;text-wrap:balance">An assignment’s Settings tab: six cards that end on one line</h1>
+  <p style="margin:0;font-size:17px;line-height:1.55;color:var(--muted-fg);text-wrap:pretty">The deck drew this tab with four cards of three rows each, and they balanced. Production (v0.16.3) has six cards with between one and five rows: Gradebook (DG-93), Note to students (DG-71), Mode (F1), Question order and Ignore short absences came later. Each card is only as tall as its rows, so the short cards leave holes under them and the second row starts at three different heights. Thuong said on 17 Dec 2026 that this looks unbalanced. This page draws today’s tab and three ways to balance it, at 1280, 1024, 768 and 360, in Vietnamese first.</p>
+  <div style="display:flex;flex-wrap:wrap;gap:6px">
+    <sc-for list="{{ chips }}" as="c" hint-placeholder-count="4"><span style="display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;background:var(--card);border:1px solid var(--border);font-size:12px;color:var(--muted-fg);white-space:nowrap">{{ c }}</span></sc-for>
+  </div>
+</header>
+
+<section data-screen-label="Decisions" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:16px;align-items:start">
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:18px 20px;display:flex;flex-direction:column;gap:10px">
+    <span style="font-size:12px;font-weight:600;color:var(--muted-fg);letter-spacing:.04em;text-transform:uppercase">Two columns, by purpose</span>
+    <strong style="font-size:17px;font-weight:600;line-height:1.35">What students get on the left, the rules on the right.</strong>
+    <ul style="margin:0;padding:0 0 0 18px;display:flex;flex-direction:column;gap:7px;color:var(--muted-fg);text-wrap:pretty">
+      <li>Left: Test &amp; timing, Window, Note to students. Right: Integrity, Results, Gradebook. Both columns hold the same weight: about the same number of rows (Q1).</li>
+      <li><span style="color:var(--fg)">The same two columns from 768px of content up to the page’s 1600px.</span> No third column that comes and goes with the sidebar.</li>
+    </ul>
+  </div>
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:18px 20px;display:flex;flex-direction:column;gap:10px">
+    <span style="font-size:12px;font-weight:600;color:var(--muted-fg);letter-spacing:.04em;text-transform:uppercase">One bottom line</span>
+    <strong style="font-size:17px;font-weight:600;line-height:1.35">The last card of the shorter column reaches down to the other’s.</strong>
+    <ul style="margin:0;padding:0 0 0 18px;display:flex;flex-direction:column;gap:7px;color:var(--muted-fg);text-wrap:pretty">
+      <li>The two columns start together and end together, whatever the rows hold (Q2). The space a short card gets is under its last row, inside the card.</li>
+      <li><span style="color:var(--fg)">Nothing else moves:</span> the cards, their rows, Edit, the locks and the dialogs are today’s.</li>
+    </ul>
+  </div>
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:18px 20px;display:flex;flex-direction:column;gap:10px">
+    <span style="font-size:12px;font-weight:600;color:var(--muted-fg);letter-spacing:.04em;text-transform:uppercase">One label column</span>
+    <strong style="font-size:17px;font-weight:600;line-height:1.35">Every label is 144px wide, in every card.</strong>
+    <ul style="margin:0;padding:0 0 0 18px;display:flex;flex-direction:column;gap:7px;color:var(--muted-fg);text-wrap:pretty">
+      <li>Today’s label column is 110–150px and narrows with the card. A fixed 144px puts the values of every card in a column on one line (Q3).</li>
+      <li><span style="color:var(--fg)">On a phone</span> a card is too narrow for both: the label sits over its value (Q4).</li>
+    </ul>
+  </div>
+</section>
+
+<div style="position:sticky;top:12px;z-index:30;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 14px;background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-lg)">
+  <sc-for list="{{ ctl }}" as="cg" hint-placeholder-count="6"><div style="display:flex;align-items:center;gap:6px"><span style="font-size:12px;font-weight:500;color:var(--muted-fg);white-space:nowrap">{{ cg.label }}</span><div role="group" aria-label="{{ cg.label }}" style="display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;background:var(--muted);border-radius:9px"><sc-for list="{{ cg.opts }}" as="o" hint-placeholder-count="2"><button type="button" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}" style="height:28px;padding:0 10px;border:0;border-radius:7px;font-size:12.5px;font-weight:500;cursor:pointer;white-space:nowrap;background:{{ o.bg }};color:{{ o.fg }};box-shadow:{{ o.ring }}">{{ o.label }}</button></sc-for></div></div></sc-for>
+  <div style="display:flex;gap:8px;margin-left:auto">
+    <button type="button" onClick="{{ reset }}" style="height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap"><i class="icon-rotate-ccw" style="font-size:14px"></i>Reset</button>
+    <button type="button" aria-pressed="{{ anno }}" onClick="{{ toggleAnno }}" style="height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap"><span style="width:10px;height:10px;border-radius:50%;background:var(--anno)"></span>{{ annoLabel }}</button>
+  </div>
+</div>
+
+<section data-screen-label="Frames" style="display:flex;flex-direction:column;gap:16px">
+  <div style="display:flex;flex-direction:column;gap:6px;max-width:860px">
+    <h2 style="margin:0;font-size:22px;font-weight:600;letter-spacing:-0.015em">{{ framesTitle }}</h2>
+    <p style="margin:0;color:var(--muted-fg);text-wrap:pretty">{{ framesSub }}</p>
+  </div>
+  <div ref="{{ stageRef }}" style="width:100%;display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
+    <sc-for list="{{ frames }}" as="f" hint-placeholder-count="4">
+      <figure style="margin:0;display:flex;flex-direction:column;gap:8px;width:{{ f.ow }}px;max-width:100%">
+        <figcaption style="font-size:12.5px;color:var(--muted-fg)"><strong style="color:var(--fg);font-weight:600">{{ f.title }}</strong> · {{ f.sub }}</figcaption>
+        <div style="width:{{ f.ow }}px;overflow:hidden;border-radius:12px;border:1px solid var(--border);box-shadow:var(--shadow-lg);background:var(--bg)">
+          <div data-screen-label="{{ f.screen }}" style="width:{{ f.w }}px;zoom:{{ f.s }};display:flex;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font-size:14px">
+
+            <sc-if value="{{ f.sidebar }}" hint-placeholder-val="{{ true }}">
+              <aside aria-hidden="true" style="width:{{ f.sideW }};flex:none;border-right:1px solid var(--border);background:var(--sidebar);display:flex;flex-direction:column;gap:14px;padding:14px {{ f.sidePad }}">
+                <div style="display:flex;align-items:center;gap:9px;padding:2px {{ f.logoPad }} 4px;height:30px"><sc-if value="{{ isLight }}" hint-placeholder-val="{{ true }}"><img src="../quizzivy-mark-color.svg" alt="" style="height:24px;width:auto"></sc-if><sc-if value="{{ isDark }}" hint-placeholder-val="{{ false }}"><img src="../quizzivy-mark-on-dark.svg" alt="" style="height:24px;width:auto"></sc-if><sc-if value="{{ f.sideOpen }}" hint-placeholder-val="{{ true }}"><span style="font-weight:700;font-size:16px;letter-spacing:-0.01em">Quizzivy</span></sc-if></div>
+                <sc-for list="{{ nav }}" as="g" hint-placeholder-count="3"><div style="display:flex;flex-direction:column;gap:2px;padding-top:{{ f.groupGap }};border-top:{{ f.groupLine }}"><sc-if value="{{ f.sideOpen }}" hint-placeholder-val="{{ true }}"><sc-if value="{{ g.hasLabel }}" hint-placeholder-val="{{ false }}"><div style="padding:0 10px 4px;font-size:11.5px;font-weight:600;color:var(--muted-fg);letter-spacing:.04em;text-transform:uppercase">{{ g.label }}</div></sc-if></sc-if><sc-for list="{{ g.items }}" as="n" hint-placeholder-count="3"><span style="display:flex;align-items:center;justify-content:{{ f.navJustify }};gap:10px;height:34px;padding:0 10px;border-radius:8px;font-size:13.5px;background:{{ n.bg }};color:{{ n.fg }};font-weight:{{ n.weight }}"><i class="icon-{{ n.icon }}" style="font-size:16px;flex:none"></i><sc-if value="{{ f.sideOpen }}" hint-placeholder-val="{{ true }}"><span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ n.label }}</span></sc-if></span></sc-for></div></sc-for>
+              </aside>
+            </sc-if>
+
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column">
+              <div style="height:56px;flex:none;display:flex;align-items:center;gap:8px;padding:{{ f.barPad }};border-bottom:1px solid var(--border);background:var(--bg)">
+                <sc-if value="{{ f.phone }}" hint-placeholder-val="{{ false }}"><span style="width:44px;height:44px;flex:none;margin-left:-8px;display:grid;place-items:center;border-radius:8px"><i class="icon-menu" style="font-size:20px"></i></span></sc-if>
+                <span style="font-size:13px;color:var(--muted-fg);white-space:nowrap">{{ tx.crumb }}</span><i class="icon-chevron-right" style="font-size:13px;color:var(--muted-fg)"></i><span style="font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0">{{ m.title }}</span>
+                <span style="flex:1"></span>
+                <span style="width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:8px;color:var(--muted-fg)"><i class="icon-bell" style="font-size:18px"></i></span>
+                <span style="width:32px;height:32px;flex:none;border-radius:50%;background:var(--muted);display:grid;place-items:center;font-size:11.5px;font-weight:600">NA</span>
+              </div>
+
+              <div style="padding:{{ f.pad }}">
+                <div style="width:100%;max-width:1600px;margin:0 auto;display:flex;flex-direction:column;gap:18px">
+
+                  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap">
+                    <div style="min-width:0;flex:1 1 320px">
+                      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:{{ f.h1 }};font-weight:600;letter-spacing:-0.02em;line-height:1.25;text-wrap:balance">{{ m.title }}</span><span style="display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:500;background:{{ m.statusBg }};color:{{ m.statusFg }}">{{ m.status }}</span><sc-if value="{{ m.flexible }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:500;background:var(--muted);color:var(--fg)">{{ tx.modeFlexible }}</span></sc-if></div>
+                      <div style="margin-top:2px;color:var(--muted-fg);font-size:14px;text-wrap:pretty">{{ m.meta }}</div>
+                    </div>
+                    <div style="display:flex;gap:8px;align-items:center"><span style="display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);font-size:13px;font-weight:500;white-space:nowrap;box-shadow:var(--shadow)"><i class="icon-{{ m.actIcon }}" style="font-size:15px"></i>{{ m.act }}</span><span style="display:grid;place-items:center;width:36px;height:36px;border-radius:8px;border:1px solid var(--border);background:var(--card);box-shadow:var(--shadow)"><i class="icon-ellipsis" style="font-size:16px"></i></span></div>
+                  </div>
+
+                  <div style="display:flex;align-items:center;gap:14px;padding:12px 16px;border:1px solid var(--border);border-radius:12px;background:var(--card);box-shadow:var(--shadow);font-size:13.5px">
+                    <span style="font-weight:600;white-space:nowrap">{{ m.progress }}</span>
+                    <span style="flex:1;min-width:40px;height:6px;border-radius:6px;background:var(--muted);overflow:hidden"><span style="display:block;height:100%;width:{{ m.pct }};background:var(--success)"></span></span>
+                    <sc-if value="{{ f.desk }}" hint-placeholder-val="{{ true }}"><span style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap;color:var(--muted-fg)"><span style="width:8px;height:8px;border-radius:50%;background:var(--success)"></span>{{ tx.submitted }} <b style="color:var(--fg);font-weight:600">{{ m.done }}</b></span><span style="width:1px;align-self:stretch;background:var(--border)"></span><span style="white-space:nowrap;color:var(--muted-fg)">{{ tx.average }} <b style="color:var(--fg);font-weight:600">{{ m.avg }}</b></span></sc-if>
+                  </div>
+
+                  <div style="display:flex;gap:4px;border-bottom:1px solid var(--border)"><sc-for list="{{ tabs }}" as="tb" hint-placeholder-count="3"><span style="padding:8px 6px 10px;margin-right:14px;font-size:13.5px;font-weight:500;color:{{ tb.fg }};box-shadow:{{ tb.line }}">{{ tb.label }}</span></sc-for></div>
+
+                  <div style="position:relative;display:grid;grid-template-columns:{{ f.tpl }};align-items:{{ f.align }};gap:12px">
+                    <sc-for list="{{ f.cols }}" as="col" hint-placeholder-count="2">
+                      <div style="display:{{ f.colDisplay }};flex-direction:column;gap:12px;min-width:0">
+                        <sc-for list="{{ col.cards }}" as="c" hint-placeholder-count="3">
+                          <section aria-label="{{ c.title }}" style="flex:{{ c.grow }};min-width:0;background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);overflow:hidden">
+                            <div style="display:flex;align-items:center;gap:10px;padding:12px 12px 12px 16px;border-bottom:1px solid var(--border)">
+                              <span style="width:28px;height:28px;flex:none;border-radius:7px;background:var(--muted);display:grid;place-items:center"><i class="icon-{{ c.icon }}" style="font-size:15px"></i></span>
+                              <span style="flex:1;min-width:0"><span style="display:block;font-size:14px;font-weight:600">{{ c.title }}</span><span style="display:block;font-size:12.5px;color:var(--muted-fg)">{{ c.hint }}</span></span>
+                              <sc-if value="{{ c.pinOn }}" hint-placeholder-val="{{ false }}"><span style="display:inline-grid;place-items:center;width:20px;height:20px;flex:none;border-radius:50%;background:var(--anno);color:#fff;font-size:11px;font-weight:700">{{ c.pinN }}</span></sc-if>
+                              <sc-if value="{{ c.editable }}" hint-placeholder-val="{{ true }}"><span style="display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:7px;border:1px solid var(--border);background:var(--card);font-size:12.5px;font-weight:500;white-space:nowrap;flex:none"><i class="icon-pencil" style="font-size:13px"></i>{{ tx.edit }}</span></sc-if>
+                              <sc-if value="{{ c.locked }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--muted-fg);white-space:nowrap;flex:none"><i class="icon-lock" style="font-size:13px"></i>{{ tx.locked }}</span></sc-if>
+                            </div>
+                            <sc-for list="{{ c.rows }}" as="r" hint-placeholder-count="3">
+                              <div style="position:relative;display:grid;grid-template-columns:{{ f.rowTpl }};gap:{{ f.rowGap }};padding:12px 16px;border-top:{{ r.border }};align-items:baseline">
+                                <span style="font-size:13px;color:var(--muted-fg)">{{ r.label }}</span>
+                                <span style="min-width:0;display:flex;flex-direction:column;gap:2px">
+                                  <span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px;font-weight:500;overflow-wrap:anywhere"><sc-if value="{{ r.hasPill }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:500;background:{{ r.pillBg }};color:{{ r.pillFg }}"><i class="icon-{{ r.pillIcon }}" style="font-size:12px"></i>{{ r.pill }}</span></sc-if><sc-if value="{{ r.hasLinks }}" hint-placeholder-val="{{ false }}"><span style="display:flex;flex-direction:column;gap:2px"><sc-for list="{{ r.links }}" as="lk" hint-placeholder-count="2"><span style="text-decoration:underline;text-decoration-color:var(--border);text-underline-offset:2px">{{ lk }}</span></sc-for></span></sc-if>{{ r.value }}</span>
+                                  <sc-if value="{{ r.sub }}" hint-placeholder-val="{{ false }}"><span style="font-size:12.5px;color:var(--muted-fg);text-wrap:pretty">{{ r.sub }}</span></sc-if>
+                                  <sc-if value="{{ r.note }}" hint-placeholder-val="{{ false }}"><span style="font-size:12.5px;color:var(--muted-fg);text-wrap:pretty">{{ r.note }}</span></sc-if>
+                                </span>
+                                <sc-if value="{{ r.pinOn }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;left:{{ f.labelPinX }};top:12px;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--anno);color:#fff;font-size:11px;font-weight:700">{{ r.pinN }}</span></sc-if>
+                              </div>
+                            </sc-for>
+                          </section>
+                        </sc-for>
+                      </div>
+                    </sc-for>
+                    <sc-if value="{{ f.linePin }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position:absolute;left:-14px;right:-14px;bottom:-1px;border-bottom:1.5px dashed var(--anno)"></span><span style="position:absolute;right:-24px;bottom:-11px;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--anno);color:#fff;font-size:11px;font-weight:700">{{ f.linePinN }}</span></sc-if>
+                  </div>
+
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </sc-for>
+    <aside data-screen-label="Notes" style="flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:12px;padding-top:26px">
+      <h3 style="margin:0;font-size:16px;font-weight:600;letter-spacing:-0.01em">{{ notesTitle }}</h3>
+      <ol style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px">
+        <sc-for list="{{ notes }}" as="n" hint-placeholder-count="3"><li style="display:flex;gap:10px;align-items:flex-start"><span style="display:inline-grid;place-items:center;width:20px;height:20px;flex:none;border-radius:50%;background:var(--anno);color:#fff;font-size:11px;font-weight:700;margin-top:1px">{{ n.n }}</span><span style="color:var(--muted-fg);text-wrap:pretty">{{ n.text }}</span></li></sc-for>
+      </ol>
+      <p style="margin:0;font-size:12.5px;color:var(--muted-fg);text-wrap:pretty">{{ notesFoot }}</p>
+    </aside>
+  </div>
+</section>
+
+<section data-screen-label="Options" style="display:flex;flex-direction:column;gap:14px">
+  <div style="display:flex;flex-direction:column;gap:6px;max-width:860px">
+    <h2 style="margin:0;font-size:22px;font-weight:600;letter-spacing:-0.015em">The options, weighed</h2>
+    <p style="margin:0;color:var(--muted-fg);text-wrap:pretty">Heights are those of the frames above in the “Đã đóng sớm” state (Thuong’s screenshot), at 1280 with the sidebar collapsed. “Holes” are the empty space, outside a card or inside one, between the shortest and the tallest stack.</p>
+  </div>
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);overflow-x:auto">
+    <div style="min-width:900px">
+      <div style="display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr) minmax(0,1.3fr) minmax(0,1.3fr);gap:16px;padding:10px 16px;background:var(--muted);font-size:12px;font-weight:500;color:var(--muted-fg)"><span>Option</span><span>What it does</span><span>What is good</span><span>What is not</span></div>
+      <sc-for list="{{ options }}" as="r" hint-placeholder-count="5"><div style="display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr) minmax(0,1.3fr) minmax(0,1.3fr);gap:16px;padding:11px 16px;border-top:1px solid var(--border);font-size:13.5px;align-items:baseline"><span style="font-weight:600;text-wrap:pretty">{{ r.name }}</span><span style="text-wrap:pretty">{{ r.does }}</span><span style="color:var(--muted-fg);text-wrap:pretty">{{ r.good }}</span><span style="color:var(--muted-fg);text-wrap:pretty">{{ r.bad }}</span></div></sc-for>
+    </div>
+  </div>
+</section>
+
+<section data-screen-label="Adds" style="display:flex;flex-direction:column;gap:14px">
+  <div style="display:flex;flex-direction:column;gap:6px;max-width:860px">
+    <h2 style="margin:0;font-size:22px;font-weight:600;letter-spacing:-0.015em">What the deck draws, what production does, and what this page changes</h2>
+    <p style="margin:0;color:var(--muted-fg);text-wrap:pretty">The deck is “Quizzivy Teacher”, the assignment page’s Settings tab (its asgSettings). Production is v0.16.3’s SettingsGroups. Pick “Deck” or “Today” under Layout to see either drawn.</p>
+  </div>
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);overflow-x:auto">
+    <div style="min-width:900px">
+      <div style="display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.2fr) minmax(0,1.2fr) minmax(0,1.4fr);gap:16px;padding:10px 16px;background:var(--muted);font-size:12px;font-weight:500;color:var(--muted-fg)"><span>Part</span><span>The deck</span><span>Today</span><span>This page</span></div>
+      <sc-for list="{{ adds }}" as="r" hint-placeholder-count="8"><div style="display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.2fr) minmax(0,1.2fr) minmax(0,1.4fr);gap:16px;padding:11px 16px;border-top:1px solid var(--border);font-size:13.5px;align-items:baseline"><span style="font-weight:600;text-wrap:pretty">{{ r.part }}</span><span style="color:var(--muted-fg);text-wrap:pretty">{{ r.deck }}</span><span style="color:var(--muted-fg);text-wrap:pretty">{{ r.today }}</span><span style="text-wrap:pretty">{{ r.page }}</span></div></sc-for>
+    </div>
+  </div>
+</section>
+
+<section data-screen-label="States" style="display:flex;flex-direction:column;gap:14px">
+  <div style="display:flex;flex-direction:column;gap:6px;max-width:860px">
+    <h2 style="margin:0;font-size:22px;font-weight:600;letter-spacing:-0.015em">How the default behaves</h2>
+    <p style="margin:0;color:var(--muted-fg);text-wrap:pretty">Widths are the tab’s own, inside the page frame (DG-205): the window less the sidebar and the gutters.</p>
+  </div>
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);overflow-x:auto">
+    <div style="min-width:820px">
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,1fr);gap:16px;padding:10px 16px;background:var(--muted);font-size:12px;font-weight:500;color:var(--muted-fg)"><span>When</span><span>What happens</span><span>Rule</span></div>
+      <sc-for list="{{ whens }}" as="r" hint-placeholder-count="8"><div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,1fr);gap:16px;padding:11px 16px;border-top:1px solid var(--border);font-size:13.5px;align-items:baseline"><span style="font-weight:600;text-wrap:pretty">{{ r.when }}</span><span style="text-wrap:pretty">{{ r.what }}</span><span style="color:var(--muted-fg);text-wrap:pretty">{{ r.cause }}</span></div></sc-for>
+    </div>
+  </div>
+</section>
+
+<section data-screen-label="Copy" style="display:flex;flex-direction:column;gap:14px">
+  <div style="display:flex;flex-direction:column;gap:6px;max-width:860px">
+    <h2 style="margin:0;font-size:22px;font-weight:600;letter-spacing:-0.015em">The words, Vietnamese first</h2>
+    <p style="margin:0;color:var(--muted-fg);text-wrap:pretty">Every string the frames use is in the locale files now. This page adds none and changes none.</p>
+  </div>
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);overflow-x:auto">
+    <div style="min-width:860px">
+      <div style="display:grid;grid-template-columns:110px minmax(0,1.5fr) minmax(0,1.5fr) 88px;gap:14px;padding:10px 16px;background:var(--muted);font-size:12px;font-weight:500;color:var(--muted-fg)"><span>Where</span><span>Tiếng Việt</span><span>English</span><span>English from</span></div>
+      <sc-for list="{{ copyRows }}" as="c" hint-placeholder-count="12"><div style="display:grid;grid-template-columns:110px minmax(0,1.5fr) minmax(0,1.5fr) 88px;gap:14px;padding:9px 16px;border-top:1px solid var(--border);font-size:13px;align-items:baseline"><span style="color:var(--muted-fg)">{{ c.where }}</span><span lang="vi" style="text-wrap:pretty">{{ c.vi }}</span><span style="text-wrap:pretty">{{ c.en }}</span><span style="font-size:12px;font-weight:500;color:{{ c.tone }}">{{ c.status }}</span></div></sc-for>
+    </div>
+  </div>
+</section>
+
+<section data-screen-label="Open questions" style="display:flex;flex-direction:column;gap:14px">
+  <div style="display:flex;flex-direction:column;gap:6px;max-width:860px">
+    <h2 style="margin:0;font-size:22px;font-weight:600;letter-spacing:-0.015em">Questions for the owner</h2>
+    <p style="margin:0;color:var(--muted-fg);text-wrap:pretty">Each has a default, and the frames draw it under “B · Hai cột”. Until Thuong answers, a build reads the default.</p>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(400px,100%),1fr));gap:16px;align-items:start">
+    <sc-for list="{{ questions }}" as="q" hint-placeholder-count="4"><div style="background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:16px 18px;display:flex;flex-direction:column;gap:8px"><span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;font-weight:600;color:var(--muted-fg);letter-spacing:.04em;text-transform:uppercase">{{ q.id }}<sc-if value="{{ q.decided }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:999px;background:var(--success-soft);color:var(--success-ink);letter-spacing:0;text-transform:none"><i class="icon-check" style="font-size:13px"></i>Decided</span></sc-if></span><strong style="font-size:15px;font-weight:600;line-height:1.4;text-wrap:pretty">{{ q.q }}</strong><span style="color:var(--muted-fg);text-wrap:pretty">{{ q.why }}</span><span style="text-wrap:pretty"><b style="font-weight:600">{{ q.label }}</b> {{ q.def }}</span></div></sc-for>
+  </div>
+</section>
+
+<section data-screen-label="Handoff" style="display:flex;flex-direction:column;gap:14px">
+  <div style="display:flex;flex-direction:column;gap:6px;max-width:860px">
+    <h2 style="margin:0;font-size:22px;font-weight:600;letter-spacing:-0.015em">For Quizzivy/web#220</h2>
+    <p style="margin:0;color:var(--muted-fg);text-wrap:pretty">What each part of the web takes from this page. No operation and no string changes.</p>
+  </div>
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);overflow-x:auto">
+    <div style="min-width:720px">
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:16px;padding:10px 16px;background:var(--muted);font-size:12px;font-weight:500;color:var(--muted-fg)"><span>Part</span><span>From this page</span></div>
+      <sc-for list="{{ handoff }}" as="h" hint-placeholder-count="4"><div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:16px;padding:11px 16px;border-top:1px solid var(--border);font-size:13.5px;align-items:baseline"><span style="font-family:ui-monospace,Menlo,monospace;font-size:12px;overflow-wrap:anywhere">{{ h.what }}</span><span style="text-wrap:pretty">{{ h.takes }}</span></div></sc-for>
+    </div>
+  </div>
+  <div style="max-width:920px;display:flex;flex-direction:column;gap:8px">
+    <sc-for list="{{ method }}" as="mm" hint-placeholder-count="3"><p style="margin:0;font-size:13px;color:var(--muted-fg);text-wrap:pretty"><b style="font-weight:600;color:var(--fg)">{{ mm.head }}</b> {{ mm.text }}</p></sc-for>
+  </div>
+</section>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;light&quot;,&quot;dark&quot;],&quot;default&quot;:&quot;light&quot;,&quot;tsType&quot;:&quot;'light' | 'dark'&quot;}}">
+// Assignments · The Settings tab: six cards that end on one line. A proposal page for Quizzivy/web#220.
+// [key, where, Tiếng Việt, English, where the English comes from]
+const STR = [
+  ['crumb', 'Breadcrumb', 'Bài giao', 'Assignments', 'As today'],
+  ['tabStudents', 'Tabs', 'Học viên', 'Students', 'As today'],
+  ['tabQuestions', 'Tabs', 'Câu hỏi', 'Questions', 'As today'],
+  ['tabSettings', 'Tabs', 'Cài đặt', 'Settings', 'As today'],
+  ['submitted', 'Progress', 'Đã nộp', 'Submitted', 'As today'],
+  ['average', 'Progress', 'Trung bình', 'Average', 'As today'],
+  ['edit', 'Card', 'Sửa', 'Edit', 'As today'],
+  ['locked', 'Card', 'Đã khóa', 'Locked', 'As today'],
+  ['timingTitle', 'Card', 'Đề và thời gian', 'Test & timing', 'As today'],
+  ['timingHint', 'Card', 'Học viên làm đề nào và trong bao lâu', 'What students take and for how long', 'As today'],
+  ['windowTitle', 'Card', 'Thời gian mở', 'Window', 'As today'],
+  ['windowHint', 'Card', 'Khi nào học viên có thể bắt đầu', 'When the test can be started', 'As today'],
+  ['integrityTitle', 'Card', 'Tính toàn vẹn', 'Integrity', 'As today'],
+  ['integrityHint', 'Card', 'Xử lý khi học viên rời bài', 'How focus loss is handled', 'As today'],
+  ['resultsTitle', 'Card', 'Kết quả', 'Results', 'As today'],
+  ['resultsHint', 'Card', 'Học viên thấy gì sau khi nộp bài', 'What students see after submitting', 'As today'],
+  ['gradebookTitle', 'Card', 'Sổ điểm', 'Gradebook', 'As today'],
+  ['gradebookHint', 'Card', 'Bài này tính vào điểm tổng kết thế nào', 'How this counts towards the final grade', 'As today'],
+  ['noteTitle', 'Card', 'Lời nhắn cho học viên', 'Note to students', 'As today'],
+  ['noteHint', 'Card', 'Hiện trên trang giới thiệu bài', 'Shown on the test’s intro page', 'As today'],
+  ['test', 'Row', 'Đề thi', 'Test', 'As today'],
+  ['mode', 'Row', 'Kiểu làm bài', 'Mode', 'As today'],
+  ['modeStrict', 'Row', 'Nghiêm ngặt', 'Strict', 'As today'],
+  ['modeStrictSub', 'Row', 'Có thời gian làm bài', 'With a time limit', 'As today'],
+  ['modeFlexible', 'Row', 'Linh hoạt', 'Flexible', 'As today'],
+  ['modeFlexibleSub', 'Row', 'Làm đến giờ đóng, được nghỉ giữa chừng', 'Until the close, with breaks', 'As today'],
+  ['timeLimit', 'Row', 'Thời gian làm bài', 'Time limit', 'As today'],
+  ['timerSub', 'Row', 'Đồng hồ chạy khi học viên bấm Bắt đầu', 'Timer starts when the student presses Start', 'As today'],
+  ['attempts', 'Row', 'Số lượt làm', 'Attempts', 'As today'],
+  ['order', 'Row', 'Thứ tự câu hỏi', 'Question order', 'As today'],
+  ['opens', 'Row', 'Mở', 'Opens', 'As today'],
+  ['closes', 'Row', 'Đóng', 'Closes', 'As today'],
+  ['closesSub', 'Row', 'Bài đang làm được nộp tự động khi đến giờ đóng', 'In-progress attempts are submitted automatically', 'As today'],
+  ['closedEarly', 'Row', 'Đóng sớm; dự kiến đóng {planned}', 'Closed early; planned to close {planned}', 'As today'],
+  ['assignedTo', 'Row', 'Giao cho', 'Assigned to', 'As today'],
+  ['fullscreen', 'Row', 'Toàn màn hình', 'Fullscreen', 'As today'],
+  ['leaving', 'Row', 'Rời khỏi bài', 'Leaving the test', 'As today'],
+  ['copyPaste', 'Row', 'Sao chép / dán', 'Copy / paste', 'As today'],
+  ['away', 'Row', 'Bỏ qua lần rời ngắn', 'Ignore short absences', 'As today'],
+  ['score', 'Row', 'Điểm của mình', 'Their score', 'As today'],
+  ['correct', 'Row', 'Đáp án đúng', 'Correct answers', 'As today'],
+  ['explanations', 'Row', 'Giải thích', 'Explanations', 'As today'],
+  ['classAverage', 'Row', 'Điểm trung bình của lớp', 'Class average', 'As today'],
+  ['countsAs', 'Row', 'Tính là', 'Counts as', 'As today'],
+  ['countsHint', 'Row', 'Bài kiểm tra và bài tập được cộng riêng ở đầu sổ điểm', 'Tests and homework are totalled apart in the gradebook’s heading', 'As today'],
+  ['weight', 'Row', 'Trọng số', 'Weight', 'As today'],
+  ['weightSub', 'Row', 'Trong điểm tổng kết của học kỳ', 'Of the final grade in its term', 'As today'],
+  ['note', 'Row', 'Lời nhắn', 'Note', 'As today'],
+  ['noNote', 'Row', 'Không có lời nhắn', 'No note', 'As today'],
+  ['shown', 'Pill', 'Hiện', 'Shown', 'As today'],
+  ['hidden', 'Pill', 'Ẩn', 'Hidden', 'As today'],
+  ['required', 'Pill', 'Bắt buộc', 'Required', 'As today'],
+  ['notRequired', 'Pill', 'Không bắt buộc', 'Not required', 'As today'],
+  ['blocked', 'Pill', 'Chặn', 'Blocked', 'As today'],
+  ['allowed', 'Pill', 'Cho phép', 'Allowed', 'As today']
+];
+const fmt = (str, p) => String(str).replace(/\{(\w+)\}/g, (m, k) => (p && p[k] != null ? p[k] : m));
+const CLASS_A = 'Ngoc Anh - Tối thứ 2 + tối thứ 3 (19h30 - 20h15)';
+const CLASS_B = 'Ngoc Anh - IELTS 6.5 tối thứ 2, 4, 6 (20h30 - 21h45)';
+const CLASS_C = 'Ngoc Anh - Kids Movers chiều thứ 3 + chiều thứ 5 (16h30 - 17h45)';
+// The cards in production's order, with their icons.
+const GROUPS = [['timing', 'file-text'], ['window', 'calendar-clock'], ['integrity', 'shield-check'], ['results', 'eye'], ['gradebook', 'table-2'], ['note', 'message-square-text']];
+// A row: [label key or literal, value, sub, note, pill, links]. A pill is [on, text key].
+// Three assignments. 'closed' is Thuong's screenshot of 17 Dec 2026, word for word.
+const STATES = [['closed', 'Đã đóng sớm'], ['open', 'Đang mở'], ['flexible', 'Linh hoạt, đã lên lịch']];
+const DATA = {
+  closed: (D) => ({
+    title: 'Đề thi chưa đặt tên', status: 'closed', flexible: false, meta: D('Đóng 19:28 · Thứ hai, 19/10 · 45 phút', 'Closed 19:28 · Monday, 19/10 · 45 min'),
+    act: D('Gia hạn', 'Extend'), actIcon: 'calendar-plus', progress: D('Đã nộp đủ 1/1', '1 of 1 submitted'), pct: '100%', done: '1', avg: '—',
+    lock: { window: true },
+    timing: [['test', 'Đề thi chưa đặt tên', D('8 câu · 8 điểm · 0 câu nghe · 1 câu chấm tay · bản v2', '8 questions · 8 points · 0 listening · 1 graded by hand · v2'), D('Học viên đã làm trên bản v2, kể cả khi đề hiện có bản mới hơn.', 'Students took v2, even if the test now has a newer version.')], ['mode', 'tx:modeStrict', 'tx:modeStrictSub'], ['timeLimit', D('45 phút', '45 min'), 'tx:timerSub'], ['attempts', D('1 lượt', '1 attempt')], ['order', D('Câu hỏi theo thứ tự · phương án theo thứ tự', 'Questions in order · options in order')]],
+    window: [['opens', D('22:00 · Chủ nhật, 18/10', '22:00 · Sunday, 18/10')], ['closes', D('19:28 · Thứ hai, 19/10', '19:28 · Monday, 19/10'), 'early:' + D('22:00 · Thứ tư, 21/10', '22:00 · Wednesday, 21/10')], ['assignedTo', D('+1 học viên lẻ', '+1 individual students'), D('1 học viên', '1 student')]],
+    integrity: [['fullscreen', '', null, null, [true, 'required']], ['leaving', D('Tối đa 1 lần; vượt giới hạn tự nộp ngay và ghi nhận vi phạm.', 'Up to 1 departures; submit immediately and record a violation when exceeded.')], ['copyPaste', '', null, null, [true, 'blocked']], ['away', D('1 giây', '1 s')]],
+    results: [['score', D('Sau khi nộp', 'After submitting'), null, null, [true, 'shown']], ['correct', '', null, null, [false, 'hidden']], ['explanations', '', null, null, [false, 'hidden']], ['classAverage', '', null, null, [false, 'hidden']]],
+    gradebook: [['countsAs', D('Bài kiểm tra', 'Test'), 'tx:countsHint'], ['weight', '10%', 'tx:weightSub']],
+    note: [['note', 'tx:noNote']]
+  }),
+  open: (D) => ({
+    title: 'IELTS Reading – Mock Test 3', status: 'open', flexible: false, meta: D('Đóng 21:00 · Chủ nhật, 27/12 · 60 phút', 'Closes 21:00 · Sunday, 27/12 · 60 min'),
+    act: D('Gia hạn', 'Extend'), actIcon: 'calendar-plus', progress: D('Đã nộp 9/24', '9 of 24 submitted'), pct: '37.5%', done: '9', avg: '71%',
+    lock: { timing: true },
+    timing: [['test', 'IELTS Reading – Mock Test 3', D('40 câu · 40 điểm · 0 câu nghe · 0 câu chấm tay · bản v3', '40 questions · 40 points · 0 listening · 0 graded by hand · v3'), D('Bài giao gắn với bản v3. Đề có sửa sau này, học viên vẫn làm đúng bản này.', 'Pinned to v3. Later edits to the test do not reach students on this assignment.')], ['mode', 'tx:modeStrict', 'tx:modeStrictSub'], ['timeLimit', D('60 phút', '60 min'), 'tx:timerSub'], ['attempts', D('1 lượt', '1 attempt')], ['order', D('Đảo câu hỏi trong từng phần · đảo phương án', 'Questions shuffled within each section · options shuffled')]],
+    window: [['opens', D('08:00 · Thứ hai, 21/12', '08:00 · Monday, 21/12')], ['closes', D('21:00 · Chủ nhật, 27/12', '21:00 · Sunday, 27/12'), 'tx:closesSub'], ['assignedTo', '', D('24 học viên', '24 students'), null, null, [CLASS_A, CLASS_B]]],
+    integrity: [['fullscreen', '', null, null, [true, 'required']], ['leaving', D('Cho phép 2 lần, quá thì đánh dấu để xem lại', '2 times allowed, then flagged for review')], ['copyPaste', '', null, null, [true, 'blocked']], ['away', D('2 giây', '2 s')]],
+    results: [['score', D('Sau khi bài đóng', 'After the window closes'), null, null, [true, 'shown']], ['correct', D('Sau khi bài đóng', 'After the window closes'), null, null, [true, 'shown']], ['explanations', '', null, null, [true, 'shown']], ['classAverage', '', null, null, [false, 'hidden']]],
+    gradebook: [['countsAs', D('Bài kiểm tra', 'Test'), 'tx:countsHint'], ['weight', '25%', 'tx:weightSub']],
+    note: [['note', D('Làm bài ở nơi yên tĩnh và đeo tai nghe. Không mở tab khác: bài tự đánh dấu khi em rời màn hình.', 'Take the test somewhere quiet, with headphones. Do not open other tabs: the attempt is flagged when you leave the screen.')]]
+  }),
+  flexible: (D) => ({
+    title: 'Vocabulary – Unit 5: Travel', status: 'scheduled', flexible: true, meta: D('Mở 08:00 · Thứ hai, 04/01', 'Opens 08:00 · Monday, 04/01'),
+    act: D('Sửa', 'Edit'), actIcon: 'pencil', progress: D('Đã nộp 0/18', '0 of 18 submitted'), pct: '0%', done: '0', avg: '—',
+    lock: {},
+    timing: [['test', 'Vocabulary – Unit 5: Travel', D('25 câu · 25 điểm · 5 câu nghe · 0 câu chấm tay · bản v1', '25 questions · 25 points · 5 listening · 0 graded by hand · v1'), D('Bài giao gắn với bản v1. Đề có sửa sau này, học viên vẫn làm đúng bản này.', 'Pinned to v1. Later edits to the test do not reach students on this assignment.')], ['mode', 'tx:modeFlexible', 'tx:modeFlexibleSub'], ['attempts', D('3 lượt · lấy điểm cao nhất', '3 attempts · best score counts')], ['order', D('Đảo câu hỏi trong từng phần · đảo phương án', 'Questions shuffled within each section · options shuffled')]],
+    window: [['opens', D('08:00 · Thứ hai, 04/01', '08:00 · Monday, 04/01')], ['closes', D('23:59 · Chủ nhật, 10/01', '23:59 · Sunday, 10/01'), 'tx:closesSub'], ['assignedTo', '', D('18 học viên', '18 students'), null, null, [CLASS_C]]],
+    integrity: [['fullscreen', '', null, null, [false, 'notRequired']], ['leaving', D('Ghi lại từ 5 giây, và báo bạn', 'Recorded from 5 s, and you are told'), D('Bài Linh hoạt không giới hạn số lần rời bài và không bao giờ tự nộp bài; lần rời đầu tiên đánh dấu bài làm để bạn xem lại', 'A flexible assignment has no leaving limit and never auto-submits; the first absence flags the attempt for your review')], ['copyPaste', '', null, null, [false, 'allowed']], ['away', D('5 giây', '5 s')]],
+    results: [['score', D('Sau khi nộp', 'After submitting'), null, null, [true, 'shown']], ['correct', D('Sau khi nộp', 'After submitting'), null, null, [true, 'shown']], ['explanations', '', null, null, [true, 'shown']], ['classAverage', '', null, null, [true, 'shown']]],
+    gradebook: [['countsAs', D('Bài tập', 'Homework'), 'tx:countsHint'], ['weight', '15%', 'tx:weightSub']],
+    note: [['note', D('Làm trong tuần, mỗi tối một ít cũng được. Phần nghe có 5 câu: nghe bằng tai nghe, mỗi đoạn được nghe 2 lần. Hết lượt thứ ba, điểm cao nhất được ghi vào sổ điểm.', 'Work through it during the week, a little each evening is fine. The listening part has 5 questions: use headphones; each clip plays twice. After the third attempt, the best score goes into the gradebook.')]]
+  })
+};
+// The deck's own drawing (Quizzivy Teacher, asgSettings): four cards of three rows, in English as the deck has it.
+const DECK = [
+  ['timing', [['Test', 'IELTS Reading – Mock Test 3', 'Version 3 · 40 questions'], ['Time limit', '60 min', 'Timer starts when the student presses Start'], ['Attempts', '1 per student']]],
+  ['window', [['Opens', 'Wed 24 Sep, 08:00'], ['Closes', 'Wed 24 Sep, 21:00', 'In-progress attempts are submitted automatically'], ['Assigned to', 'IELTS 6.5 Evening', '24 students']]],
+  ['integrity', [['Fullscreen', '', null, null, [true, 'Required']], ['Focus loss', 'Flag after 2', 'Student sees a warning each time'], ['Copy & paste', '', null, null, [true, 'Blocked']]]],
+  ['results', [['Score', 'After the window closes', null, null, [true, 'On']], ['Correct answers', 'After the window closes', null, null, [true, 'On']], ['Class average', '', null, null, [false, 'Hidden']]]]
+];
+const LAYOUTS = [['deck', 'Deck'], ['today', 'Today'], ['A', 'A · Hàng bằng nhau'], ['B', 'B · Hai cột'], ['C', 'C · Ba cột']];
+const VIEWS = [['widths', 'Four widths'], ['compare', 'Compare at 1280']];
+// Columns of B and C, by purpose. B: what students get | the rules. C: the test and its note | when and how it counts | during and after.
+const B_COLS = [['timing', 'window', 'note'], ['integrity', 'results', 'gradebook']];
+const C_COLS = [['timing', 'note'], ['window', 'gradebook'], ['integrity', 'results']];
+const ONE_COL = ['timing', 'window', 'note', 'integrity', 'results', 'gradebook'];
+const TWO_FROM = 768, THREE_FROM = 1152, LABEL_W = 144, STACK_BELOW = 352;
+const NOTES = {
+  deck: [['timing', 'The deck’s drawing: four cards of three rows each. At three columns they end almost together, because every card has three rows.'], ['grid', 'The same auto-fit grid production uses: as many 380px columns as fit, each card as tall as its own rows.']],
+  today: [['timing', 'Five rows, three of them two or three lines long: about twice the height of Window beside it.'], ['note', 'One row. At three columns the second row of cards starts under the tallest card of the first, so Note to students sits under a hole and ends at its own height.'], ['grid', 'Nothing lines up at the bottom: each column ends where its own cards end.']],
+  A: [['window', 'Each row of cards is as tall as its tallest card; a shorter card grows and its rows stay at the top.'], ['note', 'The second row ends on one line, but Note to students, Gradebook and Window are boxes with a third or more of their height empty.'], ['label', 'One label column: 144px in every card.']],
+  B: [['timing', 'Left: what students get, and when. Test & timing, then Window, then the note they read before starting.'], ['integrity', 'Right: the rules. Integrity during the test, Results after it, Gradebook for the term.'], ['grid', 'The last card of the shorter column grows down to the other column’s bottom, so the tab ends on one line. Its space is under its last row.'], ['label', 'One label column: 144px in every card, so the values of a column share one edge.']],
+  C: [['grid', 'From 1152px of content, three columns: Test & timing with the note, Window with Gradebook, Integrity with Results. Below that, B’s two columns.'], ['note', 'The cards change columns when the width crosses 1152px, which happens when the sidebar opens or closes at 1280.'], ['label', 'One label column: 144px in every card.']]
+};
+const PIN_KEYS = ['timing', 'window', 'integrity', 'results', 'gradebook', 'note', 'grid', 'label'];
+// [option, what it does, what is good, what is not]
+const OPTIONS = [
+  ['Today', 'An auto-fit grid of 380px columns; each card as tall as its rows.', 'One class; any number of cards.', 'Holes of up to 150px under the short cards; the second row starts at three heights; the cards’ order across columns changes with the width.'],
+  ['A · Equal rows', 'Today’s grid with items-stretch: each row of cards as tall as its tallest card.', 'One word changes. The tab’s outline is a clean rectangle.', 'The holes move inside the cards: Window and Note to students are boxes a third or half empty, and at two columns Window still sits beside Test & timing.'],
+  ['B · Two columns (default)', 'Two fixed columns by purpose from 768px of content; the last card of the shorter column grows to the other’s bottom; one column below.', 'The columns weigh about the same, whichever state; the order reads as a sentence; the cards never change column with the sidebar.', 'At 1600px of content a card is about 790px wide, with short values far from the card’s right edge. The note moves from last to third on a phone.'],
+  ['C · Three columns', 'B below 1152px of content; above it, three fixed columns of two cards each, the last of each growing.', 'Uses the width at 1280 with the sidebar collapsed and on wide screens; the stacks are closest in height.', 'The cards jump between columns when the sidebar opens or closes. Pairs such as Window with Gradebook have little to do with each other.'],
+  ['A label column', 'Every row’s label 144px wide, in every option above but Today.', 'The values of the cards in one column start on one edge, at every width.', 'Today’s 110–150px already reaches 150px from about 300px of card, so on its own this changes little.']
+];
+// [part, the deck, today, this page]
+const ADDS = [
+  ['Cards', 'Four: Test & timing, Window, Integrity, Results.', 'Six: and Gradebook (DG-93), Note to students (DG-71).', 'The six, unchanged.'],
+  ['Rows', 'Three in each card.', 'Test & timing 5 (4 when flexible), Window 3, Integrity 4, Results 4, Gradebook 2, Note 1.', 'As today.'],
+  ['Layout', 'Auto-fit grid of 380px columns, align-items:start.', 'The same.', 'B: two fixed columns by purpose from 768px of content; one column below.'],
+  ['Bottoms', 'Almost even, since every card has three rows.', 'Ragged: each card ends with its rows.', 'One line: the shorter column’s last card grows.'],
+  ['Order on one column', 'Test & timing, Window, Integrity, Results.', 'Test & timing, Window, Integrity, Results, Gradebook, Note.', 'Test & timing, Window, Note, Integrity, Results, Gradebook (Q1).'],
+  ['Label column', '110–150px.', 'The same.', '144px, fixed; on a card under 352px the label sits above its value.'],
+  ['Header, Edit, Locked', 'As drawn.', 'As the deck, with locks per DG-65 and DG-160.', 'As today.']
+];
+// [when, what happens, rule]
+const WHENS = [
+  ['The tab is 768px wide or wider', 'Two columns of equal width, 12px apart. Left: Test & timing, Window, Note to students. Right: Integrity, Results, Gradebook.', 'Q1. 768px of content: 1024 with the sidebar collapsed, 1280 with it open.'],
+  ['Narrower than 768px', 'One column, in the same order: the left column’s cards, then the right’s.', 'DOM order = reading order = the one-column order.'],
+  ['Either column is taller', 'The other column’s last card grows to the same bottom. Its rows stay at its top.', 'Q2. Stretch on the columns, flex-grow on the last card.'],
+  ['A card is 352px wide or wider', 'Its rows put the label in a 144px column and the value beside it.', 'Q3.'],
+  ['Narrower than 352px (a phone)', 'The label sits above its value, 2px apart.', 'Q4.'],
+  ['The note is long, or the assignment is flexible', 'The columns still end on one line; which one grows changes.', 'Drawn in the “Linh hoạt” state.'],
+  ['A card is locked', 'As today: “Đã khóa” in place of Sửa, the reason in its title and for screen readers.', 'DG-65, DG-160.'],
+  ['The page is wider than 1600px', 'The frame stops at 1600px (DG-205); the two columns are about 790px each.', 'DG-205.']
+];
+// [id, question, why it matters, default drawn, who decided it and when]
+const QUESTIONS = [
+  ['Q1 · The layout', 'Two columns by purpose (B), equal rows (A), or three columns on wide screens (C)?', 'A is the smallest change but leaves boxes half empty. C uses wide screens best but moves cards between columns when the sidebar opens or closes. B balances in every state drawn, keeps each card in one place from 768px up, and reads left then right.', 'B: two columns, what students get on the left, the rules on the right; the note third on a phone.'],
+  ['Q2 · One bottom line', 'Does the shorter column’s last card grow so that both columns end together?', 'Without it, B still leaves one hole at the bottom of one column, at most about 90px in the states drawn; with it, the tab is a rectangle and the space is inside a card whose rows are at its top.', 'Yes, the last card grows.'],
+  ['Q3 · The label column', 'One label width for every row of every card: 144px?', 'Today’s 110–150px narrows on a narrow card, so values start at different edges. 144px fits the longest Vietnamese label on one or two lines (“Điểm trung bình của lớp”, “Bỏ qua lần rời ngắn”).', '144px, fixed.'],
+  ['Q4 · A phone', 'Below 352px of card, does the label sit above its value?', 'At 360 today the value gets about 134px beside a 150px label: “Tối đa 1 lần; vượt giới hạn tự nộp ngay…” runs to six lines.', 'Yes: label above, value under it, full width.']
+];
+// [part, what it takes from this page]
+const HANDOFF = [
+  ['assignments/components/SettingsGroups', 'The grid becomes two column stacks from 48rem of the tab’s width (a container query on the tab), one stack below; the cards are grouped [timing, window, note] and [integrity, results, gradebook], in that DOM order. The stacks stretch; the last card of each has flex-grow, so the shorter column’s last card reaches the other’s bottom. Built with components/ui, cn and named tokens only.'],
+  ['SettingsCard rows', 'grid-cols-[9rem_minmax(0,1fr)] (144px) from a 22rem card (a container query on the card); below it one column, the label over the value with gap-y-0.5.'],
+  ['Unit tests', 'The six cards are still there, labelled, in the new DOM order; the two stacks hold the right cards; Edit and the locks as today.'],
+  ['E2E', 'The Settings tab at 1280 and 360: the cards’ bottoms line up at two columns; the label column is one width; Edit opens each dialog as today.']
+];
+const METHOD = [
+  ['What this was drawn from.', 'Production v0.16.3’s SettingsGroups (its classes, rows and words), Thuong’s screenshot of 17 Dec 2026 (the “Đã đóng sớm” state), the deck’s “Quizzivy Teacher” assignment page (asgSettings), DG-205 for the frame and the shell’s sidebar (248px open, 60px collapsed).'],
+  ['What it leaves alone.', 'Every card’s rows and words, Edit and its dialogs, the locks, the page head, the progress bar and the tabs. No operation and no string.'],
+  ['What it does not draw.', 'The Edit dialogs: they do not change.']
+];
+
+class Component extends DCLogic {
+  state = { theme: null, lang: 'vi', st: 'closed', lay: 'B', view: 'widths', side: 'collapsed', anno: true, stageW: 1280 };
+  stageRef = React.createRef();
+
+  componentDidMount() {
+    const el = this.stageRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    this.ro = new ResizeObserver(es => { const w = Math.round(es[0].contentRect.width); if (w && w !== this.state.stageW) this.setState({ stageW: w }); });
+    this.ro.observe(el);
+  }
+  componentWillUnmount() { if (this.ro) this.ro.disconnect(); }
+
+  seg(opts, cur, set) {
+    return opts.map(([v, label]) => { const on = v === cur; return { label, on, pick: () => set(v), bg: on ? 'var(--card)' : 'transparent', fg: on ? 'var(--fg)' : 'var(--muted-fg)', ring: on ? 'var(--shadow), 0 0 0 1px var(--border)' : 'none' }; });
+  }
+
+  renderVals() {
+    const s = this.state, p = this.props || {};
+    const theme = s.theme ?? p.theme ?? 'light';
+    const vi = s.lang !== 'en';
+    const D = (a, b) => (vi ? a : b);
+    const tx = {}; STR.forEach(r => { tx[r[0]] = r[vi ? 2 : 3]; });
+    const T = v => (typeof v === 'string' && v.indexOf('tx:') === 0 ? tx[v.slice(3)] : v);
+    const d = DATA[s.st](D);
+    const pillOf = pl => (pl ? { hasPill: true, pill: tx[pl[1]] || pl[1], pillBg: pl[0] ? 'var(--success-soft)' : 'var(--muted)', pillFg: pl[0] ? 'var(--success-ink)' : 'var(--muted-fg)', pillIcon: pl[0] ? 'check' : 'minus' } : { hasPill: false, pill: '', pillBg: '', pillFg: '', pillIcon: '' });
+    const rowOf = (x, i, literal) => {
+      let sub = x[2] ? T(x[2]) : null;
+      if (typeof x[2] === 'string' && x[2].indexOf('early:') === 0) sub = fmt(tx.closedEarly, { planned: x[2].slice(6) });
+      return Object.assign({ label: literal ? x[0] : tx[x[0]], value: T(x[1]), sub, note: x[3] || null, hasLinks: !!x[5], links: x[5] || [], border: i ? '1px solid var(--border)' : '0', pinOn: false, pinN: '' }, pillOf(x[4]));
+    };
+    const statusTone = { open: ['var(--success-soft)', 'var(--success-ink)', D('Đang mở', 'Live')], closed: ['var(--muted)', 'var(--muted-fg)', D('Đã đóng', 'Closed')], scheduled: ['var(--info-soft)', 'var(--info-ink)', D('Đã lên lịch', 'Scheduled')] }[d.status];
+    const m = { title: d.title, meta: d.meta, flexible: d.flexible, status: statusTone[2], statusBg: statusTone[0], statusFg: statusTone[1], act: d.act, actIcon: d.actIcon, progress: d.progress, pct: d.pct, done: d.done, avg: d.avg };
+    const cardsFor = (lay, pins) => {
+      const base = lay === 'deck'
+        ? DECK.map(([key, rows]) => ({ key, rows: rows.map((x, i) => rowOf(x, i, true)) }))
+        : GROUPS.map(([key]) => ({ key, rows: d[key].map((x, i) => rowOf(x, i, false)) }));
+      const icons = {}; GROUPS.forEach(g => { icons[g[0]] = g[1]; });
+      const out = {};
+      base.forEach(c => {
+        const locked = lay === 'deck' ? (c.key === 'timing' && d.status === 'open') : !!d.lock[c.key];
+        const pin = pins[c.key];
+        if (pins.label && c.key === 'timing' && c.rows[0]) { c.rows[0].pinOn = true; c.rows[0].pinN = pins.label; }
+        out[c.key] = { title: tx[c.key + 'Title'], hint: tx[c.key + 'Hint'], icon: icons[c.key], locked, editable: !locked, rows: c.rows, grow: '0 0 auto', pinOn: !!pin, pinN: pin || '' };
+      });
+      return out;
+    };
+
+    // ---- the shell
+    const item = (id, icon, label) => ({ icon, label, bg: id === 'assignments' ? 'var(--hover)' : 'transparent', fg: id === 'assignments' ? 'var(--fg)' : 'var(--muted-fg)', weight: id === 'assignments' ? 600 : 500 });
+    const nav = [
+      { hasLabel: false, label: '', items: [item('dashboard', 'layout-dashboard', D('Tổng quan', 'Dashboard')), item('calendar', 'calendar-days', D('Lịch', 'Calendar')), item('messages', 'message-square', D('Tin nhắn', 'Messages'))] },
+      { hasLabel: true, label: D('Giảng dạy', 'Teaching'), items: [item('assignments', 'clipboard-list', D('Bài giao', 'Assignments')), item('grading', 'square-pen', D('Chấm bài', 'Grading')), item('classes', 'graduation-cap', D('Lớp học', 'Classes')), item('students', 'users', D('Học viên', 'Students')), item('attendance', 'calendar-check', D('Điểm danh', 'Attendance'))] },
+      { hasLabel: true, label: D('Nội dung', 'Content'), items: [item('tests', 'file-text', D('Đề thi', 'Tests')), item('bank', 'library', D('Ngân hàng câu hỏi', 'Question bank')), item('media', 'audio-lines', D('Thư viện media', 'Media'))] },
+      { hasLabel: true, label: D('Thống kê', 'Insights'), items: [item('gradebook', 'table', D('Sổ điểm', 'Gradebook')), item('reports', 'chart-column', D('Báo cáo', 'Reports'))] }
+    ];
+
+    const W = s.stageW || 1280;
+    const mk = (lay, w, sc, cap, withPins) => {
+      const phone = w < 768, open = s.side === 'open' && !phone;
+      const sideW = phone ? 0 : open ? 248 : 60, gut = phone ? 14 : 28;
+      const cw = Math.min(1600, w - sideW - 2 * gut);
+      const noteList = NOTES[lay] || [];
+      const pins = {}; if (withPins) noteList.forEach((x, i) => { pins[x[0]] = String(i + 1); });
+      const cards = cardsFor(lay, pins);
+      const legacy = lay === 'deck' || lay === 'today';
+      let ncols = 1, groups;
+      if (lay === 'B' || lay === 'C') {
+        groups = lay === 'C' && cw >= THREE_FROM ? C_COLS : cw >= TWO_FROM ? B_COLS : [ONE_COL];
+        ncols = groups.length;
+        groups.forEach(g => { const last = cards[g[g.length - 1]]; last.grow = '1 1 auto'; });
+      } else {
+        ncols = Math.max(1, Math.floor((cw + 12) / (380 + 12)));
+        groups = [Object.keys(cards)];
+      }
+      const cardW = (cw - 12 * (ncols - 1)) / ncols;
+      const stacked = !legacy && cardW < STACK_BELOW;
+      const cols = groups.map(g => ({ cards: g.map(k => cards[k]) }));
+      const kind = { deck: 'the deck', today: 'v0.16.3', A: 'option A', B: 'option B, the default', C: 'option C' }[lay];
+      return {
+        w, s: sc, ow: Math.floor(w * sc), title: cap || String(w), sub: (cap ? '1280 · ' : '') + (phone ? 'a phone · ' : (open ? 'sidebar open · ' : 'sidebar collapsed · ')) + Math.round(cw) + 'px of content · ' + kind,
+        screen: 'Teacher · Assignment · Settings · ' + w + ' · ' + lay, desk: !phone, phone, sidebar: !phone, sideOpen: open, sideW: sideW + 'px', sidePad: open ? '10px' : '8px', logoPad: open ? '8px' : '6px', navJustify: open ? 'flex-start' : 'center',
+        groupGap: open ? '0' : '10px', groupLine: open ? '0' : '1px solid var(--border)',
+        barPad: phone ? '0 14px' : '0 28px', pad: phone ? '14px 14px 24px' : '24px 28px 32px', h1: phone ? '20px' : '24px',
+        tpl: lay === 'B' || lay === 'C' ? 'repeat(' + ncols + ',minmax(0,1fr))' : 'repeat(auto-fit,minmax(min(100%,380px),1fr))',
+        align: lay === 'today' || lay === 'deck' ? 'start' : 'stretch', colDisplay: lay === 'B' || lay === 'C' ? 'flex' : 'contents', cols,
+        rowTpl: legacy ? 'minmax(110px,150px) minmax(0,1fr)' : stacked ? 'minmax(0,1fr)' : LABEL_W + 'px minmax(0,1fr)', rowGap: stacked ? '2px 0' : '4px 16px',
+        labelPinX: (16 + LABEL_W - 10) + 'px',
+        linePin: !!pins.grid, linePinN: pins.grid || ''
+      };
+    };
+    let frames;
+    if (s.view === 'compare') {
+      const half = Math.min(1, (W - 20) / 2 / 1280);
+      frames = ['today', 'A', 'B', 'C'].map(l => mk(l, 1280, half, (LAYOUTS.find(x => x[0] === l) || ['', ''])[1], false));
+    } else {
+      const small = Math.min(1, (W - 20) / (768 + 360));
+      frames = [mk(s.lay, 1280, Math.min(1, W / 1280), null, s.anno), mk(s.lay, 1024, Math.min(1, W / 1024), null, false), mk(s.lay, 768, small, null, false), mk(s.lay, 360, small, null, false)];
+    }
+    const ctl = [
+      { label: 'View', opts: this.seg(VIEWS, s.view, v => this.setState({ view: v })) },
+      { label: 'Layout', opts: this.seg(LAYOUTS, s.lay, v => this.setState({ lay: v, view: 'widths' })) },
+      { label: 'State', opts: this.seg(STATES, s.st, v => this.setState({ st: v })) },
+      { label: 'Sidebar', opts: this.seg([['collapsed', 'Collapsed'], ['open', 'Open']], s.side, v => this.setState({ side: v })) },
+      { label: 'Language', opts: this.seg([['vi', 'Tiếng Việt'], ['en', 'English']], s.lang, v => this.setState({ lang: v })) },
+      { label: 'Theme', opts: this.seg([['light', 'Light'], ['dark', 'Dark']], theme, v => this.setState({ theme: v })) }
+    ];
+    const tone = { New: 'var(--accent-ink)', 'As today': 'var(--muted-fg)' };
+    const layName = (LAYOUTS.find(x => x[0] === s.lay) || ['', ''])[1];
+    const stName = (STATES.find(x => x[0] === s.st) || ['', ''])[1];
+    const noteList = s.view === 'compare' ? [] : (NOTES[s.lay] || []);
+    return {
+      theme, isLight: theme !== 'dark', isDark: theme === 'dark', tx, m, nav, frames, ctl, stageRef: this.stageRef,
+      tabs: [[tx.tabStudents, false], [tx.tabQuestions, false], [tx.tabSettings, true]].map(([label, on]) => ({ label, fg: on ? 'var(--fg)' : 'var(--muted-fg)', line: on ? 'inset 0 -2px 0 var(--fg)' : 'none' })),
+      chips: ['After v0.16.3', 'Quizzivy/web#220', 'Layout only', 'No change to the server', 'Vietnamese first'],
+      framesTitle: s.view === 'compare' ? 'Today and the three options, side by side at 1280' : layName + ' at 1280, 1024, 768 and 360',
+      framesSub: s.view === 'compare' ? 'All four in the same state, at half size. Pick the state and the sidebar in the bar above; “Four widths” shows one option at every width.' : 'All four frames share the state, the sidebar and the theme picked in the bar above. The 1280 frame carries the numbers. The cards’ rows and words are production’s; only where the cards sit changes.',
+      reset: () => this.setState({ lang: 'vi', theme: null, st: 'closed', lay: 'B', view: 'widths', side: 'collapsed' }),
+      anno: s.anno, annoLabel: s.anno ? 'Hide annotations' : 'Show annotations', toggleAnno: () => this.setState(x => ({ anno: !x.anno })),
+      notesTitle: s.view === 'compare' ? 'Side by side' : layName + ' · ' + stName,
+      notes: noteList.map((x, i) => ({ n: String(i + 1), text: x[1] })),
+      notesFoot: s.view === 'compare' ? 'Today, A, B and C, left to right and top to bottom. B is the default (Q1).' : 'The numbers are on the 1280 frame. The dashed line under the cards marks the bottom the tab ends on.',
+      options: OPTIONS.map(r => ({ name: r[0], does: r[1], good: r[2], bad: r[3] })),
+      adds: ADDS.map(r => ({ part: r[0], deck: r[1], today: r[2], page: r[3] })), whens: WHENS.map(r => ({ when: r[0], what: r[1], cause: r[2] })),
+      copyRows: STR.map(r => ({ where: r[1], vi: r[2], en: r[3], status: r[4], tone: tone[r[4]] })),
+      questions: QUESTIONS.map(q => ({ id: q[0], q: q[1], why: q[2], def: q[3], decided: !!q[4], label: q[4] ? 'Decided (' + q[4] + '), as drawn:' : 'Default drawn:' })),
+      handoff: HANDOFF.map(h => ({ what: h[0], takes: h[1] })), method: METHOD.map(x => ({ head: x[0], text: x[1] }))
+    };
+  }
+}
+</script>
+</body>
+</html>

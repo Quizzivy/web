@@ -427,18 +427,21 @@ function AssignmentMeta({
 }: Readonly<{ a: Assignment; status: ReturnType<typeof statusAt> }>) {
   const { t } = useTranslation();
   const locale = useLocale();
+  const parts = [
+    a.targets.classes.map((value) => value.name).join(", "),
+    formatMoment(
+      status === "scheduled"
+        ? a.window.opensAt
+        : (a.window.closedAt ?? a.window.closesAt),
+      locale,
+    ),
+    a.mode === "flexible" ? "" : t("assignments.minutes", { count: a.durationMinutes }),
+  ];
+  // An assignment for named students only has no class to name: leave the
+  // empty part out rather than open the line with a separator.
   return (
     <p className="text-muted-fg text-ui mt-1">
-      {a.targets.classes.map((value) => value.name).join(", ")} ·{" "}
-      {formatMoment(
-        status === "scheduled"
-          ? a.window.opensAt
-          : (a.window.closedAt ?? a.window.closesAt),
-        locale,
-      )}
-      {a.mode === "flexible"
-        ? null
-        : ` · ${t("assignments.minutes", { count: a.durationMinutes })}`}
+      {parts.filter((part) => part !== "").join(" · ")}
     </p>
   );
 }

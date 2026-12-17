@@ -168,7 +168,7 @@ test("the gradebook: from the sidebar to a class's grades, an attempt, and the e
   const download = page.waitForEvent("download");
   await dialog.getByRole("button", { name: "Xuất" }).click();
   expect((await download).suggestedFilename()).toBe("gradebook-ielts-thu-2026.csv");
-  await expect(page.getByText("Đã xuất gradebook.csv")).toBeVisible();
+  await expect(page.getByText("Đã xuất gradebook-ielts-thu-2026.csv")).toBeVisible();
   expect(exports).toHaveLength(1);
   expect(exports[0]!.auth).toBe("Bearer e2e-token");
   expect(exports[0]!.url).not.toMatch(/token/i);

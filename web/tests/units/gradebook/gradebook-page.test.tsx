@@ -512,7 +512,8 @@ describe("the gradebook page (T-R9.7)", () => {
 });
 
 describe("the gradebook's Export dialog", () => {
-  function served() {
+  /** served answers every export, under `filename` unless it is null. */
+  function served(filename: string | null = "gradebook-all-thu-2026.xlsx") {
     const requests: { query: URLSearchParams; auth: string | null }[] = [];
     server.use(
       http.get(`${BASE}/teacher/gradebook/export`, ({ request }) => {
@@ -520,19 +521,19 @@ describe("the gradebook's Export dialog", () => {
           query: new URL(request.url).searchParams,
           auth: request.headers.get("Authorization"),
         });
-        return new HttpResponse("x", {
-          headers: {
-            "Content-Type":
-              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            "Content-Disposition": 'attachment; filename="gradebook-all-thu-2026.xlsx"',
-          },
-        });
+        const headers: Record<string, string> = {
+          "Content-Type":
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        };
+        if (filename !== null)
+          headers["Content-Disposition"] = `attachment; filename="${filename}"`;
+        return new HttpResponse("x", { headers });
       }),
     );
     return requests;
   }
 
-  it("downloads through the API client with the bearer token, and names the file in a toast", async () => {
+  it("downloads through the API client with the bearer token, and the toast names the file saved", async () => {
     serveGradebook();
     const requests = served();
     Object.assign(URL, {
@@ -563,7 +564,9 @@ describe("the gradebook's Export dialog", () => {
       termId: AUTUMN.id,
       comments: "true",
     });
-    expect(await screen.findByText("Đã xuất gradebook.xlsx")).toBeVisible();
+    expect(
+      await screen.findByText("Đã xuất gradebook-all-thu-2026.xlsx"),
+    ).toBeVisible();
     expect((clicked.mock.contexts[0] as HTMLAnchorElement).download).toBe(
       "gradebook-all-thu-2026.xlsx",
     );
@@ -571,9 +574,9 @@ describe("the gradebook's Export dialog", () => {
     clicked.mockRestore();
   });
 
-  it("exports this class as CSV by default", async () => {
+  it("exports this class as CSV by default, named gradebook.csv when the server gives no name", async () => {
     serveGradebook();
-    const requests = served();
+    const requests = served(null);
     Object.assign(URL, {
       createObjectURL: vi.fn(() => "blob:gb"),
       revokeObjectURL: vi.fn(),
@@ -594,6 +597,9 @@ describe("the gradebook's Export dialog", () => {
       termId: AUTUMN.id,
     });
     expect(await screen.findByText("Đã xuất gradebook.csv")).toBeVisible();
+    expect((clicked.mock.contexts[0] as HTMLAnchorElement).download).toBe(
+      "gradebook.csv",
+    );
     clicked.mockRestore();
   });
 

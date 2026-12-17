@@ -6,15 +6,18 @@ const REVOKE_AFTER_MS = 40_000;
  * saveDownloadedFile hands a downloaded file to the browser to save, under the
  * name the server gave it or else `fallbackName`, through an object URL. The
  * URL is revoked 40 seconds later, not at once, because Firefox and some
- * Safari versions start the download after the click returns.
+ * Safari versions start the download after the click returns. It returns the
+ * name the file is saved under.
  */
-export function saveDownloadedFile(file: DownloadedFile, fallbackName: string) {
+export function saveDownloadedFile(file: DownloadedFile, fallbackName: string): string {
   const href = URL.createObjectURL(file.blob);
   const link = document.createElement("a");
   link.href = href;
-  link.download = file.filename ?? fallbackName;
+  const name = file.filename ?? fallbackName;
+  link.download = name;
   document.body.append(link);
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(href), REVOKE_AFTER_MS);
+  return name;
 }

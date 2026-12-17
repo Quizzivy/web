@@ -725,6 +725,8 @@ To view one, start the server above and open, for example,
   dark, Vietnamese and English, each screen opening on today's chip. Its pictures are drawn for the page
   (`proposals/attachments/`, made with the machine's own fonts; nothing to credit). Eight questions for
   Thuong with the default drawn; none is decided. No exported page changes.
+- 2026-12-17 — Thuong approved `proposals/Message Attachment Preview.dc.html` as drawn, with the
+  default of each of its eight questions ("Duyệt mặc định", Quizzivy/web#222). DG-234 says so.
 
 ## The brand
 

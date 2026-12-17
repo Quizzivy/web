@@ -11,6 +11,7 @@ import {
   BUBBLE_BOX,
   fitPicture,
   PHONE_BOX,
+  TILE,
   useLink,
   useMedia,
   useNear,
@@ -213,15 +214,16 @@ function ImageBubble({
       </>
     );
     body = sent ? (
-      <button
+      <Button
         type="button"
+        variant="ghost"
         data-slot="message-picture"
         aria-label={t("messages.media.viewImage", { name })}
-        className={cn(frame, ground, "cursor-zoom-in")}
+        className={cn(TILE, frame, ground, "cursor-zoom-in")}
         onClick={(event) => media.open("image", attachment.id, event.currentTarget)}
       >
         {picture}
-      </button>
+      </Button>
     ) : (
       <span role="img" aria-label={name} className={cn(frame, ground)}>
         {picture}
@@ -352,13 +354,15 @@ function PdfChip({
             inverse ? "bg-primary-fg/10" : "bg-muted",
           )}
         >
-          <button
+          <Button
             type="button"
+            variant="ghost"
             tabIndex={-1}
             aria-hidden="true"
             className={cn(
+              TILE,
               "shadow-thumb block size-full cursor-pointer overflow-hidden rounded-t-[3px]",
-              drawn ? "bg-paper" : "bg-paper/60",
+              drawn ? "bg-paper hover:bg-paper" : "bg-paper/60 hover:bg-paper/60",
             )}
             onClick={(event) => open(event.currentTarget)}
           >
@@ -366,7 +370,7 @@ function PdfChip({
               ref={canvas}
               className={cn("block w-full", !drawn && "invisible")}
             />
-          </button>
+          </Button>
         </div>
       }
     />

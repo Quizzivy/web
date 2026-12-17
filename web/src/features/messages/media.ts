@@ -195,3 +195,11 @@ export function useNear<E extends HTMLElement>(): [(node: E | null) => void, boo
   }, [node, near]);
   return [setNode, near];
 }
+
+/**
+ * TILE turns the ghost Button into a plain pressable picture: no hover ground,
+ * no padding, height or text styles of a control; the picture's own frame
+ * gives its size, corners and ground.
+ */
+export const TILE =
+  "h-auto p-0 gap-0 whitespace-normal font-normal hover:bg-transparent hover:text-current dark:hover:bg-transparent";

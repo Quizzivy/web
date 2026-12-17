@@ -31,6 +31,7 @@ import {
   isPicture,
   MAX_ZOOM,
   nextZoom,
+  TILE,
   useLink,
   type Media,
   type MediaFile,
@@ -723,12 +724,14 @@ function Thumb({
   const { t } = useTranslation();
   const link = useLink(media, file.attachment.id, "preview", true);
   return (
-    <button
+    <Button
       type="button"
+      variant="ghost"
       aria-label={t("messages.media.thumb", { n, name: file.attachment.filename })}
       aria-current={current || undefined}
       className={cn(
-        "bg-viewer-fg/10 size-14 flex-none overflow-hidden rounded-lg",
+        TILE,
+        "bg-viewer-fg/10 hover:bg-viewer-fg/10 dark:hover:bg-viewer-fg/10 size-14 flex-none overflow-hidden rounded-lg",
         current ? "ring-viewer-fg ring-2" : "opacity-55 hover:opacity-85",
       )}
       onClick={onClick}
@@ -741,7 +744,7 @@ function Thumb({
           className="size-full object-cover"
         />
       )}
-    </button>
+    </Button>
   );
 }
 

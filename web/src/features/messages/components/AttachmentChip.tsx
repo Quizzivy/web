@@ -70,14 +70,15 @@ export function AttachmentChip({
                 {file.filename}
               </span>
             ) : (
-              <button
+              <Button
                 type="button"
+                variant="link"
                 aria-label={open.label}
-                className="block max-w-full truncate rounded-sm text-left text-sm font-medium hover:underline hover:underline-offset-2"
+                className="block h-auto max-w-full justify-start truncate rounded-sm p-0 text-left text-sm font-medium text-current underline-offset-2"
                 onClick={(event) => open.onClick(event.currentTarget)}
               >
                 {file.filename}
-              </button>
+              </Button>
             )}
             <span
               className={cn("block text-xs", inverse ? "opacity-70" : "text-muted-fg")}

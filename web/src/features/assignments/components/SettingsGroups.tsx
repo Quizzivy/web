@@ -63,13 +63,23 @@ type Row = {
   pill?: Pill;
 };
 
-const GROUPS: readonly { group: SettingsGroup; icon: LucideIcon }[] = [
-  { group: "timing", icon: FileText },
-  { group: "window", icon: CalendarClock },
-  { group: "integrity", icon: ShieldCheck },
-  { group: "results", icon: Eye },
-  { group: "gradebook", icon: Table2 },
-  { group: "note", icon: MessageSquareText },
+const ICONS: Record<SettingsGroup, LucideIcon> = {
+  timing: FileText,
+  window: CalendarClock,
+  integrity: ShieldCheck,
+  results: Eye,
+  gradebook: Table2,
+  note: MessageSquareText,
+};
+
+/**
+ * COLUMNS are the tab's two stacks, by purpose (web issue 220, "Assignment
+ * Settings Balance"): what students get and when, then the rules during and
+ * after the test. Their order is also the one-column order below 48rem.
+ */
+const COLUMNS: readonly (readonly SettingsGroup[])[] = [
+  ["timing", "window", "note"],
+  ["integrity", "results", "gradebook"],
 ];
 
 /**
@@ -84,6 +94,10 @@ const GROUPS: readonly { group: SettingsGroup; icon: LucideIcon }[] = [
  * it; once any attempt exists (`started`) the dialog rests the mode and says
  * why, as the server refuses the change too (F1). Editing needs
  * `teaching.assignments.write`.
+ *
+ * From 48rem of the tab's width the cards sit in two columns that start and
+ * end together: the last card of each column grows, so the shorter column's
+ * reaches the other's bottom, its rows at its top. Below, one column.
  */
 export function SettingsGroups({
   a,
@@ -102,18 +116,24 @@ export function SettingsGroups({
   const rows = useRows(a, version, status === "closed");
   return (
     <>
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,23.75rem),1fr))] items-start gap-3">
-        {GROUPS.map(({ group, icon }) => (
-          <SettingsCard
-            key={group}
-            icon={icon}
-            title={t(`assignmentDetail.settings.${group}.title`)}
-            hint={t(`assignmentDetail.settings.${group}.hint`)}
-            locked={lockReason(group, status)}
-            onEdit={write ? () => setEditing(group) : null}
-            rows={rows[group]}
-          />
-        ))}
+      <div className="@container/settings">
+        <div className="grid gap-3 @min-[48rem]/settings:grid-cols-2">
+          {COLUMNS.map((column) => (
+            <div key={column[0]} className="flex min-w-0 flex-col gap-3">
+              {column.map((group) => (
+                <SettingsCard
+                  key={group}
+                  icon={ICONS[group]}
+                  title={t(`assignmentDetail.settings.${group}.title`)}
+                  hint={t(`assignmentDetail.settings.${group}.hint`)}
+                  locked={lockReason(group, status)}
+                  onEdit={write ? () => setEditing(group) : null}
+                  rows={rows[group]}
+                />
+              ))}
+            </div>
+          ))}
+        </div>
       </div>
       {editing === "gradebook" && (
         <GradebookDialog
@@ -161,7 +181,7 @@ function SettingsCard({
   return (
     <section
       aria-label={title}
-      className="bg-card shadow-card min-w-0 overflow-hidden rounded-xl border"
+      className="bg-card shadow-card @container/card min-w-0 overflow-hidden rounded-xl border last:flex-1"
     >
       <div className="flex items-center gap-2.5 border-b py-3 pr-3 pl-4">
         <span className="bg-muted grid size-7 flex-none place-items-center rounded-[0.4375rem]">
@@ -202,7 +222,7 @@ function SettingsCard({
           <div
             key={row.label}
             className={cn(
-              "grid grid-cols-[minmax(6.875rem,9.375rem)_minmax(0,1fr)] items-baseline gap-x-4 gap-y-1 px-4 py-3",
+              "grid items-baseline gap-y-0.5 px-4 py-3 @min-[22rem]/card:grid-cols-[9rem_minmax(0,1fr)] @min-[22rem]/card:gap-x-4 @min-[22rem]/card:gap-y-1",
               index > 0 && "border-t",
             )}
           >

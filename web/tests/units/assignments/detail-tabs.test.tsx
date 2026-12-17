@@ -79,6 +79,48 @@ describe("the Settings tab", () => {
     ).toBeEnabled();
   });
 
+  it("stacks the cards in two columns by purpose, the last of each growing to one bottom line (web issue 220)", async () => {
+    serveDetail(detailAssignment());
+    renderDetail("settings");
+    await screen.findByRole("region", { name: "Đề và thời gian" });
+    const stack = (names: string[]) => names.map((name) => card(name));
+    const left = stack(["Đề và thời gian", "Thời gian mở", "Lời nhắn cho học viên"]);
+    const right = stack(["Tính toàn vẹn", "Kết quả", "Sổ điểm"]);
+    for (const column of [left, right]) {
+      const parent = column[0]!.parentElement!;
+      expect([...parent.children]).toEqual(column);
+      expect(parent).toHaveClass("flex", "flex-col");
+      for (const section of column) expect(section).toHaveClass("last:flex-1");
+    }
+    expect(left[0]!.parentElement).not.toBe(right[0]!.parentElement);
+    expect(left[0]!.parentElement!.parentElement).toHaveClass(
+      "grid",
+      "@min-[48rem]/settings:grid-cols-2",
+    );
+    expect(
+      left[2]!.compareDocumentPosition(right[0]!) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it("gives every row one 9rem label column, and puts the label over its value on a narrow card", async () => {
+    serveDetail(detailAssignment());
+    renderDetail("settings");
+    await screen.findByRole("region", { name: "Đề và thời gian" });
+    const labels = screen
+      .getAllByRole("region")
+      .flatMap((section) => [...section.querySelectorAll("dt")]);
+    expect(labels.length).toBeGreaterThan(10);
+    for (const dt of labels) {
+      const row = dt.parentElement!;
+      expect(row).toHaveClass(
+        "grid",
+        "@min-[22rem]/card:grid-cols-[9rem_minmax(0,1fr)]",
+      );
+      expect(row.className).not.toMatch(/(^|\s)grid-cols-/);
+      expect(row.closest("section")).toHaveClass("@container/card");
+    }
+  });
+
   it("lets Test & timing be edited while the assignment is not live", async () => {
     serveDetail(
       detailAssignment({

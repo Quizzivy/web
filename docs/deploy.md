@@ -7,6 +7,17 @@ Merging `release/*` into `main` ships the web to Cloudflare Pages: one project,
 `main`, only for the CI run of a push, and only while its commit is still the
 tip of `main`.
 
+It runs in two jobs. **Build** installs the project, builds both sites and
+checks them, and holds no secret. **Web → Cloudflare Pages** takes the built
+sites and the deploy tool alone (`deploy/wrangler`, installed from its
+lockfile with `--ignore-scripts`), and runs in the GitHub environment
+`production`. GitHub creates that environment on the first run that names it.
+The owner then limits its deployment branches to `main` and moves
+`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` into it, so a workflow pushed
+on another branch cannot read them (Quizzivy/infra#31). To move to another
+wrangler, change `deploy/wrangler/package.json` and run `npm install
+--ignore-scripts` there to rewrite its lockfile.
+
 **Since the repository split:** production has deployed from this repository
 since 2026-11-12 (v0.13.4), when the owner set the repository variable
 `WEB_DEPLOY` to `pages`. Without that variable the workflow deploys nothing,
@@ -16,14 +27,14 @@ the operations docs are in `Quizzivy/api` (`docs/setup/`).
 ## The API goes first
 
 The API deploys from `Quizzivy/api`, and its deploy makes the SDK it serves the
-`latest` dist-tag of `@quizzivy/sdk` (D-081). The web job reads the SDK version
+`latest` dist-tag of `@quizzivy/sdk` (D-081). The build job reads the SDK version
 `web/package.json` pins and refuses to deploy when it is newer than `latest`:
 that build would call operations production does not have yet. Deploy the API,
 wait for its promote, then re-run this workflow.
 
 ## What has to be set once
 
-The job fails with a named error before touching production if any is missing.
+The jobs fail with a named error before touching production if any is missing.
 
 ```bash
 gh secret set CLOUDFLARE_API_TOKEN      # "Cloudflare Pages: Edit" on the account
@@ -130,8 +141,9 @@ Do not remove any of the three.
 
 ## Running it by hand
 
-Actions → **Deploy** → *Run workflow*, to retry a deploy that failed for an
-infrastructure reason without re-running the tests. `workflow_run` reads the
+Actions → **Deploy** → *Run workflow*, from `main`, to retry a deploy that failed
+for an infrastructure reason without re-running the tests. It deploys `main`'s
+tip once CI has passed on it; from another branch it is refused. `workflow_run` reads the
 workflow from the default branch, so the first release may need this.
 
 ## Cutting a release

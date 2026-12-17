@@ -726,6 +726,16 @@ To view one, start the server above and open, for example,
   dark, Vietnamese and English. Four questions for Thuong with the default drawn; none is decided.
 - 2026-12-17 — Thuong approved `proposals/Assignment Settings Balance.dc.html` as drawn, with
   option B and the default of each of its four questions ("Approve as drawn", Quizzivy/web#220).
+- 2026-12-17 — Proposal page `proposals/Message Attachment Preview.dc.html`, for DG-234 (Quizzivy/web#222):
+  Thuong asked that a picture sent in a message show in the message and open full size in a viewer,
+  as other chat apps do, and that PDFs and audio preview too. The page draws the picture, the PDF's
+  first page and the product's audio player in the bubble, several pictures, a Word file as today, the
+  image viewer and the PDF viewer, on the staff host and the student host, at 1280 and 360, light and
+  dark, Vietnamese and English, each screen opening on today's chip. Its pictures are drawn for the page
+  (`proposals/attachments/`, made with the machine's own fonts; nothing to credit). Eight questions for
+  Thuong with the default drawn; none is decided. No exported page changes.
+- 2026-12-17 — Thuong approved `proposals/Message Attachment Preview.dc.html` as drawn, with the
+  default of each of its eight questions ("Duyệt mặc định", Quizzivy/web#222). DG-234 says so.
 
 ## The brand
 

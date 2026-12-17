@@ -432,4 +432,23 @@ describe("an assignment's heading", () => {
     expect(within(heading.parentElement!).queryByText("Linh hoạt")).toBeNull();
     expect(screen.getByText(/^IELTS Foundation · /)).toHaveTextContent(/ · 45 phút$/);
   });
+
+  it("leaves the class out, not a leading dot, when only named students are assigned", async () => {
+    serveDetail(
+      detailAssignment({
+        targets: {
+          classes: [],
+          students: [{ id: "018f0000-0000-7000-8000-0000000000e1", name: "Lê Văn An" }],
+        },
+      }),
+    );
+    renderDetail("settings");
+    await screen.findByRole("heading", {
+      level: 1,
+      name: "Unit 5 — Present perfect & listening",
+    });
+    const line = screen.getByText(/ · 45 phút$/);
+    expect(line.textContent).not.toMatch(/^\s*·/);
+    expect(line.textContent).toMatch(/^\d{2}:\d{2} · /);
+  });
 });

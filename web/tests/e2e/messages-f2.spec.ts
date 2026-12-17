@@ -169,6 +169,7 @@ const CUE: Schemas["MessageAttachment"] = {
   id: uid(951),
   filename: "Thẻ gợi ý Speaking Part 2.pdf",
   bytes: 880_640,
+  preview: null,
   mimeType: "application/pdf",
 };
 

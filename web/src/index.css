@@ -85,6 +85,10 @@
   --swatch-dark-line: #252d2f;
   --swatch-device: #9aa3a5;
   --qz-shadow-thumb: 0 1px 2px rgba(0, 0, 0, 0.2);
+  /* The media viewer's ground and its text, near-black in both themes so a
+     photo reads the same in light and dark (DG-234, Q7). */
+  --viewer: #0b0e0f;
+  --viewer-fg: #f2f4f4;
 
   /* Beyond the deck, for contrast (DG-30, DG-31): the focus ring, input borders and destructive buttons. */
   --focus: var(--muted-fg);
@@ -192,6 +196,18 @@
   overflow-y: auto;
 }
 
+/*
+  A player in a bubble of the reader's own (DG-234): the bubble is the primary
+  colour, so the player's primary parts take the bubble's text colour and its
+  track a tint of it.
+*/
+@utility on-primary {
+  --primary: var(--primary-fg);
+  --primary-foreground: var(--fg);
+  --secondary: color-mix(in oklab, var(--primary-fg) 25%, transparent);
+  --muted-foreground: var(--primary-fg);
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -251,6 +267,8 @@
   --color-swatch-dark-side: var(--swatch-dark-side);
   --color-swatch-dark-line: var(--swatch-dark-line);
   --color-swatch-device: var(--swatch-device);
+  --color-viewer: var(--viewer);
+  --color-viewer-fg: var(--viewer-fg);
 
   --shadow-card: var(--qz-shadow);
   --shadow-float: var(--qz-shadow-lg);

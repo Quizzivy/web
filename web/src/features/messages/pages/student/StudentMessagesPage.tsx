@@ -20,9 +20,12 @@ import { ThreadList, type ListRow } from "../../components/ThreadList";
 import { ThreadNotice } from "../../components/ThreadNotice";
 import { ThreadView } from "../../components/ThreadView";
 import { useDraft } from "../../drafts";
+import { MediaProvider } from "../../components/MediaProvider";
+import { mediaFilesOf } from "../../media";
 import { buildStream, type StreamEntry } from "../../stream";
 import {
   getStudentAttachmentUrl,
+  studentLinks,
   getStudentClassThread,
   getStudentDirectThread,
   listStudentThreads,
@@ -342,6 +345,7 @@ function StudentThreadPane({
     );
   };
 
+  const files = mediaFilesOf(data?.messages);
   const entries = data
     ? buildStream(data.messages, [], thread.pending, {
         now: new Date(),
@@ -369,38 +373,45 @@ function StudentThreadPane({
     );
 
   return (
-    <ThreadView
-      threadKey={threadKey}
-      avatar={null}
-      title={view.title}
-      sub={view.sub}
-      onBack={single ? onBack : undefined}
-      state={stateOf(thread)}
-      onRetry={() => void thread.refetch()}
-      count={entries.length}
-      oldestKey={entries.find((entry) => entry.kind !== "day")?.key ?? null}
-      emptyIcon={isClass ? Megaphone : MessageSquare}
-      emptyText={
-        isClass ? t("messages.thread.channelEmpty") : t("messages.thread.empty")
-      }
-      canLoadEarlier={data?.nextBefore != null}
-      earlier={thread.earlier}
-      onLoadEarlier={thread.loadEarlier}
-      latestId={data?.latestId ?? null}
-      onSeen={thread.seen}
-      footer={footer}
+    <MediaProvider
+      links={studentLinks}
+      download={download}
+      downloading={downloading}
+      files={files}
     >
-      {entries.map((entry) => (
-        <StudentEntry
-          key={entry.key}
-          entry={entry}
-          isClass={isClass}
-          download={download}
-          downloading={downloading}
-          retry={thread.retry}
-        />
-      ))}
-    </ThreadView>
+      <ThreadView
+        threadKey={threadKey}
+        avatar={null}
+        title={view.title}
+        sub={view.sub}
+        onBack={single ? onBack : undefined}
+        state={stateOf(thread)}
+        onRetry={() => void thread.refetch()}
+        count={entries.length}
+        oldestKey={entries.find((entry) => entry.kind !== "day")?.key ?? null}
+        emptyIcon={isClass ? Megaphone : MessageSquare}
+        emptyText={
+          isClass ? t("messages.thread.channelEmpty") : t("messages.thread.empty")
+        }
+        canLoadEarlier={data?.nextBefore != null}
+        earlier={thread.earlier}
+        onLoadEarlier={thread.loadEarlier}
+        latestId={data?.latestId ?? null}
+        onSeen={thread.seen}
+        footer={footer}
+      >
+        {entries.map((entry) => (
+          <StudentEntry
+            key={entry.key}
+            entry={entry}
+            isClass={isClass}
+            download={download}
+            downloading={downloading}
+            retry={thread.retry}
+          />
+        ))}
+      </ThreadView>
+    </MediaProvider>
   );
 }
 

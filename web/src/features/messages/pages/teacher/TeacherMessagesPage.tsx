@@ -38,6 +38,7 @@ import {
   getColleagueThread,
   listColleagueThreads,
   getStaffAttachmentUrl,
+  staffLinks,
   getStaffClassThread,
   getStaffDirectThread,
   listStaffThreads,
@@ -78,6 +79,8 @@ import { KIND_ICON, KIND_OF } from "../../attachments";
 import type { Outgoing } from "../../compose";
 import { listedOf, mergeByLatest, type Listed } from "../../merge";
 import { useDraft, type Draft } from "../../drafts";
+import { MediaProvider } from "../../components/MediaProvider";
+import { mediaFilesOf } from "../../media";
 import { buildStream, type StreamEntry } from "../../stream";
 import { clock, rowTime } from "../../time";
 import { useThread, type ThreadSource } from "../../useThread";
@@ -650,6 +653,7 @@ function StaffThreadPane({
     );
   };
 
+  const files = mediaFilesOf(data?.messages);
   const entries = data
     ? buildStream(data.messages, data.events, thread.pending, {
         now: new Date(),
@@ -672,45 +676,52 @@ function StaffThreadPane({
   );
 
   return (
-    <ThreadView
-      threadKey={threadKey}
-      avatar={avatar}
-      title={view.title}
-      sub={view.sub}
-      onBack={single ? onBack : undefined}
-      details={
-        view.title === "" ? null : (
-          <StaffDetails
-            view={view}
-            avatar={avatar}
-            files={sharedFiles(data?.messages)}
-          />
-        )
-      }
-      state={stateOf(thread)}
-      onRetry={() => void thread.refetch()}
-      count={entries.length}
-      oldestKey={entries.find((entry) => entry.kind !== "day")?.key ?? null}
-      emptyIcon={isClass ? Megaphone : MessageSquare}
-      emptyText={emptyThreadText(view, t)}
-      canLoadEarlier={data?.nextBefore != null}
-      earlier={thread.earlier}
-      onLoadEarlier={thread.loadEarlier}
-      latestId={data?.latestId ?? null}
-      onSeen={thread.seen}
-      footer={footer}
+    <MediaProvider
+      links={staffLinks}
+      download={download}
+      downloading={downloading}
+      files={files}
     >
-      {entries.map((entry) => (
-        <StaffEntry
-          key={entry.key}
-          entry={entry}
-          isClass={isClass}
-          download={download}
-          downloading={downloading}
-          retry={thread.retry}
-        />
-      ))}
-    </ThreadView>
+      <ThreadView
+        threadKey={threadKey}
+        avatar={avatar}
+        title={view.title}
+        sub={view.sub}
+        onBack={single ? onBack : undefined}
+        details={
+          view.title === "" ? null : (
+            <StaffDetails
+              view={view}
+              avatar={avatar}
+              files={sharedFiles(data?.messages)}
+            />
+          )
+        }
+        state={stateOf(thread)}
+        onRetry={() => void thread.refetch()}
+        count={entries.length}
+        oldestKey={entries.find((entry) => entry.kind !== "day")?.key ?? null}
+        emptyIcon={isClass ? Megaphone : MessageSquare}
+        emptyText={emptyThreadText(view, t)}
+        canLoadEarlier={data?.nextBefore != null}
+        earlier={thread.earlier}
+        onLoadEarlier={thread.loadEarlier}
+        latestId={data?.latestId ?? null}
+        onSeen={thread.seen}
+        footer={footer}
+      >
+        {entries.map((entry) => (
+          <StaffEntry
+            key={entry.key}
+            entry={entry}
+            isClass={isClass}
+            download={download}
+            downloading={downloading}
+            retry={thread.retry}
+          />
+        ))}
+      </ThreadView>
+    </MediaProvider>
   );
 }
 

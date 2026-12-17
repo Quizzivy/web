@@ -553,6 +553,26 @@
         "audio": "Âm thanh"
       },
       "downloadFailed": "Chưa tải được tệp. Hãy thử lại."
+    },
+    "media": {
+      "viewImage": "Xem ảnh {{name}}",
+      "viewPdf": "Xem {{name}}",
+      "pdfMeta_other": "PDF · {{count}} trang · {{size}}",
+      "imgError": "Không tải được ảnh.",
+      "viewerLabel": "{{name}}, ảnh {{n}} trên {{total}}",
+      "count": "{{n}} / {{total}}",
+      "prev": "Ảnh trước",
+      "next": "Ảnh sau",
+      "zoomIn": "Phóng to",
+      "zoomOut": "Thu nhỏ",
+      "zoomFit": "Vừa màn hình",
+      "thumb": "Ảnh {{n}}: {{name}}",
+      "loadingFull": "Đang tải ảnh gốc…",
+      "swipeHint": "Vuốt sang để xem ảnh khác, vuốt xuống để đóng.",
+      "page": "Trang {{n}} / {{total}}",
+      "pdfLoading": "Đang mở tệp…",
+      "pdfError": "Không xem trước được tệp này. Bạn vẫn tải xuống được.",
+      "sentBy": "{{name}} · {{when}}"
     }
   }
 }

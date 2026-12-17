@@ -724,6 +724,8 @@ To view one, start the server above and open, for example,
   three ways to balance it (equal rows; two columns by purpose, the default; three columns on wide
   screens), with one 144px label column, in three states, at 1280, 1024, 768 and 360, light and
   dark, Vietnamese and English. Four questions for Thuong with the default drawn; none is decided.
+- 2026-12-17 — Thuong approved `proposals/Assignment Settings Balance.dc.html` as drawn, with
+  option B and the default of each of its four questions ("Approve as drawn", Quizzivy/web#220).
 
 ## The brand
 

@@ -68,6 +68,7 @@ export function createReviewQueue({
   let held: Review | null = null;
   let waiting: Review[] = [];
   let running = false;
+  let pausing = false;
   let failures = 0;
   let snapshot: ReviewQueueState = { held: false, unsaved: 0, retrying: false };
   const listeners = new Set<() => void>();
@@ -96,7 +97,9 @@ export function createReviewQueue({
         if (!refused(error)) {
           failures += 1;
           publish();
+          pausing = true;
           await pause(failures);
+          pausing = false;
           continue;
         }
       }
@@ -133,7 +136,8 @@ export function createReviewQueue({
     flush: () => {
       release();
       if (!ours()) return;
-      for (const review of waiting.slice(1)) send(review).catch(() => {});
+      const unsent = pausing ? waiting : waiting.slice(1);
+      for (const review of unsent) send(review).catch(() => {});
     },
     subscribe: (listener) => {
       listeners.add(listener);

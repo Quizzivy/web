@@ -114,6 +114,16 @@ describe("a session's queue of grades", () => {
     expect(queue.state().unsaved).toBe(0);
   });
 
+  it("leaves no grade behind when the page goes away between two tries", async () => {
+    const { queue, sent } = queueOver([down()]);
+    queue.hold(review(1));
+    queue.hold(review(2));
+    await settle();
+    expect(queue.state()).toEqual({ held: true, unsaved: 1, retrying: true });
+    queue.flush();
+    expect(sent).toEqual(["review-1", "review-1", "review-2"]);
+  });
+
   it("never sends a grade as the next person to sign in", async () => {
     const { queue, sent, leave } = queueOver([down()]);
     queue.hold(review(1));

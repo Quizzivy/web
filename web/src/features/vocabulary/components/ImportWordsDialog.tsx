@@ -7,7 +7,8 @@ import { LIST_NAME_MAX, listNameOf, wordListSchema } from "../input";
 import { useWordImport } from "../useWordImport";
 import { LevelField } from "./LevelField";
 import { FileAndHeader, PreviewStep } from "./WordDialog";
-import { DialogForm, Labelled, PHONE_SHEET } from "./WordFields";
+import { DialogForm, PHONE_SHEET } from "@/components/shared/form/DialogForm";
+import { Labelled } from "./WordFields";
 
 /**
  * ImportWordsDialog makes a new list from a file: the file, whether it opens

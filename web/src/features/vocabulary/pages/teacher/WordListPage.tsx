@@ -1,6 +1,6 @@
 import { useRef, useState, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeft,
@@ -12,6 +12,7 @@ import {
   SearchX,
   Trash2,
   UserPlus,
+  Users,
 } from "lucide-react";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { EmptyState } from "@/components/shared/ListState";
@@ -23,14 +24,17 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ShareDialog, isOwner, useCanShare } from "@/features/sharing";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useCan } from "@/features/auth/permissions";
+import { AssignDialog } from "@/features/learning/components/AssignDialog";
+import { ShareDialog, useCanShare } from "@/features/sharing";
 import { useCrumbs } from "@/layouts/shell/crumbs";
 import { ApiError } from "@/lib/api/errors";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { notify } from "@/lib/toast";
-import { useAuthStore } from "@/stores/auth";
 import {
   WORD_LISTS_KEY,
+  addWordListClasses,
   copyWordList,
   deleteWordList,
   refreshWordList,
@@ -40,30 +44,38 @@ import {
   wordListQuery,
   type WordList,
 } from "../../api";
+import { ClassesPanel } from "../../components/ClassesPanel";
 import { EmptyCard } from "../../components/EmptyCard";
 import { NewWordListDialog } from "../../components/NewWordListDialog";
+import { PracticeFields } from "../../components/PracticeFields";
 import { ListSkeleton } from "../../components/Skeletons";
 import { WordDialog } from "../../components/WordDialog";
 import { WordListHead } from "../../components/WordListHead";
 import { WordsPanel } from "../../components/WordsPanel";
+import { FIRST_PRACTICE } from "../../input";
 import { deleteRefusal } from "../../words";
 
 const VOCABULARY = "/teacher/vocabulary";
 
 const HEAD_BUTTON = "shadow-card h-9 max-[767px]:h-10";
 
-type Dialog = "add" | "share" | "details" | "delete" | "copy" | null;
+const TAB = "h-10.5 gap-2 pb-0 text-base";
+
+type Dialog = "add" | "assign" | "share" | "details" | "delete" | "copy" | null;
 
 function notFound(cause: unknown): boolean {
   return cause instanceof ApiError && (cause.status === 404 || cause.status === 400);
 }
 
 /**
- * WordListPage is one word list at /teacher/vocabulary/:id. Its buttons
- * follow the reader's access: the owner adds words, shares, edits the name
- * and level and deletes; Can edit does the same but for sharing and deleting,
- * and may make a copy; Can use only makes a copy. A list that is gone, or is
- * no longer shared, leads back to Vocabulary.
+ * WordListPage is one word list at /teacher/vocabulary/:id: its words, and
+ * on a second tab (`?tab=classes`) the reader's classes that have it with
+ * their progress. Its buttons follow the reader's access: the owner adds
+ * words, shares, edits the name and level and deletes; Can edit does the same
+ * but for sharing and deleting, and may make a copy; Can use only makes a
+ * copy. All three give the list to their own classes with
+ * `teaching.assignments.write`. A list that is gone, or is no longer shared,
+ * leads back to Vocabulary.
  */
 export default function WordListPage() {
   const { t } = useTranslation();
@@ -112,7 +124,7 @@ function ListView({ list }: Readonly<{ list: WordList }>) {
   const locale = useLocale();
   const navigate = useNavigate();
   const client = useQueryClient();
-  const me = useAuthStore((state) => state.user);
+  const assigns = useCan("teaching.assignments.write");
   const canShare = useCanShare()(list);
   useCrumbs([{ label: list.name }]);
   const classes = useQuery(wordListClassesQuery(list.id));
@@ -120,6 +132,8 @@ function ListView({ list }: Readonly<{ list: WordList }>) {
   const [dialog, setDialog] = useState<Dialog>(null);
   const [error, setError] = useState<string | null>(null);
   const more = useRef<HTMLButtonElement>(null);
+  const [params, setParams] = useSearchParams();
+  const tab = params.get("tab") === "classes" ? "classes" : "words";
 
   const open = (next: Dialog) => {
     setError(null);
@@ -157,13 +171,62 @@ function ListView({ list }: Readonly<{ list: WordList }>) {
         list={list}
         classes={names}
         actions={
-          <ListActions list={list} canShare={canShare} moreRef={more} onOpen={open} />
+          <ListActions
+            list={list}
+            canShare={canShare}
+            assigns={assigns}
+            moreRef={more}
+            onOpen={open}
+          />
         }
       />
-      <WordsPanel
-        list={list}
-        assigned={(names?.length ?? 0) > 0}
-        onAdd={() => open("add")}
+      <Tabs
+        value={tab}
+        onValueChange={(next) =>
+          setParams(next === "classes" ? { tab: next } : {}, { replace: true })
+        }
+        className="flex min-w-0 flex-col gap-4"
+      >
+        <TabsList aria-label={list.name} className="gap-5.5">
+          <TabsTrigger value="words" className={TAB}>
+            {t("vocabulary.tab.words")} <Count>{list.wordCount}</Count>
+          </TabsTrigger>
+          <TabsTrigger value="classes" className={TAB}>
+            {t("learning.classes.tab")}{" "}
+            {names === undefined ? null : <Count>{names.length}</Count>}
+          </TabsTrigger>
+        </TabsList>
+        <TabsContent value="words">
+          <WordsPanel
+            list={list}
+            assigned={(names?.length ?? 0) > 0}
+            onAdd={() => open("add")}
+          />
+        </TabsContent>
+        <TabsContent value="classes">
+          <ClassesPanel list={list} classes={classes} onAssign={() => open("assign")} />
+        </TabsContent>
+      </Tabs>
+
+      <AssignDialog
+        open={dialog === "assign"}
+        onOpenChange={close}
+        title={t("vocabulary.assign.title", { name: list.name })}
+        description={t("vocabulary.assign.body")}
+        assigned={new Set(classes.data?.items.map((one) => one.class.id))}
+        initial={FIRST_PRACTICE}
+        fields={(value, change) => (
+          <PracticeFields value={value} words={list.wordCount} onChange={change} />
+        )}
+        onAssign={(classIds, settings) =>
+          addWordListClasses(list.id, classIds, settings)
+        }
+        onAssigned={(count) => {
+          setDialog(null);
+          notify.success(t("learning.assign.done", { count }));
+          setParams({ tab: "classes" }, { replace: true });
+          void refreshWordList(client, list.id);
+        }}
       />
 
       <WordDialog list={list} open={dialog === "add"} onOpenChange={close} />
@@ -212,11 +275,7 @@ function ListView({ list }: Readonly<{ list: WordList }>) {
         }}
         icon={Copy}
         title={t("sharing.withMe.copyTitle", { name: list.name })}
-        description={
-          isOwner(list, me)
-            ? t("vocabulary.list.copyBodyOwner")
-            : t("sharing.withMe.copyBody", { owner: list.owner.name })
-        }
+        description={t("sharing.withMe.copyBody", { owner: list.owner.name })}
         confirmLabel={t("sharing.withMe.copy")}
         pending={copy.isPending}
         error={error}
@@ -226,24 +285,48 @@ function ListView({ list }: Readonly<{ list: WordList }>) {
   );
 }
 
+function Count({ children }: Readonly<{ children: number }>) {
+  const figure = new Intl.NumberFormat(useLocale());
+  return (
+    <span className="bg-muted text-muted-fg rounded-full px-1.75 py-px text-xs leading-normal font-medium tabular-nums">
+      {figure.format(children)}
+    </span>
+  );
+}
+
 function ListActions({
   list,
   canShare,
+  assigns,
   moreRef,
   onOpen,
 }: Readonly<{
   list: WordList;
   canShare: boolean;
+  assigns: boolean;
   moreRef: RefObject<HTMLButtonElement | null>;
   onOpen: (dialog: Dialog) => void;
 }>) {
   const { t } = useTranslation();
+  const assign = assigns ? (
+    <Button className={HEAD_BUTTON} onClick={() => onOpen("assign")}>
+      <Users aria-hidden="true" />
+      {t("learning.assign.open")}
+    </Button>
+  ) : null;
   if (list.access === "use")
     return (
-      <Button variant="outline" className={HEAD_BUTTON} onClick={() => onOpen("copy")}>
-        <Copy aria-hidden="true" />
-        {t("sharing.withMe.copy")}
-      </Button>
+      <>
+        <Button
+          variant="outline"
+          className={HEAD_BUTTON}
+          onClick={() => onOpen("copy")}
+        >
+          <Copy aria-hidden="true" />
+          {t("sharing.withMe.copy")}
+        </Button>
+        {assign}
+      </>
     );
   const owns = list.access === "owner";
   return (
@@ -252,6 +335,7 @@ function ListActions({
         <Plus aria-hidden="true" />
         {t("vocabulary.word.add")}
       </Button>
+      {assign}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button

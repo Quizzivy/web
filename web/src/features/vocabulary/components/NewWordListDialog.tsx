@@ -13,7 +13,8 @@ import {
 } from "../api";
 import { LIST_NAME_MAX, wordListSchema, type WordListInput } from "../input";
 import { LevelField } from "./LevelField";
-import { DialogForm, Labelled, PHONE_SHEET } from "./WordFields";
+import { DialogForm, PHONE_SHEET } from "@/components/shared/form/DialogForm";
+import { Labelled } from "./WordFields";
 
 type Props = Readonly<{
   list?: WordList | undefined;

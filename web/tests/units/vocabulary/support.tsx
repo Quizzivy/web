@@ -19,6 +19,8 @@ type WordList = Schemas["WordList"];
 type WordListSummary = Schemas["WordListSummary"];
 type WordRow = Schemas["WordRow"];
 type WordListClass = Schemas["WordListClass"];
+type WordListStudent = Schemas["WordListStudent"];
+type ClassListItem = Schemas["ClassListItem"];
 type ImportResult = Schemas["WordImportResult"];
 
 export const BASE = "http://localhost:8080";
@@ -103,6 +105,39 @@ export function listClass(
   };
 }
 
+/** classItem is a class of the teacher's own, as the class picker reads it. */
+export function classItem(n: number, name: string, studentCount = 18): ClassListItem {
+  return {
+    id: `018f0000-0000-7000-8000-0000000000c${n}`,
+    name,
+    schedule: { slots: [], label: null },
+    studentCount,
+    openAssignmentCount: 0,
+    selfJoinEnabled: true,
+    archivedAt: null,
+    joinCode: null,
+    averageScore: null,
+    createdAt: "2026-12-01T03:00:00Z",
+  };
+}
+
+/** listStudent is a student of a class that has the list, last heard from on `last`. */
+export function listStudent(
+  n: number,
+  name: string,
+  last: string | null,
+  overrides: Partial<WordListStudent> = {},
+): WordListStudent {
+  return {
+    student: { id: `018f0000-0000-7000-8000-0000000000d${n}`, name },
+    wordsMet: last === null ? 0 : 12,
+    wordsKnown: last === null ? 0 : 2,
+    lastPractisedOn: last,
+    practisedThisWeek: false,
+    ...overrides,
+  };
+}
+
 /** refused is the contract's error body for `code`. */
 export function refused(code: string, details?: Record<string, unknown>) {
   return {
@@ -130,6 +165,14 @@ export const vocab = {
   addRefusal: null as Refusal | null,
   deleteRefusal: null as Refusal | null,
   bulkFailed: [] as Schemas["WordBulkResult"]["failed"],
+  mine: [] as ClassListItem[],
+  students: [] as WordListStudent[],
+  classesStatus: 200,
+  assignRefusal: null as Refusal | null,
+  assigned: [] as unknown[],
+  settled: [] as unknown[],
+  taken: [] as string[],
+  studentsAsked: [] as string[],
   listStatus: 200,
   wordsStatus: 200,
   statsAsked: 0,
@@ -191,6 +234,12 @@ export function serveVocabulary() {
     list: wordList(),
     words: [wordRow(1, "departure"), wordRow(2, "fare"), wordRow(3, "get on")],
     classes: [],
+    mine: [],
+    students: [],
+    assigned: [],
+    settled: [],
+    taken: [],
+    studentsAsked: [],
     bulkFailed: [],
     asked: [],
     listsAsked: [],
@@ -265,10 +314,88 @@ export function serveVocabulary() {
     http.post(`${BASE}/teacher/word-lists/:id/import`, ({ request }) =>
       readImport(request, "/teacher/word-lists/{id}/import"),
     ),
-    http.get(`${BASE}/teacher/word-lists/:id/classes`, () =>
-      contractJson("/teacher/word-lists/{id}/classes", "get", 200, {
-        items: vocab.classes,
+    http.get(`${BASE}/teacher/classes`, () =>
+      contractJson("/teacher/classes", "get", 200, {
+        items: vocab.mine,
+        page: 1,
+        pageSize: 100,
+        total: vocab.mine.length,
+        facets: { all: vocab.mine.length, joinable: 0, archived: 0, students: 0 },
       }),
+    ),
+    http.get(`${BASE}/teacher/word-lists/:id/classes`, () =>
+      vocab.classesStatus === 200
+        ? contractJson("/teacher/word-lists/{id}/classes", "get", 200, {
+            items: vocab.classes,
+          })
+        : new HttpResponse(null, { status: 500 }),
+    ),
+    http.post(`${BASE}/teacher/word-lists/:id/classes`, async ({ request }) => {
+      const body = (await request.json()) as {
+        classIds: string[];
+        newWordsPerDay: 5 | 10 | 15 | 20;
+        dailyReminder: boolean;
+      };
+      vocab.assigned.push(body);
+      if (vocab.assignRefusal !== null)
+        return answer("/teacher/word-lists/{id}/classes", "post", vocab.assignRefusal);
+      const { classIds, ...settings } = body;
+      const added = vocab.mine
+        .filter((one) => classIds.includes(one.id))
+        .map((one) => ({
+          ...listClass(1, one.name, settings),
+          class: { id: one.id, name: one.name },
+        }));
+      vocab.classes = [...vocab.classes, ...added];
+      return contractJson("/teacher/word-lists/{id}/classes", "post", 200, {
+        items: added,
+      });
+    }),
+    http.patch(
+      `${BASE}/teacher/word-lists/:id/classes/:classId`,
+      async ({ params, request }) => {
+        const body = (await request.json()) as Partial<WordListClass>;
+        vocab.settled.push({ classId: params["classId"], body });
+        vocab.classes = vocab.classes.map((one) =>
+          one.class.id === params["classId"] ? { ...one, ...body } : one,
+        );
+        const changed = vocab.classes.find((one) => one.class.id === params["classId"]);
+        return contractJson(
+          "/teacher/word-lists/{id}/classes/{classId}",
+          "patch",
+          200,
+          changed!,
+        );
+      },
+    ),
+    http.delete(`${BASE}/teacher/word-lists/:id/classes/:classId`, ({ params }) => {
+      vocab.taken.push(String(params["classId"]));
+      vocab.classes = vocab.classes.filter((one) => one.class.id !== params["classId"]);
+      return new HttpResponse(null, { status: 204 });
+    }),
+    http.get(
+      `${BASE}/teacher/word-lists/:id/classes/:classId/students`,
+      ({ request }) => {
+        const url = new URL(request.url);
+        vocab.studentsAsked.push(url.search);
+        const q = url.searchParams.get("q") ?? "";
+        const items = vocab.students.filter(
+          (one) =>
+            one.student.name.includes(q) &&
+            (url.searchParams.get("practised") !== "false" || !one.practisedThisWeek),
+        );
+        return contractJson(
+          "/teacher/word-lists/{id}/classes/{classId}/students",
+          "get",
+          200,
+          {
+            items,
+            page: 1,
+            pageSize: Number(url.searchParams.get("limit") ?? 20),
+            total: items.length,
+          },
+        );
+      },
     ),
     http.get(`${BASE}/teacher/word-lists/:id/stats`, () => {
       vocab.statsAsked += 1;

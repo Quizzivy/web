@@ -4476,7 +4476,6 @@
       "more": "Thao tác với danh sách",
       "edit": "Sửa thông tin",
       "saved": "Đã lưu thông tin danh sách",
-      "copyBodyOwner": "Bản sao là một danh sách mới với các từ riêng của nó. Sửa bên nào cũng không ảnh hưởng bên kia.",
       "copied": "Đã tạo bản sao trong Từ vựng của bạn",
       "delete": "Xoá danh sách",
       "deleted": "Đã xoá danh sách “{{name}}”",
@@ -4591,6 +4590,89 @@
         "already_in_target_other": "{{count}} từ đã có trong danh sách kia",
         "target_full_other": "{{count}} từ không còn chỗ trong danh sách kia"
       }
+    },
+    "assign": {
+      "title": "Giao “{{name}}” cho lớp",
+      "body": "Học viên ôn bằng thẻ từ trong Học tập.",
+      "perDay": "Từ mới mỗi ngày",
+      "perDayHint_other": "Với {{perDay}} từ mỗi ngày, học viên gặp hết {{words}} từ trong {{count}} ngày. Từ cần ôn lại không tính vào số này.",
+      "reminder": "Nhắc lúc 19:00 hằng ngày",
+      "reminderHint": "Nhắc trong app, chỉ khi em còn từ cần ôn. Học viên có thể tắt.",
+      "remove_other": "Danh sách không còn trong Học tập của {{count}} học viên. Tiến độ ôn của các em được giữ, và dùng lại nếu bạn giao lại sau này.",
+      "removePlain": "Danh sách không còn trong Học tập của học viên lớp này. Tiến độ ôn của các em được giữ, và dùng lại nếu bạn giao lại sau này."
+    },
+    "classTab": {
+      "none": "Giao danh sách này để học viên ôn bằng thẻ từ. Tiến độ của từng em sẽ hiện ở đây.",
+      "known": "Từ đã thuộc",
+      "notPractised_other": "{{count}} em chưa ôn tuần này",
+      "remind_other": "{{count}} từ mới mỗi ngày · nhắc trong app",
+      "noRemind_other": "{{count}} từ mới mỗi ngày · không nhắc",
+      "practised": "Đã ôn tuần này",
+      "knownAverage": "Từ đã thuộc, trung bình",
+      "of": "{{part}} trên {{whole}}",
+      "haveNot_other": "{{count}} em chưa ôn",
+      "idle": "Chưa ôn tuần này",
+      "allPractised": "Cả lớp đã ôn tuần này.",
+      "met": "Đã gặp",
+      "metWords_other": "{{count}} từ",
+      "last": "Ôn gần nhất",
+      "never": "Chưa ôn lần nào",
+      "brief_other": "Đã gặp {{count}} từ · ôn gần nhất: {{day}}",
+      "hardest": "Từ khó nhất",
+      "forgottenBy_other": "{{count}} em vừa quên"
+    }
+  },
+  "learning": {
+    "assign": {
+      "open": "Giao cho lớp",
+      "submit_other": "Giao cho {{count}} lớp",
+      "done_other": "Đã giao cho {{count}} lớp",
+      "classes": "Lớp",
+      "search": "Tìm lớp",
+      "picked_other": "Đã chọn {{count}}",
+      "has": "Đã giao",
+      "noMatch": "Không có lớp nào khớp.",
+      "noClasses": "Bạn chưa có lớp nào.",
+      "required": "Chọn ít nhất một lớp.",
+      "classesFailed": "Không tải được các lớp."
+    },
+    "settings": {
+      "title": "Cài đặt của lớp {{name}}",
+      "onlyThis": "Chỉ áp dụng cho lớp này.",
+      "saved": "Đã lưu cài đặt của lớp {{name}}",
+      "edit": "Sửa"
+    },
+    "classes": {
+      "tab": "Lớp và tiến độ",
+      "class": "Lớp",
+      "attention": "Cần để ý",
+      "allFine": "Không em nào cần để ý",
+      "settings": "Cài đặt của lớp",
+      "menu": "Thao tác với lớp {{name}}",
+      "remove": "Bỏ giao",
+      "removeTitle": "Bỏ giao cho lớp {{name}}?",
+      "removed": "Đã bỏ giao cho lớp {{name}}",
+      "all": "Tất cả lớp",
+      "pick": "Chọn lớp",
+      "none": "Chưa giao cho lớp nào",
+      "failed": "Không tải được tiến độ",
+      "failedHint": "Kiểm tra mạng rồi thử lại."
+    },
+    "students": {
+      "student": "Học viên",
+      "message": "Nhắn tin",
+      "messageTo": "Nhắn tin cho {{name}}",
+      "which": "Học viên nào",
+      "all": "Tất cả",
+      "noun_other": "học viên",
+      "empty": "Lớp này chưa có học viên.",
+      "search": "Tìm học viên",
+      "noMatch": "Không có học viên nào khớp."
+    },
+    "day": {
+      "today": "hôm nay",
+      "yesterday": "hôm qua",
+      "ago_other": "{{count}} ngày trước"
     }
   }
 }

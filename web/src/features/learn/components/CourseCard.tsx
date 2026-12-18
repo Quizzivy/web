@@ -9,9 +9,9 @@ import { coursePath, lessonPath } from "../paths";
 
 /** courseMeta is whose course it is: the class, then the level when it has one. */
 export function courseMeta(course: StudentCourseCard, t: TFunction): string {
-  return course.level === null
-    ? course.class.name
-    : `${course.class.name} · ${t(`student.learn.level.${course.level}`)}`;
+  if (course.level === null) return course.class.name;
+  const level = t(`student.learn.level.${course.level}`);
+  return `${course.class.name} · ${level}`;
 }
 
 /**

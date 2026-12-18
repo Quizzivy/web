@@ -14,5 +14,6 @@ export function lessonPath(lessonId: string): string {
 /** sessionPath is a practice session: every word due, or those of one list or one lesson. */
 export function sessionPath(only: { list?: string; lesson?: string } = {}): string {
   const query = new URLSearchParams(only).toString();
-  return `${LEARN_PATH}/flashcards${query === "" ? "" : `?${query}`}`;
+  const path = `${LEARN_PATH}/flashcards`;
+  return query === "" ? path : `${path}?${query}`;
 }

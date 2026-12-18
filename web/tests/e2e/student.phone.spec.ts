@@ -68,6 +68,7 @@ test("the destinations are a tab bar at the foot, and each tab opens its screen"
   await expect(tabs.getByRole("link")).toHaveText([
     /Trang chủ$/,
     "Lớp",
+    "Học tập",
     "Điểm số",
     "Tôi",
   ]);
@@ -186,7 +187,7 @@ test("every tab is at least 44px tall", async ({ page }) => {
   const heights = await tabBar(page)
     .getByRole("link")
     .evaluateAll((tabs) => tabs.map((tab) => tab.getBoundingClientRect().height));
-  expect(heights).toHaveLength(4);
+  expect(heights).toHaveLength(5);
   for (const height of heights) expect(height).toBeGreaterThanOrEqual(44);
 });
 

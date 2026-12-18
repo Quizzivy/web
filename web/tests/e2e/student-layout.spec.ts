@@ -146,6 +146,7 @@ for (const width of [767, 768]) {
       await expect(destinations.getByRole("link")).toHaveText([
         /Trang chủ$/,
         "Lớp",
+        "Học tập",
         "Điểm số",
         "Tôi",
       ]);
@@ -155,6 +156,7 @@ for (const width of [767, 768]) {
       await expect(destinations.getByRole("link")).toHaveText([
         /^Trang chủ/,
         "Lớp",
+        "Học tập",
         "Điểm số",
       ]);
       expect(box.y + box.height).toBeLessThan(60);

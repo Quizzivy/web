@@ -135,6 +135,33 @@ export function centreDay(days = 0): { date: string; weekday: number } {
   return { date, weekday: day === 0 ? 7 : day };
 }
 
+/**
+ * seed/04's courses and flashcards, for E2E 9 (T-R10.11). STUDENT has done
+ * every lesson of the open unit but the test, so each of them can be read; the
+ * draft, the locked unit, the draft course and the other class's course and
+ * word list are what he may not read.
+ */
+const learnId = (n: number) => `01935000-0000-7000-8000-000000000${n}`;
+export const LEARN = {
+  course: learnId(431),
+  draftCourse: learnId(432),
+  otherCourse: learnId(433),
+  lessons: {
+    reading: learnId(451),
+    video: learnId(452),
+    listening: learnId(453),
+    flashcards: learnId(454),
+    test: learnId(455),
+  },
+  draftLesson: learnId(456),
+  lockedLesson: learnId(457),
+  lessonOfDraftCourse: learnId(458),
+  otherLesson: learnId(459),
+  list: learnId(411),
+  otherList: learnId(412),
+  testAssignment: learnId(461),
+} as const;
+
 /** STUDENT's user id in seed/01, for a spec that assigns to the student alone. */
 export const STUDENT_ID = "01935000-0000-7000-8000-0000000000a2";
 

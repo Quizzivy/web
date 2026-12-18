@@ -10,11 +10,13 @@ import {
   GIA_BAO,
   goToQuestion,
   gradeAttempt,
+  LEARN,
   signIn,
   signInAsAdmin,
   MINH_ANH,
   sharedApiAuth,
   signInAsStudent,
+  STUDENT,
   submitAttempt,
   TEACHER,
 } from "./support/live";
@@ -46,6 +48,12 @@ import {
  * student's Grades: no part of the grading key, and the row of the
  * assignment that hides the score carries no score, maximum, percentage or
  * band at all, so nothing withheld can be read off the list either.
+ *
+ * Since R10 (T-R10.11) it walks a student's courses, a lesson of each kind,
+ * their flashcards and a graded word. A test lesson says where its assignment
+ * is and nothing of its questions, a locked lesson gives none of its content,
+ * and a draft or another class's course or list is not found. The meaning of a
+ * word is there by design: it is the back of the card.
  */
 const BANNED = new Set(["iscorrect", "sampleanswer", "transcript", "acceptedanswers"]);
 const RESULT_ONLY = new Set([
@@ -504,6 +512,126 @@ test("E2E 9: the join preview carries the weekly pattern and the room, never a d
       data: { archived: true },
     });
     expect(archived.status()).toBe(200);
+    await api.dispose();
+  }
+});
+
+interface LearnLesson {
+  kind: string;
+  body: unknown;
+  media: unknown;
+  wordList: unknown;
+  test: Record<string, unknown> | null;
+}
+
+/** keysIn is every key of `node`, at any depth, in lower case. */
+function keysIn(node: unknown): Set<string> {
+  if (node === null || typeof node !== "object") return new Set();
+  return new Set(
+    Object.entries(node).flatMap(([key, child]) => [
+      ...(Array.isArray(node) ? [] : [key.toLowerCase()]),
+      ...keysIn(child),
+    ]),
+  );
+}
+
+test("E2E 9: a student's courses, lessons and flashcards carry no part of the grading key, and nothing not open to them", async ({
+  playwright,
+}) => {
+  test.setTimeout(120_000);
+  const api = await playwright.request.newContext();
+  try {
+    const headers = await sharedApiAuth(api, STUDENT);
+    const clean = async (path: string) => {
+      const body = await readAs(api, headers, path);
+      expect(offendingPaths(body, both), path).toEqual([]);
+      return body;
+    };
+
+    const courses = (await clean("/app/courses")) as { items: { id: string }[] };
+    const listed = courses.items.map((item) => item.id);
+    expect(listed).toContain(LEARN.course);
+    expect(listed).not.toContain(LEARN.draftCourse);
+    expect(listed).not.toContain(LEARN.otherCourse);
+
+    const course = (await clean(`/app/courses/${LEARN.course}`)) as {
+      units: { lessons: { id: string; state: string }[] }[];
+    };
+    const outline = course.units.flatMap((unit) => unit.lessons);
+    expect(outline.map((lesson) => lesson.id)).toEqual([
+      ...Object.values(LEARN.lessons),
+      LEARN.lockedLesson,
+    ]);
+    expect(outline.at(-1)?.state).toBe("locked");
+    for (const key of ["body", "media", "wordlist", "assignmentid"]) {
+      expect(keysIn(course).has(key), `the outline carries ${key}`).toBe(false);
+    }
+
+    // Each kind holds its own thing, so an empty lesson cannot pass by accident.
+    const holds = {
+      reading: "body",
+      video: "media",
+      listening: "media",
+      flashcards: "wordList",
+      test: "test",
+    } as const;
+    for (const [kind, id] of Object.entries(LEARN.lessons)) {
+      const lesson = (await clean(`/app/lessons/${id}`)) as unknown as LearnLesson;
+      expect(lesson.kind).toBe(kind);
+      expect(lesson[holds[kind as keyof typeof holds]], `the ${kind}`).toBeTruthy();
+      if (kind !== "test") expect(lesson.test, `the ${kind}'s test`).toBeNull();
+    }
+    const { test: paper } = (await clean(
+      `/app/lessons/${LEARN.lessons.test}`,
+    )) as unknown as LearnLesson;
+    expect(new Set(Object.keys(paper ?? {}))).toEqual(
+      new Set(["assignmentId", "score", "status"]),
+    );
+    expect(paper?.["assignmentId"]).toBe(LEARN.testAssignment);
+    expect(paper?.["score"]).toBeNull();
+
+    const locked = await api.get(`${API}/app/lessons/${LEARN.lockedLesson}`, {
+      headers,
+    });
+    expect(locked.status()).toBe(409);
+    const refusal = (await locked.json()) as { error: { code: string } };
+    expect(refusal.error.code).toBe("LESSON_LOCKED");
+    for (const key of ["body", "media", "wordlist", "test", ...both]) {
+      expect(keysIn(refusal).has(key), `the locked lesson carries ${key}`).toBe(false);
+    }
+    expect(JSON.stringify(refusal)).not.toContain("A text that is still locked.");
+
+    for (const path of [
+      `/app/courses/${LEARN.draftCourse}`,
+      `/app/courses/${LEARN.otherCourse}`,
+      `/app/lessons/${LEARN.draftLesson}`,
+      `/app/lessons/${LEARN.lessonOfDraftCourse}`,
+      `/app/lessons/${LEARN.otherLesson}`,
+      `/app/flashcards/session?listId=${LEARN.otherList}`,
+      `/app/flashcards/session?lessonId=${LEARN.otherLesson}`,
+    ]) {
+      expect((await api.get(`${API}${path}`, { headers })).status(), path).toBe(404);
+    }
+
+    const practice = (await clean("/app/flashcards")) as { lists: { id: string }[] };
+    expect(practice.lists.map((list) => list.id)).toContain(LEARN.list);
+    expect(practice.lists.map((list) => list.id)).not.toContain(LEARN.otherList);
+
+    const session = (await clean(`/app/flashcards/session?listId=${LEARN.list}`)) as {
+      cards: { wordId: string; meaning: string | null }[];
+    };
+    const card = session.cards[0];
+    expect(card?.meaning, "the back of the first card").toBeTruthy();
+
+    // "again" brings the word back today, so the next run finds it as well.
+    const graded = await api.post(`${API}/app/flashcards/reviews`, {
+      headers,
+      data: { reviewId: crypto.randomUUID(), wordId: card!.wordId, grade: "again" },
+    });
+    expect(graded.status()).toBe(200);
+    const reviewed: unknown = await graded.json();
+    expect(keysIn(reviewed)).toEqual(new Set(["dueat", "intervaldays", "known"]));
+  } finally {
     await api.dispose();
   }
 });

@@ -14,5 +14,5 @@ export const modules: Record<ModuleKey, boolean> = {
   messages: true,
   schedule: true,
   grades: true,
-  learn: false,
+  learn: true,
 };

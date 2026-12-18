@@ -597,6 +597,15 @@ const studentTree: RouteObject = {
               },
             ]
           : []),
+        // Learn is a destination of its own as Grades is (T-R10.15).
+        ...(modules.learn
+          ? [
+              {
+                path: "learn",
+                lazy: page(() => import("@/features/learn/pages/LearnPage")),
+              },
+            ]
+          : []),
         {
           path: "assignments/:id",
           handle: { detail: { titleKey: "student.shell.test", back: "/" } },

@@ -7,7 +7,7 @@ import { useDisplayTimeZone } from "@/lib/i18n/datetime";
 import { useLocale } from "@/lib/i18n/useLocale";
 import type { FlashcardsHome } from "../api";
 import { sessionPath } from "../paths";
-import { dueSplit, nextReview, todayIn } from "../practice";
+import { dayTask, todayIn } from "../practice";
 import { WeekStrip } from "./WeekStrip";
 
 /**
@@ -20,27 +20,22 @@ export function TodayCard({ home }: Readonly<{ home: FlashcardsHome }>) {
   const { t } = useTranslation();
   const locale = useLocale();
   const today = todayIn(useDisplayTimeZone());
-  const due = home.dueToday.total;
-  const line = due > 0 ? dueSplit(home, t) : nextReview(home.nextDue, today, locale, t);
+  const { due, title, line } = dayTask(home, today, locale, t);
   const streak = home.streak.current;
   return (
     <section className="bg-card shadow-card flex flex-wrap items-center gap-4 rounded-2xl border p-4 min-[768px]:px-5 min-[768px]:py-4.5">
       <IconTile
-        icon={due > 0 ? Layers : Check}
+        icon={due ? Layers : Check}
         size={44}
-        tone={due > 0 ? "accent" : "success"}
+        tone={due ? "accent" : "success"}
       />
       <div className="min-w-0 flex-[1_1_220px]">
-        <h2 className="text-stat-sm leading-[1.35] font-semibold">
-          {due > 0
-            ? t("student.learn.words", { count: due })
-            : t("student.learn.doneToday")}
-        </h2>
+        <h2 className="text-stat-sm leading-[1.35] font-semibold">{title}</h2>
         {line === null ? null : (
           <p className="text-muted-fg text-ui text-pretty">{line}</p>
         )}
       </div>
-      {due > 0 ? (
+      {due ? (
         <Button
           asChild
           size="lg"

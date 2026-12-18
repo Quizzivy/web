@@ -43,12 +43,12 @@ function renderSection() {
 }
 
 describe("the student's Notifications (T-R7.23)", () => {
-  it("draws the deck's three rows in order, Messages from teachers last and on", async () => {
+  it("draws the deck's four rows in order, the practice reminder last and on", async () => {
     renderSection();
     const section = screen.getByRole("region", { name: "Thông báo" });
 
     const switches = await within(section).findAllByRole("switch");
-    expect(switches).toHaveLength(3);
+    expect(switches).toHaveLength(4);
     expect(
       switches.map((control) => [
         control.getAttribute("aria-labelledby") &&
@@ -60,7 +60,11 @@ describe("the student's Notifications (T-R7.23)", () => {
       ["Bài sắp hết hạn", "true"],
       ["Đã có kết quả", "true"],
       ["Tin nhắn từ giáo viên", "true"],
+      ["Nhắc ôn từ hằng ngày", "true"],
     ]);
+    expect(
+      within(section).getByRole("switch", { name: "Nhắc ôn từ hằng ngày" }),
+    ).toHaveAccessibleDescription("Trong app, lúc 19:00, nếu bạn còn từ cần ôn");
     expect(
       within(section).getByRole("switch", { name: "Tin nhắn từ giáo viên" }),
     ).toHaveAccessibleDescription("Thông báo của lớp và tin nhắn riêng");
@@ -72,10 +76,26 @@ describe("the student's Notifications (T-R7.23)", () => {
     await within(section).findAllByRole("switch");
 
     const note = screen.getByText(
-      "Mỗi mục đang bật cũng được gửi qua email đến hocvien@example.com.",
+      "Mỗi mục đang bật cũng được gửi qua email đến hocvien@example.com, trừ lời nhắc ôn từ.",
     );
     expect(section.contains(note)).toBe(false);
     expect(section).toHaveAccessibleDescription(note.textContent!);
+  });
+
+  it("turns the practice reminder off, and every other row as read", async () => {
+    const user = renderSection();
+    await user.click(
+      await screen.findByRole("switch", { name: "Nhắc ôn từ hằng ngày" }),
+    );
+
+    await waitFor(() => expect(puts).toHaveLength(1));
+    expect(puts[0]).toEqual(
+      notificationDefaults.map((row) =>
+        row.event === "practice.reminder"
+          ? { ...row, inApp: false, email: false }
+          : row,
+      ),
+    );
   });
 
   it("sends both channels from the Messages from teachers switch, and every other row as read", async () => {

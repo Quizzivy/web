@@ -66,6 +66,7 @@ const LABELS = [
   "Được chia sẻ với tôi",
   "Ngân hàng câu hỏi",
   "Thư viện media",
+  "Từ vựng",
   "Sổ điểm",
   "Báo cáo",
 ];
@@ -149,7 +150,7 @@ describe("the teacher shell from 768", () => {
     );
   });
 
-  it("lists the fourteen destinations under their groups, the current one lit", async () => {
+  it("lists the fifteen destinations under their groups, the current one lit", async () => {
     serveSummary(QUIET);
     renderShell("/teacher/classes", [home(), { ...CLASSES, element: <p>các lớp</p> }]);
     await screen.findByText("các lớp");
@@ -169,6 +170,7 @@ describe("the teacher shell from 768", () => {
       ["Được chia sẻ với tôi", "/teacher/shared-with-me"],
       ["Ngân hàng câu hỏi", "/teacher/question-bank"],
       ["Thư viện media", "/teacher/media"],
+      ["Từ vựng", "/teacher/vocabulary"],
       ["Sổ điểm", "/teacher/gradebook"],
       ["Báo cáo", "/teacher/reports"],
     ]);
@@ -176,7 +178,7 @@ describe("the teacher shell from 768", () => {
       within(nav())
         .getAllByRole("list")
         .map((list) => within(list).getAllByRole("link").length),
-    ).toEqual([3, 5, 4, 2]);
+    ).toEqual([3, 5, 5, 2]);
     expect(within(nav()).getByText("Giảng dạy")).toBeInTheDocument();
     expect(within(nav()).getByText("Nội dung")).toBeInTheDocument();
     expect(within(nav()).getByText("Thống kê")).toBeInTheDocument();

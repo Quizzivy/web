@@ -506,12 +506,13 @@ export interface UploadOptions {
 
 /**
  * uploadFile uploads one file as multipart/form-data, sharing this module's
- * token and single-flight refresh. Like `api`, it loses the session over a 401
+ * token and single-flight refresh. With `file` null only the fields are sent,
+ * for an operation that takes a text in the file's place. Like `api`, it loses the session over a 401
  * only when the store still holds the token that request was sent with.
  */
 export async function uploadFile<T>(
   path: string,
-  file: File,
+  file: File | null,
   options: UploadOptions = {},
 ): Promise<T> {
   const url = buildUrl(path);
@@ -552,7 +553,7 @@ export async function uploadFile<T>(
       const form = new FormData();
       for (const [name, value] of Object.entries(options.fields ?? {}))
         form.append(name, value);
-      form.append("file", file);
+      if (file !== null) form.append("file", file);
       request.send(form);
     });
 

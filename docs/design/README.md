@@ -747,6 +747,11 @@ To view one, start the server above and open, for example,
   and Practice Reminder. Thirteen of the first versions' questions are settled by the design or by
   Thuong's decisions and say so; seven are open, each with a recommendation. No exported page changes. What the
   API has to change for these pages is listed in Quizzivy/web#239, by the plan's task.
+- 2026-12-18 — Thuong approved the seven R10 pages as drawn, with every default ("Duyệt mặc định",
+  Quizzivy/web#82 and #239). The seven open questions are marked decided on the pages: the four grades
+  are "Quên / Khó / Nhớ / Dễ", the tab is "Lớp và tiến độ", a unit is "Chương", "Mark as done" is "Đánh dấu
+  đã học", a word has one recording with the browser's voice when there is none, a word is "Đã thuộc",
+  "Đang học", "Khó" or "Chưa học", and practising words is "ôn từ" everywhere.
 
 ## The brand
 

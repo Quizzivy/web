@@ -28,7 +28,7 @@ body{margin:0;-webkit-font-smoothing:antialiased}
 <header data-screen-label="Cover" style="display:flex;flex-direction:column;gap:16px;max-width:920px">
   <div style="display:flex;align-items:center;gap:12px">
     <span style="display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:10px;background:var(--card);border:1px solid var(--border)"><sc-if value="{{ isLight }}" hint-placeholder-val="{{ false }}"><img src="../quizzivy-mark-color.svg" alt="" style="height:24px;width:auto"></sc-if><sc-if value="{{ isDark }}" hint-placeholder-val="{{ false }}"><img src="../quizzivy-mark-on-dark.svg" alt="" style="height:24px;width:auto"></sc-if></span>
-    <span style="font-size:13px;color:var(--muted-fg)">Quizzivy · R10 Learn · The student’s Learn, Course and Flashcards · Proposal · 18 Dec 2026</span>
+    <span style="font-size:13px;color:var(--muted-fg)">Quizzivy · R10 Learn · The student’s Learn, Course and Flashcards · Proposal · 18 Dec 2026 · Approved the same day</span>
   </div>
   <h1 style="margin:0;font-size:40px;line-height:1.1;font-weight:600;letter-spacing:-0.025em;text-wrap:balance">A student’s few minutes a day</h1>
   <p style="margin:0;font-size:17px;line-height:1.55;color:var(--muted-fg);text-wrap:pretty">The deck draws Learn, a course, the flashcards session and Home’s practice card once each, in English, with nothing empty, loading, failed or long. This page keeps those screens and improves them: today’s words come first on Learn with no tab to find, a new word says it is new, a wrong tap can be taken back, the buttons sit where a thumb is, and a course says on the row why a lesson is closed. It draws every state in Vietnamese, on a desktop and a phone.</p>
@@ -99,7 +99,7 @@ body{margin:0;-webkit-font-smoothing:antialiased}
 <section data-screen-label="Open questions" style="display:flex;flex-direction:column;gap:14px">
   <div style="display:flex;flex-direction:column;gap:6px;max-width:800px">
     <h2 style="margin:0;font-size:22px;font-weight:600;letter-spacing:-0.015em">Questions for the owner</h2>
-    <p style="margin:0;color:var(--muted-fg);text-wrap:pretty">Each has a default, and the frames draw the default.</p>
+    <p style="margin:0;color:var(--muted-fg);text-wrap:pretty">The owner answered them on 18 Dec 2026 by approving the page with every default. The frames draw the answers.</p>
   </div>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(400px,100%),1fr));gap:16px;align-items:start">
     <sc-for list="{{ questions }}" as="q" hint-placeholder-count="6"><div style="background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:16px 18px;display:flex;flex-direction:column;gap:8px"><span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;font-weight:600;color:var(--muted-fg);letter-spacing:.04em;text-transform:uppercase">{{ q.id }}<sc-if value="{{ q.decided }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:999px;background:var(--success-soft);color:var(--success-ink);letter-spacing:0;text-transform:none"><i class="icon-check" style="font-size:13px"></i>Decided</span></sc-if></span><strong style="font-size:15px;font-weight:600;line-height:1.4;text-wrap:pretty">{{ q.q }}</strong><span style="color:var(--muted-fg);text-wrap:pretty">{{ q.why }}</span><span style="text-wrap:pretty"><b style="font-weight:600">{{ q.label }}</b> {{ q.def }}</span></div></sc-for>
@@ -293,7 +293,7 @@ const A11Y = [
   ['Touch', 'Every target is at least 40px high; the two main ones are 60.']
 ];
 const QUESTIONS = [
-  ['Q1 · The four grades', 'Are “Quên”, “Khó”, “Nhớ” and “Dễ” the words for Again, Hard, Good and Easy?', 'They answer “Bạn nhớ từ này thế nào?”. “Lại” is the usual translation of Again, and it does not answer that question. “Được” is the other candidate for Good.', '“Quên / Khó / Nhớ / Dễ”.', 0],
+  ['Q1 · The four grades', 'Are “Quên”, “Khó”, “Nhớ” and “Dễ” the words for Again, Hard, Good and Easy?', 'They answer “Bạn nhớ từ này thế nào?”. “Lại” is the usual translation of Again, and it does not answer that question. “Được” is the other candidate for Good.', '“Quên / Khó / Nhớ / Dễ”.', 'the owner, 18 Dec 2026'],
   ['Q2 · Email', 'Is the daily reminder also an email?', 'The centre’s email budget is 100 a day and is shared with set-password links.', 'In the app only, in R10.', 'the owner, 18 Dec 2026'],
   ['Q3 · The order of lessons', 'Do the lessons of an open unit open one after another, or all at once?', 'All at once would let a teacher use any lesson in class.', 'One after another, as the plan has it.', 'the owner, 18 Dec 2026']
 ];

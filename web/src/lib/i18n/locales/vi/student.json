@@ -38,7 +38,9 @@
       "beingGraded": "Chờ chấm",
       "submitted": "Đã nộp",
       "justNow": "Vừa xong",
-      "band": "Band {{band}}"
+      "band": "Band {{band}}",
+      "practice": "Ôn từ",
+      "review": "Ôn ngay"
     },
     "classes": {
       "subtitle": "Giáo viên của bạn và bài tiếp theo ở từng lớp.",
@@ -409,7 +411,9 @@
       "resultReadyHint": "Khi giáo viên chấm xong bài của bạn",
       "messages": "Tin nhắn từ giáo viên",
       "messagesHint": "Thông báo của lớp và tin nhắn riêng",
-      "bothChannels": "Mỗi mục đang bật cũng được gửi qua email đến {{email}}.",
+      "practice": "Nhắc ôn từ hằng ngày",
+      "practiceHint": "Trong app, lúc 19:00, nếu bạn còn từ cần ôn",
+      "bothChannels": "Mỗi mục đang bật cũng được gửi qua email đến {{email}}, trừ lời nhắc ôn từ.",
       "loadFailed": "Không tải được cài đặt thông báo.",
       "saveFailed": "Chưa lưu được thay đổi. Hãy thử lại."
     }

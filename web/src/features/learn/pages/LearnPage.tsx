@@ -11,6 +11,7 @@ import { LearnSkeleton } from "../components/LearnSkeleton";
 import { LoadFailed } from "../components/LoadFailed";
 import { TodayCard } from "../components/TodayCard";
 import { WordListRow } from "../components/WordListRow";
+import { hasWords } from "../practice";
 
 function Section({
   title,
@@ -57,7 +58,7 @@ export default function LearnPage() {
         </EmptyState>
       ) : (
         <>
-          {lists.some((list) => list.words > 0) && <TodayCard home={flashcards.data} />}
+          {hasWords(flashcards.data) && <TodayCard home={flashcards.data} />}
           {courses.data.length > 0 && (
             <Section title={t("student.learn.courses")}>
               <ul className="flex flex-col gap-2.5">

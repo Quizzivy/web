@@ -140,10 +140,9 @@ describe("notification kinds and sentences", () => {
   it("matches both contract enums exhaustively and validates all nine fixtures", () => {
     const schemas = loadSpec().components.schemas;
     expect(Object.keys(KIND_LOOK)).toEqual(schemas.NotificationKind.enum);
-    // The practice reminder's switch arrives with Settings' new row (T-R10.18).
-    expect(
-      new Set([...TEACHER_EVENTS, ...STUDENT_EVENTS, "practice.reminder"]),
-    ).toEqual(new Set(schemas.NotificationEvent.enum));
+    expect(new Set([...TEACHER_EVENTS, ...STUDENT_EVENTS])).toEqual(
+      new Set(schemas.NotificationEvent.enum),
+    );
     // The deck's order, not the contract's (Settings › Notifications).
     expect(TEACHER_EVENTS).toEqual([
       "attempt.submitted",
@@ -156,6 +155,7 @@ describe("notification kinds and sentences", () => {
       "assignment.due_soon",
       "result.ready",
       "message.received",
+      "practice.reminder",
     ]);
     // "New message" for a teacher is "Messages from teachers" for a student.
     expect(

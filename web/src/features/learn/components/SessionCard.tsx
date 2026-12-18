@@ -1,3 +1,4 @@
+import type { RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { Volume2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -6,6 +7,10 @@ import type { Flashcard } from "../api";
 import type { Pronunciation } from "../usePronunciation";
 
 const LONG_TERM = 16;
+
+function quoted(sentence: string): string {
+  return `“${sentence}”`;
+}
 
 /**
  * SessionCard is one word of a session: its part of speech and the word, then,
@@ -16,10 +21,12 @@ export function SessionCard({
   card,
   turned,
   pronunciation,
+  player,
 }: Readonly<{
   card: Flashcard;
   turned: boolean;
   pronunciation: Pronunciation | null;
+  player: RefObject<HTMLAudioElement | null>;
 }>) {
   const { t } = useTranslation();
   return (
@@ -40,17 +47,17 @@ export function SessionCard({
               className="ml-auto h-10"
               aria-label={t("student.flashcards.listenTo", { term: card.term })}
               disabled={!pronunciation.ready}
-              onClick={pronunciation.listen}
+              onClick={() => pronunciation.listen(player.current)}
             >
               <Volume2 aria-hidden="true" />
               {t("student.flashcards.listen")}
             </Button>
             {/* eslint-disable-next-line jsx-a11y/media-has-caption -- the word it reads is on the card */}
             <audio
-              ref={pronunciation.recording.ref}
-              src={pronunciation.recording.src}
+              ref={player}
+              src={pronunciation.src}
               preload="auto"
-              onError={pronunciation.recording.onError}
+              onError={pronunciation.onError}
             />
           </>
         )}
@@ -83,7 +90,7 @@ export function SessionCard({
                 lang="en"
                 className="text-muted-fg motion-safe:animate-in motion-safe:fade-in text-md max-w-[38ch] leading-[1.6] text-pretty wrap-anywhere"
               >
-                {`“${card.example}”`}
+                {quoted(card.example)}
               </p>
             )}
           </>

@@ -11,7 +11,7 @@ import { useAuthStore } from "@/stores/auth";
 import { assertContractRequest, contractJson } from "@tests/support/contractResponse";
 import { server } from "@tests/support/server";
 import { viewport } from "@tests/support/viewport";
-import { BASE, STUDENT, renderAt } from "./support";
+import { BASE, renderAt } from "./support";
 
 const flags = vi.hoisted(() => ({
   notifications: false,
@@ -289,7 +289,9 @@ describe("A flashcards session", () => {
     expect(seen.posts).toHaveLength(0);
 
     vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
-    act(() => void document.dispatchEvent(new Event("visibilitychange")));
+    act(() => {
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
     await waitFor(() => expect(seen.posts).toHaveLength(1));
     expect(seen.keepalive).toEqual([true]);
     expect(screen.queryByRole("button", { name: "Hoàn tác" })).not.toBeInTheDocument();
@@ -484,7 +486,10 @@ describe("Listening to a word", () => {
       "SpeechSynthesisUtterance",
       class {
         lang = "";
-        constructor(public text: string) {}
+        text: string;
+        constructor(text: string) {
+          this.text = text;
+        }
       },
     );
     return speak;

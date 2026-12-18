@@ -29,8 +29,12 @@ function queueOver(answers: (Error | Promise<void>)[] = []) {
   return { queue, sent, saved, leave: () => (mine = false) };
 }
 
-beforeEach(() => void vi.useFakeTimers());
-afterEach(() => void vi.useRealTimers());
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe("a session's queue of grades", () => {
   it("holds the last grade and sends the one before it", async () => {

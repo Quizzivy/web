@@ -121,11 +121,12 @@ function Practice({
   const question = useRef<HTMLParagraphElement>(null);
   const show = useRef<HTMLButtonElement>(null);
   const drawn = useRef(deck);
+  const player = useRef<HTMLAudioElement>(null);
   const pronunciation = usePronunciation(card);
   const nextAudio = deck.cards[1]?.audioAssetId ?? null;
 
   useEffect(() => {
-    if (nextAudio !== null) void client.prefetchQuery(mediaUrlQuery(nextAudio));
+    if (nextAudio !== null) client.query(mediaUrlQuery(nextAudio)).catch(() => {});
   }, [client, nextAudio]);
 
   useEffect(() => {
@@ -152,7 +153,7 @@ function Practice({
     flip,
     grade,
     undo,
-    listen: () => pronunciation?.listen(),
+    listen: () => pronunciation?.listen(player.current),
   });
 
   const left = deck.cards.length;
@@ -182,7 +183,12 @@ function Practice({
           </Button>
         ) : null}
       </div>
-      <SessionCard card={card} turned={turned} pronunciation={pronunciation} />
+      <SessionCard
+        card={card}
+        turned={turned}
+        pronunciation={pronunciation}
+        player={player}
+      />
       {retrying ? <Unsaved /> : null}
       <div className="flex flex-col gap-2 pb-1">
         {turned ? (

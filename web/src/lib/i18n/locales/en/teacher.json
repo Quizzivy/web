@@ -4743,7 +4743,6 @@
       "more": "List actions",
       "edit": "Edit details",
       "saved": "List details saved",
-      "copyBodyOwner": "The copy is a new list with its own words. Changing one does not change the other.",
       "copied": "Copied to your Vocabulary",
       "delete": "Delete list",
       "deleted": "Deleted the list “{{name}}”",
@@ -4873,6 +4872,103 @@
         "target_full_one": "{{count}} word did not fit in that list",
         "target_full_other": "{{count}} words did not fit in that list"
       }
+    },
+    "assign": {
+      "title": "Assign “{{name}}” to classes",
+      "body": "Students practise them as flashcards in Learn.",
+      "perDay": "New words per day",
+      "perDayHint_one": "At {{perDay}} a day, students meet all {{words}} words in {{count}} day. Reviews come on top.",
+      "perDayHint_other": "At {{perDay}} a day, students meet all {{words}} words in {{count}} days. Reviews come on top.",
+      "reminder": "Daily reminder at 19:00",
+      "reminderHint": "In the app, only for students with words due. A student can turn it off.",
+      "remove_one": "The list leaves Learn for {{count}} student. Their progress is kept, and comes back if you assign it again.",
+      "remove_other": "The list leaves Learn for {{count}} students. Their progress is kept, and comes back if you assign it again.",
+      "removePlain": "The list leaves Learn for this class’s students. Their progress is kept, and comes back if you assign it again."
+    },
+    "classTab": {
+      "none": "Assign this list so students practise it as flashcards. Each student’s progress shows here.",
+      "known": "Words known",
+      "notPractised_one": "{{count}} not practised this week",
+      "notPractised_other": "{{count}} not practised this week",
+      "remind_one": "{{count}} new word a day · reminder in the app",
+      "remind_other": "{{count}} new words a day · reminder in the app",
+      "noRemind_one": "{{count}} new word a day · no reminder",
+      "noRemind_other": "{{count}} new words a day · no reminder",
+      "practised": "Practised this week",
+      "knownAverage": "Words known, average",
+      "of": "{{part}} of {{whole}}",
+      "haveNot_one": "{{count}} has not",
+      "haveNot_other": "{{count}} have not",
+      "idle": "Not this week",
+      "allPractised": "Everyone has practised this week.",
+      "met": "Seen",
+      "metWords_one": "{{count}} word",
+      "metWords_other": "{{count}} words",
+      "last": "Last practised",
+      "never": "Never",
+      "brief_one": "Seen {{count}} word · last practised: {{day}}",
+      "brief_other": "Seen {{count}} words · last practised: {{day}}",
+      "hardest": "Hardest word",
+      "forgottenBy_one": "forgotten by {{count}}",
+      "forgottenBy_other": "forgotten by {{count}}"
+    }
+  },
+  "learning": {
+    "assign": {
+      "open": "Assign to class",
+      "submit_one": "Assign to {{count}} class",
+      "submit_other": "Assign to {{count}} classes",
+      "done_one": "Assigned to {{count}} class",
+      "done_other": "Assigned to {{count}} classes",
+      "classes": "Classes",
+      "search": "Find a class",
+      "picked_one": "{{count}} chosen",
+      "picked_other": "{{count}} chosen",
+      "has": "Assigned",
+      "noMatch": "No class matches.",
+      "noClasses": "You have no class yet.",
+      "required": "Choose at least one class.",
+      "classesFailed": "Could not load the classes."
+    },
+    "settings": {
+      "title": "Settings for {{name}}",
+      "onlyThis": "For this class only.",
+      "saved": "Saved the settings for {{name}}",
+      "edit": "Edit"
+    },
+    "classes": {
+      "tab": "Classes and progress",
+      "class": "Class",
+      "attention": "Needs a look",
+      "allFine": "No one needs a look",
+      "settings": "Class settings",
+      "menu": "Actions for {{name}}",
+      "remove": "Take away",
+      "removeTitle": "Take it away from {{name}}?",
+      "removed": "Taken away from {{name}}",
+      "all": "All classes",
+      "pick": "Choose a class",
+      "none": "Not assigned yet",
+      "failed": "Could not load the progress",
+      "failedHint": "Check your connection and try again."
+    },
+    "students": {
+      "student": "Student",
+      "message": "Message",
+      "messageTo": "Message {{name}}",
+      "which": "Which students",
+      "all": "All",
+      "noun_one": "student",
+      "noun_other": "students",
+      "empty": "This class has no student yet.",
+      "search": "Find a student",
+      "noMatch": "No student matches."
+    },
+    "day": {
+      "today": "today",
+      "yesterday": "yesterday",
+      "ago_one": "{{count}} day ago",
+      "ago_other": "{{count}} days ago"
     }
   }
 }

@@ -1,4 +1,5 @@
 import type { TFunction } from "i18next";
+import { daysBetween } from "@/features/calendar/week";
 import { ApiError } from "@/lib/api/errors";
 import type { WordBulkResult, WordImportRow } from "./api";
 
@@ -118,4 +119,17 @@ export function bulkFailures(result: WordBulkResult, t: TFunction): string | und
   return [...counts]
     .map(([reason, count]) => t(`vocabulary.bulk.failed.${reason}`, { count }))
     .join(" · ");
+}
+
+/** daysSilent counts the days from a student's last practice to `today`, null when there was none; a day ahead of `today` counts as today. */
+export function daysSilent(last: string | null, today: string): number | null {
+  return last === null ? null : Math.max(0, daysBetween(last, today));
+}
+
+/** silence says how long ago a student practised. */
+export function silence(days: number | null, t: TFunction): string {
+  if (days === null) return t("vocabulary.classTab.never");
+  if (days === 0) return t("learning.day.today");
+  if (days === 1) return t("learning.day.yesterday");
+  return t("learning.day.ago", { count: days });
 }

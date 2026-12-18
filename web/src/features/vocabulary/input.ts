@@ -1,5 +1,11 @@
 import { z } from "zod";
-import type { PartOfSpeech, WordCreate, WordListCreate, WordListLevel } from "./api";
+import type {
+  PartOfSpeech,
+  PracticeSettings,
+  WordCreate,
+  WordListCreate,
+  WordListLevel,
+} from "./api";
 
 /** PARTS_OF_SPEECH are the parts a word may be, in the order the dialog lists them; the first is its own answer. */
 export const PARTS_OF_SPEECH = [
@@ -125,3 +131,9 @@ export function listNameOf(file: Pick<File, "name">): string {
     .trim()
     .slice(0, LIST_NAME_MAX);
 }
+
+/** FIRST_PRACTICE is what a class starts a list with unless the teacher says otherwise. */
+export const FIRST_PRACTICE: PracticeSettings = {
+  newWordsPerDay: 10,
+  dailyReminder: true,
+};

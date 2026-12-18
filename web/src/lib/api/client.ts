@@ -80,6 +80,8 @@ export type RequestOptions<O> = Optional<"path", PathParamsOf<O>> &
   BodyOption<O> & {
     signal?: AbortSignal;
     cache?: RequestCache;
+    /** Lets the request outlive the page; the browser caps its body at 64 KiB. */
+    keepalive?: boolean;
     transition?: AccountTransition;
   };
 
@@ -331,6 +333,7 @@ export async function api<P extends keyof paths, M extends MethodsOf<P>>(
     body?: unknown;
     signal?: AbortSignal;
     cache?: RequestCache;
+    keepalive?: boolean;
     transition?: AccountTransition;
   };
   const url = buildUrl(path as string, opts.path, opts.query);
@@ -352,6 +355,7 @@ export async function api<P extends keyof paths, M extends MethodsOf<P>>(
       ...(opts.body !== undefined ? { body: JSON.stringify(opts.body) } : {}),
       ...(!kind && opts.signal ? { signal: opts.signal } : {}),
       ...(opts.cache ? { cache: opts.cache } : {}),
+      ...(opts.keepalive ? { keepalive: true } : {}),
     });
   };
 

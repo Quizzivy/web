@@ -69,7 +69,8 @@ export default function StudentLayout() {
     modules.notifications || modules.messages,
   );
   const [own, setTitle] = useState<string | null>(null);
-  const context = useMemo(() => ({ setTitle }) satisfies DetailShell, []);
+  const [ownBack, setBack] = useState<string | null>(null);
+  const context = useMemo(() => ({ setTitle, setBack }) satisfies DetailShell, []);
   const main = useRef<HTMLElement>(null);
 
   useLayoutEffect(() => {
@@ -107,7 +108,7 @@ export default function StudentLayout() {
         {phoneDetail ? (
           <>
             <Link
-              to={detail.back}
+              to={ownBack ?? detail.back}
               aria-label={t("common.back")}
               className="hover:bg-hover -ml-1.5 grid size-9 flex-none place-items-center rounded-md"
             >

@@ -372,6 +372,34 @@
       "key": "Mark the correct answer first",
       "save": "Save the question first",
       "sample": "Write a sample answer first"
+    },
+    "vocab": {
+      "title": "Generate words from a text",
+      "subtitle": "Picks the words your students need to understand a passage, with meanings and new example sentences.",
+      "run": "Find words",
+      "step1": "Reading the text",
+      "step2": "Picking words for this level",
+      "step3": "Writing meanings and examples",
+      "empty": "No words found. Try a longer text or another level.",
+      "text": "Text",
+      "placeholder": "Paste a reading passage, a transcript or song lyrics",
+      "count": "How many words",
+      "level": "Students’ level",
+      "meaningIn": "Meanings in",
+      "languages": {
+        "vi": "Tiếng Việt",
+        "en": "English"
+      },
+      "needText": "Add a text of at least a few sentences",
+      "tooLong": "The text is longer than 8,000 characters",
+      "example": "Example",
+      "summary": "{{n}} of {{total}} selected",
+      "add_one": "Add {{count}} to {{name}}",
+      "add_other": "Add {{count}} to {{name}}",
+      "added_one": "{{count}} word added to {{name}}",
+      "added_other": "{{count}} words added to {{name}}",
+      "already_one": "{{count}} was already in the list",
+      "already_other": "{{count}} were already in the list"
     }
   },
   "nav": {
@@ -4733,7 +4761,8 @@
       "useRest": "Assign it to your classes, or make a copy to edit.",
       "editLead": "Changes you make are saved to {{name}}’s list.",
       "inUseAlso_one": "{{count}} class or lesson of another teacher uses it too.",
-      "inUseAlso_other": "{{count}} classes or lessons of other teachers use it too."
+      "inUseAlso_other": "{{count}} classes or lessons of other teachers use it too.",
+      "generate": "Generate from text"
     },
     "tab": {
       "words": "Words"

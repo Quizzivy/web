@@ -25,6 +25,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useAiAvailable, useAiBlock } from "@/features/ai/useAiAvailable";
 import { useCan } from "@/features/auth/permissions";
 import { AssignDialog } from "@/features/learning/components/AssignDialog";
 import { ShareDialog, useCanShare } from "@/features/sharing";
@@ -46,6 +47,7 @@ import {
 } from "../../api";
 import { ClassesPanel } from "../../components/ClassesPanel";
 import { EmptyCard } from "../../components/EmptyCard";
+import { GenerateWords, GenerateWordsItem } from "../../components/GenerateWords";
 import { NewWordListDialog } from "../../components/NewWordListDialog";
 import { PracticeFields } from "../../components/PracticeFields";
 import { ListSkeleton } from "../../components/Skeletons";
@@ -61,7 +63,8 @@ const HEAD_BUTTON = "shadow-card h-9 max-[767px]:h-10";
 
 const TAB = "h-10.5 gap-2 pb-0 text-base";
 
-type Dialog = "add" | "assign" | "share" | "details" | "delete" | "copy" | null;
+type Dialog =
+  "add" | "assign" | "share" | "details" | "delete" | "copy" | "generate" | null;
 
 function notFound(cause: unknown): boolean {
   return cause instanceof ApiError && (cause.status === 404 || cause.status === 400);
@@ -71,7 +74,7 @@ function notFound(cause: unknown): boolean {
  * WordListPage is one word list at /teacher/vocabulary/:id: its words, and
  * on a second tab (`?tab=classes`) the reader's classes that have it with
  * their progress. Its buttons follow the reader's access: the owner adds
- * words, shares, edits the name and level and deletes; Can edit does the same
+ * words, by hand or from a text, shares, edits the name and level and deletes; Can edit does the same
  * but for sharing and deleting, and may make a copy; Can use only makes a
  * copy. All three give the list to their own classes with
  * `teaching.assignments.write`. A list that is gone, or is no longer shared,
@@ -230,6 +233,13 @@ function ListView({ list }: Readonly<{ list: WordList }>) {
       />
 
       <WordDialog list={list} open={dialog === "add"} onOpenChange={close} />
+      {list.access === "use" ? null : (
+        <GenerateWords
+          list={list}
+          open={dialog === "generate"}
+          onOpenChange={(next) => setDialog(next ? "generate" : null)}
+        />
+      )}
       <NewWordListDialog
         list={list}
         open={dialog === "details"}
@@ -314,6 +324,8 @@ function ListActions({
       {t("learning.assign.open")}
     </Button>
   ) : null;
+  const generates = useAiAvailable();
+  const blocked = useAiBlock(generates);
   if (list.access === "use")
     return (
       <>
@@ -361,6 +373,9 @@ function ListActions({
               {t("sharing.withMe.copy")}
             </DropdownMenuItem>
           )}
+          {generates ? (
+            <GenerateWordsItem blocked={blocked} onSelect={() => onOpen("generate")} />
+          ) : null}
           <DropdownMenuItem onSelect={() => onOpen("details")}>
             <Pencil aria-hidden="true" />
             {t("vocabulary.list.edit")}

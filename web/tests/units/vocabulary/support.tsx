@@ -227,7 +227,7 @@ function fields(request: Request): Promise<Sent> {
   });
 }
 
-/** serveVocabulary answers the word-list operations from `vocab`, reset to one list of three words that no class has. */
+/** serveVocabulary answers the word-list operations from `vocab`, reset to one list of three words that no class has, with the assistant off. */
 export function serveVocabulary() {
   Object.assign(vocab, FRESH, {
     lists: [listSummary()],
@@ -259,6 +259,9 @@ export function serveVocabulary() {
     return contractJson(path, "post", 200, vocab.importResult!);
   };
   server.use(
+    http.get(`${BASE}/public/status`, () =>
+      contractJson("/public/status", "get", 200, { maintenance: null, ai: false }),
+    ),
     http.get(`${BASE}/teacher/word-lists`, ({ request }) => {
       const url = new URL(request.url);
       vocab.listsAsked.push(url.search);

@@ -23,6 +23,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useAiAvailable, useAiBlock } from "@/features/ai/useAiAvailable";
 import { ShareDialog, isOwner, useCanShare } from "@/features/sharing";
 import { useCrumbs } from "@/layouts/shell/crumbs";
 import { ApiError } from "@/lib/api/errors";
@@ -41,6 +42,7 @@ import {
   type WordList,
 } from "../../api";
 import { EmptyCard } from "../../components/EmptyCard";
+import { GenerateWords, GenerateWordsItem } from "../../components/GenerateWords";
 import { NewWordListDialog } from "../../components/NewWordListDialog";
 import { ListSkeleton } from "../../components/Skeletons";
 import { WordDialog } from "../../components/WordDialog";
@@ -52,7 +54,7 @@ const VOCABULARY = "/teacher/vocabulary";
 
 const HEAD_BUTTON = "shadow-card h-9 max-[767px]:h-10";
 
-type Dialog = "add" | "share" | "details" | "delete" | "copy" | null;
+type Dialog = "add" | "share" | "details" | "delete" | "copy" | "generate" | null;
 
 function notFound(cause: unknown): boolean {
   return cause instanceof ApiError && (cause.status === 404 || cause.status === 400);
@@ -60,8 +62,8 @@ function notFound(cause: unknown): boolean {
 
 /**
  * WordListPage is one word list at /teacher/vocabulary/:id. Its buttons
- * follow the reader's access: the owner adds words, shares, edits the name
- * and level and deletes; Can edit does the same but for sharing and deleting,
+ * follow the reader's access: the owner adds words, by hand or from a text,
+ * shares, edits the name and level and deletes; Can edit does the same but for sharing and deleting,
  * and may make a copy; Can use only makes a copy. A list that is gone, or is
  * no longer shared, leads back to Vocabulary.
  */
@@ -167,6 +169,13 @@ function ListView({ list }: Readonly<{ list: WordList }>) {
       />
 
       <WordDialog list={list} open={dialog === "add"} onOpenChange={close} />
+      {list.access === "use" ? null : (
+        <GenerateWords
+          list={list}
+          open={dialog === "generate"}
+          onOpenChange={(next) => setDialog(next ? "generate" : null)}
+        />
+      )}
       <NewWordListDialog
         list={list}
         open={dialog === "details"}
@@ -238,6 +247,8 @@ function ListActions({
   onOpen: (dialog: Dialog) => void;
 }>) {
   const { t } = useTranslation();
+  const generates = useAiAvailable();
+  const blocked = useAiBlock(generates);
   if (list.access === "use")
     return (
       <Button variant="outline" className={HEAD_BUTTON} onClick={() => onOpen("copy")}>
@@ -277,6 +288,9 @@ function ListActions({
               {t("sharing.withMe.copy")}
             </DropdownMenuItem>
           )}
+          {generates ? (
+            <GenerateWordsItem blocked={blocked} onSelect={() => onOpen("generate")} />
+          ) : null}
           <DropdownMenuItem onSelect={() => onOpen("details")}>
             <Pencil aria-hidden="true" />
             {t("vocabulary.list.edit")}

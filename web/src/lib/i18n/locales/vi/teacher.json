@@ -348,6 +348,31 @@
       "key": "Hãy đánh dấu đáp án đúng trước",
       "save": "Hãy lưu câu hỏi trước",
       "sample": "Hãy viết đáp án mẫu trước"
+    },
+    "vocab": {
+      "title": "Tạo từ vựng từ một văn bản",
+      "subtitle": "Chọn những từ học viên cần để hiểu bài đọc, kèm nghĩa và câu ví dụ mới.",
+      "run": "Tìm từ",
+      "step1": "Đang đọc văn bản",
+      "step2": "Đang chọn từ hợp trình độ",
+      "step3": "Đang viết nghĩa và câu ví dụ",
+      "empty": "Không tìm thấy từ nào. Thử văn bản dài hơn hoặc trình độ khác.",
+      "text": "Văn bản",
+      "placeholder": "Dán một bài đọc, bản chép lời hoặc lời bài hát",
+      "count": "Số từ",
+      "level": "Trình độ học viên",
+      "meaningIn": "Nghĩa bằng",
+      "languages": {
+        "vi": "Tiếng Việt",
+        "en": "English"
+      },
+      "needText": "Thêm một văn bản dài ít nhất vài câu",
+      "tooLong": "Văn bản dài quá 8.000 ký tự",
+      "example": "Ví dụ",
+      "summary": "Đã chọn {{n}} trên {{total}}",
+      "add_other": "Thêm {{count}} từ vào {{name}}",
+      "added_other": "Đã thêm {{count}} từ vào {{name}}",
+      "already_other": "{{count}} từ đã có trong danh sách"
     }
   },
   "nav": {
@@ -4492,7 +4517,8 @@
       "useLead": "Bạn xem được danh sách này nhưng không sửa được.",
       "useRest": "Giao thẻ từ cho lớp của bạn, hoặc tạo bản sao để sửa.",
       "editLead": "Thay đổi của bạn được lưu vào danh sách của {{name}}.",
-      "inUseAlso_other": "Danh sách còn được dùng ở {{count}} lớp hoặc bài học của giáo viên khác."
+      "inUseAlso_other": "Danh sách còn được dùng ở {{count}} lớp hoặc bài học của giáo viên khác.",
+      "generate": "Tạo từ văn bản"
     },
     "tab": {
       "words": "Từ"

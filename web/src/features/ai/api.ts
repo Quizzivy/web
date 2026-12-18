@@ -41,6 +41,11 @@ export type AiTagSuggestion = Schemas["AiTagSuggestion"];
 /** AiScoreSuggestion is a proposed score and comment for one short answer, which saves nothing. */
 export type AiScoreSuggestion = Schemas["AiScoreSuggestion"];
 
+/** AiWordsRequest is a text to pick words from, and how. */
+export type AiWordsRequest = Schemas["AiWordsRequest"];
+/** AiWord is one word the assistant picked from a text, with its meaning and a new example. */
+export type AiWord = Schemas["AiWord"];
+
 /**
  * AI_STATUS_KEY is the query key of `GET /public/status`, the whole answer,
  * which every reader shares and narrows with `select`.
@@ -121,6 +126,15 @@ export function cleanUpQuestionBank(
   signal?: AbortSignal,
 ) {
   return api("post", "/teacher/ai/bank/cleanup", signal ? { body, signal } : { body });
+}
+
+/** generateAiWords asks for the words worth learning in a text and writes nothing. */
+export function generateAiWords(body: AiWordsRequest, signal?: AbortSignal) {
+  return api(
+    "post",
+    "/teacher/ai/words/generate",
+    signal ? { body, signal } : { body },
+  );
 }
 
 /**

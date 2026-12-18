@@ -46,6 +46,7 @@ import { checkKind, type CheckContext } from "../kinds/check";
 import { cleanupKind, type CleanupContext } from "../kinds/cleanup";
 import { generateKind, type GenerateContext } from "../kinds/generate";
 import { variantKind, type VariantContext } from "../kinds/variant";
+import { vocabKind, type VocabContext } from "../kinds/vocab";
 import {
   AI_BLOCK_KEYS,
   type AiBlock,
@@ -66,7 +67,8 @@ export type AiPanelRequest =
   | { kind: "generate"; context: GenerateContext }
   | { kind: "check"; context: CheckContext }
   | { kind: "variant"; context: VariantContext }
-  | { kind: "cleanup"; context: CleanupContext };
+  | { kind: "cleanup"; context: CleanupContext }
+  | { kind: "vocab"; context: VocabContext };
 
 type Keyed<I> = { key: string; item: I };
 
@@ -204,6 +206,17 @@ export default function AiPanel({
       return (
         <AiKindPanel
           kind={cleanupKind}
+          context={request.context}
+          open={open}
+          aside={aside}
+          onClose={onClose}
+          onReopen={onReopen}
+        />
+      );
+    case "vocab":
+      return (
+        <AiKindPanel
+          kind={vocabKind}
           context={request.context}
           open={open}
           aside={aside}

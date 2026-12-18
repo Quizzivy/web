@@ -91,6 +91,20 @@ beforeEach(() => {
         usage: { credits: 200, left: 100 },
       }),
     ),
+    http.post(`${BASE}/teacher/ai/words/generate`, () =>
+      contractJson("/teacher/ai/words/generate", "post", 200, {
+        items: [
+          {
+            term: "rethink",
+            partOfSpeech: "verb",
+            level: "b2",
+            meaning: "nghĩ lại",
+            example: "She had to rethink her plan.",
+          },
+        ],
+        usage: { credits: 100, left: 900 },
+      }),
+    ),
     http.post(`${BASE}/teacher/ai/tests/:id/check`, () =>
       contractJson("/teacher/ai/tests/{id}/check", "post", 200, {
         findings: [
@@ -209,12 +223,31 @@ describe("features/ai", () => {
       await within(cleanupDialog).findByRole("button", { name: "Thêm thẻ cho 1 câu" }),
     );
     expect(tag).toHaveBeenCalledTimes(1);
+    cleanup.unmount();
+
+    const add = vi.fn(() => Promise.resolve({ added: 1, already: 0 }));
+    const vocab = renderWithApp(
+      <AiPanel
+        request={{ kind: "vocab", context: { name: "Travel", add } }}
+        onClose={() => undefined}
+      />,
+    );
+    const vocabDialog = await screen.findByRole("dialog");
+    await vocab.user.type(within(vocabDialog).getByLabelText(ai.vocab.text), SOURCE);
+    await vocab.user.click(
+      within(vocabDialog).getByRole("button", { name: ai.vocab.run }),
+    );
+    await vocab.user.click(
+      await within(vocabDialog).findByRole("button", { name: "Thêm 1 từ vào Travel" }),
+    );
+    expect(add).toHaveBeenCalledTimes(1);
 
     const calls = reached();
     expect(calls).toContain("post /teacher/ai/questions/generate");
     expect(calls).toContain("post /teacher/ai/tests/{id}/check");
     expect(calls).toContain("post /teacher/ai/tests/{id}/variant");
     expect(calls).toContain("post /teacher/ai/bank/cleanup");
+    expect(calls).toContain("post /teacher/ai/words/generate");
     expect(calls.filter((call) => !allowed(call))).toEqual([]);
   });
 
@@ -248,6 +281,7 @@ describe("features/ai", () => {
       "features/tests/components/VariantAction.tsx",
       "features/question-bank/components/BankAiActions.tsx",
       "features/assignments/components/AiInsightsPanel.tsx",
+      "features/vocabulary/components/GenerateWords.tsx",
     ].map((path) => readFileSync(resolve(FEATURE, "..", "..", path), "utf8"));
     for (const source of hosts) {
       expect(source).toMatch(
@@ -257,7 +291,7 @@ describe("features/ai", () => {
         /^import (?!type )[^;]*from "@\/features\/ai\/components\/AiPanel"/m,
       );
       expect(source).not.toMatch(
-        /^import \{[^}]*\b(generateKind|checkKind|variantKind|cleanupKind)\b/m,
+        /^import \{[^}]*\b(generateKind|checkKind|variantKind|cleanupKind|vocabKind)\b/m,
       );
     }
   });

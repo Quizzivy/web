@@ -32,6 +32,15 @@ export type WordImportRow = components["schemas"]["WordImportRow"];
 /** WordBulkResult counts the words a bulk action reached and names the ones it did not. */
 export type WordBulkResult = components["schemas"]["WordBulkResult"];
 
+/** WordListClass is one of the caller's classes that has a list, with its own settings. */
+export type WordListClass = components["schemas"]["WordListClass"];
+
+/** WordListStudent is how one student of a class stands with a list. */
+export type WordListStudent = components["schemas"]["WordListStudent"];
+
+/** PracticeSettings is how a class practises a list: new words a day, and the reminder. */
+export type PracticeSettings = Pick<WordListClass, "newWordsPerDay" | "dailyReminder">;
+
 type JsonBody<O extends keyof operations> = operations[O] extends {
   requestBody: { content: { "application/json": infer B } };
 }
@@ -142,6 +151,36 @@ export function wordListClassesQuery(id: string) {
   });
 }
 
+/** ClassStudentsParams narrows a class's students by name or to the ones who have not practised this week, and names a page. */
+export type ClassStudentsParams = Readonly<{
+  q: string;
+  idle: boolean;
+  page: number;
+  limit: number;
+}>;
+
+/** classStudentsQuery reads a page of how one class's students stand with a list, the longest silence first. */
+export function classStudentsQuery(
+  id: string,
+  classId: string,
+  params: ClassStudentsParams,
+) {
+  return queryOptions({
+    queryKey: [...wordListKey(id), "students", classId, params],
+    queryFn: ({ signal }) =>
+      api("get", "/teacher/word-lists/{id}/classes/{classId}/students", {
+        path: { id, classId },
+        query: {
+          ...(params.q === "" ? {} : { q: params.q }),
+          ...(params.idle ? { practised: false } : {}),
+          page: params.page,
+          limit: params.limit,
+        },
+        signal,
+      }),
+  });
+}
+
 /** moveTargetsQuery reads the caller's lists a word may move to, the most recently changed hundred. */
 export function moveTargetsQuery() {
   return queryOptions({
@@ -169,6 +208,45 @@ export function deleteWordList(id: string) {
 /** copyWordList makes the caller's own copy of a list they may open. */
 export function copyWordList(id: string) {
   return api("post", "/teacher/word-lists/{id}/copy", { path: { id } });
+}
+
+/** ASSIGN_MAX is how many classes one assignment call takes. */
+export const ASSIGN_MAX = 50;
+
+/**
+ * addWordListClasses gives a list to more classes, which start with
+ * `settings`. A class that has the list keeps its own and no other class
+ * changes, so a long choice goes in calls of at most ASSIGN_MAX.
+ */
+export async function addWordListClasses(
+  id: string,
+  classIds: readonly string[],
+  settings: PracticeSettings,
+): Promise<void> {
+  for (let from = 0; from < classIds.length; from += ASSIGN_MAX)
+    await api("post", "/teacher/word-lists/{id}/classes", {
+      path: { id },
+      body: { ...settings, classIds: classIds.slice(from, from + ASSIGN_MAX) },
+    });
+}
+
+/** updateWordListClass changes how one class practises a list. */
+export function updateWordListClass(
+  id: string,
+  classId: string,
+  settings: PracticeSettings,
+) {
+  return api("patch", "/teacher/word-lists/{id}/classes/{classId}", {
+    path: { id, classId },
+    body: settings,
+  });
+}
+
+/** removeWordListClass takes a list away from one class; its students keep what they know of the words. */
+export function removeWordListClass(id: string, classId: string) {
+  return api("delete", "/teacher/word-lists/{id}/classes/{classId}", {
+    path: { id, classId },
+  });
 }
 
 /** addWord adds one word to the end of a list; a word it has already answers 409. */

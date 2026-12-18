@@ -15,7 +15,13 @@ import { Textarea } from "@/components/ui/textarea";
 import type { WordList, WordRow } from "../api";
 import { IMPORT_ACCEPT, PASTE_MAX, pastedRows } from "../input";
 import { useWordImport } from "../useWordImport";
-import { DialogForm, FOOT_BUTTON, Labelled, PHONE_SHEET, Refusal } from "./WordFields";
+import {
+  DialogForm,
+  FOOT_BUTTON,
+  PHONE_SHEET,
+  Refusal,
+} from "@/components/shared/form/DialogForm";
+import { Labelled } from "./WordFields";
 import { WordForm } from "./WordForm";
 import { WordPreview } from "./WordPreview";
 

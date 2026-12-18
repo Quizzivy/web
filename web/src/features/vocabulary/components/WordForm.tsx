@@ -17,7 +17,8 @@ import {
   type WordInput,
 } from "../input";
 import { PronunciationField, type WordAudio } from "./PronunciationField";
-import { DialogForm, Labelled } from "./WordFields";
+import { DialogForm } from "@/components/shared/form/DialogForm";
+import { Labelled } from "./WordFields";
 
 type Values = Readonly<{
   term: string;

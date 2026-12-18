@@ -604,6 +604,13 @@ const studentTree: RouteObject = {
                 path: "learn",
                 lazy: page(() => import("@/features/learn/pages/LearnPage")),
               },
+              {
+                path: "learn/flashcards",
+                handle: {
+                  detail: { titleKey: "student.flashcards.title", back: "/learn" },
+                },
+                lazy: page(() => import("@/features/learn/pages/FlashcardsPage")),
+              },
             ]
           : []),
         {

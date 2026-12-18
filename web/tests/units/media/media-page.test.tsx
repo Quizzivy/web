@@ -38,6 +38,10 @@ function asset(overrides: Partial<LibraryAsset> & { id: string }): LibraryAsset 
     width: null,
     height: null,
     questionCount: 0,
+    wordCount: 0,
+    lessonCount: 0,
+    usedInWords: [],
+    usedInLessons: [],
     usageCount: 0,
     usedIn: [],
     ...overrides,
@@ -90,9 +94,15 @@ function libraryBody(query: URLSearchParams) {
       all: searched.length,
       audio: searched.filter((row) => row.kind === "audio").length,
       image: searched.filter((row) => row.kind === "image").length,
+      video: 0,
       unused: searched.filter((row) => row.questionCount === 0).length,
     },
-    usage: { audioBytes: 1_127_428_915, imageBytes: 214_748_365, quotaBytes: QUOTA },
+    usage: {
+      audioBytes: 1_127_428_915,
+      imageBytes: 214_748_365,
+      videoBytes: 0,
+      quotaBytes: QUOTA,
+    },
   };
 }
 
@@ -346,8 +356,8 @@ describe("a file's menu", () => {
         );
         return contractJson("/teacher/media/{id}/replace", "post", 201, {
           asset: { ...AIRPORT, id: REPLACED },
-          repointed: { questions: 3, groups: 0 },
-          left: { questions: 0, groups: 0 },
+          repointed: { questions: 3, groups: 0, words: 0, lessons: 0 },
+          left: { questions: 0, groups: 0, words: 0, lessons: 0 },
         });
       }),
     );

@@ -5,7 +5,10 @@ type MediaKind = components["schemas"]["MediaKind"];
 /** §11.1's limits, mirrored client-side so the teacher is told before uploading. */
 export const MAX_AUDIO_BYTES = 50 * 1024 * 1024;
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+/** A lesson's video (D-90): one MP4, up to 95 MB and 30 minutes. */
+export const MAX_VIDEO_BYTES = 95 * 1024 * 1024;
 export const MAX_DURATION_MS = 5 * 60 * 1000;
+export const MAX_VIDEO_DURATION_MS = 30 * 60 * 1000;
 
 /** The extensions the file picker offers for audio. The server decides by magic bytes. */
 export const ACCEPTED_EXTENSIONS = [".mp3", ".m4a"] as const;
@@ -32,6 +35,7 @@ export interface Rejection {
 const EXTENSIONS: Record<MediaKind, readonly string[]> = {
   audio: ACCEPTED_EXTENSIONS,
   image: IMAGE_EXTENSIONS,
+  video: [".mp4"],
 };
 
 /** hasAcceptedExtension reports whether the name ends in an extension the kind takes; audio by default. */
@@ -42,12 +46,19 @@ export function hasAcceptedExtension(name: string, kind: MediaKind = "audio"): b
 
 /** acceptAttribute is the file input's `accept` for a kind. */
 export function acceptAttribute(kind: MediaKind): string {
+  if (kind === "video") return ".mp4,video/mp4";
   return kind === "image" ? IMAGE_ACCEPT_ATTRIBUTE : ACCEPT_ATTRIBUTE;
 }
 
 /** maxBytes is the most a file of the kind may weigh. */
 export function maxBytes(kind: MediaKind): number {
+  if (kind === "video") return MAX_VIDEO_BYTES;
   return kind === "image" ? MAX_IMAGE_BYTES : MAX_AUDIO_BYTES;
+}
+
+/** maxDurationMs is the longest a recording or a video may run. */
+export function maxDurationMs(kind: MediaKind): number {
+  return kind === "video" ? MAX_VIDEO_DURATION_MS : MAX_DURATION_MS;
 }
 
 /** kindOfName guesses a file's kind from its extension, or null when no kind takes it. */

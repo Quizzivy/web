@@ -48,6 +48,7 @@ test("teacher settings keep an unsaved profile between sections and fit at every
         "result.ready",
         "message.received",
         "summary.weekly",
+        "practice.reminder",
       ].map((event) => ({ event, inApp: true, email: false })),
     },
   });

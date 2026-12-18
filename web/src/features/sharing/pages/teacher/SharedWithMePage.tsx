@@ -45,10 +45,12 @@ const SEARCH =
 
 const SKELETON_ROWS = 5;
 
-/** The queries a copy makes stale: the lists the copy lands in. */
+/** The queries a copy makes stale: the lists the copy lands in. Word lists and courses are copied from T-R10.22 on. */
 const COPIED_INTO: Record<ShareKind, readonly (readonly string[])[]> = {
   test: [["teacher-tests"]],
   question_set: [["teacher-questions"], QUESTION_SETS_KEY],
+  word_list: [],
+  course: [],
 };
 
 type Acting = Readonly<{ act: RowAct; item: SharedRow }> | null;
@@ -204,6 +206,8 @@ export default function SharedWithMePage() {
     const writes: Record<ShareKind, boolean> = {
       test: writesTests,
       question_set: writesQuestions,
+      word_list: false,
+      course: false,
     };
     return (of: ShareKind) => writes[of];
   }, [writesTests, writesQuestions]);

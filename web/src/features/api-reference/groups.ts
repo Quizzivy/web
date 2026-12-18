@@ -1,4 +1,5 @@
 import {
+  BookOpen,
   BookOpenText,
   CalendarDays,
   ChartColumn,
@@ -10,6 +11,7 @@ import {
   GraduationCap,
   Image,
   KeyRound,
+  Layers,
   LayoutDashboard,
   Library,
   MessageSquare,
@@ -55,6 +57,8 @@ export const API_GROUPS: Readonly<Record<string, ApiGroup>> = {
   "teacher-schedule": { icon: CalendarDays, path: "/teacher/sessions/*" },
   "teacher-gradebook": { icon: Table, path: "/teacher/gradebook/*" },
   "teacher-reports": { icon: ChartColumn, path: "/teacher/reports" },
+  "teacher-vocabulary": { icon: Layers, path: "/teacher/word-lists/*" },
+  "teacher-courses": { icon: BookOpen, path: "/teacher/courses/*" },
   "teacher-messages": { icon: MessageSquare, path: "/teacher/messages/*" },
   "teacher-ai": { icon: Sparkles, path: "/teacher/ai/*" },
   "admin-users": { icon: UserCog, path: "/admin/users/*" },
@@ -70,6 +74,8 @@ export const API_GROUPS: Readonly<Record<string, ApiGroup>> = {
   student: { icon: NotebookPen, path: "/app/classes/*" },
   "student-messages": { icon: MessageSquare, path: "/app/messages/*" },
   "student-grades": { icon: ChartColumn, path: "/app/grades" },
+  "student-flashcards": { icon: Layers, path: "/app/flashcards/*" },
+  "student-courses": { icon: BookOpen, path: "/app/courses/*" },
   "take-test": { icon: Timer, path: "/app/attempts/*" },
   me: { icon: User, path: "/me/*" },
 };

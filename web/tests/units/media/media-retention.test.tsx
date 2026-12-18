@@ -33,6 +33,10 @@ function asset(overrides: Partial<LibraryAsset> & { id: string }): LibraryAsset 
     width: null,
     height: null,
     questionCount: 0,
+    wordCount: 0,
+    lessonCount: 0,
+    usedInWords: [],
+    usedInLessons: [],
     usageCount: 0,
     usedIn: [],
     ...overrides,
@@ -65,7 +69,7 @@ function libraryBody() {
     pageSize: 24,
     total: items.length,
     totalBytes: items.reduce((sum, row) => sum + row.bytes, 0),
-    facets: { all: items.length, audio: items.length, image: 0, unused: 0 },
+    facets: { all: items.length, audio: items.length, image: 0, video: 0, unused: 0 },
     usage,
   };
 }
@@ -80,7 +84,12 @@ function durationUnreadable() {
 }
 
 beforeEach(() => {
-  usage = { audioBytes: 100 * MIB, imageBytes: 20 * MIB, quotaBytes: QUOTA };
+  usage = {
+    audioBytes: 100 * MIB,
+    imageBytes: 20 * MIB,
+    videoBytes: 0,
+    quotaBytes: QUOTA,
+  };
   items = [FREE, HELD];
   durationUnreadable();
   server.use(
@@ -138,8 +147,8 @@ function replaced(retired?: {
 }) {
   return contractJson("/teacher/media/{id}/replace", "post", 201, {
     asset: { ...FREE, id: NEW_FILE },
-    repointed: { questions: 0, groups: 0 },
-    left: { questions: 0, groups: 0 },
+    repointed: { questions: 0, groups: 0, words: 0, lessons: 0 },
+    left: { questions: 0, groups: 0, words: 0, lessons: 0 },
     ...(retired === undefined
       ? {}
       : {
@@ -439,6 +448,7 @@ describe("the storage card counts the files kept for published tests", () => {
     usage = {
       audioBytes: 100 * MIB,
       imageBytes: 20 * MIB,
+      videoBytes: 0,
       quotaBytes: QUOTA,
       heldBytes: 30 * MIB,
       pendingBytes: 0,
@@ -457,6 +467,7 @@ describe("the storage card counts the files kept for published tests", () => {
     usage = {
       audioBytes: 100 * MIB,
       imageBytes: 20 * MIB,
+      videoBytes: 0,
       quotaBytes: QUOTA,
       heldBytes: 0,
       pendingBytes: 12 * MIB,
@@ -478,6 +489,7 @@ describe("the storage card counts the files kept for published tests", () => {
     usage = {
       audioBytes: 100 * MIB,
       imageBytes: 20 * MIB,
+      videoBytes: 0,
       quotaBytes: QUOTA,
       heldBytes: 30 * MIB,
       pendingBytes: 12 * MIB,

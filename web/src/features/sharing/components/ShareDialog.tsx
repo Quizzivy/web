@@ -5,6 +5,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   CircleAlert,
   FileText,
+  BookOpen,
+  Layers,
   Library,
   UserMinus,
   type LucideIcon,
@@ -49,6 +51,8 @@ import { PeoplePicker } from "./PeoplePicker";
 const KIND_ICON: Record<ShareKind, LucideIcon> = {
   test: FileText,
   question_set: Library,
+  word_list: Layers,
+  course: BookOpen,
 };
 
 const MESSAGE_LIMIT = 500;

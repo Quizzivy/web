@@ -8,6 +8,7 @@ import {
   FileText,
   FolderInput,
   Hand,
+  Layers,
   LayoutDashboard,
   MessageSquare,
   RotateCw,
@@ -64,6 +65,7 @@ export const KIND_LOOK: Record<
   "message.received": { icon: MessageSquare, tone: "info" },
   "message.from_teacher": { icon: MessageSquare, tone: "neutral" },
   "summary.weekly": { icon: LayoutDashboard, tone: "neutral" },
+  "practice.reminder": { icon: Layers, tone: "info" },
 };
 /**
  * TEACHER_EVENTS lists the teacher's switches in the deck's order (Settings
@@ -137,6 +139,8 @@ export function notificationPath(target: NotificationTarget | null): string | nu
       return idPath("/teacher/tests", target.testId);
     case "dashboard":
       return "/teacher";
+    case "flashcards":
+      return "/learn/flashcards";
     case "messages":
       return messagesPath(target);
     case "studentMessages":
@@ -376,6 +380,10 @@ const sentences: Record<
           { count: p.count, toGrade: p.toGrade, flagged: p.flagged },
           t,
         )
+      : null,
+  "practice.reminder": (p, t) =>
+    hasCount(p.count) && p.count > 0
+      ? literalSentence("notifications.kind.practice", { count: p.count }, t)
       : null,
 };
 

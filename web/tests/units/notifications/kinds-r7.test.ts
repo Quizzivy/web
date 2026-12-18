@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { FileText, LayoutDashboard, MessageSquare, UsersRound } from "lucide-react";
+import {
+  FileText,
+  Layers,
+  LayoutDashboard,
+  MessageSquare,
+  UsersRound,
+} from "lucide-react";
 import i18n from "@/lib/i18n";
 import { loadSpec } from "@tests/support/openapi";
 import {
@@ -31,7 +37,9 @@ const [
   fromTeacher,
   announcement,
   weekly,
+  practice,
 ] = collaborationNotices as [
+  Notification,
   Notification,
   Notification,
   Notification,
@@ -104,6 +112,15 @@ const expected = [
     "neutral",
     "/teacher",
     "teacher",
+  ],
+  [
+    practice,
+    "12 từ cần ôn hôm nay",
+    "12 words to review today",
+    Layers,
+    "info",
+    "/learn/flashcards",
+    "student",
   ],
 ] as const;
 
@@ -218,6 +235,7 @@ describe("every route a notification may name", () => {
     // A class wins over a teacher when a target names both.
     studentMessages: `/messages/class/${classId}`,
     dashboard: "/teacher",
+    flashcards: "/learn/flashcards",
   };
 
   it("has a page for each of the contract's routes", () => {

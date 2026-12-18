@@ -164,6 +164,7 @@ export const notificationDefaults: components["schemas"]["NotificationPreference
   { event: "result.ready", inApp: true, email: true },
   { event: "message.received", inApp: true, email: true },
   { event: "summary.weekly", inApp: false, email: true },
+  { event: "practice.reminder", inApp: true, email: false },
 ];
 
 /**

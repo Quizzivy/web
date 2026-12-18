@@ -36,6 +36,10 @@ function asset(n: number, kind: "audio" | "image"): LibraryAsset {
     width: kind === "image" ? 1200 : null,
     height: kind === "image" ? 800 : null,
     questionCount: n % 2,
+    wordCount: 0,
+    lessonCount: 0,
+    usedInWords: [],
+    usedInLessons: [],
   };
 }
 
@@ -72,9 +76,15 @@ beforeEach(() => {
           all: matching.length,
           audio: matching.filter((item) => item.kind === "audio").length,
           image: matching.filter((item) => item.kind === "image").length,
+          video: 0,
           unused: 0,
         },
-        usage: { audioBytes: 0, imageBytes: 0, quotaBytes: 5_368_709_120 },
+        usage: {
+          audioBytes: 0,
+          imageBytes: 0,
+          videoBytes: 0,
+          quotaBytes: 5_368_709_120,
+        },
       });
     }),
   );
@@ -276,8 +286,13 @@ describe("Choose from Media", () => {
           pageSize: 24,
           total: 0,
           totalBytes: 0,
-          facets: { all: 0, audio: 0, image: 0, unused: 0 },
-          usage: { audioBytes: 0, imageBytes: 0, quotaBytes: 5_368_709_120 },
+          facets: { all: 0, audio: 0, image: 0, video: 0, unused: 0 },
+          usage: {
+            audioBytes: 0,
+            imageBytes: 0,
+            videoBytes: 0,
+            quotaBytes: 5_368_709_120,
+          },
         }),
       ),
     );

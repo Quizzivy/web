@@ -1006,6 +1006,7 @@
       "all": "Tất cả",
       "images": "Hình ảnh",
       "audio": "Âm thanh",
+      "video": "Video",
       "search": "Tìm tệp",
       "noMatch": "Không có tệp nào khớp.",
       "emptyLibrary": "Chưa có tệp nào. Tải tệp mới lên để bắt đầu.",
@@ -4028,6 +4029,8 @@
       },
       "kind": {
         "test": "Đề thi",
+        "word_list": "Danh sách từ",
+        "course": "Khoá học",
         "question_set_other": "Bộ câu hỏi · {{count}} câu"
       },
       "open": "Mở",

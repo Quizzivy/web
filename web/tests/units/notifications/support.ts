@@ -123,7 +123,8 @@ export const classId = id(1006);
  * collaborationNotices are R7's kinds (T-R7.23), each with the params and
  * the target its producer writes: a share, a co-editor's publish, a
  * student's direct message, a teacher's direct message and a class
- * announcement for a student, and the Monday summary.
+ * announcement for a student, the Monday summary, and R10's practice
+ * reminder (T-R10.6).
  */
 export const collaborationNotices: Notification[] = [
   {
@@ -185,6 +186,11 @@ export const collaborationNotices: Notification[] = [
       classNames: ["IELTS 6.5 Evening", "IELTS Foundation A"],
     },
     target: { route: "dashboard" },
+  },
+  {
+    kind: "practice.reminder",
+    params: { count: 12 },
+    target: { route: "flashcards" },
   },
 ].map((row, index) => ({
   ...row,

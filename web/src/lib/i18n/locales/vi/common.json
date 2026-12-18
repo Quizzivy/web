@@ -431,7 +431,8 @@
       "messageMany": "{{count}} tin nhắn mới từ {{senderName}}: “{{excerpt}}”",
       "classMessage": "Thông báo lớp mới ở {{className}} · {{senderName}}: “{{excerpt}}”",
       "classMessageMany": "{{count}} thông báo lớp mới ở {{className}} · {{senderName}}: “{{excerpt}}”",
-      "weekly_other": "Tuần qua: {{count}} bài nộp, {{toGrade}} bài chờ chấm, {{flagged}} lượt bị gắn cờ"
+      "weekly_other": "Tuần qua: {{count}} bài nộp, {{toGrade}} bài chờ chấm, {{flagged}} lượt bị gắn cờ",
+      "practice_other": "{{count}} từ cần ôn hôm nay"
     },
     "bell": {
       "label": "Thông báo",

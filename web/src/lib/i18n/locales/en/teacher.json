@@ -1058,6 +1058,7 @@
       "all": "All",
       "images": "Images",
       "audio": "Audio",
+      "video": "Video",
       "search": "Search files",
       "noMatch": "No files match.",
       "emptyLibrary": "No files yet. Upload one to start.",
@@ -4235,6 +4236,8 @@
       },
       "kind": {
         "test": "Test",
+        "word_list": "Word list",
+        "course": "Course",
         "question_set_one": "Question set · {{count}} question",
         "question_set_other": "Question set · {{count}} questions"
       },

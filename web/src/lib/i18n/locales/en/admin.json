@@ -845,6 +845,10 @@
         "questionGroups_other": "{{count}} passages, clozes and recordings",
         "questionSets_one": "{{count}} question set",
         "questionSets_other": "{{count}} question sets",
+        "wordLists_one": "{{count}} word list",
+        "wordLists_other": "{{count}} word lists",
+        "courses_one": "{{count}} course",
+        "courses_other": "{{count}} courses",
         "media_one": "{{count}} media file",
         "media_other": "{{count}} media files",
         "assignments_one": "{{count}} assignment",
@@ -1411,6 +1415,14 @@
         "name": "Sharing",
         "blurb": "The colleague directory, Can use and Can edit grants, and Shared with me."
       },
+      "teacher-vocabulary": {
+        "name": "Vocabulary",
+        "blurb": "Word lists, their import, the classes that practise them and how well the words are known."
+      },
+      "teacher-courses": {
+        "name": "Courses",
+        "blurb": "Units of ordered lessons, giving them to classes and how a class is getting on."
+      },
       "teacher-messages": {
         "name": "Messages",
         "blurb": "Class announcement channels and direct messages with students. A direct thread is readable by its two participants only."
@@ -1418,6 +1430,14 @@
       "student-messages": {
         "name": "Student messages",
         "blurb": "Direct threads with teachers and the classes' announcements, read-only."
+      },
+      "student-flashcards": {
+        "name": "Student flashcards",
+        "blurb": "Today's words, the cards of a session and each grade."
+      },
+      "student-courses": {
+        "name": "Student courses",
+        "blurb": "Which lessons are open, one lesson's content and marking it done."
       },
       "student-grades": {
         "name": "Grades",

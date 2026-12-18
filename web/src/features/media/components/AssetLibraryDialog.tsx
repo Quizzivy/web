@@ -21,6 +21,7 @@ const KIND_LABELS: Record<LibraryKind, string> = {
   all: "media.picker.all",
   image: "media.picker.images",
   audio: "media.picker.audio",
+  video: "media.picker.video",
 };
 
 /**

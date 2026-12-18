@@ -20,6 +20,7 @@ const STORED = [
   { event: "result.ready", inApp: true, email: false },
   { event: "message.received", inApp: true, email: false },
   { event: "summary.weekly", inApp: false, email: true },
+  { event: "practice.reminder", inApp: true, email: false },
 ] as const;
 
 let saved: unknown[] = [];
@@ -148,6 +149,7 @@ describe("the Notifications card", () => {
           { event: "result.ready", inApp: true, email: false },
           { event: "message.received", inApp: false, email: false },
           { event: "summary.weekly", inApp: false, email: true },
+          { event: "practice.reminder", inApp: true, email: false },
         ],
       ]),
     );
@@ -190,6 +192,7 @@ describe("the Notifications card", () => {
           { event: "result.ready", inApp: true, email: false },
           { event: "message.received", inApp: true, email: false },
           { event: "summary.weekly", inApp: false, email: true },
+          { event: "practice.reminder", inApp: true, email: false },
         ],
       ]),
     );

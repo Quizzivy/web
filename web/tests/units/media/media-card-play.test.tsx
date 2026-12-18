@@ -55,6 +55,10 @@ const ASSET: LibraryAsset = {
   width: null,
   height: null,
   questionCount: 4,
+  wordCount: 0,
+  lessonCount: 0,
+  usedInWords: [],
+  usedInLessons: [],
   usageCount: 0,
   usedIn: [],
 };

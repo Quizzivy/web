@@ -70,6 +70,8 @@ function counts(items: readonly Item[]) {
     all: items.length,
     test: items.filter((x) => x.kind === "test").length,
     questionSet: items.filter((x) => x.kind === "question_set").length,
+    wordList: 0,
+    course: 0,
   };
 }
 

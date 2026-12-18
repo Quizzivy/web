@@ -240,6 +240,7 @@ describe("R7's kinds in the bell (T-R7.23)", () => {
     student: [
       `/messages/teacher/${collaborationNotices[4]!.target!.teacherId}`,
       `/messages/class/${collaborationNotices[5]!.target!.classId}`,
+      "/learn/flashcards",
     ],
   };
 

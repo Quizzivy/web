@@ -803,6 +803,8 @@
         "questions_other": "{{count}} câu hỏi",
         "questionGroups_other": "{{count}} bài đọc, điền từ, bài nghe",
         "questionSets_other": "{{count}} bộ câu hỏi",
+        "wordLists_other": "{{count}} danh sách từ",
+        "courses_other": "{{count}} khoá học",
         "media_other": "{{count}} tệp phương tiện",
         "assignments_other": "{{count}} bài giao"
       },
@@ -1346,6 +1348,14 @@
         "name": "Chia sẻ",
         "blurb": "Danh bạ giáo viên, quyền Có thể dùng và Có thể sửa, và Được chia sẻ với tôi."
       },
+      "teacher-vocabulary": {
+        "name": "Từ vựng",
+        "blurb": "Danh sách từ, nhập từ tệp, lớp đang ôn và mức độ học viên đã thuộc."
+      },
+      "teacher-courses": {
+        "name": "Khoá học",
+        "blurb": "Chương, bài học theo thứ tự, giao cho lớp và tiến độ của lớp."
+      },
       "teacher-messages": {
         "name": "Tin nhắn",
         "blurb": "Kênh thông báo của lớp và tin nhắn riêng với học viên. Tin nhắn riêng chỉ hai người trong cuộc đọc được."
@@ -1353,6 +1363,14 @@
       "student-messages": {
         "name": "Tin nhắn của học viên",
         "blurb": "Tin nhắn riêng với giáo viên và thông báo của các lớp, chỉ để đọc."
+      },
+      "student-flashcards": {
+        "name": "Thẻ từ của học viên",
+        "blurb": "Từ cần ôn hôm nay, các thẻ của một lượt ôn và mỗi lần tự chấm."
+      },
+      "student-courses": {
+        "name": "Khoá học của học viên",
+        "blurb": "Bài nào đã mở, nội dung từng bài và đánh dấu đã học xong."
       },
       "student-grades": {
         "name": "Điểm số",

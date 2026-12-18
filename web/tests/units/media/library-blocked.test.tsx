@@ -20,8 +20,13 @@ beforeEach(() => {
     http.get(`${BASE}/teacher/media`, () =>
       contractJson("/teacher/media", "get", 200, {
         totalBytes: 2_400_000,
-        facets: { all: 1, audio: 1, image: 0, unused: 0 },
-        usage: { audioBytes: 2_400_000, imageBytes: 0, quotaBytes: 5_368_709_120 },
+        facets: { all: 1, audio: 1, image: 0, video: 0, unused: 0 },
+        usage: {
+          audioBytes: 2_400_000,
+          imageBytes: 0,
+          videoBytes: 0,
+          quotaBytes: 5_368_709_120,
+        },
         items: [
           {
             id: "018f0000-0000-7000-8000-0000000000e1",
@@ -37,6 +42,10 @@ beforeEach(() => {
             width: null,
             height: null,
             questionCount: 2,
+            wordCount: 0,
+            lessonCount: 0,
+            usedInWords: [],
+            usedInLessons: [],
             usageCount: 2,
             usedIn: [
               {

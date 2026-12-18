@@ -6,7 +6,7 @@ import { adminUser, assistantUser, teacherUser } from "@tests/support/fixtures";
 const WHOLE = [
   ["home", ["dashboard", "calendar", "messages"]],
   ["teaching", ["assignments", "grading", "classes", "students", "attendance"]],
-  ["content", ["tests", "shared", "bank", "media"]],
+  ["content", ["tests", "shared", "bank", "media", "vocabulary"]],
   ["insights", ["gradebook", "reports"]],
 ];
 
@@ -19,7 +19,7 @@ function shown(user: Parameters<typeof navFor>[0]) {
 }
 
 describe("the teacher sidebar's destinations", () => {
-  it("are the deck's fourteen for R9, Calendar after Dashboard, Attendance after Students and Gradebook and Reports under Insights, in its order, under its four groups", () => {
+  it("are the deck's fifteen for R10, Vocabulary after Media library, Calendar after Dashboard, Attendance after Students and Gradebook and Reports under Insights, in its order, under its four groups", () => {
     expect(
       TEACHER_NAV.map((group) => [
         group.label,
@@ -51,6 +51,7 @@ describe("the teacher sidebar's destinations", () => {
           ["teacherShell.nav.sharedWithMe", "/teacher/shared-with-me"],
           ["teacherShell.nav.questionBank", "/teacher/question-bank"],
           ["teacherShell.nav.media", "/teacher/media"],
+          ["teacherShell.nav.vocabulary", "/teacher/vocabulary"],
         ],
       ],
       [
@@ -117,6 +118,13 @@ describe("the sidebar a user sees", () => {
     expect(shown(role(["people.students.read"]))[1]).toEqual([
       "teaching",
       ["assignments", "classes", "students"],
+    ]);
+  });
+
+  it("has Vocabulary only for a role holding content.questions.write, as listWordLists declares", () => {
+    expect(shown(role(["content.questions.write"]))[2]).toEqual([
+      "content",
+      ["tests", "shared", "bank", "media", "vocabulary"],
     ]);
   });
 
@@ -199,6 +207,8 @@ describe("the destination a path lights", () => {
     ["/teacher/question-bank/new", "bank"],
     ["/teacher/question-bank/018f-d1", "bank"],
     ["/teacher/media", "media"],
+    ["/teacher/vocabulary", "vocabulary"],
+    ["/teacher/vocabulary/018f0000-0000-7000-8000-0000000007a1", "vocabulary"],
     ["/teacher/assignments", "assignments"],
     ["/teacher/assignments/new", "assignments"],
     ["/teacher/assignments/018f-e1", "assignments"],

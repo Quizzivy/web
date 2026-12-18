@@ -373,7 +373,8 @@
       "questionBank": "Ngân hàng câu hỏi",
       "media": "Thư viện media",
       "gradebook": "Sổ điểm",
-      "reports": "Báo cáo"
+      "reports": "Báo cáo",
+      "vocabulary": "Từ vựng"
     },
     "count": {
       "live_other": "{{count}} bài giao đang mở",
@@ -3978,6 +3979,10 @@
       "question_set": {
         "use": "Mở bộ, thêm câu vào đề thi của họ và tạo bản sao riêng.",
         "edit": "Thêm vào đó, sửa câu hỏi và gỡ câu khỏi bộ. Bạn thấy thay đổi của họ."
+      },
+      "word_list": {
+        "use": "Mở danh sách, giao cho lớp của họ và tạo bản sao riêng.",
+        "edit": "Thêm vào đó, thêm, sửa và xoá từ. Bạn thấy thay đổi của họ."
       }
     },
     "footnote": "Họ không chia sẻ tiếp và không xoá được. Kết quả của học viên vẫn nằm trong lớp của họ.",
@@ -3998,7 +4003,8 @@
       "failed": "Không lưu được thay đổi. Hãy thử lại.",
       "forbidden": {
         "test": "Bạn không còn quyền chia sẻ đề này.",
-        "question_set": "Bạn không còn quyền chia sẻ bộ này."
+        "question_set": "Bạn không còn quyền chia sẻ bộ này.",
+        "word_list": "Bạn không còn quyền chia sẻ danh sách này."
       },
       "someSkipped_other": "Bỏ qua {{count}} người",
       "skipped": {
@@ -4400,5 +4406,191 @@
     "watchEmpty": "Hiện chưa có ai cần quan tâm.",
     "noClasses": "Tạo lớp để xem báo cáo.",
     "failed": "Không tải được báo cáo."
+  },
+  "vocabulary": {
+    "sub": "Các danh sách từ học viên ôn bằng thẻ từ.",
+    "import": {
+      "open": "Nhập từ",
+      "newTitle": "Danh sách từ mới từ tệp",
+      "columns": "Các cột: từ, từ loại, nghĩa, ví dụ. Từ trùng được bỏ qua.",
+      "file": "Tệp danh sách từ",
+      "fileRequired": "Chọn một tệp",
+      "limits": "CSV hoặc XLSX · tối đa 2 MB",
+      "header": "Dòng đầu là tiêu đề",
+      "preview": "Xem trước",
+      "previewTitle": "Xem trước khi thêm",
+      "willAdd_other": "{{count}} từ sẽ được thêm",
+      "hasAlready": "{{count}} từ đã có",
+      "refused_other": "{{count}} dòng có lỗi",
+      "rows": "Các dòng đã đọc",
+      "already": "Đã có",
+      "line": "Dòng {{row}}: {{reason}}",
+      "reason": {
+        "TERM_EMPTY": "Ô từ còn trống",
+        "TERM_TOO_LONG": "Từ dài quá 120 ký tự",
+        "PART_OF_SPEECH_UNKNOWN": "Không nhận ra từ loại “{{value}}”",
+        "MEANING_TOO_LONG": "Nghĩa dài quá 300 ký tự",
+        "EXAMPLE_TOO_LONG": "Câu ví dụ dài quá 500 ký tự",
+        "unknown": "Không đọc được dòng này"
+      },
+      "more": "và {{count}} từ nữa",
+      "fixFile": "Dòng có lỗi không được thêm. Sửa trong tệp rồi nhập lại: từ đã có sẽ được bỏ qua.",
+      "fixText": "Dòng có lỗi không được thêm. Quay lại để sửa: từ đã có sẽ được bỏ qua.",
+      "submit_other": "Thêm {{count}} từ",
+      "added_other": "Đã thêm {{count}} từ",
+      "nothing": "Không có từ mới nào để thêm.",
+      "refusal": {
+        "tooLarge": "Tệp lớn hơn 2 MB. Hãy chia danh sách thành nhiều tệp nhỏ hơn, hoặc lưu thành CSV UTF-8 cho nhẹ hơn, rồi tải lên.",
+        "tooManyRows": "Tệp có hơn 2.000 dòng dữ liệu. Hãy chia thành nhiều tệp, mỗi tệp tối đa 2.000 dòng.",
+        "tooManyLines": "Bạn dán hơn 2.000 dòng. Hãy chia thành nhiều lần, mỗi lần tối đa 2.000 dòng.",
+        "empty": "Tệp không có từ nào. Kiểm tra lại các dòng trong tệp.",
+        "unreadable": "Không đọc được tệp này. Hãy lưu lại thành XLSX hoặc CSV UTF-8 rồi thử lại.",
+        "notUtf8": "Tệp CSV không ở dạng UTF-8 nên chữ có dấu sẽ sai. Hãy lưu thành CSV UTF-8 hoặc XLSX.",
+        "macros": "Tệp có macro. Hãy lưu thành XLSX không có macro.",
+        "encrypted": "Tệp có mật khẩu. Hãy gỡ mật khẩu rồi tải lên lại.",
+        "full": "Một danh sách chứa tối đa 2.000 từ. Hãy bỏ bớt từ hoặc tạo danh sách khác.",
+        "rateLimited_other": "Bạn nhập từ quá nhanh. Thử lại sau {{count}} giây."
+      }
+    },
+    "newList": "Danh sách từ mới",
+    "words_other": "{{count}} từ",
+    "classes_other": "{{count}} lớp",
+    "notAssigned": "Chưa giao cho lớp nào",
+    "mastered": "Đã thuộc",
+    "masteredOf": "Đã thuộc: {{name}}",
+    "empty": "Chưa có danh sách từ nào.",
+    "search": "Tìm danh sách từ",
+    "noMatch": "Không có danh sách nào khớp với “{{q}}”.",
+    "clearSearch": "Xoá tìm kiếm",
+    "noun_other": "danh sách",
+    "loadFailed": "Không tải được danh sách từ.",
+    "listsFailed": "Không tải được các danh sách từ.",
+    "list": {
+      "crumb": "Danh sách từ",
+      "nameRequired": "Nhập tên danh sách",
+      "name": "Tên",
+      "namePlaceholder": "Ví dụ: Travel · Unit 5",
+      "level": "Trình độ",
+      "create": "Tạo danh sách",
+      "created": "Đã tạo danh sách “{{name}}”",
+      "more": "Thao tác với danh sách",
+      "edit": "Sửa thông tin",
+      "saved": "Đã lưu thông tin danh sách",
+      "copyBodyOwner": "Bản sao là một danh sách mới với các từ riêng của nó. Sửa bên nào cũng không ảnh hưởng bên kia.",
+      "copied": "Đã tạo bản sao trong Từ vựng của bạn",
+      "delete": "Xoá danh sách",
+      "deleted": "Đã xoá danh sách “{{name}}”",
+      "deleteTitle": "Xoá danh sách “{{name}}”?",
+      "deleteBody_other": "Danh sách và {{count}} từ của nó biến mất khỏi Từ vựng của bạn và của những giáo viên được chia sẻ.",
+      "inUseClasses": "Chưa xoá được: danh sách đang được giao cho {{classes}}. Bỏ giao trong tab “Lớp và tiến độ” rồi xoá lại.",
+      "inUseLessons": "Chưa xoá được: danh sách đang được dùng trong bài học {{lessons}}. Gỡ khỏi bài học rồi xoá lại.",
+      "inUseOthers_other": "Chưa xoá được: danh sách đang được dùng ở {{count}} lớp hoặc bài học của giáo viên khác.",
+      "inUse": "Chưa xoá được: danh sách đang được một lớp hoặc bài học sử dụng.",
+      "goneTitle": "Không tìm thấy danh sách này",
+      "goneBody": "Danh sách đã bị xoá, hoặc không còn được chia sẻ với bạn.",
+      "back": "Về Từ vựng",
+      "useLead": "Bạn xem được danh sách này nhưng không sửa được.",
+      "useRest": "Giao thẻ từ cho lớp của bạn, hoặc tạo bản sao để sửa.",
+      "editLead": "Thay đổi của bạn được lưu vào danh sách của {{name}}.",
+      "inUseAlso_other": "Danh sách còn được dùng ở {{count}} lớp hoặc bài học của giáo viên khác."
+    },
+    "tab": {
+      "words": "Từ"
+    },
+    "progress": {
+      "average": "Trung bình đã thuộc {{pct}}",
+      "bar": "Tiến độ của danh sách",
+      "filter": "Lọc theo tiến độ"
+    },
+    "band": {
+      "mastered": "Đã thuộc",
+      "learning": "Đang học",
+      "hard": "Khó",
+      "not_started": "Chưa học"
+    },
+    "pos": {
+      "noun": "danh từ",
+      "verb": "động từ",
+      "adjective": "tính từ",
+      "adverb": "trạng từ",
+      "phrasal_verb": "cụm động từ"
+    },
+    "table": {
+      "search": "Tìm từ hoặc nghĩa",
+      "word": "Từ",
+      "meaning": "Nghĩa",
+      "example": "Ví dụ",
+      "know": "Học viên đã thuộc",
+      "knowIt": "{{pct}} đã thuộc",
+      "knownBar": "Học viên đã thuộc “{{term}}”",
+      "play": "Nghe phát âm",
+      "playOf": "Nghe phát âm “{{term}}”",
+      "menu": "Thao tác với từ “{{term}}”",
+      "noun_other": "từ",
+      "empty": "Chưa có từ nào trong danh sách này.",
+      "noMatch": "Không có từ nào khớp.",
+      "clear": "Xoá bộ lọc",
+      "failed": "Không tải được các từ."
+    },
+    "word": {
+      "add": "Thêm từ",
+      "edit": "Sửa từ",
+      "delete": "Xoá từ",
+      "required": "Nhập từ",
+      "tooLong": "Dài quá giới hạn cho phép",
+      "exists": "Từ này đã có trong danh sách.",
+      "pos": "Từ loại",
+      "posNone": "Chọn từ loại",
+      "example": "Câu ví dụ",
+      "saved": "Đã lưu “{{term}}”",
+      "deleted": "Đã xoá “{{term}}”",
+      "deleteTitle": "Xoá “{{term}}”?",
+      "deleteBody": "Học viên mất tiến độ của từ này."
+    },
+    "audio": {
+      "label": "Phát âm",
+      "drop": "Thả tệp âm thanh vào đây",
+      "limits": "MP3 hoặc M4A · tối đa 50 MB và 5 phút",
+      "hint": "Chưa có tệp thì học viên nghe giọng đọc của trình duyệt.",
+      "remove": "Gỡ tệp âm thanh",
+      "replace": "Thay tệp âm thanh",
+      "attached": "Đã có tệp âm thanh"
+    },
+    "add": {
+      "title": "Thêm từ vào “{{name}}”",
+      "ways": "Cách thêm từ",
+      "one": "Từng từ",
+      "paste": "Dán nhiều từ",
+      "file": "Từ tệp",
+      "justAdded_other": "Đã thêm “{{term}}”. Danh sách có {{count}} từ.",
+      "done": "Xong",
+      "pasteLabel": "Mỗi dòng một từ",
+      "pasteHint": "Từ, dấu bằng, rồi đến nghĩa. Dán thẳng từ bảng tính cũng được: từ, từ loại, nghĩa, ví dụ.",
+      "pasteRequired": "Dán ít nhất một từ"
+    },
+    "bulk": {
+      "move": "Chuyển sang danh sách",
+      "moveTitle_other": "Chuyển {{count}} từ",
+      "moveBody": "Tiến độ của học viên đi theo từ.",
+      "target": "Danh sách từ",
+      "targetPlaceholder": "Chọn danh sách",
+      "targetRequired": "Chọn một danh sách",
+      "noTarget": "Chưa có danh sách nào khác để chuyển sang.",
+      "moveSubmit": "Chuyển",
+      "moved_other": "Đã chuyển {{count}} từ sang “{{name}}”",
+      "reset": "Đặt lại tiến độ",
+      "resetTitle_other": "Đặt lại tiến độ của {{count}} từ?",
+      "resetBody": "Học viên học lại những từ này từ đầu.",
+      "resetDone_other": "Đã đặt lại tiến độ của {{count}} từ",
+      "delete": "Xoá",
+      "deleteTitle_other": "Xoá {{count}} từ?",
+      "deleteBody": "Học viên mất tiến độ của những từ này.",
+      "deleted_other": "Đã xoá {{count}} từ",
+      "failed": {
+        "not_in_list_other": "{{count}} từ không còn trong danh sách",
+        "already_in_target_other": "{{count}} từ đã có trong danh sách kia",
+        "target_full_other": "{{count}} từ không còn chỗ trong danh sách kia"
+      }
+    }
   }
 }

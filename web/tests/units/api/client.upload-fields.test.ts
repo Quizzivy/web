@@ -80,4 +80,16 @@ describe("an upload's fields", () => {
 
     expect(parts.map(({ name }) => name)).toEqual(["file"]);
   });
+
+  it("make the whole form when there is no file", async () => {
+    const parts = recordForm();
+
+    await uploadFile("/admin/settings/logo", null, {
+      fields: { text: "fare = giá vé" },
+    });
+
+    expect(parts.map(({ name, value }) => [name, value])).toEqual([
+      ["text", "fare = giá vé"],
+    ]);
+  });
 });

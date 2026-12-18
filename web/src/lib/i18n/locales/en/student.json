@@ -119,6 +119,73 @@
         "c2": "C2"
       }
     },
+    "course": {
+      "title": "Course",
+      "start": "Start",
+      "upNext": "Up next",
+      "new": "New",
+      "unitLine": "Unit {{unit}} · {{state}}",
+      "unitDone_one": "the only lesson done",
+      "unitDone_other": "all {{count}} lessons done",
+      "unitProgress": "{{done}} of {{total}} lessons done",
+      "unitAdded_one": "{{count}} new",
+      "unitAdded_other": "{{count}} new",
+      "unitAfter": "opens after Unit {{unit}}",
+      "unitOpens": "opens {{date}}",
+      "lessonAfter": "opens after the lesson before it",
+      "lessonDone": "Done",
+      "lessonLocked": "Not open yet",
+      "finished": "You have finished this course. Every lesson stays open to look back at.",
+      "failed": "Could not load the course"
+    },
+    "lesson": {
+      "title": "Lesson",
+      "kind": {
+        "reading": "Reading",
+        "video": "Video",
+        "listening": "Listening",
+        "flashcards": "Flashcards",
+        "test": "Test"
+      },
+      "words_one": "{{count}} word",
+      "words_other": "{{count}} words",
+      "where": "Unit {{unit}} · lesson {{lesson}} of {{lessons}}",
+      "markDone": "Mark as done",
+      "next": "Next: {{title}}",
+      "backToCourse": "Back to the course",
+      "doneToast": "Lesson done · {{done}} of {{total}}",
+      "markFailed": "Could not mark this lesson as done. Try again.",
+      "zoom": "Enlarge the picture: {{alt}}",
+      "videoFailed": "The video could not be played. Check your connection and try again.",
+      "recordingFailed": "The recording could not be played. Check your connection and try again.",
+      "practise_one": "Practise this {{count}} word",
+      "practise_other": "Practise these {{count}} words",
+      "wordsTodo_one": "{{count}} word to practise",
+      "wordsTodo_other": "{{count}} words to practise",
+      "wordsTodoHint": "The lesson is done once you have reviewed every word.",
+      "wordsDone_one": "{{count}} word reviewed",
+      "wordsDone_other": "All {{count}} words reviewed",
+      "wordsDoneHint": "These words come back in Learn when they are due.",
+      "status": {
+        "todo": "Not started",
+        "going": "In progress",
+        "handedIn": "Submitted"
+      },
+      "test": {
+        "not_started": "The test opens on its own page. Hand it in, then come back here to go on.",
+        "in_progress": "Your answers are saved, but the timer keeps running.",
+        "submitted": "Your score shows here when it is ready.",
+        "graded": "See each question on the result page."
+      },
+      "score": "{{earned}} / {{total}}",
+      "viewResult": "View result",
+      "lockedTitle": "This lesson is not open yet",
+      "lockedAfterLesson": "This lesson opens once you finish “{{title}}”.",
+      "lockedAfterUnit": "Unit {{unit}} opens once you finish Unit {{after}}.",
+      "lockedUntil": "Unit {{unit}} opens {{date}}.",
+      "goFirst": "Go to “{{title}}”",
+      "failed": "Could not load the lesson."
+    },
     "flashcards": {
       "title": "Flashcards",
       "leave": "Leave the review",

@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import type { LinkCache } from "@/features/messages/attachmentLinks";
 import { MediaProvider } from "@/features/messages/components/MediaProvider";
 import { MessageBubble } from "@/features/messages/components/MessageBubble";
-import { nextZoom, type MediaFile } from "@/features/messages/media";
+import { nextZoom, type ViewedFile } from "@/features/messages/media";
 import type { components } from "@/lib/api/schema";
 import { GUIDE, uid } from "./support";
 
@@ -48,7 +48,7 @@ const links: LinkCache = {
   renew: (id, variant) => Promise.resolve(`https://r2.test/${variant}/${id}/again`),
 };
 
-function sent(attachment: Attachment, minute: number): MediaFile {
+function sent(attachment: Attachment, minute: number) {
   return {
     attachment,
     sender: { name: "Phan Minh Đức", avatarUrl: null },
@@ -58,7 +58,7 @@ function sent(attachment: Attachment, minute: number): MediaFile {
 
 const FILES = [sent(BOARD, 0), sent(CHART, 1), sent(CARD, 2), sent(GUIDE, 3)];
 
-let download: ReturnType<typeof vi.fn<(attachment: Attachment) => void>>;
+let download: ReturnType<typeof vi.fn<(attachment: ViewedFile) => void>>;
 
 function renderThread() {
   return render(
@@ -93,7 +93,7 @@ function zoom(dialog: HTMLElement) {
 }
 
 beforeEach(() => {
-  download = vi.fn<(attachment: Attachment) => void>();
+  download = vi.fn<(attachment: ViewedFile) => void>();
   pdf.fail = false;
   pdf.opened = 0;
 });

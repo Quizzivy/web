@@ -3,14 +3,21 @@ import type { MessageAttachment } from "./api";
 import type { LinkCache, AttachmentVariant } from "./attachmentLinks";
 import { KIND_OF } from "./attachments";
 
+/** ViewedFile is what the viewers read of a file: its name, its type and its preview's size. */
+export type ViewedFile = Pick<
+  MessageAttachment,
+  "id" | "filename" | "mimeType" | "preview"
+>;
+
 /**
- * MediaFile is a file of the open thread with who sent it and when, which the
- * viewers name in their top bar (DG-234).
+ * MediaFile is a file the viewers open, with who sent it and when, which they
+ * name in their top bar (DG-234). Both are null for a file nobody sent, as a
+ * lesson's picture.
  */
 export type MediaFile = Readonly<{
-  attachment: MessageAttachment;
-  sender: Readonly<{ name: string; avatarUrl: string | null }>;
-  at: string;
+  attachment: ViewedFile;
+  sender: Readonly<{ name: string; avatarUrl: string | null }> | null;
+  at: string | null;
 }>;
 
 /** Sent is the part of a message a thread's files are read from. */
@@ -24,16 +31,16 @@ type Sent = Readonly<{
 export function mediaFilesOf(messages: readonly Sent[] | undefined): MediaFile[] {
   return (messages ?? [])
     .filter((m): m is Sent & { attachment: MessageAttachment } => m.attachment !== null)
+    .sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt))
     .map((m) => ({
       attachment: m.attachment,
       sender: { name: m.sender.name, avatarUrl: m.sender.avatarUrl },
       at: m.createdAt,
-    }))
-    .sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+    }));
 }
 
 /** isPicture tells a file the thread draws as a picture: a PNG or JPEG with a preview. */
-export function isPicture(attachment: MessageAttachment): boolean {
+export function isPicture(attachment: ViewedFile): boolean {
   return KIND_OF[attachment.mimeType] === "image" && attachment.preview !== null;
 }
 
@@ -93,11 +100,12 @@ export type Opened = Readonly<{
 
 /**
  * Media is what a thread gives the files in it: their links, the page's
- * Download, the thread's files in order, and the viewer.
+ * Download, the thread's files in order, and the viewer. A page whose files
+ * are only looked at gives no Download.
  */
 export type Media = Readonly<{
   links: LinkCache;
-  download: (attachment: MessageAttachment) => void;
+  download: ((attachment: ViewedFile) => void) | null;
   downloading: string | null;
   files: readonly MediaFile[];
   open: (kind: Opened["kind"], id: string, from: HTMLElement | null) => void;

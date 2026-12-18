@@ -15,6 +15,7 @@ import {
   mediaFilesOf,
   PHONE_BOX,
   type MediaFile,
+  type ViewedFile,
 } from "@/features/messages/media";
 import type { components } from "@/lib/api/schema";
 import { GUIDE, uid } from "./support";
@@ -93,7 +94,7 @@ function file(attachment: Attachment, minute = 0): MediaFile {
 }
 
 let links: ReturnType<typeof fakeLinks>;
-let download: ReturnType<typeof vi.fn<(attachment: Attachment) => void>>;
+let download: ReturnType<typeof vi.fn<(attachment: ViewedFile) => void>>;
 
 function Thread({
   files = [],
@@ -108,7 +109,7 @@ function Thread({
 
 beforeEach(() => {
   links = fakeLinks();
-  download = vi.fn<(attachment: Attachment) => void>();
+  download = vi.fn<(attachment: ViewedFile) => void>();
   drawn.pages = 12;
   drawn.fail = false;
   drawn.opened = [];
@@ -442,6 +443,6 @@ describe("the thread's files", () => {
       },
     ]);
     expect(files.map((f) => f.attachment.id)).toEqual([PHOTO.id, BOARD.id]);
-    expect(files[1]!.sender.name).toBe("Phan Minh Đức");
+    expect(files[1]!.sender?.name).toBe("Phan Minh Đức");
   });
 });

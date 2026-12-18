@@ -736,6 +736,22 @@ To view one, start the server above and open, for example,
   Thuong with the default drawn; none is decided. No exported page changes.
 - 2026-12-17 — Thuong approved `proposals/Message Attachment Preview.dc.html` as drawn, with the
   default of each of its eight questions ("Duyệt mặc định", Quizzivy/web#222). DG-234 says so.
+- 2026-12-18 — R10's proposal pages reviewed and redrawn before any of its screens is built
+  (Quizzivy/web#239). Thuong asked for it, and approved the direction the same day ("Vẽ theo hướng
+  này"), not the pages. Two decisions came with it: R10's practice reminder is in the app only, with no
+  email, and the lessons of an open unit open one after another. Two new pages draw what no page did:
+  `proposals/R10 Student Learn.dc.html` (Learn, the flashcards session, a student's course, Home's card)
+  and `proposals/R10 Assign And Follow.dc.html` (assigning a list or a course to classes, and each
+  class's and student's progress). Five pages are revised, each opening on a table of what changed and
+  why; their first versions are in the history: Vocabulary, Course Detail, Lesson Editor, Student Lesson
+  and Practice Reminder. Thirteen of the first versions' questions are settled by the design or by
+  Thuong's decisions and say so; seven are open, each with a recommendation. No exported page changes. What the
+  API has to change for these pages is listed in Quizzivy/web#239, by the plan's task.
+- 2026-12-18 — Thuong approved the seven R10 pages as drawn, with every default ("Duyệt mặc định",
+  Quizzivy/web#82 and #239). The seven open questions are marked decided on the pages: the four grades
+  are "Quên / Khó / Nhớ / Dễ", the tab is "Lớp và tiến độ", a unit is "Chương", "Mark as done" is "Đánh dấu
+  đã học", a word has one recording with the browser's voice when there is none, a word is "Đã thuộc",
+  "Đang học", "Khó" or "Chưa học", and practising words is "ôn từ" everywhere.
 
 ## The brand
 

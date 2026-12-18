@@ -5,6 +5,11 @@ import type { components, operations } from "@/lib/api/schema";
 export type FlashcardsHome = components["schemas"]["FlashcardsHome"];
 export type FlashcardList = components["schemas"]["FlashcardList"];
 export type StudentCourseCard = components["schemas"]["StudentCourseCard"];
+export type StudentCourse = components["schemas"]["StudentCourse"];
+export type StudentCourseUnit = components["schemas"]["StudentCourseUnit"];
+export type StudentCourseLesson = components["schemas"]["StudentCourseLesson"];
+export type StudentLesson = components["schemas"]["StudentLesson"];
+export type LessonKind = components["schemas"]["LessonKind"];
 export type Flashcard = components["schemas"]["Flashcard"];
 export type FlashcardGrade = components["schemas"]["FlashcardGrade"];
 export type FlashcardSession = components["schemas"]["FlashcardSession"];
@@ -34,6 +39,45 @@ export const studentCoursesQuery = queryOptions({
   queryFn: async ({ signal }) => (await api("get", "/app/courses", { signal })).items,
   refetchOnWindowFocus: true,
 });
+
+/**
+ * studentCourseQuery is one course with its units and lessons. A lesson may
+ * have opened since, so the page reads it afresh each time it opens.
+ */
+export function studentCourseQuery(id: string) {
+  return queryOptions({
+    queryKey: [LEARN_QUERY_ROOT, "course", id] as const,
+    queryFn: ({ signal }) => api("get", "/app/courses/{id}", { path: { id }, signal }),
+    staleTime: 0,
+    refetchOnWindowFocus: true,
+  });
+}
+
+/**
+ * studentLessonQuery is one open lesson, read as studentCourseQuery is: a test
+ * handed in or words practised elsewhere finish it.
+ */
+export function studentLessonQuery(id: string) {
+  return queryOptions({
+    queryKey: [LEARN_QUERY_ROOT, "lesson", id] as const,
+    queryFn: ({ signal }) => api("get", "/app/lessons/{id}", { path: { id }, signal }),
+    staleTime: 0,
+    refetchOnWindowFocus: true,
+  });
+}
+
+/** completeLesson marks a reading, a video or a recording as done. */
+export function completeLesson(id: string) {
+  return api("post", "/app/lessons/{id}/complete", { path: { id } });
+}
+
+/** mediaLink mints the signed address of one of a lesson's files, good for ten minutes. */
+export function mediaLink(assetId: string, signal?: AbortSignal) {
+  return api("get", "/app/media/{assetId}/url", {
+    path: { assetId },
+    ...(signal === undefined ? {} : { signal }),
+  });
+}
 
 /**
  * flashcardSessionQuery is the words of one session. It is kept apart from
@@ -68,17 +112,19 @@ export function sendReview(review: Review) {
   return api("post", "/app/flashcards/reviews", { body: review, keepalive: true });
 }
 
-const MEDIA_FRESH_MS = 9 * 60_000;
+/** MEDIA_FRESH_MS is how long a signed address is taken to work: nine of its ten minutes. */
+export const MEDIA_FRESH_MS = 9 * 60_000;
 
-/** mediaUrlQuery is the signed address of a recording, read again before its ten minutes are up. */
+/**
+ * mediaUrlQuery is the signed address of a recording or a video, read again
+ * before its ten minutes are up. Coming back online does not read it again: a
+ * new address would start what is playing from the beginning.
+ */
 export function mediaUrlQuery(assetId: string | null) {
   return queryOptions({
     queryKey: ["media-url", assetId] as const,
-    queryFn:
-      assetId === null
-        ? skipToken
-        : ({ signal }) =>
-            api("get", "/app/media/{assetId}/url", { path: { assetId }, signal }),
+    queryFn: assetId === null ? skipToken : ({ signal }) => mediaLink(assetId, signal),
+    refetchOnReconnect: false,
     staleTime: MEDIA_FRESH_MS,
     gcTime: MEDIA_FRESH_MS,
   });

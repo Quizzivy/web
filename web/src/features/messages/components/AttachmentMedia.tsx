@@ -174,7 +174,7 @@ function ImageBubble({
             aria-label={t("messages.chip.download", { name })}
             aria-disabled={media.downloading === attachment.id || undefined}
             onClick={() => {
-              if (media.downloading !== attachment.id) media.download(attachment);
+              if (media.downloading !== attachment.id) media.download?.(attachment);
             }}
           >
             <Download className="size-4" />

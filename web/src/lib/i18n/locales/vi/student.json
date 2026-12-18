@@ -109,6 +109,67 @@
         "c2": "C2"
       }
     },
+    "course": {
+      "title": "Khoá học",
+      "start": "Bắt đầu học",
+      "upNext": "Tiếp theo",
+      "new": "Mới",
+      "unitLine": "Chương {{unit}} · {{state}}",
+      "unitDone_other": "đã học xong {{count}} bài",
+      "unitProgress": "đã học {{done}} trên {{total}} bài",
+      "unitAdded_other": "có {{count}} bài mới",
+      "unitAfter": "mở khi học xong chương {{unit}}",
+      "unitOpens": "mở {{date}}",
+      "lessonAfter": "mở khi học xong bài trước",
+      "lessonDone": "Đã học xong",
+      "lessonLocked": "Chưa mở",
+      "finished": "Bạn đã học xong khoá học này. Mọi bài vẫn mở để xem lại.",
+      "failed": "Không tải được khoá học"
+    },
+    "lesson": {
+      "title": "Bài học",
+      "kind": {
+        "reading": "Bài đọc",
+        "video": "Video",
+        "listening": "Bài nghe",
+        "flashcards": "Thẻ từ",
+        "test": "Bài kiểm tra"
+      },
+      "words_other": "{{count}} từ",
+      "where": "Chương {{unit}} · bài {{lesson}} trên {{lessons}}",
+      "markDone": "Đánh dấu đã học",
+      "next": "Tiếp theo: {{title}}",
+      "backToCourse": "Về khoá học",
+      "doneToast": "Đã học xong bài · {{done}} trên {{total}}",
+      "markFailed": "Chưa đánh dấu được bài này. Hãy thử lại.",
+      "zoom": "Phóng to ảnh: {{alt}}",
+      "videoFailed": "Không phát được video. Kiểm tra mạng rồi thử lại.",
+      "recordingFailed": "Không phát được bài nghe. Kiểm tra mạng rồi thử lại.",
+      "practise_other": "Luyện {{count}} từ này",
+      "wordsTodo_other": "{{count}} từ cần luyện",
+      "wordsTodoHint": "Bạn học xong bài khi đã ôn mỗi từ một lần.",
+      "wordsDone_other": "Đã ôn đủ {{count}} từ",
+      "wordsDoneHint": "Khi đến hạn ôn, các từ này hiện lại trong Học tập.",
+      "status": {
+        "todo": "Chưa làm",
+        "going": "Đang làm",
+        "handedIn": "Đã nộp"
+      },
+      "test": {
+        "not_started": "Bài làm mở ở trang riêng. Nộp xong, bạn quay lại đây để học tiếp.",
+        "in_progress": "Câu trả lời của bạn đã được lưu, nhưng đồng hồ vẫn chạy.",
+        "submitted": "Điểm sẽ hiện ở đây khi có.",
+        "graded": "Xem từng câu trong trang kết quả."
+      },
+      "score": "{{earned}} / {{total}}",
+      "viewResult": "Xem kết quả",
+      "lockedTitle": "Bài này chưa mở",
+      "lockedAfterLesson": "Bài này mở khi bạn học xong “{{title}}”.",
+      "lockedAfterUnit": "Chương {{unit}} mở khi bạn học xong Chương {{after}}.",
+      "lockedUntil": "Chương {{unit}} mở {{date}}.",
+      "goFirst": "Đến bài “{{title}}”",
+      "failed": "Không tải được bài học."
+    },
     "flashcards": {
       "title": "Ôn từ",
       "leave": "Thoát ôn từ",

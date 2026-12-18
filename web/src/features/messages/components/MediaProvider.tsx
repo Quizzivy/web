@@ -1,7 +1,12 @@
 import { lazy, Suspense, useMemo, useState, type ReactNode } from "react";
-import type { MessageAttachment } from "../api";
 import type { LinkCache } from "../attachmentLinks";
-import { MediaContext, type Media, type MediaFile, type Opened } from "../media";
+import {
+  MediaContext,
+  type Media,
+  type MediaFile,
+  type Opened,
+  type ViewedFile,
+} from "../media";
 
 const MediaViewer = lazy(() => import("./MediaViewer"));
 
@@ -17,7 +22,7 @@ export function MediaProvider({
   children,
 }: Readonly<{
   links: LinkCache;
-  download: (attachment: MessageAttachment) => void;
+  download: ((attachment: ViewedFile) => void) | null;
   downloading: string | null;
   files: readonly MediaFile[];
   children: ReactNode;

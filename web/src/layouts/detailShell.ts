@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useOutletContext } from "react-router";
 
 /**
@@ -12,4 +13,16 @@ export interface DetailShell {
 
 export function useDetailShell(): DetailShell {
   return useOutletContext<DetailShell>();
+}
+
+/**
+ * useDetailBack points the phone's back arrow at `path` while the page that
+ * calls it is open; null leaves it on the route's own way back.
+ */
+export function useDetailBack(path: string | null) {
+  const setBack = useOutletContext<DetailShell | undefined>()?.setBack;
+  useEffect(() => {
+    setBack?.(path);
+    return () => setBack?.(null);
+  }, [path, setBack]);
 }

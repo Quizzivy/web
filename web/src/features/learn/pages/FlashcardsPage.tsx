@@ -1,11 +1,11 @@
-import { useEffect, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { CircleCheck, CircleX } from "lucide-react";
 import { EmptyState } from "@/components/shared/ListState";
 import { Button } from "@/components/ui/button";
-import { useDetailShell } from "@/layouts/detailShell";
+import { useDetailBack } from "@/layouts/detailShell";
 import { ApiError } from "@/lib/api/errors";
 import { useDisplayTimeZone } from "@/lib/i18n/datetime";
 import { useLocale } from "@/lib/i18n/useLocale";
@@ -59,7 +59,6 @@ function isGone(error: Error | null): boolean {
  */
 export default function FlashcardsPage() {
   const { t } = useTranslation();
-  const { setBack } = useDetailShell();
   const [params] = useSearchParams();
   const lessonId = params.get("lesson") ?? undefined;
   const listId = params.get("list") ?? undefined;
@@ -69,10 +68,7 @@ export default function FlashcardsPage() {
       ? { to: LEARN_PATH, label: t("student.flashcards.backToLearn") }
       : { to: lessonPath(lessonId), label: t("student.flashcards.backToLesson") };
 
-  useEffect(() => {
-    setBack(back.to);
-    return () => setBack(null);
-  }, [back.to, setBack]);
+  useDetailBack(back.to);
 
   let body: ReactNode;
   if (session.isFetching) body = <SessionSkeleton />;

@@ -21,7 +21,7 @@ import { ThreadNotice } from "../../components/ThreadNotice";
 import { ThreadView } from "../../components/ThreadView";
 import { useDraft } from "../../drafts";
 import { MediaProvider } from "../../components/MediaProvider";
-import { mediaFilesOf } from "../../media";
+import { mediaFilesOf, type ViewedFile } from "../../media";
 import { buildStream, type StreamEntry } from "../../stream";
 import {
   getStudentAttachmentUrl,
@@ -331,7 +331,7 @@ function StudentThreadPane({
   const isClass = open.kind === "class";
   const view = paneView(open, data?.head, row, t);
 
-  const download = (attachment: MessageAttachment) => {
+  const download = (attachment: ViewedFile) => {
     setDownloading(attachment.id);
     getStudentAttachmentUrl(attachment.id).then(
       (link) => {

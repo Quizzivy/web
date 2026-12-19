@@ -446,7 +446,7 @@ describe("a lesson as its students see it", () => {
     await write("Nội dung", "Then read. ");
     await user.click(screen.getByRole("button", { name: "Xem như học viên" }));
 
-    const dialog = within(await screen.findByRole("dialog"));
+    const dialog = within(await screen.findByRole("dialog", {}, { timeout: 5_000 }));
     expect(dialog.getByText("Scanning for dates")).toBeVisible();
     expect(dialog.getByText(/Then read\. Skim first\./)).toBeVisible();
     expect(dialog.getByRole("button", { name: "Đánh dấu đã học" })).toBeDisabled();

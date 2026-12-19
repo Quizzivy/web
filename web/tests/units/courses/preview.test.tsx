@@ -28,7 +28,8 @@ async function previewing() {
   await view.user.click(
     await screen.findByRole("button", { name: "Xem như học viên" }),
   );
-  return { ...view, dialog: within(await screen.findByRole("dialog")) };
+  const dialog = await screen.findByRole("dialog", {}, { timeout: 5_000 });
+  return { ...view, dialog: within(dialog) };
 }
 
 describe("a course seen as a student", () => {

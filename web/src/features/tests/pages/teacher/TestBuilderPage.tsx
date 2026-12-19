@@ -27,8 +27,7 @@ import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { ListSkeleton, LoadError } from "@/components/shared/ListState";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { MarqueeText } from "@/components/shared/MarqueeText";
+import { EditableTitle } from "@/components/shared/form/EditableTitle";
 import { SplitPane } from "@/components/shared/SplitPane";
 import { StickyAside } from "@/components/shared/StickyAside";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
@@ -1898,7 +1897,12 @@ function BuilderHeading({
       >
         <ArrowLeft aria-hidden="true" />
       </Button>
-      <BuilderTitle title={title} onChange={onTitle} />
+      <EditableTitle
+        title={title}
+        label={t("builder.titleLabel")}
+        untitled={t("tests.untitled")}
+        onChange={onTitle}
+      />
       <StatusBadge
         kind="test"
         status={status}
@@ -1919,72 +1923,6 @@ function BuilderHeading({
       <div className="pl-12">
         <AccessOwnerLine access={access} />
       </div>
-    </div>
-  );
-}
-
-function BuilderTitle({
-  title,
-  onChange,
-}: Readonly<{ title: string; onChange: (value: string) => void }>) {
-  const { t } = useTranslation();
-  const [editing, setEditing] = useState(false);
-  const input = useRef<HTMLInputElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
-  const returnFocus = useRef(false);
-  useEffect(() => {
-    if (editing) {
-      input.current?.focus();
-      input.current?.select();
-    } else if (returnFocus.current) {
-      returnFocus.current = false;
-      trigger.current?.focus();
-    }
-  }, [editing]);
-  return (
-    <div
-      className={cn(
-        "min-w-16 flex-[0_1_auto]",
-        !editing &&
-          "group/builder-title hover:bg-hover hover:border-border -ml-2 rounded-[8px] border border-transparent transition-[background-color,border-color] duration-150 ease-[cubic-bezier(.25,.1,.25,1)] motion-reduce:transition-none",
-      )}
-    >
-      {editing ? (
-        <Input
-          ref={input}
-          value={title}
-          aria-label={t("builder.titleLabel")}
-          className="text-stat lg:text-stat h-9 w-full px-2 py-0 leading-[34px] font-semibold tracking-[-0.02em]"
-          onChange={(event) => onChange(event.target.value)}
-          onBlur={() => {
-            const next = title.trim() || t("tests.untitled");
-            if (next !== title) onChange(next);
-            setEditing(false);
-          }}
-          onKeyDown={(event) => {
-            if (event.nativeEvent.isComposing) return;
-            if (event.key !== "Enter" && event.key !== "Escape") return;
-            event.preventDefault();
-            returnFocus.current = true;
-            event.currentTarget.blur();
-          }}
-        />
-      ) : (
-        <button
-          ref={trigger}
-          type="button"
-          aria-label={t("builder.titleLabel")}
-          className="text-stat relative block h-[34px] w-full min-w-0 rounded-[7px] py-0 pr-[calc(0.5rem+0.21em)] pl-2 text-left leading-[34px] font-semibold tracking-[-0.02em]"
-          onClick={() => setEditing(true)}
-        >
-          <MarqueeText
-            text={title || t("tests.untitled")}
-            gapPx={48}
-            maskPx={16}
-            className="group-focus-within/builder-title:[&_.qz-marquee-track]:[animation-play-state:paused]! group-hover/builder-title:[&_.qz-marquee-track]:[animation-play-state:paused]!"
-          />
-        </button>
-      )}
     </div>
   );
 }

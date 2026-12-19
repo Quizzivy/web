@@ -1,8 +1,7 @@
 import { useTranslation } from "react-i18next";
-import { useQuery } from "@tanstack/react-query";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AudioPlayer } from "@/features/media/components/AudioPlayer";
-import { mediaUrlQuery } from "../api";
+import { useFileLink } from "../lessonFiles";
 import { MediaFailed } from "./MediaFailed";
 
 /**
@@ -15,7 +14,7 @@ export function LessonRecording({
   label,
 }: Readonly<{ assetId: string; label: string }>) {
   const { t } = useTranslation();
-  const link = useQuery(mediaUrlQuery(assetId));
+  const link = useFileLink(assetId);
   const again = () => void link.refetch();
   if (link.data !== undefined)
     return (

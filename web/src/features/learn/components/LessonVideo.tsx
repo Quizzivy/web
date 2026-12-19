@@ -1,8 +1,8 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useQuery } from "@tanstack/react-query";
 import { VideoOff } from "lucide-react";
-import { MEDIA_FRESH_MS, mediaUrlQuery } from "../api";
+import { MEDIA_FRESH_MS } from "../api";
+import { useFileLink } from "../lessonFiles";
 import { MediaFailed } from "./MediaFailed";
 
 /**
@@ -16,7 +16,7 @@ export function LessonVideo({
   title,
 }: Readonly<{ assetId: string; title: string }>) {
   const { t } = useTranslation();
-  const link = useQuery(mediaUrlQuery(assetId));
+  const link = useFileLink(assetId);
   const [broken, setBroken] = useState<string | null>(null);
   const video = useRef<HTMLVideoElement>(null);
   const left = useRef({ at: 0, playing: false });

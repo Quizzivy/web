@@ -12,7 +12,7 @@ import { contentWidth } from "@tests/support/contentWidth";
 import { contractJson } from "@tests/support/contractResponse";
 import { teacherUser } from "@tests/support/fixtures";
 import { server } from "@tests/support/server";
-import { refused } from "../vocabulary/support";
+import { classItem, refused } from "../vocabulary/support";
 import "@/lib/i18n";
 
 type Schemas = components["schemas"];
@@ -22,6 +22,8 @@ type CourseSummary = Schemas["CourseSummary"];
 type CourseLesson = Schemas["CourseLesson"];
 type LessonRow = Schemas["CourseLessonRow"];
 type ClassProgress = Schemas["CourseClassProgress"];
+type CourseStudent = Schemas["CourseStudent"];
+type CourseProgress = Schemas["CourseProgress"];
 
 export const BASE = "http://localhost:8080";
 export const COURSE_ID = "018f0000-0000-7000-8000-000000000c01";
@@ -150,6 +152,13 @@ export function course(overrides: Partial<Course> = {}): Course {
   };
 }
 
+export const TEST_ID = "018f0000-0000-7000-8000-0000000004e1";
+
+/** classId is the id of the fixture class numbered `n`. */
+export function classId(n: number) {
+  return `018f0000-0000-7000-8000-0000000000c${n}`;
+}
+
 /** courseClass is a class of the caller's that has the course. */
 export function courseClass(
   n: number,
@@ -157,13 +166,49 @@ export function courseClass(
   overrides: Partial<ClassProgress> = {},
 ): ClassProgress {
   return {
-    class: { id: `018f0000-0000-7000-8000-0000000000c${n}`, name },
+    class: { id: classId(n), name },
     archived: false,
     startsOn: "2026-09-21",
     pace: "self_paced",
     students: 24,
     averageCompletion: 21,
     needAttention: 5,
+    ...overrides,
+  };
+}
+
+/** courseStudent is one student of a class, on track with 3 of 4 lessons done unless `overrides` say otherwise. */
+export function courseStudent(
+  n: number,
+  name: string,
+  overrides: Partial<CourseStudent> = {},
+): CourseStudent {
+  return {
+    student: {
+      id: `018f0000-0000-7000-8000-0000000003${String(n).padStart(2, "0")}`,
+      name,
+    },
+    done: 3,
+    total: 4,
+    lesson: { id: lessonId(3), name: "Practice set A" },
+    reason: null,
+    days: null,
+    unitsBehind: null,
+    ...overrides,
+  };
+}
+
+/** courseProgress is how the course goes with the caller's classes. */
+export function courseProgress(
+  overrides: Partial<CourseProgress> = {},
+): CourseProgress {
+  return {
+    students: 24,
+    averageCompletion: 21,
+    currentUnitForMost: { no: 2, title: "True / False / Not Given" },
+    lastActivityAt: "2026-12-18T02:48:00Z",
+    needAttention: 5,
+    lessons: [],
     ...overrides,
   };
 }
@@ -175,6 +220,13 @@ export const school = {
   courses: [] as CourseSummary[],
   course: course(),
   classes: [] as ClassProgress[],
+  classesStatus: 200,
+  students: [] as CourseStudent[],
+  studentsAsked: [] as string[],
+  progress: courseProgress(),
+  progressStatus: 200,
+  lessons: {} as Record<string, Partial<CourseLesson>>,
+  lessonReads: 0,
   listStatus: 200,
   courseStatus: 200,
   outlineRefusal: null as Refusal | null,
@@ -229,6 +281,9 @@ export function serveCourses() {
     courses: [courseSummary()],
     course: course(),
     classes: [],
+    students: [],
+    studentsAsked: [],
+    lessons: {},
     asked: [],
     sent: [],
     deleted: [],
@@ -416,8 +471,122 @@ export function serveCourses() {
       return new HttpResponse(null, { status: 204 });
     }),
     http.get(`${BASE}/teacher/courses/:id/classes`, () =>
-      contractJson("/teacher/courses/{id}/classes", "get", 200, {
-        items: school.classes,
+      school.classesStatus === 200
+        ? contractJson("/teacher/courses/{id}/classes", "get", 200, {
+            items: school.classes,
+          })
+        : new HttpResponse(null, { status: 500 }),
+    ),
+    http.post(`${BASE}/teacher/courses/:id/classes`, async ({ request }) => {
+      const body = await sent<{
+        classIds: string[];
+        startsOn: string;
+        pace: ClassProgress["pace"];
+      }>(request);
+      const added = body.classIds.map((id) => ({
+        class: { id, name: "TOEIC 600" },
+        startsOn: body.startsOn,
+        pace: body.pace,
+      }));
+      school.classes = [
+        ...school.classes,
+        ...added.map((one) => ({
+          ...one,
+          archived: false,
+          students: 18,
+          averageCompletion: 0,
+          needAttention: 0,
+        })),
+      ];
+      return contractJson("/teacher/courses/{id}/classes", "post", 200, {
+        items: added,
+      });
+    }),
+    http.patch(
+      `${BASE}/teacher/courses/:id/classes/:classId`,
+      async ({ params, request }) => {
+        const body = await sent<Pick<ClassProgress, "startsOn" | "pace">>(request);
+        const one = school.classes.find((had) => had.class.id === params["classId"])!;
+        Object.assign(one, body);
+        return contractJson("/teacher/courses/{id}/classes/{classId}", "patch", 200, {
+          class: one.class,
+          ...body,
+        });
+      },
+    ),
+    http.delete(`${BASE}/teacher/courses/:id/classes/:classId`, ({ params }) => {
+      school.deleted.push(String(params["classId"]));
+      school.classes = school.classes.filter(
+        (one) => one.class.id !== params["classId"],
+      );
+      return new HttpResponse(null, { status: 204 });
+    }),
+    http.get(`${BASE}/teacher/courses/:id/classes/:classId/students`, ({ request }) => {
+      const url = new URL(request.url);
+      school.studentsAsked.push(url.search);
+      const q = url.searchParams.get("q") ?? "";
+      const items = school.students.filter(
+        (row) =>
+          row.student.name.includes(q) &&
+          (url.searchParams.get("attention") !== "true" || row.reason !== null),
+      );
+      return contractJson(
+        "/teacher/courses/{id}/classes/{classId}/students",
+        "get",
+        200,
+        { items, page: 1, pageSize: 10, total: items.length },
+      );
+    }),
+    http.get(`${BASE}/teacher/courses/:id/progress`, () =>
+      school.progressStatus === 200
+        ? contractJson("/teacher/courses/{id}/progress", "get", 200, school.progress)
+        : new HttpResponse(null, { status: 500 }),
+    ),
+    http.get(`${BASE}/teacher/courses/:id/preview`, () => {
+      const units = school.course.units
+        .map((one) => ({
+          id: one.id,
+          title: one.title,
+          lessons: one.lessons
+            .filter((row) => row.status === "published")
+            .map((row) => ({
+              id: row.id,
+              kind: row.kind,
+              title: row.title,
+              minutes: row.minutes,
+              words: row.wordCount,
+              questions: row.questionCount,
+              test: row.kind === "test" ? { id: TEST_ID, version: 2 } : null,
+            })),
+        }))
+        .filter((one) => one.lessons.length > 0)
+        .map((one, at) => ({ no: at + 1, ...one }));
+      return contractJson("/teacher/courses/{id}/preview", "get", 200, {
+        id: school.course.id,
+        title: school.course.title,
+        level: school.course.level,
+        total: units.flatMap((one) => one.lessons).length,
+        units,
+      });
+    }),
+    http.get(`${BASE}/teacher/lessons/:id`, ({ params }) => {
+      school.lessonReads += 1;
+      const at = school.course.units.find((one) =>
+        one.lessons.some((row) => row.id === params["id"]),
+      )!;
+      const row = at.lessons.find((one) => one.id === params["id"])!;
+      return contractJson("/teacher/lessons/{id}", "get", 200, {
+        ...fullLesson(row, at),
+        ...school.lessons[row.id],
+      });
+    }),
+    http.get(`${BASE}/teacher/classes`, () =>
+      contractJson("/teacher/classes", "get", 200, {
+        items: [classItem(1, "TOEIC 600"), classItem(2, "IELTS 6.5 Evening", 24)],
+        page: 1,
+        pageSize: 100,
+        total: 2,
+        facets: { all: 2, joinable: 0, archived: 0, students: 42 },
       }),
     ),
   );
@@ -447,7 +616,13 @@ export function openCourses(path: string, width = 1100) {
   return { router, user, client };
 }
 
-/** signIn signs the fixture teacher in. */
-export function signIn() {
-  useAuthStore.setState({ user: teacherUser, accessToken: "token" });
+/** signIn signs the fixture teacher in, without the permissions in `less`. */
+export function signIn({ less = [] }: Readonly<{ less?: readonly string[] }> = {}) {
+  useAuthStore.setState({
+    user: {
+      ...teacherUser,
+      permissions: teacherUser.permissions.filter((one) => !less.includes(one)),
+    },
+    accessToken: "token",
+  });
 }

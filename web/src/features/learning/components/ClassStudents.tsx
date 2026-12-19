@@ -15,8 +15,9 @@ export const STUDENTS_FROM = 720;
 
 /**
  * ClassStudent is one student of a class. `detail` is the third column,
- * `status` the fourth, which `warn` colours; `brief` says both in one line
- * for a narrow page, or null when the status alone says it all.
+ * `status` the fourth, which `warn` colours and `calm` mutes; `brief` says
+ * both in one line for a narrow page, or null when the status alone says it
+ * all, and `note` is a second line there.
  */
 export type ClassStudent = Readonly<{
   id: string;
@@ -27,6 +28,8 @@ export type ClassStudent = Readonly<{
   status: string;
   warn: boolean;
   brief: string | null;
+  calm?: boolean;
+  note?: string | undefined;
 }>;
 
 /** StudentHeaders names the columns after the student. */
@@ -107,6 +110,9 @@ function studentColumns(
             >
               {row.brief ?? row.status}
             </span>
+            {row.note === undefined ? null : (
+              <span className="text-muted-fg text-sm text-pretty">{row.note}</span>
+            )}
           </span>
         ),
     },
@@ -130,7 +136,13 @@ function studentColumns(
       track: "minmax(0,1.2fr)",
       showFrom: STUDENTS_FROM,
       cell: (row) => (
-        <span className={cn("text-pretty", row.warn && "text-warning-ink")}>
+        <span
+          className={cn(
+            "text-pretty",
+            row.calm === true && "text-muted-fg",
+            row.warn && "text-warning-ink",
+          )}
+        >
           {row.status}
         </span>
       ),

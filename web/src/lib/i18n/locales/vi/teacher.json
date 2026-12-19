@@ -4642,7 +4642,6 @@
       "noRemind_other": "{{count}} từ mới mỗi ngày · không nhắc",
       "practised": "Đã ôn tuần này",
       "knownAverage": "Từ đã thuộc, trung bình",
-      "of": "{{part}} trên {{whole}}",
       "haveNot_other": "{{count}} em chưa ôn",
       "idle": "Chưa ôn tuần này",
       "allPractised": "Cả lớp đã ôn tuần này.",
@@ -4691,7 +4690,8 @@
       "none": "Chưa giao cho lớp nào",
       "failed": "Không tải được tiến độ",
       "failedHint": "Kiểm tra mạng rồi thử lại.",
-      "count_other": "{{count}} lớp"
+      "count_other": "{{count}} lớp",
+      "of": "{{part}} trên {{whole}}"
     },
     "students": {
       "student": "Học viên",
@@ -4816,7 +4816,8 @@
       "deleteTitle": "Xoá bài “{{title}}”?",
       "deleteBody": "Tiến độ của học viên ở bài này cũng bị xoá.",
       "deleteTestBody": "Tiến độ của học viên ở bài này cũng bị xoá. Bài giao của đề sẽ đóng lại; bài làm và điểm vẫn được giữ.",
-      "reorder": "Sắp xếp lại bài “{{title}}”"
+      "reorder": "Sắp xếp lại bài “{{title}}”",
+      "finished": "{{done}}/{{total}} học viên đã học xong {{title}}"
     },
     "kind": {
       "reading": "Bài đọc",
@@ -4853,6 +4854,71 @@
       "none": "Cần ít nhất một bài học được phát hành cùng khoá học.",
       "done": "Đã phát hành khoá học",
       "doneWith_other": "Đã phát hành khoá học và {{count}} bài học"
+    },
+    "assign": {
+      "title": "Giao khoá học cho lớp",
+      "body": "Học viên thấy khoá học trong Học tập. Các chương mở theo quy tắc của chương.",
+      "start": "Ngày bắt đầu",
+      "pace": "Nhịp học",
+      "paces": {
+        "self_paced": "Tự học theo sức",
+        "unit_per_week": "Mỗi tuần một chương"
+      },
+      "selfHint": "Chương mở theo quy tắc đã đặt trong khoá học.",
+      "weekHint": "Ngoài quy tắc của chương, mỗi tuần chỉ mở thêm một chương.",
+      "lastUnit": "Chương {{n}} mở từ {{date}}.",
+      "opened": "Chương học viên đã mở vẫn mở, kể cả khi ngày bắt đầu lùi lại.",
+      "remove_other": "Khoá học không còn trong Học tập của {{count}} học viên, và bài kiểm tra của khoá đóng lại. Bài đã học và điểm được giữ.",
+      "removePlain": "Khoá học không còn trong Học tập của học viên lớp này, và bài kiểm tra của khoá đóng lại. Bài đã học và điểm được giữ."
+    },
+    "classTab": {
+      "none": "Giao khoá học để học viên thấy trong Học tập. Tiến độ của từng em sẽ hiện ở đây.",
+      "noneDraft": "Phát hành khoá học trước khi giao.",
+      "done": "Bài đã học",
+      "needLook_other": "{{count}} em cần để ý",
+      "settings": {
+        "self_paced": "Bắt đầu {{date}} · tự học theo sức",
+        "unit_per_week": "Bắt đầu {{date}} · mỗi tuần một chương"
+      },
+      "attention": "Cần để ý",
+      "ofStudents_other": "trên {{count}} học viên",
+      "doneAverage": "Bài đã học, trung bình",
+      "most": "Phần lớn đang ở",
+      "students": "Học viên",
+      "future": "Khoá học bắt đầu ngày {{date}}. Học viên thấy khoá học trong Học tập và chưa mở được bài.",
+      "allFine": "Không em nào cần để ý.",
+      "now": "Đang học",
+      "nowAt": "Đang học: {{title}}",
+      "status": "Tình trạng",
+      "reason": {
+        "not_started": "Chưa bắt đầu",
+        "stuck_other": "Dừng ở bài này {{count}} ngày",
+        "behind_pace_other": "Chậm {{count}} chương so với lịch"
+      },
+      "onTrack": "Đúng tiến độ"
+    },
+    "progress": {
+      "title": "Tiến độ",
+      "students": "Học viên",
+      "average": "Hoàn thành trung bình",
+      "unit": "Chương hiện tại của đa số",
+      "last": "Hoạt động gần nhất",
+      "justNow": "vừa xong",
+      "why": "Chưa bắt đầu, dừng lâu ở một bài hoặc chậm hơn lịch.",
+      "open": "Xem từng em",
+      "failed": "Không tải được tiến độ."
+    },
+    "preview": {
+      "open": "Xem như học viên",
+      "body": "Các bài theo thứ tự học viên thấy.",
+      "kicker": "Chương {{n}} · {{unit}} · {{kind}}",
+      "position": "{{at}} / {{total}}",
+      "previous": "Bài trước",
+      "next": "Bài sau",
+      "startTest": "Bắt đầu làm bài",
+      "empty": "Chưa có bài học nào được phát hành, nên học viên chưa thấy gì.",
+      "failed": "Không tải được bản xem trước.",
+      "lessonFailed": "Không tải được bài học này."
     }
   }
 }

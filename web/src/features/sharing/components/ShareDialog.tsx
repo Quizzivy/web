@@ -74,8 +74,8 @@ export type ShareDialogProps = Readonly<{
 }>;
 
 /**
- * ShareDialog is the deck's share dialog (`sh.*`) for a test or a question
- * set: 520px or the width less 24px, 8% from the top and at most 84% high.
+ * ShareDialog is the deck's share dialog (`sh.*`) for a test, a question
+ * set, a word list or a course: 520px or the width less 24px, 8% from the top and at most 84% high.
  * The picker collects colleagues as chips; with someone pending, the access
  * select (Can use by default), "Send a notification" (on) and the optional
  * message appear, and Share grants them all, toasts, and keeps the dialog open

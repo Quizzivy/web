@@ -4009,6 +4009,10 @@
       "word_list": {
         "use": "Mở danh sách, giao cho lớp của họ và tạo bản sao riêng.",
         "edit": "Thêm vào đó, thêm, sửa và xoá từ. Bạn thấy thay đổi của họ."
+      },
+      "course": {
+        "use": "Mở khoá học, giao cho lớp của họ và tạo bản sao riêng.",
+        "edit": "Thêm vào đó, sửa chương và bài học. Bạn thấy thay đổi của họ."
       }
     },
     "footnote": "Họ không chia sẻ tiếp và không xoá được. Kết quả của học viên vẫn nằm trong lớp của họ.",
@@ -4030,7 +4034,8 @@
       "forbidden": {
         "test": "Bạn không còn quyền chia sẻ đề này.",
         "question_set": "Bạn không còn quyền chia sẻ bộ này.",
-        "word_list": "Bạn không còn quyền chia sẻ danh sách này."
+        "word_list": "Bạn không còn quyền chia sẻ danh sách này.",
+        "course": "Bạn không còn quyền chia sẻ khoá học này."
       },
       "someSkipped_other": "Bỏ qua {{count}} người",
       "skipped": {
@@ -4041,7 +4046,7 @@
       }
     },
     "withMe": {
-      "lead": "Đề thi và câu hỏi mà giáo viên khác chia sẻ với bạn. Chúng vẫn thuộc về giáo viên đã chia sẻ.",
+      "lead": "Đề thi, câu hỏi, danh sách từ và khoá học mà giáo viên khác chia sẻ với bạn. Chúng vẫn thuộc về giáo viên đã chia sẻ.",
       "callout": {
         "use": "cho phép bạn mở, giao cho lớp của mình và tạo bản sao riêng.",
         "edit": "còn cho phép bạn thay đổi nội dung, và chủ sở hữu thấy đúng những thay đổi đó."
@@ -4050,7 +4055,9 @@
       "tab": {
         "all": "Tất cả",
         "test": "Đề thi",
-        "question_set": "Câu hỏi"
+        "question_set": "Câu hỏi",
+        "word_list": "Danh sách từ",
+        "course": "Khoá học"
       },
       "search": "Tìm theo tên hoặc giáo viên",
       "column": {
@@ -4068,7 +4075,7 @@
       "open": "Mở",
       "copy": "Tạo bản sao",
       "remove": "Gỡ khỏi danh sách của tôi",
-      "empty": "Chưa có gì được chia sẻ với bạn. Khi một giáo viên chia sẻ đề thi hoặc bộ câu hỏi, nó sẽ hiện ở đây.",
+      "empty": "Chưa có gì được chia sẻ với bạn. Khi một giáo viên chia sẻ đề thi, bộ câu hỏi, danh sách từ hoặc khoá học, nó sẽ hiện ở đây.",
       "noMatch": "Không có mục nào khớp.",
       "clearFilters": "Xoá bộ lọc",
       "loadFailed": "Không tải được danh sách được chia sẻ với bạn.",
@@ -4082,7 +4089,9 @@
       "toast": {
         "copied": {
           "test": "Đã sao chép vào Đề thi của bạn",
-          "question_set": "Đã sao chép vào Ngân hàng câu hỏi của bạn"
+          "question_set": "Đã sao chép vào Ngân hàng câu hỏi của bạn",
+          "word_list": "Đã sao chép vào Từ vựng của bạn",
+          "course": "Đã sao chép vào Khoá học của bạn"
         },
         "removed": "Đã gỡ khỏi Được chia sẻ với tôi",
         "gone": "Mục này không còn được chia sẻ với bạn."

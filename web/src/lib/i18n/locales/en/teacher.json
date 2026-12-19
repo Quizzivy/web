@@ -4215,6 +4215,10 @@
       "word_list": {
         "use": "Open it, assign it to their classes and make their own copy.",
         "edit": "Also add, edit and delete its words. You see their changes."
+      },
+      "course": {
+        "use": "Open it, assign it to their classes and make their own copy.",
+        "edit": "Also change its units and lessons. You see their changes."
       }
     },
     "footnote": "They can’t share it further or delete it. Their students’ results stay in their own classes.",
@@ -4239,7 +4243,8 @@
       "forbidden": {
         "test": "You can no longer share this test.",
         "question_set": "You can no longer share this set.",
-        "word_list": "You can no longer share this list."
+        "word_list": "You can no longer share this list.",
+        "course": "You can no longer share this course."
       },
       "someSkipped_one": "{{count}} skipped",
       "someSkipped_other": "{{count}} skipped",
@@ -4251,7 +4256,7 @@
       }
     },
     "withMe": {
-      "lead": "Tests and questions other teachers shared with you. They still belong to the teacher who shared them.",
+      "lead": "Tests, questions, word lists and courses other teachers shared with you. They still belong to the teacher who shared them.",
       "callout": {
         "use": "lets you open it, assign it to your classes and make your own copy.",
         "edit": "also lets you change it, and your changes are what the owner sees."
@@ -4260,7 +4265,9 @@
       "tab": {
         "all": "All",
         "test": "Tests",
-        "question_set": "Questions"
+        "question_set": "Questions",
+        "word_list": "Word lists",
+        "course": "Courses"
       },
       "search": "Search name or teacher",
       "column": {
@@ -4279,7 +4286,7 @@
       "open": "Open",
       "copy": "Make a copy",
       "remove": "Remove from my list",
-      "empty": "Nothing is shared with you yet. When a teacher shares a test or a question set, it appears here.",
+      "empty": "Nothing is shared with you yet. When a teacher shares a test, a question set, a word list or a course, it appears here.",
       "noMatch": "Nothing matches.",
       "clearFilters": "Clear filters",
       "loadFailed": "Could not load what is shared with you.",
@@ -4294,7 +4301,9 @@
       "toast": {
         "copied": {
           "test": "Copied to your Tests",
-          "question_set": "Copied to your Question bank"
+          "question_set": "Copied to your Question bank",
+          "word_list": "Copied to your Vocabulary",
+          "course": "Copied to your Courses"
         },
         "removed": "Removed from Shared with me",
         "gone": "This is no longer shared with you."

@@ -32,6 +32,8 @@ import {
 const [
   sharedTest,
   sharedSet,
+  sharedList,
+  sharedCourse,
   published,
   fromStudent,
   fromTeacher,
@@ -39,6 +41,8 @@ const [
   weekly,
   practice,
 ] = collaborationNotices as [
+  Notification,
+  Notification,
   Notification,
   Notification,
   Notification,
@@ -63,6 +67,24 @@ const expected = [
     sharedSet,
     "Phan Minh Đức đã chia sẻ bộ câu hỏi Collocations · B1 với bạn",
     "Phan Minh Đức shared the question set Collocations · B1 with you",
+    UsersRound,
+    "info",
+    "/teacher/shared-with-me",
+    "teacher",
+  ],
+  [
+    sharedList,
+    "Phan Minh Đức đã chia sẻ danh sách từ Travel · Unit 4 với bạn",
+    "Phan Minh Đức shared the word list Travel · Unit 4 with you",
+    UsersRound,
+    "info",
+    "/teacher/shared-with-me",
+    "teacher",
+  ],
+  [
+    sharedCourse,
+    "Phan Minh Đức đã chia sẻ khoá học IELTS Reading Foundations với bạn",
+    "Phan Minh Đức shared the course IELTS Reading Foundations with you",
     UsersRound,
     "info",
     "/teacher/shared-with-me",
@@ -200,7 +222,7 @@ describe("R7's notification kinds (T-R7.23)", () => {
       words(
         {
           ...sharedTest,
-          params: { ...sharedTest.params, contentKind: "course" },
+          params: { ...sharedTest.params, contentKind: "classroom" },
         } as unknown as Notification,
         "en",
       ),

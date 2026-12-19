@@ -13,18 +13,8 @@ import {
   signIn,
   TEST_ID,
   unit,
+  VIDEO,
 } from "./support";
-
-const VIDEO = {
-  id: "018f0000-0000-7000-8000-0000000005a1",
-  kind: "video" as const,
-  url: "https://files.test/first.mp4",
-  mimeType: "video/mp4" as const,
-  bytes: 1_200_000,
-  durationMs: 12_000,
-  originalFilename: "skim.mp4",
-  createdAt: "2026-12-17T03:00:00Z",
-};
 
 beforeEach(() => {
   serveCourses();

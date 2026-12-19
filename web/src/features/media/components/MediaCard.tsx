@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { TFunction } from "i18next";
 import {
   CircleAlert,
   Download,
   Ellipsis,
+  FileVideo,
   Image as ImageIcon,
   Link2,
   Pause,
@@ -24,8 +24,7 @@ import {
 import { toast } from "@/components/ui/sonner";
 import { Waveform } from "@/components/shared/Waveform";
 import type { LibraryAsset } from "@/features/media/api";
-import { formatBytes, playLimitLabel } from "@/features/media/format";
-import { audioLength } from "@/lib/i18n/datetime";
+import { assetMeta, playLimitLabel, usageLine } from "@/features/media/format";
 import { cn } from "@/lib/utils";
 
 /**
@@ -41,9 +40,9 @@ export type MediaCardActions = Readonly<{
 
 /**
  * MediaCard is one file of the Media page: a preview (the audio's play button
- * and decorative waveform, or the image's thumbnail), the name with its menu,
- * the length or size, how many questions use it and the audio's default play
- * limit. Playback follows AudioPlayer's rule: `.play()` runs in the click's
+ * and decorative waveform, the image's thumbnail, or a video's icon), the name
+ * with its menu, the length or size, where it is used and the audio's default
+ * play limit. Playback follows AudioPlayer's rule: `.play()` runs in the click's
  * own tick, and `onPlay` is told after it. A card whose `active` turns false
  * pauses, so one file plays at a time. `onExpired` is told, once per URL,
  * when the audio or the thumbnail fails to load from its signed URL.
@@ -63,7 +62,7 @@ export function MediaCard({
   } & MediaCardActions
 >) {
   const { t } = useTranslation();
-  const used = asset.questionCount > 0;
+  const used = usageLine(asset, t);
   return (
     <article className="bg-card shadow-card flex min-w-0 flex-col overflow-hidden rounded-xl border">
       <div className="bg-muted relative flex h-28 items-center justify-center gap-3 px-4">
@@ -74,9 +73,13 @@ export function MediaCard({
             onPlay={onPlay}
             onExpired={onExpired}
           />
-        ) : (
+        ) : null}
+        {asset.kind === "image" ? (
           <ImagePreview asset={asset} onExpired={onExpired} />
-        )}
+        ) : null}
+        {asset.kind === "video" ? (
+          <FileVideo aria-hidden="true" className="text-muted-fg size-6" />
+        ) : null}
       </div>
       <div className="flex flex-1 flex-col gap-1.5 px-3.5 py-3">
         <div className="flex items-start gap-2">
@@ -85,22 +88,20 @@ export function MediaCard({
           </h2>
           <CardMenu asset={asset} {...actions} />
         </div>
-        <p className="text-meta text-muted-fg leading-normal">{metaLine(asset, t)}</p>
+        <p className="text-meta text-muted-fg leading-normal">{assetMeta(asset, t)}</p>
         <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
           <span
             className={cn(
               "inline-flex items-center gap-1.25 text-xs leading-normal",
-              used ? "text-muted-fg" : "text-warning-ink",
+              used === null ? "text-warning-ink" : "text-muted-fg",
             )}
           >
-            {used ? (
-              <Link2 aria-hidden="true" className="size-3.25" />
-            ) : (
+            {used === null ? (
               <CircleAlert aria-hidden="true" className="size-3.25" />
+            ) : (
+              <Link2 aria-hidden="true" className="size-3.25" />
             )}
-            {used
-              ? t("media.usedInQuestions", { count: asset.questionCount })
-              : t("media.notUsed")}
+            {used ?? t("media.notUsed")}
           </span>
           {asset.kind === "audio" && asset.defaultMaxPlays !== null ? (
             <span className="text-muted-fg ml-auto inline-flex items-center gap-1.25 text-xs leading-normal">
@@ -112,13 +113,6 @@ export function MediaCard({
       </div>
     </article>
   );
-}
-
-function metaLine(asset: LibraryAsset, t: TFunction): string {
-  const size = formatBytes(asset.bytes);
-  if (asset.kind === "audio") return `${audioLength(asset.durationMs)} · ${size}`;
-  if (asset.width === null || asset.height === null) return size;
-  return `${t("media.dimensions", { width: asset.width, height: asset.height })} · ${size}`;
 }
 
 function AudioPreview({

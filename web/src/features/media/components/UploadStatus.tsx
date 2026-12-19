@@ -1,29 +1,50 @@
 import { useTranslation } from "react-i18next";
-import { CircleAlert, FileAudio, FileImage, X } from "lucide-react";
+import {
+  CircleAlert,
+  Clock,
+  FileAudio,
+  FileImage,
+  FileVideo,
+  RotateCw,
+  X,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { MediaKind } from "@/features/media/api";
+import { cn } from "@/lib/utils";
 import type { UploadState } from "@/features/media/useMediaUpload";
+
+const FILE_ICON = { image: FileImage, audio: FileAudio, video: FileVideo } as const;
+
+const ERROR_TITLE = {
+  file: "media.rejectTitle",
+  server: "media.serverFailedTitle",
+  busy: "media.busyTitle",
+} as const;
 
 /**
  * UploadStatus draws useMediaUpload's state: the file being checked and the
  * upload's progress, each with a cancel; a refusal or failure as an alert,
  * titled as a server error when the server caused it; and a cancellation as a
  * plain status line, which is not a refusal. Idle draws nothing. `onRetry`
- * adds "Choose another file" to the alert and to the cancellation.
+ * adds "Choose another file" to the alert and to the cancellation; a file the
+ * server was too busy to take has "Retry" in its place, which sends it again
+ * through `onAgain`.
  */
 export function UploadStatus({
   state,
   kind = "audio",
   onCancel,
   onRetry,
+  onAgain,
 }: Readonly<{
   state: UploadState;
   kind?: MediaKind;
   onCancel: () => void;
   onRetry?: (() => void) | undefined;
+  onAgain?: (() => void) | undefined;
 }>) {
   const { t, i18n } = useTranslation();
-  const FileIcon = kind === "image" ? FileImage : FileAudio;
+  const FileIcon = FILE_ICON[kind];
   const cancel = (
     <Button
       type="button"
@@ -73,37 +94,7 @@ export function UploadStatus({
     );
 
   if (state.status === "error")
-    return (
-      <div
-        role="alert"
-        className="border-danger/25 bg-danger-soft flex items-start gap-3 rounded-lg border p-3.5"
-      >
-        <CircleAlert className="text-danger-ink size-5 shrink-0" aria-hidden="true" />
-        <div className="min-w-0">
-          <p className="text-sm font-medium">
-            {t(
-              state.fault === "server"
-                ? "media.serverFailedTitle"
-                : "media.rejectTitle",
-            )}
-          </p>
-          <p className="text-muted-fg mt-1 text-xs leading-relaxed break-words">
-            {state.message}
-          </p>
-          {onRetry === undefined ? null : (
-            <Button
-              type="button"
-              variant="outline"
-              size="xs"
-              className="mt-2.5"
-              onClick={onRetry}
-            >
-              {t("media.rejectRetry")}
-            </Button>
-          )}
-        </div>
-      </div>
-    );
+    return <UploadError state={state} onRetry={onRetry} onAgain={onAgain} />;
 
   if (state.status === "cancelled")
     return (
@@ -120,6 +111,54 @@ export function UploadStatus({
     );
 
   return null;
+}
+
+function UploadError({
+  state,
+  onRetry,
+  onAgain,
+}: Readonly<{
+  state: Extract<UploadState, { status: "error" }>;
+  onRetry: (() => void) | undefined;
+  onAgain: (() => void) | undefined;
+}>) {
+  const { t } = useTranslation();
+  const busy = state.fault === "busy";
+  const resend = busy && onAgain !== undefined;
+  const act = resend ? onAgain : onRetry;
+  const Icon = busy ? Clock : CircleAlert;
+  return (
+    <div
+      role="alert"
+      className={cn(
+        "flex items-start gap-3 rounded-lg border p-3.5",
+        busy ? "border-warning/25 bg-warning-soft" : "border-danger/25 bg-danger-soft",
+      )}
+    >
+      <Icon
+        className={cn("size-5 shrink-0", busy ? "text-warning-ink" : "text-danger-ink")}
+        aria-hidden="true"
+      />
+      <div className="min-w-0">
+        <p className="text-sm font-medium">{t(ERROR_TITLE[state.fault ?? "file"])}</p>
+        <p className="text-muted-fg mt-1 text-xs leading-relaxed break-words">
+          {state.message}
+        </p>
+        {act === undefined ? null : (
+          <Button
+            type="button"
+            variant="outline"
+            size="xs"
+            className="mt-2.5"
+            onClick={act}
+          >
+            {resend ? <RotateCw aria-hidden="true" /> : null}
+            {t(resend ? "common.retry" : "media.rejectRetry")}
+          </Button>
+        )}
+      </div>
+    </div>
+  );
 }
 
 function formatPercent(locale: string, fraction: number): string {

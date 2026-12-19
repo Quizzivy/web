@@ -6,13 +6,16 @@ import { http, HttpResponse } from "msw";
 import { Toaster } from "@/components/ui/sonner";
 import CourseDetailPage from "@/features/courses/pages/teacher/CourseDetailPage";
 import CoursesPage from "@/features/courses/pages/teacher/CoursesPage";
+import LessonEditorPage from "@/features/courses/pages/teacher/LessonEditorPage";
+import type { LessonUpdate } from "@/features/courses/api";
 import type { components } from "@/lib/api/schema";
 import { useAuthStore } from "@/stores/auth";
 import { contentWidth } from "@tests/support/contentWidth";
 import { contractJson } from "@tests/support/contractResponse";
 import { teacherUser } from "@tests/support/fixtures";
 import { server } from "@tests/support/server";
-import { classItem, refused } from "../vocabulary/support";
+import { testFixture } from "../tests/detailHarness";
+import { classItem, listSummary, refused } from "../vocabulary/support";
 import "@/lib/i18n";
 
 type Schemas = components["schemas"];
@@ -24,6 +27,9 @@ type LessonRow = Schemas["CourseLessonRow"];
 type ClassProgress = Schemas["CourseClassProgress"];
 type CourseStudent = Schemas["CourseStudent"];
 type CourseProgress = Schemas["CourseProgress"];
+type MediaAsset = Schemas["MediaAsset"];
+type WordListSummary = Schemas["WordListSummary"];
+type Test = Schemas["Test"];
 
 export const BASE = "http://localhost:8080";
 export const COURSE_ID = "018f0000-0000-7000-8000-000000000c01";
@@ -213,6 +219,18 @@ export function courseProgress(
   };
 }
 
+/** VIDEO is a video in the teacher's Media, of twelve minutes. */
+export const VIDEO: MediaAsset = {
+  id: "018f0000-0000-7000-8000-0000000005a1",
+  kind: "video",
+  url: "https://files.test/first.mp4",
+  mimeType: "video/mp4",
+  bytes: 1_200_000,
+  durationMs: 12 * 60_000,
+  originalFilename: "skim.mp4",
+  createdAt: "2026-12-17T03:00:00Z",
+};
+
 type Refusal = Readonly<{ status: number; body: ReturnType<typeof refused> }>;
 
 /** What the server holds and what it was asked. */
@@ -227,6 +245,11 @@ export const school = {
   progressStatus: 200,
   lessons: {} as Record<string, Partial<CourseLesson>>,
   lessonReads: 0,
+  lessonStatus: 200,
+  lessonRefusal: null as Refusal | null,
+  wordLists: [] as WordListSummary[],
+  tests: [] as Test[],
+  picked: [] as string[],
   listStatus: 200,
   courseStatus: 200,
   outlineRefusal: null as Refusal | null,
@@ -269,6 +292,28 @@ function fullLesson(row: LessonRow, inUnit: CourseUnit): CourseLesson {
   };
 }
 
+function saved(
+  had: Partial<CourseLesson>,
+  { body, minutes, mediaAssetId, wordListId, testId }: LessonUpdate,
+): Partial<CourseLesson> {
+  const list = school.wordLists.find((one) => one.id === wordListId);
+  const test = school.tests.find((one) => one.id === testId);
+  return {
+    ...had,
+    ...(body === undefined ? {} : { body }),
+    ...(minutes === undefined ? {} : { minutes }),
+    ...(mediaAssetId === undefined
+      ? {}
+      : { media: mediaAssetId === null ? null : VIDEO }),
+    ...(list && {
+      wordList: { id: list.id, name: list.name, wordCount: list.wordCount },
+    }),
+    ...(test && {
+      test: { id: test.id, title: test.title, questionCount: test.questionCount },
+    }),
+  };
+}
+
 async function sent<T>(request: Request): Promise<T> {
   const body = (await request.json()) as T;
   school.sent.push({ path: new URL(request.url).pathname, body });
@@ -284,6 +329,9 @@ export function serveCourses() {
     students: [],
     studentsAsked: [],
     lessons: {},
+    wordLists: [],
+    tests: [],
+    picked: [],
     asked: [],
     sent: [],
     deleted: [],
@@ -438,14 +486,18 @@ export function serveCourses() {
       );
     }),
     http.patch(`${BASE}/teacher/lessons/:id`, async ({ params, request }) => {
-      const { unitId: to, ...body } = await sent<{ unitId?: string }>(request);
+      const { unitId: to, ...body } = await sent<LessonUpdate>(request);
+      if (school.lessonRefusal !== null)
+        return answer("/teacher/lessons/{id}", "patch", school.lessonRefusal);
       const at = school.course.units.find((one) =>
         one.lessons.some((row) => row.id === params["id"]),
       )!;
       const row = {
         ...at.lessons.find((one) => one.id === params["id"])!,
-        ...body,
+        ...(body.title === undefined ? {} : { title: body.title }),
+        ...(body.status === undefined ? {} : { status: body.status }),
       };
+      school.lessons[row.id] = saved(school.lessons[row.id] ?? {}, body);
       const goes = to ?? at.id;
       change(
         school.course.units.map((one) => {
@@ -458,7 +510,10 @@ export function serveCourses() {
           return { ...one, lessons };
         }),
       );
-      return contractJson("/teacher/lessons/{id}", "patch", 200, fullLesson(row, at));
+      return contractJson("/teacher/lessons/{id}", "patch", 200, {
+        ...fullLesson(row, at),
+        ...school.lessons[row.id],
+      });
     }),
     http.delete(`${BASE}/teacher/lessons/:id`, ({ params }) => {
       school.deleted.push(String(params["id"]));
@@ -571,6 +626,12 @@ export function serveCourses() {
     }),
     http.get(`${BASE}/teacher/lessons/:id`, ({ params }) => {
       school.lessonReads += 1;
+      if (school.lessonStatus === 404)
+        return answer("/teacher/lessons/{id}", "get", {
+          status: 404,
+          body: refused("NOT_FOUND"),
+        });
+      if (school.lessonStatus !== 200) return new HttpResponse(null, { status: 500 });
       const at = school.course.units.find((one) =>
         one.lessons.some((row) => row.id === params["id"]),
       )!;
@@ -578,6 +639,31 @@ export function serveCourses() {
       return contractJson("/teacher/lessons/{id}", "get", 200, {
         ...fullLesson(row, at),
         ...school.lessons[row.id],
+      });
+    }),
+    http.get(`${BASE}/teacher/word-lists`, ({ request }) => {
+      const url = new URL(request.url);
+      school.picked.push(url.search);
+      const q = url.searchParams.get("q") ?? "";
+      const items = school.wordLists.filter((one) => one.name.includes(q));
+      return contractJson("/teacher/word-lists", "get", 200, {
+        items,
+        page: 1,
+        pageSize: 20,
+        total: items.length,
+      });
+    }),
+    http.get(`${BASE}/teacher/tests`, ({ request }) => {
+      const url = new URL(request.url);
+      school.picked.push(url.search);
+      const items = school.tests;
+      return contractJson("/teacher/tests", "get", 200, {
+        items,
+        page: 1,
+        pageSize: 20,
+        total: items.length,
+        facets: { all: items.length, draft: 0, published: items.length, archived: 0 },
+        tags: [],
       });
     }),
     http.get(`${BASE}/teacher/classes`, () =>
@@ -592,6 +678,10 @@ export function serveCourses() {
   );
 }
 
+/** schoolList and schoolTest are what the caller may point a lesson at. */
+export const schoolList = listSummary;
+export const schoolTest = testFixture;
+
 /** openCourses renders Courses and the course page at `path`, in a content area of `width` pixels. */
 export function openCourses(path: string, width = 1100) {
   contentWidth(width);
@@ -602,6 +692,10 @@ export function openCourses(path: string, width = 1100) {
     [
       { path: "/teacher/courses", element: <CoursesPage /> },
       { path: "/teacher/courses/:id", element: <CourseDetailPage /> },
+      {
+        path: "/teacher/courses/:id/lessons/:lessonId",
+        element: <LessonEditorPage />,
+      },
       { path: "*", element: null },
     ],
     { initialEntries: [path] },

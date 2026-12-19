@@ -1,14 +1,14 @@
 import { useState, type RefObject } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { AudioLines, Check, Upload } from "lucide-react";
+import { AudioLines, Check, FileVideo, Upload } from "lucide-react";
 import { DialogShell, DialogShellHeader } from "@/components/shared/form/DialogShell";
 import { LoadMoreSentinel } from "@/components/shared/LoadMoreSentinel";
 import { SearchInput } from "@/components/shared/SearchInput";
 import { Button } from "@/components/ui/button";
 import { Segmented } from "@/components/ui/segmented";
 import { listMedia, type LibraryAsset, type MediaKind } from "@/features/media/api";
-import { assetMeta } from "@/features/media/format";
+import { assetMeta, usageLine } from "@/features/media/format";
 import { useDebounced } from "@/lib/useDebounced";
 import { cn } from "@/lib/utils";
 
@@ -30,6 +30,7 @@ const KIND_LABELS: Record<LibraryKind, string> = {
  * grid scrolls. One file is selected at a time; "Attach" or a double-click
  * picks it, and "Upload new" closes the dialog and hands its kind to
  * `onUploadNew`. It opens on `kind`, "all" unless the host names one, and
+ * with `only` it shows that kind alone, for a host that takes no other. It
  * gives focus back to `returnFocus` when that is in the page. Picking
  * rather than re-uploading keeps one file shared across questions (§11.1).
  */
@@ -39,6 +40,7 @@ export function AssetLibraryDialog({
   onPick,
   onUploadNew,
   kind = "all",
+  only = false,
   returnFocus,
 }: Readonly<{
   open: boolean;
@@ -46,6 +48,7 @@ export function AssetLibraryDialog({
   onPick: (asset: LibraryAsset) => void;
   onUploadNew?: ((kind: LibraryKind) => void) | undefined;
   kind?: LibraryKind;
+  only?: boolean;
   returnFocus?: RefObject<HTMLElement | null> | undefined;
 }>) {
   const { t } = useTranslation();
@@ -63,6 +66,7 @@ export function AssetLibraryDialog({
       {open ? (
         <Picker
           initialKind={kind}
+          only={only}
           onCancel={() => onOpenChange(false)}
           onPick={(asset) => {
             onOpenChange(false);
@@ -83,11 +87,13 @@ export function AssetLibraryDialog({
 
 function Picker({
   initialKind,
+  only,
   onCancel,
   onPick,
   onUploadNew,
 }: Readonly<{
   initialKind: LibraryKind;
+  only: boolean;
   onCancel: () => void;
   onPick: (asset: LibraryAsset) => void;
   onUploadNew: ((kind: LibraryKind) => void) | undefined;
@@ -119,19 +125,21 @@ function Picker({
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-2.5 px-4.5 pt-2 pb-3">
-        <Segmented
-          label={t("media.picker.kind")}
-          value={kind}
-          onChange={(next) => {
-            setKind(next as LibraryKind);
-            setSelected(null);
-          }}
-          options={KINDS.map((value) => ({
-            value,
-            label: t(KIND_LABELS[value]),
-            count: facets?.[value],
-          }))}
-        />
+        {only ? null : (
+          <Segmented
+            label={t("media.picker.kind")}
+            value={kind}
+            onChange={(next) => {
+              setKind(next as LibraryKind);
+              setSelected(null);
+            }}
+            options={KINDS.map((value) => ({
+              value,
+              label: t(KIND_LABELS[value]),
+              count: facets?.[value],
+            }))}
+          />
+        )}
         <SearchInput
           value={query}
           onChange={setQuery}
@@ -144,7 +152,9 @@ function Picker({
         <PickerBody
           status={library.status}
           items={items}
-          empty={facets !== undefined && facets.all === 0 && search === ""}
+          empty={
+            facets !== undefined && facets[only ? kind : "all"] === 0 && search === ""
+          }
           selected={selected}
           hasMore={library.hasNextPage}
           loadingMore={library.isFetchingNextPage}
@@ -268,6 +278,7 @@ function AssetTile({
   onPick: () => void;
 }>) {
   const { t } = useTranslation();
+  const FileIcon = asset.kind === "video" ? FileVideo : AudioLines;
   return (
     <button
       type="button"
@@ -289,7 +300,7 @@ function AssetTile({
             className="absolute inset-0 size-full object-cover"
           />
         ) : (
-          <AudioLines aria-hidden="true" className="size-6" />
+          <FileIcon aria-hidden="true" className="size-6" />
         )}
       </span>
       <span className="flex min-w-0 flex-col gap-px px-2.5 py-2">
@@ -298,9 +309,7 @@ function AssetTile({
           {assetMeta(asset, t)}
         </span>
         <span className="text-muted-fg truncate text-[11.5px]">
-          {asset.questionCount === 0
-            ? t("media.picker.notUsedYet")
-            : t("media.usedInQuestions", { count: asset.questionCount })}
+          {usageLine(asset, t) ?? t("media.picker.notUsedYet")}
         </span>
       </span>
       {selected ? (

@@ -6,19 +6,21 @@ import { ApiError } from "@/lib/api/errors";
 import { audioLength } from "@/lib/i18n/datetime";
 import { uploadMedia, type MediaAsset, type MediaKind } from "./api";
 import { formatOverLimit } from "./format";
-import { MAX_DURATION_MS, maxBytes, type Rejection } from "./limits";
+import { maxBytes, maxDurationMs, type Rejection } from "./limits";
 import { precheck } from "./probe";
 
 /**
  * UploadState is where one upload stands: checked, sent with its progress,
  * refused or failed (error), or stopped by the user (cancelled), which is not
- * a refusal. An error the server caused (a 5xx) carries `fault: "server"`.
+ * a refusal. An error the server caused (a 5xx) carries `fault: "server"`,
+ * and one it answered because it is receiving another large file
+ * `fault: "busy"`: the same file can be sent again later.
  */
 export type UploadState =
   | { status: "idle" }
   | { status: "checking"; name: string; bytes: number; kind: MediaKind }
   | { status: "uploading"; name: string; fraction: number }
-  | { status: "error"; message: string; fault?: "server" | undefined }
+  | { status: "error"; message: string; fault?: "server" | "busy" | undefined }
   | { status: "cancelled" };
 
 /** UploadSender sends one checked file and resolves with what the server answered. */
@@ -36,15 +38,17 @@ export interface MediaUpload<T> {
   busy: boolean;
   start: (file: File, request?: UploadRequest<T>) => Promise<void>;
   dropped: (files: readonly File[], request?: UploadRequest<T>) => void;
+  /** Sends the last file again, as it was asked for. */
+  again: () => void;
   cancel: () => void;
   reset: () => void;
 }
 
 /**
  * useMediaUpload runs §11.1's upload: the client pre-check from `limits.ts`
- * (type, size, then an audio file's duration), the upload with its progress,
- * a refusal or failure as a message, and a cancellation. It draws nothing; its host
- * shows the state. `send` defaults to uploadMedia, which is the only sender
+ * (type, size, then the length of a recording or a video), the upload with its
+ * progress, a refusal or failure as a message, and a cancellation. It draws
+ * nothing; its host shows the state. `send` defaults to uploadMedia, which is the only sender
  * whose answer is a MediaAsset; a host that names another type passes its own.
  * A new start supersedes the one in flight, and unmounting aborts it.
  * `cancel` ends the check as well as the upload, without waiting for the
@@ -68,6 +72,9 @@ export function useMediaUpload<T = MediaAsset>({
   const latest = useRef({ onUploaded, onRejected, kind, send });
   const run = useRef(0);
   const controller = useRef<AbortController | null>(null);
+  const last = useRef<{ file: File; request: UploadRequest<T> | undefined } | null>(
+    null,
+  );
 
   useEffect(() => {
     latest.current = { onUploaded, onRejected, kind, send };
@@ -84,6 +91,7 @@ export function useMediaUpload<T = MediaAsset>({
   const start = useCallback(
     async (file: File, request?: UploadRequest<T>) => {
       controller.current?.abort();
+      last.current = { file, request };
       run.current += 1;
       const id = run.current;
       const current = () => id === run.current;
@@ -129,7 +137,7 @@ export function useMediaUpload<T = MediaAsset>({
         setState({ status: "idle" });
         latest.current.onUploaded(result);
       } catch (cause) {
-        if (current()) setState(uploadFailure(t, cause));
+        if (current()) setState(uploadFailure(t, cause, file.name));
       } finally {
         if (controller.current === abort) controller.current = null;
       }
@@ -152,6 +160,10 @@ export function useMediaUpload<T = MediaAsset>({
     [start, t],
   );
 
+  const again = useCallback(() => {
+    if (last.current !== null) void start(last.current.file, last.current.request);
+  }, [start]);
+
   const cancel = useCallback(() => controller.current?.abort(), []);
 
   const reset = useCallback(() => {
@@ -161,7 +173,7 @@ export function useMediaUpload<T = MediaAsset>({
   }, []);
 
   const busy = state.status === "checking" || state.status === "uploading";
-  return { state, busy, start, dropped, cancel, reset };
+  return { state, busy, start, dropped, again, cancel, reset };
 }
 
 async function checkFile(
@@ -174,11 +186,13 @@ async function checkFile(
   return rejection;
 }
 
-function uploadFailure(t: TFunction, cause: unknown): UploadState {
+function uploadFailure(t: TFunction, cause: unknown, name: string): UploadState {
   if (cause instanceof DOMException && cause.name === "AbortError")
     return { status: "cancelled" };
   if (!(cause instanceof ApiError))
     return { status: "error", message: t("media.uploadFailed") };
+  if (cause.code === "UPLOAD_BUSY")
+    return { status: "error", message: t("media.busyText", { name }), fault: "busy" };
   if (cause.status >= 500)
     return { status: "error", message: cause.message, fault: "server" };
   return { status: "error", message: cause.message };
@@ -191,23 +205,39 @@ function whenAborted(signal: AbortSignal): Promise<null> {
   });
 }
 
+const REFUSALS = {
+  audio: {
+    type: "media.rejectType",
+    size: "media.rejectSize",
+    duration: "media.rejectDuration",
+  },
+  image: {
+    type: "media.rejectImageType",
+    size: "media.rejectImageSize",
+    duration: "media.rejectDuration",
+  },
+  video: {
+    type: "media.rejectVideoType",
+    size: "media.rejectVideoSize",
+    duration: "media.rejectVideoDuration",
+  },
+} as const;
+
 /** rejectionMessage words a pre-check refusal: the file's name and the rule of its kind it broke. */
 export function rejectionMessage(t: TFunction, rejection: Rejection): string {
-  const image = rejection.kind === "image";
+  const { name, kind = "audio" } = rejection;
   switch (rejection.reason) {
     case "type":
-      return t(image ? "media.rejectImageType" : "media.rejectType", {
-        name: rejection.name,
-      });
+      return t(REFUSALS[kind].type, { name });
     case "size":
-      return t(image ? "media.rejectImageSize" : "media.rejectSize", {
-        name: rejection.name,
-        size: formatOverLimit(rejection.bytes, maxBytes(rejection.kind ?? "audio")),
+      return t(REFUSALS[kind].size, {
+        name,
+        size: formatOverLimit(rejection.bytes, maxBytes(kind)),
       });
     case "duration":
-      return t("media.rejectDuration", {
-        name: rejection.name,
-        duration: audioLength(rejection.durationMs ?? MAX_DURATION_MS),
+      return t(REFUSALS[kind].duration, {
+        name,
+        duration: audioLength(rejection.durationMs ?? maxDurationMs(kind)),
       });
     default:
       return t("media.uploadFailed");

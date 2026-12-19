@@ -25,7 +25,9 @@ export type MediaSource = "device" | "library";
  * flows, which the page owns because they reach the question's media and the
  * media library. `audioBlocked` says why a prompt's "Audio" cannot attach a
  * recording, when it cannot; `status` is the field's upload in progress or
- * its failure, drawn under the field's text. The host also brings the
+ * its failure, drawn under the field's text; `recordingNote` replaces what the
+ * "Audio" menu says of an explanation's recording, for a host whose prose is
+ * no explanation. The host also brings the
  * editor's media views and its "Image" and "Audio" menu, so a page that edits
  * no question media never loads them.
  */
@@ -33,6 +35,7 @@ export interface ProseMediaHost {
   asset: (id: string) => MediaAsset | undefined;
   questionAudio: MediaAsset | null;
   audioBlocked: string | null;
+  recordingNote?: string | undefined;
   choose: (
     request: Readonly<{
       kind: "image" | "audio";

@@ -36,6 +36,25 @@ export function formatOverLimit(bytes: number, limit: number): string {
   return `${(Math.ceil((bytes / MIB) * 100) / 100).toFixed(2)} MB`;
 }
 
+/** usageLine says where a library file is used: in how many questions, lessons and words. It is null for a file nothing uses. */
+export function usageLine(
+  asset: Readonly<{ questionCount: number; lessonCount: number; wordCount: number }>,
+  t: TFunction,
+): string | null {
+  const uses = [
+    ...(asset.questionCount > 0
+      ? [t("media.usedInQuestions", { count: asset.questionCount })]
+      : []),
+    ...(asset.lessonCount > 0
+      ? [t("media.usedInLessons", { count: asset.lessonCount })]
+      : []),
+    ...(asset.wordCount > 0
+      ? [t("media.usedInWords", { count: asset.wordCount })]
+      : []),
+  ];
+  return uses.length === 0 ? null : uses.join(" · ");
+}
+
 /** playLimitLabel names a default play limit as the card and the upload dialog say it; 0 is unlimited. */
 export function playLimitLabel(plays: number, t: TFunction): string {
   return plays === 0 ? t("media.playsUnlimited") : t("media.plays", { count: plays });
@@ -43,7 +62,7 @@ export function playLimitLabel(plays: number, t: TFunction): string {
 
 /**
  * assetMeta is a file's line as the picker and the question's media card show
- * it: "{m:ss} · {size}" for audio, "{w} × {h} · {size}" for an image whose
+ * it: "{m:ss} · {size}" for audio and video, "{w} × {h} · {size}" for an image whose
  * size is known, and the size alone otherwise.
  */
 export function assetMeta(
@@ -57,7 +76,7 @@ export function assetMeta(
   t: TFunction,
 ): string {
   const size = formatBytes(asset.bytes);
-  if (asset.kind === "audio") return `${audioLength(asset.durationMs)} · ${size}`;
+  if (asset.kind !== "image") return `${audioLength(asset.durationMs)} · ${size}`;
   if (asset.width == null || asset.height == null) return size;
   return `${t("media.dimensions", { width: asset.width, height: asset.height })} · ${size}`;
 }

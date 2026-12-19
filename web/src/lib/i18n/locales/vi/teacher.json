@@ -1041,7 +1041,14 @@
       "attach": "Đính kèm",
       "notUsedYet": "Chưa dùng"
     },
-    "noun_other": "tệp"
+    "noun_other": "tệp",
+    "rejectVideoSize": "{{name}} nặng {{size}}, vượt quá 95 MB. Vui lòng nén hoặc cắt ngắn.",
+    "rejectVideoType": "{{name}} không phải MP4. Chỉ nhận định dạng này.",
+    "rejectVideoDuration": "{{name}} dài {{duration}}, vượt quá 30 phút. Vui lòng cắt ngắn.",
+    "busyTitle": "Máy chủ đang nhận một video khác",
+    "busyText": "{{name}} chưa được gửi đi. Hãy thử lại sau ít phút.",
+    "usedInLessons_other": "Dùng trong {{count}} bài học",
+    "usedInWords_other": "Dùng trong {{count}} từ"
   },
   "questionEditor": {
     "acceptedAnswersHint": "Mỗi dòng một đáp án",
@@ -4919,6 +4926,94 @@
       "empty": "Chưa có bài học nào được phát hành, nên học viên chưa thấy gì.",
       "failed": "Không tải được bản xem trước.",
       "lessonFailed": "Không tải được bài học này."
+    },
+    "editor": {
+      "titleLabel": "Tiêu đề bài học",
+      "untitled": "Bài học chưa đặt tên",
+      "crumb": "Bài học",
+      "body": "Nội dung",
+      "minutes": "Thời lượng (phút)",
+      "minutesEstimate_other": "Ước tính theo độ dài bài: {{count}} phút, tính 200 từ mỗi phút.",
+      "minutesSet_other": "Ước tính theo độ dài bài: {{count}} phút.",
+      "useEstimate": "Dùng ước tính",
+      "media": {
+        "video": "Video",
+        "audio": "Tệp âm thanh",
+        "dropVideo": "Thả tệp video vào đây",
+        "dropAudio": "Thả tệp âm thanh vào đây",
+        "limitsVideo": "MP4 · tối đa 95 MB và 30 phút",
+        "limitsAudio": "MP3 hoặc M4A · tối đa 50 MB và 5 phút",
+        "choose": "Chọn tệp",
+        "fromMedia": "Từ Media",
+        "replace": "Thay",
+        "replaceVideo": "Thay video của bài học",
+        "replaceAudio": "Thay tệp âm thanh của bài học",
+        "removeVideo": "Gỡ video khỏi bài học",
+        "removeAudio": "Gỡ tệp âm thanh khỏi bài học",
+        "keepOpen": "Video lớn có thể mất vài phút. Hãy giữ trang này mở cho đến khi tải xong."
+      },
+      "notes": "Ghi chú",
+      "optional": "không bắt buộc",
+      "notesPlaceholder": "Viết vài dòng cho học viên: nên chú ý điều gì.",
+      "notesHintVideo": "Học viên đọc ghi chú này dưới video.",
+      "notesHintAudio": "Học viên đọc ghi chú này dưới bản ghi âm.",
+      "recordingNote": "Học viên nghe đoạn này ngay trong bài học, nghe lại bao nhiêu lần cũng được.",
+      "list": {
+        "label": "Danh sách từ",
+        "placeholder": "Chọn danh sách từ",
+        "search": "Tìm danh sách từ",
+        "noMatch": "Không có danh sách từ nào khớp với “{{q}}”.",
+        "failed": "Không tải được các danh sách từ.",
+        "none": "Bạn chưa có danh sách từ nào. Hãy tạo một danh sách trong Từ vựng rồi quay lại đây.",
+        "open": "Mở Từ vựng"
+      },
+      "test": {
+        "label": "Đề thi",
+        "placeholder": "Chọn đề thi",
+        "search": "Tìm đề thi",
+        "noMatch": "Không có đề thi nào khớp với “{{q}}”.",
+        "failed": "Không tải được các đề thi.",
+        "none": "Bạn chưa có đề thi nào đã phát hành. Hãy phát hành một đề rồi quay lại đây.",
+        "open": "Mở Đề thi",
+        "hint": "Chỉ hiện những đề đã phát hành."
+      },
+      "need": {
+        "body": "Viết nội dung trước khi phát hành.",
+        "video": "Thêm video trước khi phát hành.",
+        "recording": "Thêm tệp âm thanh trước khi phát hành.",
+        "word_list": "Chọn danh sách từ trước khi phát hành.",
+        "test": "Chọn đề thi trước khi phát hành."
+      },
+      "summary": {
+        "label": "Tóm tắt bài học",
+        "place": "Vị trí",
+        "placeValue": "{{unit}} · bài {{at}} trên {{total}}",
+        "opens": "Chương mở",
+        "length": "Thời lượng",
+        "words": "Số từ",
+        "questions": "Số câu hỏi",
+        "students": "Với học viên",
+        "draft": "Chưa thấy bài này: bài còn là bản nháp.",
+        "first": "Bài mở cùng lúc với chương.",
+        "after": "Bài mở sau khi học viên học xong “{{title}}”.",
+        "doneMark": "Học viên bấm “Đánh dấu đã học” để hoàn thành bài.",
+        "doneCards": "Học viên hoàn thành bài khi đã ôn mỗi từ trong danh sách một lần.",
+        "doneTest": "Học viên hoàn thành bài khi đã nộp bài kiểm tra.",
+        "unit": "Trong chương này"
+      },
+      "unsaved": "Có chỉnh sửa chưa lưu",
+      "saved": "Đã lưu",
+      "more": "Thao tác với bài học",
+      "unpublish": "Dừng phát hành",
+      "leaveTitle": "Rời trang mà không lưu?",
+      "leaveBody": "Những gì bạn vừa sửa trong bài học này chưa được lưu và sẽ mất.",
+      "stay": "Ở lại",
+      "leave": "Rời trang",
+      "loadFailed": "Không tải được bài học.",
+      "goneTitle": "Không tìm thấy bài học này",
+      "goneBody": "Bài học đã bị xoá, hoặc khoá học không còn được chia sẻ với bạn.",
+      "backToCourse": "Về khoá học",
+      "previewNote": "Đây là những gì đang có trên màn hình, kể cả phần chưa lưu."
     }
   }
 }

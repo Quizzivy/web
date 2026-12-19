@@ -79,3 +79,37 @@ export function CourseSkeleton() {
     </div>
   );
 }
+
+/** LessonEditorSkeleton is a lesson's page before it answers: its heading, its card and the side column where there is room for one. */
+export function LessonEditorSkeleton() {
+  const { t } = useTranslation();
+  const docked = useContentWidthAtLeast(900);
+  return (
+    <div
+      role="status"
+      aria-label={t("common.loading")}
+      className="flex min-w-0 flex-col gap-4.5"
+    >
+      <span className="flex flex-col gap-2.5">
+        <Skeleton className="h-3.5 w-40" />
+        <Skeleton className="h-6 w-80 max-w-full" />
+        <Skeleton className="h-3.5 w-56" />
+      </span>
+      <div className={docked ? "flex items-start gap-4.5" : "flex flex-col gap-4.5"}>
+        <div className="bg-card shadow-card flex min-w-0 flex-1 flex-col gap-3.5 rounded-xl border p-4.5">
+          <Skeleton className="h-3.5 w-24" />
+          <Skeleton className="h-64 w-full rounded-[10px]" />
+          <Skeleton className="h-3.5 w-32" />
+          <Skeleton className="h-9 w-24" />
+        </div>
+        <div
+          className={`bg-card shadow-card flex flex-col gap-3.5 rounded-xl border p-4 ${docked ? "w-75 flex-none" : ""}`}
+        >
+          {UNITS.map((width) => (
+            <Skeleton key={width} className="h-3" style={{ width: `${width + 40}%` }} />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

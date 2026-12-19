@@ -172,7 +172,10 @@ export function signInAsOwner() {
   useAuthStore.setState({ user: teacherUser, accessToken: "token" });
 }
 
-function Harness({ onClosed }: Readonly<{ onClosed: () => void }>) {
+function Harness({
+  kind,
+  onClosed,
+}: Readonly<{ kind: ShareCreate["kind"]; onClosed: () => void }>) {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -186,7 +189,7 @@ function Harness({ onClosed }: Readonly<{ onClosed: () => void }>) {
             setOpen(next);
             if (!next) onClosed();
           }}
-          kind="test"
+          kind={kind}
           resourceId={TEST_ID}
           name="Unit 5"
         />
@@ -195,13 +198,13 @@ function Harness({ onClosed }: Readonly<{ onClosed: () => void }>) {
   );
 }
 
-/** openDialog renders an opener, clicks it and returns the user and the opener. */
-export async function openDialog() {
+/** openDialog renders an opener for something of `kind`, clicks it and returns the user and the opener. */
+export async function openDialog(kind: ShareCreate["kind"] = "test") {
   const closed = { count: 0 };
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
-      <Harness onClosed={() => closed.count++} />
+      <Harness kind={kind} onClosed={() => closed.count++} />
       <Toaster />
     </QueryClientProvider>,
   );

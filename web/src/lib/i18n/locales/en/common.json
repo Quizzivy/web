@@ -444,6 +444,8 @@
       "teacherChanged": "{{className}} is now taught by {{teacherName}}",
       "sharedTest": "{{sharerName}} shared the test {{name}} with you",
       "sharedSet": "{{sharerName}} shared the question set {{name}} with you",
+      "sharedList": "{{sharerName}} shared the word list {{name}} with you",
+      "sharedCourse": "{{sharerName}} shared the course {{name}} with you",
       "coPublished": "{{editorName}} published version {{version}} of {{title}}",
       "message": "{{senderName}}: “{{excerpt}}”",
       "messageMany": "{{count}} new messages from {{senderName}}: “{{excerpt}}”",

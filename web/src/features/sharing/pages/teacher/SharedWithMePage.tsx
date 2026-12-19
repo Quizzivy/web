@@ -17,8 +17,10 @@ import { DataTable } from "@/components/shared/data/DataTable";
 import { Pager } from "@/components/shared/data/Pager";
 import { templateOf } from "@/components/shared/data/tableLayout";
 import { useCan } from "@/features/auth/permissions";
+import { COURSES_KEY } from "@/features/courses/api";
 import { dashboardKeys } from "@/features/dashboard/keys";
 import { QUESTION_SETS_KEY } from "@/features/question-bank/api";
+import { WORD_LISTS_KEY } from "@/features/vocabulary/api";
 import { trimmed, useDebouncedInput } from "@/hooks/useDebouncedInput";
 import { useListFilters } from "@/hooks/useListFilters";
 import { usePage, usePageSize } from "@/hooks/usePage";
@@ -33,11 +35,17 @@ import {
   listSharedWithMe,
   removeSharedWithMe,
   type ShareKind,
+  type SharedWithMeCounts,
 } from "../../api";
 import { sharedWithMeColumns } from "./sharedWithMeColumns";
 import { openHref, type RowAct, type SharedRow } from "./sharedRow";
 
-const KINDS = ["test", "question_set"] as const satisfies readonly ShareKind[];
+const KINDS = [
+  "test",
+  "question_set",
+  "word_list",
+  "course",
+] as const satisfies readonly ShareKind[];
 const ALL = "all";
 
 const SEARCH =
@@ -45,13 +53,20 @@ const SEARCH =
 
 const SKELETON_ROWS = 5;
 
-/** The queries a copy makes stale: the lists the copy lands in. Word lists and courses are copied from T-R10.22 on. */
+/** The queries a copy makes stale: the lists the copy lands in. A course brings its own copies of its tests and word lists. */
 const COPIED_INTO: Record<ShareKind, readonly (readonly string[])[]> = {
   test: [["teacher-tests"]],
   question_set: [["teacher-questions"], QUESTION_SETS_KEY],
-  word_list: [],
-  course: [],
+  word_list: [WORD_LISTS_KEY],
+  course: [COURSES_KEY, WORD_LISTS_KEY, ["teacher-tests"]],
 };
+
+const COUNT = {
+  test: "test",
+  question_set: "questionSet",
+  word_list: "wordList",
+  course: "course",
+} as const satisfies Record<ShareKind, keyof SharedWithMeCounts>;
 
 type Acting = Readonly<{ act: RowAct; item: SharedRow }> | null;
 
@@ -125,7 +140,7 @@ function SkeletonRows({ template }: Readonly<{ template: string }>) {
 
 /**
  * SharedWithMePage is the deck's Shared with me (`shr.*`), as the R7
- * proposal ships it: what other teachers shared with the caller, in a table
+ * proposal draws it, with R10's two kinds: what other teachers shared with the caller, in a table
  * that keeps 820px and scrolls inside its card on a narrow screen. The tab
  * (`kind`), the search (`q`), the page and its size live in the URL; the tabs
  * count what the search finds. A row's name and Open lead to the item; Make
@@ -206,8 +221,8 @@ export default function SharedWithMePage() {
     const writes: Record<ShareKind, boolean> = {
       test: writesTests,
       question_set: writesQuestions,
-      word_list: false,
-      course: false,
+      word_list: writesQuestions,
+      course: writesTests,
     };
     return (of: ShareKind) => writes[of];
   }, [writesTests, writesQuestions]);
@@ -330,16 +345,11 @@ export default function SharedWithMePage() {
           scroll
           options={[
             { value: ALL, label: t("sharing.withMe.tab.all"), count: counts?.all },
-            {
-              value: "test",
-              label: t("sharing.withMe.tab.test"),
-              count: counts?.test,
-            },
-            {
-              value: "question_set",
-              label: t("sharing.withMe.tab.question_set"),
-              count: counts?.questionSet,
-            },
+            ...KINDS.map((value) => ({
+              value,
+              label: t(`sharing.withMe.tab.${value}`),
+              count: counts?.[COUNT[value]],
+            })),
           ]}
           onChange={(value) => setFilter("kind", value === ALL ? null : value)}
         />

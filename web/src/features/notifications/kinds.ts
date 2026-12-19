@@ -225,6 +225,20 @@ function timedSentence(
 function credits(value: number, locale: Locale) {
   return new Intl.NumberFormat(locale).format(value);
 }
+function sharedKey(kind: NotificationParams["contentKind"]) {
+  switch (kind) {
+    case "test":
+      return "notifications.kind.sharedTest";
+    case "question_set":
+      return "notifications.kind.sharedSet";
+    case "word_list":
+      return "notifications.kind.sharedList";
+    case "course":
+      return "notifications.kind.sharedCourse";
+    default:
+      return null;
+  }
+}
 const sentences: Record<
   NotificationKind,
   (params: NotificationParams, t: TFunction, locale: Locale) => string | null
@@ -355,14 +369,10 @@ const sentences: Record<
   },
   "content.shared": (p, t) => {
     if (!hasText(p.sharerName) || !hasText(p.name)) return null;
-    if (p.contentKind !== "test" && p.contentKind !== "question_set") return null;
-    return literalSentence(
-      p.contentKind === "test"
-        ? "notifications.kind.sharedTest"
-        : "notifications.kind.sharedSet",
-      { sharerName: p.sharerName, name: p.name },
-      t,
-    );
+    const key = sharedKey(p.contentKind);
+    return key === null
+      ? null
+      : literalSentence(key, { sharerName: p.sharerName, name: p.name }, t);
   },
   "test.published_by_collaborator": (p, t) =>
     hasText(p.editorName) && hasText(p.title) && hasCount(p.version) && p.version > 0

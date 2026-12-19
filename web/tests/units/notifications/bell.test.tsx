@@ -233,13 +233,15 @@ describe("R7's kinds in the bell (T-R7.23)", () => {
     teacher: [
       "/teacher/shared-with-me",
       "/teacher/shared-with-me",
-      `/teacher/tests/${collaborationNotices[2]!.target!.testId}`,
-      `/teacher/messages/student/${collaborationNotices[3]!.target!.studentId}`,
+      "/teacher/shared-with-me",
+      "/teacher/shared-with-me",
+      `/teacher/tests/${collaborationNotices[4]!.target!.testId}`,
+      `/teacher/messages/student/${collaborationNotices[5]!.target!.studentId}`,
       "/teacher",
     ],
     student: [
-      `/messages/teacher/${collaborationNotices[4]!.target!.teacherId}`,
-      `/messages/class/${collaborationNotices[5]!.target!.classId}`,
+      `/messages/teacher/${collaborationNotices[6]!.target!.teacherId}`,
+      `/messages/class/${collaborationNotices[7]!.target!.classId}`,
       "/learn/flashcards",
     ],
   };

@@ -149,6 +149,26 @@ export const collaborationNotices: Notification[] = [
     target: { route: "sharedWithMe" },
   },
   {
+    kind: "content.shared",
+    params: {
+      sharerName: "Phan Minh Đức",
+      contentKind: "word_list",
+      name: "Travel · Unit 4",
+      access: "use",
+    },
+    target: { route: "sharedWithMe" },
+  },
+  {
+    kind: "content.shared",
+    params: {
+      sharerName: "Phan Minh Đức",
+      contentKind: "course",
+      name: "IELTS Reading Foundations",
+      access: "edit",
+    },
+    target: { route: "sharedWithMe" },
+  },
+  {
     kind: "test.published_by_collaborator",
     params: { editorName: "Lý Thanh Vân", title, version: 4 },
     target: { route: "test", testId },

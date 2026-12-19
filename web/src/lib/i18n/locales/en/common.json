@@ -92,7 +92,19 @@
   },
   "student": {
     "myAssignments": "My assignments",
-    "score": "{{earned}}/{{total}}"
+    "score": "{{earned}}/{{total}}",
+    "lesson": {
+      "markDone": "Mark as done",
+      "zoom": "Enlarge the picture: {{alt}}",
+      "videoFailed": "The video could not be played. Check your connection and try again.",
+      "recordingFailed": "The recording could not be played. Check your connection and try again.",
+      "wordsTodo_one": "{{count}} word to practise",
+      "wordsTodo_other": "{{count}} words to practise",
+      "wordsTodoHint": "The lesson is done once you have reviewed every word.",
+      "wordsDone_one": "{{count}} word reviewed",
+      "wordsDone_other": "All {{count}} words reviewed",
+      "wordsDoneHint": "These words come back in Learn when they are due."
+    }
   },
   "changePassword": {
     "current": "Current password",

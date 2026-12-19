@@ -1,6 +1,13 @@
-import { useRef, useState, type RefObject } from "react";
+import {
+  lazy,
+  Suspense,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeft,
@@ -8,11 +15,13 @@ import {
   CircleCheck,
   Copy,
   Ellipsis,
+  Eye,
   Pencil,
   RotateCw,
   SearchX,
   Trash2,
   UserPlus,
+  Users,
 } from "lucide-react";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { EmptyState } from "@/components/shared/ListState";
@@ -24,15 +33,25 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { StickyAside } from "@/components/shared/StickyAside";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useCan } from "@/features/auth/permissions";
+import { AssignDialog } from "@/features/learning/components/AssignDialog";
+import { CountPill } from "@/features/learning/components/CountPill";
 import { EmptyCard } from "@/features/learning/components/EmptyCard";
 import { refusalOf } from "@/features/learning/refusals";
 import { ShareDialog, useCanShare } from "@/features/sharing";
 import { useCrumbs } from "@/layouts/shell/crumbs";
+import { useContentWidthAtLeast } from "@/layouts/shell/contentWidth";
 import { ApiError } from "@/lib/api/errors";
+import { useDisplayTimeZone } from "@/lib/i18n/datetime";
+import { wallClock } from "@/lib/i18n/schedule";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { notify } from "@/lib/toast";
+import { cn } from "@/lib/utils";
 import {
   COURSES_KEY,
+  addCourseClasses,
   copyCourse,
   courseClassesQuery,
   courseDetailsKey,
@@ -41,31 +60,44 @@ import {
   deleteCourse,
   refreshCourse,
   type Course,
+  type PaceSettings,
 } from "../../api";
-import { CourseHead } from "../../components/CourseHead";
+import { ClassesPanel } from "../../components/ClassesPanel";
+import { COURSE_DOCK, CourseHead } from "../../components/CourseHead";
 import { NewCourseDialog } from "../../components/NewCourseDialog";
+import { PaceFields } from "../../components/PaceFields";
+import { ProgressAside } from "../../components/ProgressAside";
 import { PublishCourseDialog } from "../../components/PublishCourseDialog";
 import { CourseSkeleton } from "../../components/Skeletons";
 import { UnitsPanel } from "../../components/UnitsPanel";
 import { lessonsOf, publishPlan } from "../../lessons";
+import { unitsOut } from "../../pace";
 import { deleteRefusal } from "../../refusals";
+
+const CoursePreviewDialog = lazy(() => import("../../components/CoursePreviewDialog"));
 
 const COURSES = "/teacher/courses";
 
 const HEAD_BUTTON = "shadow-card h-9 max-[767px]:h-10";
 
-type Dialog = "publish" | "share" | "details" | "delete" | "copy" | null;
+const TAB = "h-10.5 gap-2 pb-0 text-base";
+
+type Dialog =
+  "publish" | "assign" | "preview" | "share" | "details" | "delete" | "copy" | null;
 
 function notFound(cause: unknown): boolean {
   return cause instanceof ApiError && (cause.status === 404 || cause.status === 400);
 }
 
 /**
- * CourseDetailPage is one course at /teacher/courses/:id: its heading and
- * its units with their lessons. Its buttons follow the reader's access: the
- * owner publishes, shares, edits the details and deletes; Can edit does the
- * same but for sharing and deleting, and may make a copy; Can use only makes
- * a copy. A course that is gone, or is no longer shared, leads back to
+ * CourseDetailPage is one course at /teacher/courses/:id: its heading, its
+ * units with their lessons beside how it is going, and on a second tab
+ * (`?tab=classes`) the reader's classes that have it. Its buttons follow the
+ * reader's access: the owner publishes, shares, edits the details and
+ * deletes; Can edit does the same but for sharing and deleting, and may make
+ * a copy; Can use only makes a copy. All three see it as a student does, and
+ * give it to their own classes with `teaching.assignments.write` once it is
+ * published. A course that is gone, or is no longer shared, leads back to
  * Courses.
  */
 export default function CourseDetailPage() {
@@ -122,10 +154,26 @@ function CourseView({ course }: Readonly<{ course: Course }>) {
   const [dialog, setDialog] = useState<Dialog>(null);
   const [error, setError] = useState<string | null>(null);
   const more = useRef<HTMLButtonElement>(null);
+  const previewFrom = useRef<HTMLElement | null>(null);
+  const assigns = useCan("teaching.assignments.write");
+  const zone = useDisplayTimeZone();
+  const firstPace: PaceSettings = {
+    startsOn: wallClock(new Date(), zone).date,
+    pace: "self_paced",
+  };
+  const [seen, setSeen] = useState(false);
+  const [params, setParams] = useSearchParams();
+  const tab = params.get("tab") === "classes" ? "classes" : "units";
+  const tabbed = course.units.length > 0 || (names?.length ?? 0) > 0;
 
   const open = (next: Dialog) => {
     setError(null);
     setDialog(next);
+  };
+  const preview = (from: HTMLElement | null) => {
+    previewFrom.current = from;
+    setSeen(true);
+    open("preview");
   };
   const close = (next: boolean) => {
     if (!next) setDialog(null);
@@ -166,13 +214,75 @@ function CourseView({ course }: Readonly<{ course: Course }>) {
           <CourseActions
             course={course}
             canShare={canShare}
+            assigns={assigns}
             moreRef={more}
             onOpen={open}
+            onPreview={preview}
           />
         }
       />
-      <UnitsPanel course={course} />
+      {tabbed ? (
+        <Tabs
+          value={tab}
+          onValueChange={(next) =>
+            setParams(next === "classes" ? { tab: next } : {}, { replace: true })
+          }
+          className="flex min-w-0 flex-col gap-4"
+        >
+          <TabsList aria-label={course.title} className="gap-5.5">
+            <TabsTrigger value="units" className={TAB}>
+              {t("courses.unit.tab")} <CountPill>{course.units.length}</CountPill>
+            </TabsTrigger>
+            <TabsTrigger value="classes" className={TAB}>
+              {t("learning.classes.tab")}{" "}
+              {names === undefined ? null : <CountPill>{names.length}</CountPill>}
+            </TabsTrigger>
+          </TabsList>
+          <TabsContent value="units">
+            <Units course={course} />
+          </TabsContent>
+          <TabsContent value="classes">
+            <ClassesPanel
+              course={course}
+              classes={classes}
+              onAssign={() => open("assign")}
+            />
+          </TabsContent>
+        </Tabs>
+      ) : (
+        <UnitsPanel course={course} />
+      )}
 
+      <AssignDialog
+        open={dialog === "assign"}
+        onOpenChange={close}
+        title={t("courses.assign.title")}
+        description={t("courses.assign.body")}
+        assigned={new Set(classes.data?.items.map((one) => one.class.id))}
+        initial={firstPace}
+        fields={(value, change) => (
+          <PaceFields value={value} units={unitsOut(course)} onChange={change} />
+        )}
+        onAssign={(classIds, settings) =>
+          addCourseClasses(course.id, classIds, settings)
+        }
+        onAssigned={(count) => {
+          setDialog(null);
+          notify.success(t("learning.assign.done", { count }));
+          setParams({ tab: "classes" }, { replace: true });
+          void refreshCourse(client, course.id);
+        }}
+      />
+      {seen ? (
+        <Suspense fallback={null}>
+          <CoursePreviewDialog
+            courseId={course.id}
+            open={dialog === "preview"}
+            onOpenChange={close}
+            returnFocus={previewFrom}
+          />
+        </Suspense>
+      ) : null}
       <NewCourseDialog
         course={course}
         open={dialog === "details"}
@@ -243,16 +353,46 @@ function CourseView({ course }: Readonly<{ course: Course }>) {
   );
 }
 
+function Units({ course }: Readonly<{ course: Course }>) {
+  const readsStudents = useCan("people.students.read");
+  const docked = useContentWidthAtLeast(COURSE_DOCK);
+  if (!readsStudents) return <UnitsPanel course={course} />;
+  return (
+    <div className={cn("flex min-w-0 gap-3.5", docked ? "items-start" : "flex-col")}>
+      <div className={cn("min-w-0", docked && "flex-[3_1_520px]")}>
+        <UnitsPanel course={course} />
+      </div>
+      <StickyAside docked={docked} className={cn(docked && "min-w-0 flex-[1_1_260px]")}>
+        <ProgressAside courseId={course.id} />
+      </StickyAside>
+    </div>
+  );
+}
+
+function AssignButton({ onAssign }: Readonly<{ onAssign: () => void }>): ReactNode {
+  const { t } = useTranslation();
+  return (
+    <Button className="h-9 max-[767px]:h-10" onClick={onAssign}>
+      <Users aria-hidden="true" />
+      {t("learning.assign.open")}
+    </Button>
+  );
+}
+
 function CourseActions({
   course,
   canShare,
+  assigns,
   moreRef,
   onOpen,
+  onPreview,
 }: Readonly<{
   course: Course;
   canShare: boolean;
+  assigns: boolean;
   moreRef: RefObject<HTMLButtonElement | null>;
   onOpen: (dialog: Dialog) => void;
+  onPreview: (from: HTMLElement | null) => void;
 }>) {
   const { t } = useTranslation();
   const owns = course.access === "owner";
@@ -261,6 +401,17 @@ function CourseActions({
   const blocked = plan.ready.length + plan.published === 0;
   return (
     <>
+      <Button
+        variant="outline"
+        className="shadow-card h-9 max-[767px]:hidden"
+        onClick={(event) => onPreview(event.currentTarget)}
+      >
+        <Eye aria-hidden="true" />
+        {t("courses.preview.open")}
+      </Button>
+      {assigns && course.status === "published" ? (
+        <AssignButton onAssign={() => onOpen("assign")} />
+      ) : null}
       {edits && course.status === "draft" ? (
         <>
           {blocked ? (
@@ -299,6 +450,13 @@ function CourseActions({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-54">
+          <DropdownMenuItem
+            className="min-[768px]:hidden"
+            onSelect={() => onPreview(moreRef.current)}
+          >
+            <Eye aria-hidden="true" />
+            {t("courses.preview.open")}
+          </DropdownMenuItem>
           {canShare ? (
             <DropdownMenuItem onSelect={() => onOpen("share")}>
               <UserPlus aria-hidden="true" />

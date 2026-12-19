@@ -115,15 +115,21 @@ export function sendReview(review: Review) {
 /** MEDIA_FRESH_MS is how long a signed address is taken to work: nine of its ten minutes. */
 export const MEDIA_FRESH_MS = 9 * 60_000;
 
+/** FileLink mints the signed address of one of a lesson's files, good for ten minutes. */
+export type FileLink = (
+  assetId: string,
+  signal?: AbortSignal,
+) => Promise<Readonly<{ url: string; expiresAt: string }>>;
+
 /**
  * mediaUrlQuery is the signed address of a recording or a video, read again
  * before its ten minutes are up. Coming back online does not read it again: a
  * new address would start what is playing from the beginning.
  */
-export function mediaUrlQuery(assetId: string | null) {
+export function mediaUrlQuery(assetId: string | null, link: FileLink = mediaLink) {
   return queryOptions({
     queryKey: ["media-url", assetId] as const,
-    queryFn: assetId === null ? skipToken : ({ signal }) => mediaLink(assetId, signal),
+    queryFn: assetId === null ? skipToken : ({ signal }) => link(assetId, signal),
     refetchOnReconnect: false,
     staleTime: MEDIA_FRESH_MS,
     gcTime: MEDIA_FRESH_MS,

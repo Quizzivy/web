@@ -196,6 +196,7 @@ describe("the course's menu follows the reader's access", () => {
   it("lets the owner share, edit and delete", async () => {
     const { user } = await opened();
     expect(items(await menu(user, "Thao tác với khoá học"))).toEqual([
+      "Xem như học viên",
       "Chia sẻ",
       "Sửa thông tin",
       "Xoá khoá học",
@@ -211,6 +212,7 @@ describe("the course's menu follows the reader's access", () => {
     ).toBeVisible();
     expect(screen.getByRole("button", { name: "Phát hành" })).toBeEnabled();
     expect(items(await menu(user, "Thao tác với khoá học"))).toEqual([
+      "Xem như học viên",
       "Tạo bản sao",
       "Sửa thông tin",
     ]);
@@ -229,7 +231,7 @@ describe("the course's menu follows the reader's access", () => {
     expect(screen.queryByRole("button", { name: "Thêm chương" })).toBeNull();
 
     const open = await menu(user, "Thao tác với khoá học");
-    expect(items(open)).toEqual(["Tạo bản sao"]);
+    expect(items(open)).toEqual(["Xem như học viên", "Tạo bản sao"]);
     await user.click(open.getByRole("menuitem", { name: "Tạo bản sao" }));
     const dialog = within(await screen.findByRole("dialog"));
     await user.click(dialog.getByRole("button", { name: "Tạo bản sao" }));

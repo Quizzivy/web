@@ -1,10 +1,11 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { use, useMemo, useState, type ReactNode } from "react";
 import { ContentView } from "@/components/shared/content/ContentView";
 import type { ContentBlock } from "@/components/shared/content/model";
 import { linkCache } from "@/features/messages/attachmentLinks";
 import { MediaProvider } from "@/features/messages/components/MediaProvider";
 import { nfc } from "@/lib/nfc";
-import { mediaLink, type StudentLesson } from "../api";
+import type { StudentLesson } from "../api";
+import { LessonFilesContext } from "../lessonFiles";
 import { picturesOf } from "../lessonPictures";
 import { LessonPicture } from "./LessonPicture";
 import { LessonRecording } from "./LessonRecording";
@@ -15,7 +16,8 @@ import { LessonRecording } from "./LessonRecording";
  * product's viewer, which goes through every picture of the lesson.
  */
 export function LessonBody({ body }: Readonly<{ body: StudentLesson["body"] }>) {
-  const [links] = useState(() => linkCache((assetId) => mediaLink(assetId)));
+  const link = use(LessonFilesContext);
+  const [links] = useState(() => linkCache((assetId) => link(assetId)));
   const files = useMemo(() => picturesOf(body), [body]);
   const asset = (
     node: Extract<ContentBlock, { type: "image" | "audio" }>,

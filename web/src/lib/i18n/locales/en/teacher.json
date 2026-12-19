@@ -4893,7 +4893,6 @@
       "noRemind_other": "{{count}} new words a day · no reminder",
       "practised": "Practised this week",
       "knownAverage": "Words known, average",
-      "of": "{{part}} of {{whole}}",
       "haveNot_one": "{{count}} has not",
       "haveNot_other": "{{count}} have not",
       "idle": "Not this week",
@@ -4950,7 +4949,8 @@
       "failed": "Could not load the progress",
       "failedHint": "Check your connection and try again.",
       "count_one": "{{count}} class",
-      "count_other": "{{count}} classes"
+      "count_other": "{{count}} classes",
+      "of": "{{part}} of {{whole}}"
     },
     "students": {
       "student": "Student",
@@ -5126,6 +5126,76 @@
       "done": "The course is published",
       "doneWith_one": "The course and {{count}} lesson are published",
       "doneWith_other": "The course and {{count}} lessons are published"
+    },
+    "assign": {
+      "title": "Assign the course to classes",
+      "body": "Students see it in Learn. Units open by their rules.",
+      "start": "Start date",
+      "pace": "Pace",
+      "paces": {
+        "self_paced": "Self-paced",
+        "unit_per_week": "One unit a week"
+      },
+      "selfHint": "Units open by the rules set in the course.",
+      "weekHint": "On top of each unit’s rule, one more unit opens a week.",
+      "lastUnit": "Unit {{n}} opens from {{date}}.",
+      "opened": "Units students have already opened stay open, even if the start date moves later.",
+      "remove_one": "The course leaves Learn for {{count}} student and its tests close. Lessons done and scores are kept.",
+      "remove_other": "The course leaves Learn for {{count}} students and its tests close. Lessons done and scores are kept.",
+      "removePlain": "The course leaves Learn for the students of this class and its tests close. Lessons done and scores are kept."
+    },
+    "classTab": {
+      "none": "Assign the course so students see it in Learn. Each student’s progress shows here.",
+      "noneDraft": "Publish the course before you assign it.",
+      "done": "Lessons done",
+      "needLook_one": "{{count}} student needs a look",
+      "needLook_other": "{{count}} students need a look",
+      "settings": {
+        "self_paced": "Starts {{date}} · self-paced",
+        "unit_per_week": "Starts {{date}} · one unit a week"
+      },
+      "attention": "Needs a look",
+      "ofStudents_one": "of {{count}} student",
+      "ofStudents_other": "of {{count}} students",
+      "doneAverage": "Lessons done, average",
+      "most": "Most are at",
+      "students": "Students",
+      "future": "The course starts on {{date}}. Students see it in Learn and cannot open a lesson yet.",
+      "allFine": "No one needs a look.",
+      "now": "Now at",
+      "nowAt": "Now at: {{title}}",
+      "status": "Status",
+      "reason": {
+        "not_started": "Not started",
+        "stuck_one": "On this lesson for {{count}} day",
+        "stuck_other": "On this lesson for {{count}} days",
+        "behind_pace_one": "{{count}} unit behind the pace",
+        "behind_pace_other": "{{count}} units behind the pace"
+      },
+      "onTrack": "On track"
+    },
+    "progress": {
+      "title": "Progress",
+      "students": "Students",
+      "average": "Average completion",
+      "unit": "Current unit for most",
+      "last": "Last activity",
+      "justNow": "just now",
+      "why": "Not started, stopped on a lesson, or behind the pace.",
+      "open": "See each student",
+      "failed": "Could not load the progress."
+    },
+    "preview": {
+      "open": "View as student",
+      "body": "Lessons in the order students see them.",
+      "kicker": "Unit {{n}} · {{unit}} · {{kind}}",
+      "position": "{{at}} / {{total}}",
+      "previous": "Previous",
+      "next": "Next",
+      "startTest": "Start test",
+      "empty": "No lesson is published yet, so students see nothing.",
+      "failed": "Could not load the preview.",
+      "lessonFailed": "Could not load this lesson."
     }
   }
 }

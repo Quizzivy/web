@@ -46,6 +46,7 @@ import {
   type WordList,
 } from "../../api";
 import { ClassesPanel } from "../../components/ClassesPanel";
+import { CountPill } from "@/features/learning/components/CountPill";
 import { EmptyCard } from "@/features/learning/components/EmptyCard";
 import { GenerateWords, GenerateWordsItem } from "../../components/GenerateWords";
 import { NewWordListDialog } from "../../components/NewWordListDialog";
@@ -192,11 +193,11 @@ function ListView({ list }: Readonly<{ list: WordList }>) {
       >
         <TabsList aria-label={list.name} className="gap-5.5">
           <TabsTrigger value="words" className={TAB}>
-            {t("vocabulary.tab.words")} <Count>{list.wordCount}</Count>
+            {t("vocabulary.tab.words")} <CountPill>{list.wordCount}</CountPill>
           </TabsTrigger>
           <TabsTrigger value="classes" className={TAB}>
             {t("learning.classes.tab")}{" "}
-            {names === undefined ? null : <Count>{names.length}</Count>}
+            {names === undefined ? null : <CountPill>{names.length}</CountPill>}
           </TabsTrigger>
         </TabsList>
         <TabsContent value="words">
@@ -292,15 +293,6 @@ function ListView({ list }: Readonly<{ list: WordList }>) {
         onConfirm={() => copy.mutate()}
       />
     </div>
-  );
-}
-
-function Count({ children }: Readonly<{ children: number }>) {
-  const figure = new Intl.NumberFormat(useLocale());
-  return (
-    <span className="bg-muted text-muted-fg rounded-full px-1.75 py-px text-xs leading-normal font-medium tabular-nums">
-      {figure.format(children)}
-    </span>
   );
 }
 

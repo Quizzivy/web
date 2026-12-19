@@ -62,6 +62,10 @@ const TEACHER_TREE = [
   ["/teacher/media", "features/media/pages/teacher/MediaPage"],
   ["/teacher/courses", "features/courses/pages/teacher/CoursesPage"],
   ["/teacher/courses/:id", "features/courses/pages/teacher/CourseDetailPage"],
+  [
+    "/teacher/courses/:id/lessons/:lessonId",
+    "features/courses/pages/teacher/LessonEditorPage",
+  ],
   ["/teacher/vocabulary", "features/vocabulary/pages/teacher/VocabularyPage"],
   ["/teacher/vocabulary/:id", "features/vocabulary/pages/teacher/WordListPage"],
   ["/teacher/assignments", "features/assignments/pages/teacher/AssignmentsListPage"],

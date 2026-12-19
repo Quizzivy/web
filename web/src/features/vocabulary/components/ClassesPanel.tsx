@@ -48,7 +48,8 @@ import {
   type WordListClass,
   type WordListStudent,
 } from "../api";
-import { daysSilent, formatPercent, silence } from "../words";
+import { formatPercent } from "@/features/learning/figures";
+import { daysSilent, silence } from "../words";
 import { PracticeFields } from "./PracticeFields";
 import { ClassesSkeleton } from "./Skeletons";
 

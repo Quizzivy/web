@@ -7,7 +7,7 @@ import { AccessPill, isOwner } from "@/features/sharing";
 import { PageHead } from "@/layouts/shell/PageHead";
 import { useAuthStore } from "@/stores/auth";
 import type { WordList } from "../api";
-import { assignedTo } from "../words";
+import { assignedTo } from "@/features/learning/figures";
 
 /**
  * WordListHead is a list's heading: what a colleague's grant allows, in one

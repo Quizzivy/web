@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { formatAgo, formatDateTime } from "@/lib/i18n/datetime";
 import { useLocale } from "@/lib/i18n/useLocale";
 import type { WordListSummary } from "../api";
-import { assignedTo, formatPercent } from "../words";
+import { assignedTo, formatPercent } from "@/features/learning/figures";
 
 /**
  * WordListCard is one list on Vocabulary: its level and when it changed, its

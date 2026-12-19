@@ -46,7 +46,7 @@ import {
   type WordList,
 } from "../../api";
 import { ClassesPanel } from "../../components/ClassesPanel";
-import { EmptyCard } from "../../components/EmptyCard";
+import { EmptyCard } from "@/features/learning/components/EmptyCard";
 import { GenerateWords, GenerateWordsItem } from "../../components/GenerateWords";
 import { NewWordListDialog } from "../../components/NewWordListDialog";
 import { PracticeFields } from "../../components/PracticeFields";

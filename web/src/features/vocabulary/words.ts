@@ -1,24 +1,8 @@
 import type { TFunction } from "i18next";
 import { daysBetween } from "@/features/calendar/week";
+import { namesIn } from "@/features/learning/refusals";
 import { ApiError } from "@/lib/api/errors";
 import type { WordBulkResult, WordImportRow } from "./api";
-
-/** formatPercent writes a whole percentage the way the reader's language does. */
-export function formatPercent(value: number, locale: string): string {
-  return new Intl.NumberFormat(locale, {
-    style: "percent",
-    maximumFractionDigits: 0,
-  }).format(value / 100);
-}
-
-/** assignedTo says which classes have a list: none, the one by name, or how many. */
-export function assignedTo(classes: readonly string[], t: TFunction): string {
-  const only = classes[0];
-  if (only === undefined) return t("vocabulary.notAssigned");
-  return classes.length === 1
-    ? only
-    : t("vocabulary.classes", { count: classes.length });
-}
 
 const ROW_REASONS: Readonly<Record<string, string>> = {
   TERM_EMPTY: "vocabulary.import.reason.TERM_EMPTY",
@@ -67,18 +51,6 @@ export function importRefusal(
     return t("vocabulary.add.pasteRequired");
   const key = REFUSALS[cause.code];
   return key === undefined ? cause.message : t(key);
-}
-
-function namesIn(value: unknown): string[] {
-  if (!Array.isArray(value)) return [];
-  return value.flatMap((item: unknown) =>
-    typeof item === "object" &&
-    item !== null &&
-    "name" in item &&
-    typeof item.name === "string"
-      ? [item.name]
-      : [],
-  );
 }
 
 /**

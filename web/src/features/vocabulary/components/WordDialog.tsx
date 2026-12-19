@@ -21,7 +21,7 @@ import {
   PHONE_SHEET,
   Refusal,
 } from "@/components/shared/form/DialogForm";
-import { Labelled } from "./WordFields";
+import { Labelled } from "@/components/shared/form/Labelled";
 import { WordForm } from "./WordForm";
 import { WordPreview } from "./WordPreview";
 

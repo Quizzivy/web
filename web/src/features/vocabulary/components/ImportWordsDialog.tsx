@@ -5,10 +5,10 @@ import { TextField } from "@/components/shared/form/fields/TextField";
 import type { WordListLevel } from "../api";
 import { LIST_NAME_MAX, listNameOf, wordListSchema } from "../input";
 import { useWordImport } from "../useWordImport";
-import { LevelField } from "./LevelField";
+import { LevelField } from "@/features/learning/components/LevelField";
 import { FileAndHeader, PreviewStep } from "./WordDialog";
 import { DialogForm, PHONE_SHEET } from "@/components/shared/form/DialogForm";
-import { Labelled } from "./WordFields";
+import { Labelled } from "@/components/shared/form/Labelled";
 
 /**
  * ImportWordsDialog makes a new list from a file: the file, whether it opens

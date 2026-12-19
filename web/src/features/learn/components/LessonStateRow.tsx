@@ -4,7 +4,8 @@ import { Check, ChevronRight, Lock, Play } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import type { StudentCourseLesson } from "../api";
-import { KIND_ICON, kindLine } from "../lessonKinds";
+import { KIND_ICON } from "../lessonIcons";
+import { kindLine } from "../lessonKinds";
 import { lessonPath } from "../paths";
 
 const DOT = {

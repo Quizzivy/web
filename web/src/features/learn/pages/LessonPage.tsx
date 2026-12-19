@@ -17,7 +17,8 @@ import { LessonVideo } from "../components/LessonVideo";
 import { LessonWords } from "../components/LessonWords";
 import { LockedLesson } from "../components/LockedLesson";
 import { WayBack } from "../components/WayBack";
-import { KIND_ICON, kindLine } from "../lessonKinds";
+import { KIND_ICON } from "../lessonIcons";
+import { kindLine } from "../lessonKinds";
 import { isMissing, lockOf } from "../lockedLesson";
 import { coursePath } from "../paths";
 

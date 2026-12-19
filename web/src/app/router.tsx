@@ -308,6 +308,21 @@ const teacherTree: RouteObject = {
           lazy: page(() => import("@/features/media/pages/teacher/MediaPage")),
         },
         {
+          path: "courses",
+          handle: { crumb: [{ key: "teacherShell.nav.courses" }] },
+          lazy: page(() => import("@/features/courses/pages/teacher/CoursesPage")),
+        },
+        {
+          path: "courses/:id",
+          handle: {
+            crumb: [
+              { key: "teacherShell.nav.courses", to: "/teacher/courses" },
+              { key: "courses.course.crumb" },
+            ],
+          },
+          lazy: page(() => import("@/features/courses/pages/teacher/CourseDetailPage")),
+        },
+        {
           path: "vocabulary",
           handle: { crumb: [{ key: "teacherShell.nav.vocabulary" }] },
           lazy: page(

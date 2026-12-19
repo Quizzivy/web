@@ -1,11 +1,6 @@
 import { z } from "zod";
-import type {
-  PartOfSpeech,
-  PracticeSettings,
-  WordCreate,
-  WordListCreate,
-  WordListLevel,
-} from "./api";
+import { LEARN_LEVELS } from "@/features/learning/levels";
+import type { PartOfSpeech, PracticeSettings, WordCreate, WordListCreate } from "./api";
 
 /** PARTS_OF_SPEECH are the parts a word may be, in the order the dialog lists them; the first is its own answer. */
 export const PARTS_OF_SPEECH = [
@@ -15,17 +10,6 @@ export const PARTS_OF_SPEECH = [
   "adverb",
   "phrasal_verb",
 ] as const satisfies readonly PartOfSpeech[];
-
-/** LIST_LEVELS are the levels a list may have, lowest first. */
-export const LIST_LEVELS = [
-  "pre_a1",
-  "a1",
-  "a2",
-  "b1",
-  "b2",
-  "c1",
-  "c2",
-] as const satisfies readonly WordListLevel[];
 
 /** TERM_MAX, MEANING_MAX, EXAMPLE_MAX and LIST_NAME_MAX are the contract's lengths. */
 export const TERM_MAX = 120;
@@ -73,7 +57,7 @@ export const wordListSchema = z.object({
     .trim()
     .min(1, "vocabulary.list.nameRequired")
     .max(LIST_NAME_MAX, "vocabulary.word.tooLong"),
-  level: z.enum(LIST_LEVELS).nullable(),
+  level: z.enum(LEARN_LEVELS).nullable(),
 });
 
 /** WordListInput is a list's name and level once they are valid. */

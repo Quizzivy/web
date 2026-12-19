@@ -1,5 +1,6 @@
 import {
   AudioLines,
+  BookOpen,
   CalendarCheck,
   CalendarDays,
   ChartColumn,
@@ -171,6 +172,14 @@ export const TEACHER_NAV: readonly TeacherNavGroup[] = [
         icon: AudioLines,
         operation: "listMedia",
         requires: "workspace.teacher",
+      },
+      {
+        id: "courses",
+        to: "/teacher/courses",
+        label: "teacherShell.nav.courses",
+        icon: BookOpen,
+        operation: "listCourses",
+        requires: "content.tests.write",
       },
       {
         id: "vocabulary",

@@ -399,7 +399,8 @@
       "media": "Thư viện media",
       "gradebook": "Sổ điểm",
       "reports": "Báo cáo",
-      "vocabulary": "Từ vựng"
+      "vocabulary": "Từ vựng",
+      "courses": "Khoá học"
     },
     "count": {
       "live_other": "{{count}} bài giao đang mở",
@@ -4479,8 +4480,6 @@
     },
     "newList": "Danh sách từ mới",
     "words_other": "{{count}} từ",
-    "classes_other": "{{count}} lớp",
-    "notAssigned": "Chưa giao cho lớp nào",
     "mastered": "Đã thuộc",
     "masteredOf": "Đã thuộc: {{name}}",
     "empty": "Chưa có danh sách từ nào.",
@@ -4495,7 +4494,6 @@
       "nameRequired": "Nhập tên danh sách",
       "name": "Tên",
       "namePlaceholder": "Ví dụ: Travel · Unit 5",
-      "level": "Trình độ",
       "create": "Tạo danh sách",
       "created": "Đã tạo danh sách “{{name}}”",
       "more": "Thao tác với danh sách",
@@ -4649,6 +4647,7 @@
     }
   },
   "learning": {
+    "level": "Trình độ",
     "assign": {
       "open": "Giao cho lớp",
       "submit_other": "Giao cho {{count}} lớp",
@@ -4682,7 +4681,8 @@
       "pick": "Chọn lớp",
       "none": "Chưa giao cho lớp nào",
       "failed": "Không tải được tiến độ",
-      "failedHint": "Kiểm tra mạng rồi thử lại."
+      "failedHint": "Kiểm tra mạng rồi thử lại.",
+      "count_other": "{{count}} lớp"
     },
     "students": {
       "student": "Học viên",
@@ -4699,6 +4699,151 @@
       "today": "hôm nay",
       "yesterday": "hôm qua",
       "ago_other": "{{count}} ngày trước"
+    }
+  },
+  "courses": {
+    "sub": "Các chương và bài học mà lớp của bạn học theo thứ tự.",
+    "empty": "Chưa có khoá học nào.",
+    "emptyPublished": "Chưa có khoá học nào được phát hành.",
+    "emptyDrafts": "Không có bản nháp nào.",
+    "listFailed": "Không tải được các khoá học.",
+    "search": "Tìm khoá học",
+    "noMatch": "Không có khoá học nào khớp với “{{q}}”.",
+    "noun_other": "khoá học",
+    "tabs": {
+      "label": "Trạng thái khoá học",
+      "all": "Tất cả",
+      "published": "Đã phát hành",
+      "draft": "Bản nháp"
+    },
+    "units_other": "{{count}} chương",
+    "lessons_other": "{{count}} bài học",
+    "completion": "Hoàn thành trung bình",
+    "completionOf": "Hoàn thành trung bình của {{name}}",
+    "draft": "Bản nháp",
+    "published": "Đã phát hành",
+    "publish": "Phát hành",
+    "course": {
+      "crumb": "Khoá học",
+      "new": "Khoá học mới",
+      "newBody": "Khoá học bắt đầu là bản nháp. Thêm chương và bài học rồi giao cho lớp.",
+      "create": "Tạo khoá học",
+      "created": "Đã tạo khoá học dưới dạng bản nháp",
+      "name": "Tên khoá học",
+      "namePlaceholder": "IELTS Writing Essentials",
+      "nameRequired": "Nhập tên khoá học",
+      "description": "Mô tả ngắn",
+      "descriptionPlaceholder": "Học viên sẽ làm được gì sau khoá học",
+      "more": "Thao tác với khoá học",
+      "edit": "Sửa thông tin",
+      "saved": "Đã lưu thông tin khoá học",
+      "copied": "Đã tạo bản sao trong Khoá học của bạn",
+      "delete": "Xoá khoá học",
+      "deleted": "Đã xoá khoá học “{{name}}”",
+      "deleteTitle": "Xoá khoá học “{{name}}”?",
+      "deleteBody": "Khoá học biến mất khỏi danh sách của bạn và của những giáo viên được chia sẻ. Đề thi và danh sách từ mà khoá dùng vẫn còn.",
+      "assigned": "Chưa xoá được: khoá học đang được giao cho {{classes}}. Bỏ giao trong tab “Lớp và tiến độ” rồi xoá lại.",
+      "assignedOthers_other": "Chưa xoá được: khoá học đang được giao cho {{count}} lớp của giáo viên khác.",
+      "assignedAlso_other": "Khoá học còn được giao cho {{count}} lớp của giáo viên khác.",
+      "assignedSomewhere": "Chưa xoá được: khoá học đang được giao cho một lớp.",
+      "goneTitle": "Không tìm thấy khoá học này",
+      "goneBody": "Khoá học đã bị xoá, hoặc không còn được chia sẻ với bạn.",
+      "back": "Về Khoá học",
+      "failed": "Không tải được khoá học.",
+      "useLead": "Bạn xem được khoá học này nhưng không sửa được.",
+      "useRest": "Giao khoá học cho lớp của bạn, hoặc tạo bản sao để sửa.",
+      "useDraftRest": "Tạo bản sao để sửa. Giao được cho lớp khi {{name}} phát hành khoá học.",
+      "editLead": "Thay đổi của bạn được lưu vào khoá học của {{name}}.",
+      "editRest": "Đề thi và danh sách từ của khoá vẫn do {{name}} quản lý."
+    },
+    "unit": {
+      "tab": "Chương",
+      "named": "Chương {{n}}",
+      "empty": "Thêm một chương để bắt đầu.",
+      "emptyShared": "Khoá học này chưa có chương nào.",
+      "add": "Thêm chương",
+      "edit": "Sửa chương",
+      "more": "Thao tác với Chương {{n}}",
+      "name": "Tên chương",
+      "namePlaceholder": "Sentence completion",
+      "nameRequired": "Nhập tên chương",
+      "opens": "Mở",
+      "rule": {
+        "open": "Mở ngay",
+        "after_previous": "Sau chương trước",
+        "on_date": "Vào một ngày"
+      },
+      "date": "Ngày mở",
+      "dateRequired": "Chọn ngày mở chương",
+      "order": "Trong một chương, các bài mở lần lượt: xong bài trước mới mở bài sau.",
+      "after": "Sau Chương {{n}}",
+      "onDate": "Mở {{date}}",
+      "added": "Đã thêm chương “{{title}}”",
+      "saved": "Đã lưu chương",
+      "delete": "Xoá chương",
+      "deleted": "Đã xoá chương “{{title}}”",
+      "deleteTitle": "Xoá chương “{{title}}”?",
+      "deleteBody_other": "{{count}} bài học của chương cũng bị xoá, cùng tiến độ của học viên ở các bài đó. Bài giao của các bài kiểm tra trong chương sẽ đóng lại; bài làm và điểm vẫn được giữ.",
+      "deleteEmpty": "Chương này chưa có bài học nào.",
+      "reorder": "Sắp xếp lại chương “{{title}}”",
+      "noLessons": "Chương này chưa có bài học nào."
+    },
+    "lesson": {
+      "add": "Thêm bài học",
+      "type": "Loại",
+      "title": "Tiêu đề",
+      "titlePlaceholder": "Ví dụ: Linking words for contrast",
+      "titleRequired": "Nhập tiêu đề bài học",
+      "more": "Thao tác với bài “{{title}}”",
+      "publishedToast": "Đã phát hành bài “{{title}}”",
+      "incomplete": "Chưa phát hành được “{{title}}”: {{reason}}.",
+      "move": "Chuyển sang chương khác",
+      "moveTo": "Chương",
+      "moveHint": "Bài đứng cuối chương mới. Tiến độ của học viên được giữ.",
+      "moveOk": "Chuyển",
+      "moved": "Đã chuyển sang “{{unit}}”",
+      "delete": "Xoá bài học",
+      "deleted": "Đã xoá bài “{{title}}”",
+      "deleteTitle": "Xoá bài “{{title}}”?",
+      "deleteBody": "Tiến độ của học viên ở bài này cũng bị xoá.",
+      "deleteTestBody": "Tiến độ của học viên ở bài này cũng bị xoá. Bài giao của đề sẽ đóng lại; bài làm và điểm vẫn được giữ.",
+      "reorder": "Sắp xếp lại bài “{{title}}”"
+    },
+    "kind": {
+      "reading": "Bài đọc",
+      "video": "Video",
+      "listening": "Bài nghe",
+      "flashcards": "Thẻ từ",
+      "test": "Bài kiểm tra"
+    },
+    "minutes_other": "{{count}} phút",
+    "words_other": "{{count}} từ",
+    "questions_other": "{{count}} câu hỏi",
+    "missing": {
+      "body": "chưa có nội dung",
+      "video": "chưa có video",
+      "recording": "chưa có tệp âm thanh",
+      "word_list": "chưa chọn danh sách từ",
+      "test": "chưa chọn đề"
+    },
+    "outline": {
+      "failed": "Chưa lưu được thứ tự mới. Các bài đã trở về chỗ cũ.",
+      "instructions": "Bấm phím cách hoặc Enter để nhấc, dùng phím mũi tên để chuyển, rồi bấm phím cách để thả hoặc Esc để huỷ.",
+      "lifted": "Đã nhấc “{{title}}”.",
+      "dropped": "Đã thả “{{title}}”.",
+      "cancelled": "Đã huỷ. “{{title}}” ở lại chỗ cũ.",
+      "unitAt": "Vị trí {{place}} trên {{count}}.",
+      "lessonAt": "Chương {{unit}}, bài {{place}}."
+    },
+    "publishing": {
+      "needs": "Cần ít nhất một bài học đủ nội dung",
+      "title": "Phát hành khoá học?",
+      "body": "Sau khi phát hành, bạn có thể giao khoá học cho lớp.",
+      "with_other": "Phát hành cùng {{count}} bài nháp đã đủ nội dung",
+      "not_other": "{{count}} bài còn thiếu nội dung, giữ là bản nháp:",
+      "none": "Cần ít nhất một bài học được phát hành cùng khoá học.",
+      "done": "Đã phát hành khoá học",
+      "doneWith_other": "Đã phát hành khoá học và {{count}} bài học"
     }
   }
 }

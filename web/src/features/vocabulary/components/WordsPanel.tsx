@@ -33,7 +33,7 @@ import {
   type WordRow,
 } from "../api";
 import { bulkFailures } from "../words";
-import { EmptyCard } from "./EmptyCard";
+import { EmptyCard } from "@/features/learning/components/EmptyCard";
 import { MoveWordsDialog } from "./MoveWordsDialog";
 import { ProgressCard } from "./ProgressCard";
 import { WordsSkeleton } from "./Skeletons";

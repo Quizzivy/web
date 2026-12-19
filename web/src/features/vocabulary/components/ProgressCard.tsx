@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { cn } from "@/lib/utils";
 import type { WordBand, WordListStats } from "../api";
-import { formatPercent } from "../words";
+import { formatPercent } from "@/features/learning/figures";
 
 const BANDS: readonly Readonly<{
   band: WordBand;

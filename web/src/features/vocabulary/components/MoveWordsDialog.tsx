@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { moveTargetsQuery } from "../api";
 import { DialogForm, PHONE_SHEET } from "@/components/shared/form/DialogForm";
-import { Labelled } from "./WordFields";
+import { Labelled } from "@/components/shared/form/Labelled";
 
 /** MoveTarget is the list words move to. */
 export type MoveTarget = Readonly<{ id: string; name: string }>;

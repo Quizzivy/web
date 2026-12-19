@@ -11,7 +11,7 @@ import { useLocale } from "@/lib/i18n/useLocale";
 import { cn } from "@/lib/utils";
 import type { WordRow } from "../api";
 import { canPronounce, pronounce, type Pronounced } from "../speech";
-import { formatPercent } from "../words";
+import { formatPercent } from "@/features/learning/figures";
 import { PronounceButton } from "./PronounceButton";
 
 /** EXAMPLE_FROM is the content width from which a word's example has its own column. */

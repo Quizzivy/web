@@ -16,7 +16,7 @@ import { useDisplayTimeZone } from "@/lib/i18n/datetime";
 import { notify } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { WORD_LISTS_KEY, wordListsQuery, type WordListSummary } from "../../api";
-import { EmptyCard } from "../../components/EmptyCard";
+import { EmptyCard } from "@/features/learning/components/EmptyCard";
 import { ImportWordsDialog } from "../../components/ImportWordsDialog";
 import { NewWordListDialog } from "../../components/NewWordListDialog";
 import { CardsSkeleton } from "../../components/Skeletons";

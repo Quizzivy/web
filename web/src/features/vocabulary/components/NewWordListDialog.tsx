@@ -12,9 +12,9 @@ import {
   type WordListLevel,
 } from "../api";
 import { LIST_NAME_MAX, wordListSchema, type WordListInput } from "../input";
-import { LevelField } from "./LevelField";
+import { LevelField } from "@/features/learning/components/LevelField";
 import { DialogForm, PHONE_SHEET } from "@/components/shared/form/DialogForm";
-import { Labelled } from "./WordFields";
+import { Labelled } from "@/components/shared/form/Labelled";
 
 type Props = Readonly<{
   list?: WordList | undefined;

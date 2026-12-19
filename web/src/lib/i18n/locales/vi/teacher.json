@@ -4807,7 +4807,8 @@
       "deleteTitle": "Xoá bài “{{title}}”?",
       "deleteBody": "Tiến độ của học viên ở bài này cũng bị xoá.",
       "deleteTestBody": "Tiến độ của học viên ở bài này cũng bị xoá. Bài giao của đề sẽ đóng lại; bài làm và điểm vẫn được giữ.",
-      "reorder": "Sắp xếp lại bài “{{title}}”"
+      "reorder": "Sắp xếp lại bài “{{title}}”",
+      "finished": "{{done}}/{{total}} học viên đã học xong {{title}}"
     },
     "kind": {
       "reading": "Bài đọc",

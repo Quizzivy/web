@@ -1,6 +1,7 @@
 import {
   lazy,
   Suspense,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -56,6 +57,7 @@ import {
   courseClassesQuery,
   courseDetailsKey,
   courseKey,
+  courseProgressQuery,
   courseQuery,
   deleteCourse,
   refreshCourse,
@@ -356,11 +358,25 @@ function CourseView({ course }: Readonly<{ course: Course }>) {
 function Units({ course }: Readonly<{ course: Course }>) {
   const readsStudents = useCan("people.students.read");
   const docked = useContentWidthAtLeast(COURSE_DOCK);
+  const progress = useQuery({
+    ...courseProgressQuery(course.id),
+    enabled: readsStudents,
+  }).data;
+  const finished = useMemo(
+    () =>
+      progress === undefined
+        ? undefined
+        : {
+            students: progress.students,
+            byLesson: new Map(progress.lessons.map(({ id, done }) => [id, done])),
+          },
+    [progress],
+  );
   if (!readsStudents) return <UnitsPanel course={course} />;
   return (
     <div className={cn("flex min-w-0 gap-3.5", docked ? "items-start" : "flex-col")}>
       <div className={cn("min-w-0", docked && "flex-[3_1_520px]")}>
-        <UnitsPanel course={course} />
+        <UnitsPanel course={course} finished={finished} />
       </div>
       <StickyAside docked={docked} className={cn(docked && "min-w-0 flex-[1_1_260px]")}>
         <ProgressAside courseId={course.id} />

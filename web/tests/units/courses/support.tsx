@@ -208,6 +208,7 @@ export function courseProgress(
     currentUnitForMost: { no: 2, title: "True / False / Not Given" },
     lastActivityAt: "2026-12-18T02:48:00Z",
     needAttention: 5,
+    lessons: [],
     ...overrides,
   };
 }

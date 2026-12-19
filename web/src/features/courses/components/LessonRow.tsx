@@ -3,9 +3,11 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { ArrowRightLeft, CircleCheck, GripVertical, Trash2 } from "lucide-react";
 import { IconTile } from "@/components/shared/IconTile";
+import { ProgressBar } from "@/components/shared/stats/ProgressBar";
 import { RowMenu } from "@/components/shared/RowMenu";
 import { DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { KIND_ICON } from "@/features/learn/lessonIcons";
+import { useContentWidthAtLeast } from "@/layouts/shell/contentWidth";
 import { cn } from "@/lib/utils";
 import type { CourseLessonRow } from "../api";
 import { lessonLine } from "../lessons";
@@ -13,24 +15,36 @@ import { OutlineSlot } from "../outline/slot";
 import type { OutlineMove } from "../outline/useOutlineMove";
 import { Grip } from "./Grip";
 
+const BAR_BESIDE = 520;
+
+/** Finished is how many of a course's students finished each published lesson, by the lesson's id. */
+export type Finished = Readonly<{
+  students: number;
+  byLesson: ReadonlyMap<string, number>;
+}>;
+
 /** LessonAction is what a lesson's menu may ask for. */
 export type LessonAction = "publish" | "move" | "delete";
 
 /**
  * LessonRow is a lesson in its unit: its kind, its title, a chip while it is
- * a draft, and how long it is or what it still lacks. For a reader who may
- * change the course the row opens the lesson, and has a grip and a menu that
- * publishes a draft, moves it to another unit when there is one, and deletes.
+ * a draft, and how long it is or what it still lacks. With `finished` a
+ * published lesson also shows how many of the students finished it. For a
+ * reader who may change the course the row opens the lesson, and has a grip
+ * and a menu that publishes a draft, moves it to another unit when there is
+ * one, and deletes.
  */
 export function LessonRow({
   courseId,
   lesson,
+  finished,
   move,
   canMoveUnit,
   onAct,
 }: Readonly<{
   courseId: string;
   lesson: CourseLessonRow;
+  finished?: Finished | undefined;
   move: OutlineMove | null;
   canMoveUnit: boolean;
   onAct: (
@@ -42,6 +56,7 @@ export function LessonRow({
   const { t } = useTranslation();
   const trigger = useRef<HTMLButtonElement>(null);
   const held = move?.moving?.id === lesson.id;
+  const wide = useContentWidthAtLeast(BAR_BESIDE);
   return (
     <OutlineSlot kind="lesson" id={lesson.id}>
       {({ setNode, setGrip, listeners, carried }) => (
@@ -77,7 +92,9 @@ export function LessonRow({
             </Grip>
           )}
           <IconTile icon={KIND_ICON[lesson.kind]} size={30} />
-          <span className="min-w-0 flex-[1_1_200px] max-[767px]:flex-[1_1_120px]">
+          <span
+            className={cn("min-w-0", wide ? "flex-[1_1_180px]" : "flex-[1_1_120px]")}
+          >
             <span className="flex items-center gap-2 text-sm font-medium">
               {move === null ? (
                 <span className="min-w-0 truncate">{lesson.title}</span>
@@ -97,6 +114,7 @@ export function LessonRow({
             </span>
             <span className="text-muted-fg block text-xs">{lessonLine(lesson, t)}</span>
           </span>
+          <FinishedBar lesson={lesson} finished={finished} below={!wide} />
           {move === null ? null : (
             <LessonMenu
               lesson={lesson}
@@ -108,6 +126,40 @@ export function LessonRow({
         </div>
       )}
     </OutlineSlot>
+  );
+}
+
+function FinishedBar({
+  lesson,
+  finished,
+  below,
+}: Readonly<{
+  lesson: CourseLessonRow;
+  finished: Finished | undefined;
+  below: boolean;
+}>) {
+  const { t } = useTranslation();
+  const done = finished?.byLesson.get(lesson.id);
+  if (finished === undefined || done === undefined || finished.students === 0)
+    return null;
+  const total = finished.students;
+  return (
+    <span className={below ? "order-2 basis-full" : "min-w-32.5 flex-[0_1_170px]"}>
+      <span className="flex max-w-42.5 items-center gap-2">
+        <ProgressBar
+          value={done}
+          max={total}
+          label={t("courses.lesson.finished", { done, total, title: lesson.title })}
+          className="flex-1"
+        />
+        <span
+          aria-hidden="true"
+          className="text-muted-fg min-w-11 text-right text-xs tabular-nums"
+        >
+          {done}/{total}
+        </span>
+      </span>
+    </span>
   );
 }
 

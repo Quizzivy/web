@@ -5083,7 +5083,8 @@
       "deleteTitle": "Delete the lesson “{{title}}”?",
       "deleteBody": "Students’ progress on it is deleted too.",
       "deleteTestBody": "Students’ progress on it is deleted too. The test’s assignment closes; attempts and grades are kept.",
-      "reorder": "Reorder “{{title}}”"
+      "reorder": "Reorder “{{title}}”",
+      "finished": "{{done}} of {{total}} students finished {{title}}"
     },
     "kind": {
       "reading": "Reading",

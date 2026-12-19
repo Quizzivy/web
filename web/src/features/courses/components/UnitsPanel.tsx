@@ -25,7 +25,7 @@ import { useOutlineMove, type Movable } from "../outline/useOutlineMove";
 import { AddLessonDialog } from "./AddLessonDialog";
 import { GRIP_HELP } from "./Grip";
 import { LandingLine } from "./LandingLine";
-import type { LessonAction } from "./LessonRow";
+import type { Finished, LessonAction } from "./LessonRow";
 import { MoveLessonDialog } from "./MoveLessonDialog";
 import { UnitCard, type UnitAction } from "./UnitCard";
 import { UnitDialog } from "./UnitDialog";
@@ -44,9 +44,13 @@ type Dialog =
  * open. A reader who may change the course adds, edits and deletes units and
  * lessons, and puts them in order by their grips, from the keyboard, or from
  * a lesson's menu. A new order shows at once and is saved whole; when it
- * cannot be saved the units go back and a toast says so.
+ * cannot be saved the units go back and a toast says so. `finished` puts a bar
+ * of the students who finished it on each published lesson.
  */
-export function UnitsPanel({ course }: Readonly<{ course: Course }>) {
+export function UnitsPanel({
+  course,
+  finished,
+}: Readonly<{ course: Course; finished?: Finished | undefined }>) {
   const { t } = useTranslation();
   const client = useQueryClient();
   const edits = course.access !== "use";
@@ -143,6 +147,7 @@ export function UnitsPanel({ course }: Readonly<{ course: Course }>) {
             units={units}
             index={index}
             open={isOpen(unit.id)}
+            finished={finished}
             onToggle={() =>
               setToggled((current) => ({
                 ...current,

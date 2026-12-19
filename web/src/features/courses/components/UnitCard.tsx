@@ -20,7 +20,7 @@ import type { OutlineMove } from "../outline/useOutlineMove";
 import { releaseLabel } from "../releaseLabel";
 import { Grip } from "./Grip";
 import { LandingLine } from "./LandingLine";
-import { LessonRow, type LessonAction } from "./LessonRow";
+import { LessonRow, type Finished, type LessonAction } from "./LessonRow";
 
 /** UnitAction is what a unit's menu and its foot may ask for. */
 export type UnitAction = "addLesson" | "edit" | "delete";
@@ -54,6 +54,7 @@ export function UnitCard({
   units,
   index,
   open,
+  finished,
   onToggle,
   move,
   onAct,
@@ -63,6 +64,7 @@ export function UnitCard({
   units: readonly CourseUnit[];
   index: number;
   open: boolean;
+  finished?: Finished | undefined;
   onToggle: () => void;
   move: OutlineMove | null;
   onAct: (action: UnitAction, unit: CourseUnit, opener: HTMLElement | null) => void;
@@ -192,6 +194,7 @@ export function UnitCard({
                       <LessonRow
                         courseId={courseId}
                         lesson={lesson}
+                        finished={finished}
                         move={move}
                         canMoveUnit={units.length > 1}
                         onAct={onLesson}

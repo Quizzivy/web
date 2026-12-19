@@ -9,6 +9,7 @@ import {
   COURSE_PATH,
   courseClass,
   courseProgress,
+  lessonId,
   courseStudent,
   DUC,
   openCourses,
@@ -262,6 +263,56 @@ describe("the column beside the units", () => {
 
     await screen.findByRole("region", { name: "Skimming and scanning" });
     expect(screen.queryByRole("region", { name: "Tiến độ" })).toBeNull();
+  });
+});
+
+describe("the bar of who finished a lesson", () => {
+  const bars = () => screen.queryAllByRole("progressbar", { name: /đã học xong/ });
+
+  beforeEach(() => {
+    school.progress = courseProgress({
+      lessons: [
+        { id: lessonId(1), done: 24 },
+        { id: lessonId(2), done: 0 },
+        { id: lessonId(3), done: 18 },
+      ],
+    });
+  });
+
+  it("is on each published lesson, out of every student of the course", async () => {
+    openCourses(COURSE_PATH);
+
+    const set = await screen.findByRole("progressbar", {
+      name: "18/24 học viên đã học xong Practice set A",
+    });
+    expect(set).toHaveAttribute("aria-valuenow", "75");
+    expect(screen.getByText("18/24")).toBeVisible();
+    expect(screen.getByText("0/24")).toBeVisible();
+    expect(bars()).toHaveLength(3);
+    const draft = screen.getByRole("link", { name: "Practice set B" });
+    expect(
+      within(draft.closest("li")!).queryByRole("progressbar"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("stays away while no student has the course", async () => {
+    school.progress = courseProgress({
+      students: 0,
+      lessons: [{ id: lessonId(1), done: 0 }],
+    });
+    openCourses(COURSE_PATH);
+
+    const box = within(await screen.findByRole("region", { name: "Tiến độ" }));
+    expect(await box.findByText("0")).toBeVisible();
+    expect(bars()).toHaveLength(0);
+  });
+
+  it("stays away from a reader who may not see students", async () => {
+    signIn({ less: ["people.students.read"] });
+    openCourses(COURSE_PATH);
+
+    await screen.findByRole("region", { name: "Skimming and scanning" });
+    expect(bars()).toHaveLength(0);
   });
 });
 

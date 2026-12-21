@@ -71,6 +71,8 @@ const PAGE_ORDER = [
   "classes",
   "messages",
   "media",
+  "courses",
+  "vocabulary",
   "calendar",
   "gradebook",
 ] as const;

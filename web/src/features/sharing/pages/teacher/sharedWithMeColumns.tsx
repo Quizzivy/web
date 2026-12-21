@@ -1,6 +1,6 @@
 import type { TFunction } from "i18next";
 import { formatInTimeZone } from "date-fns-tz";
-import { FileText, Library, type LucideIcon } from "lucide-react";
+import { FileText, BookOpen, Layers, Library, type LucideIcon } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 import { IconTile } from "@/components/shared/IconTile";
 import type { DataColumn } from "@/components/shared/data/DataTable";
@@ -19,6 +19,8 @@ import type { RowAct, SharedRow } from "./sharedRow";
 const KIND_ICON: Record<ShareKind, LucideIcon> = {
   test: FileText,
   question_set: Library,
+  word_list: Layers,
+  course: BookOpen,
 };
 
 /** sharedOn is the day of the grant, with its year only when that is not this year. */
@@ -32,9 +34,9 @@ function sharedOn(at: string, locale: Locale): string {
 
 /** kindLine is the line under a name: "Đề thi", or a set's "Bộ câu hỏi · 48 câu" (Q2). */
 export function kindLine(t: TFunction, item: SharedWithMeItem): string {
-  return item.kind === "test"
-    ? t("sharing.withMe.kind.test")
-    : t("sharing.withMe.kind.question_set", { count: item.questionCount ?? 0 });
+  return item.kind === "question_set"
+    ? t("sharing.withMe.kind.question_set", { count: item.questionCount ?? 0 })
+    : t(`sharing.withMe.kind.${item.kind}`);
 }
 
 /**

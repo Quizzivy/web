@@ -36,6 +36,22 @@
       "class.member_removed": "Đã xoá học viên khỏi lớp",
       "class.restored": "Đã khôi phục lớp",
       "class.teacher_changed": "Đã đổi giáo viên của lớp",
+      "course.class_added": "Đã giao khoá học cho lớp",
+      "course.class_removed": "Đã gỡ khoá học khỏi lớp",
+      "course.class_updated": "Đã đổi ngày bắt đầu hoặc nhịp học của lớp",
+      "course.created": "Đã tạo khoá học",
+      "course.deleted": "Đã xoá khoá học",
+      "course.published": "Đã phát hành khoá học",
+      "course.reordered": "Đã sắp xếp lại khoá học",
+      "course.updated": "Đã cập nhật khoá học",
+      "course_lesson.created": "Đã thêm bài học",
+      "course_lesson.deleted": "Đã xoá bài học",
+      "course_lesson.published": "Đã phát hành bài học",
+      "course_lesson.unpublished": "Đã đưa bài học về bản nháp",
+      "course_lesson.updated": "Đã cập nhật bài học",
+      "course_unit.created": "Đã thêm chương",
+      "course_unit.deleted": "Đã xoá chương",
+      "course_unit.updated": "Đã cập nhật chương",
       "data_export.downloaded": "Đã tải bản xuất dữ liệu",
       "data_export.requested": "Đã yêu cầu bản xuất dữ liệu",
       "import.cancelled": "Đã huỷ lần nhập Word",
@@ -127,7 +143,19 @@
       "user.role_changed": "Đã đổi vai trò của tài khoản",
       "user.signed_out_everywhere": "Đã đăng xuất tài khoản khỏi mọi thiết bị",
       "user_import.requested": "Đã yêu cầu nhập người dùng từ tệp",
-      "user_import.sheet_downloaded": "Đã tải bảng mật khẩu tạm của lần nhập người dùng"
+      "user_import.sheet_downloaded": "Đã tải bảng mật khẩu tạm của lần nhập người dùng",
+      "word.created": "Đã thêm từ",
+      "word.deleted": "Đã xoá từ",
+      "word.moved": "Đã chuyển từ sang danh sách khác",
+      "word.progress_reset": "Đã đặt lại tiến độ học từ",
+      "word.updated": "Đã cập nhật từ",
+      "word_list.class_added": "Đã giao danh sách từ cho lớp",
+      "word_list.class_removed": "Đã gỡ danh sách từ khỏi lớp",
+      "word_list.class_updated": "Đã đổi cách lớp luyện danh sách từ",
+      "word_list.created": "Đã tạo danh sách từ",
+      "word_list.deleted": "Đã xoá danh sách từ",
+      "word_list.imported": "Đã nhập từ vào danh sách",
+      "word_list.updated": "Đã cập nhật danh sách từ"
     },
     "title": "Nhật ký kiểm tra",
     "lead": "Bản ghi các thay đổi quan trọng. Không thể sửa hay xoá.",
@@ -211,7 +239,12 @@
         "organization": "Trung tâm",
         "user_import": "Lần nhập người dùng",
         "lead": "Yêu cầu tư vấn",
-        "leads": "Yêu cầu tư vấn"
+        "leads": "Yêu cầu tư vấn",
+        "word_list": "Danh sách từ",
+        "word": "Từ",
+        "course": "Khoá học",
+        "course_unit": "Chương",
+        "course_lesson": "Bài học"
       }
     },
     "diff": {
@@ -803,6 +836,8 @@
         "questions_other": "{{count}} câu hỏi",
         "questionGroups_other": "{{count}} bài đọc, điền từ, bài nghe",
         "questionSets_other": "{{count}} bộ câu hỏi",
+        "wordLists_other": "{{count}} danh sách từ",
+        "courses_other": "{{count}} khoá học",
         "media_other": "{{count}} tệp phương tiện",
         "assignments_other": "{{count}} bài giao"
       },
@@ -1346,6 +1381,14 @@
         "name": "Chia sẻ",
         "blurb": "Danh bạ giáo viên, quyền Có thể dùng và Có thể sửa, và Được chia sẻ với tôi."
       },
+      "teacher-vocabulary": {
+        "name": "Từ vựng",
+        "blurb": "Danh sách từ, nhập từ tệp, lớp đang ôn và mức độ học viên đã thuộc."
+      },
+      "teacher-courses": {
+        "name": "Khoá học",
+        "blurb": "Chương, bài học theo thứ tự, giao cho lớp và tiến độ của lớp."
+      },
       "teacher-messages": {
         "name": "Tin nhắn",
         "blurb": "Kênh thông báo của lớp và tin nhắn riêng với học viên. Tin nhắn riêng chỉ hai người trong cuộc đọc được."
@@ -1353,6 +1396,14 @@
       "student-messages": {
         "name": "Tin nhắn của học viên",
         "blurb": "Tin nhắn riêng với giáo viên và thông báo của các lớp, chỉ để đọc."
+      },
+      "student-flashcards": {
+        "name": "Thẻ từ của học viên",
+        "blurb": "Từ cần ôn hôm nay, các thẻ của một lượt ôn và mỗi lần tự chấm."
+      },
+      "student-courses": {
+        "name": "Khoá học của học viên",
+        "blurb": "Bài nào đã mở, nội dung từng bài và đánh dấu đã học xong."
       },
       "student-grades": {
         "name": "Điểm số",

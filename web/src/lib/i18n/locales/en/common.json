@@ -92,7 +92,19 @@
   },
   "student": {
     "myAssignments": "My assignments",
-    "score": "{{earned}}/{{total}}"
+    "score": "{{earned}}/{{total}}",
+    "lesson": {
+      "markDone": "Mark as done",
+      "zoom": "Enlarge the picture: {{alt}}",
+      "videoFailed": "The video could not be played. Check your connection and try again.",
+      "recordingFailed": "The recording could not be played. Check your connection and try again.",
+      "wordsTodo_one": "{{count}} word to practise",
+      "wordsTodo_other": "{{count}} words to practise",
+      "wordsTodoHint": "The lesson is done once you have reviewed every word.",
+      "wordsDone_one": "{{count}} word reviewed",
+      "wordsDone_other": "All {{count}} words reviewed",
+      "wordsDoneHint": "These words come back in Learn when they are due."
+    }
   },
   "changePassword": {
     "current": "Current password",
@@ -444,13 +456,17 @@
       "teacherChanged": "{{className}} is now taught by {{teacherName}}",
       "sharedTest": "{{sharerName}} shared the test {{name}} with you",
       "sharedSet": "{{sharerName}} shared the question set {{name}} with you",
+      "sharedList": "{{sharerName}} shared the word list {{name}} with you",
+      "sharedCourse": "{{sharerName}} shared the course {{name}} with you",
       "coPublished": "{{editorName}} published version {{version}} of {{title}}",
       "message": "{{senderName}}: “{{excerpt}}”",
       "messageMany": "{{count}} new messages from {{senderName}}: “{{excerpt}}”",
       "classMessage": "New announcement in {{className}} · {{senderName}}: “{{excerpt}}”",
       "classMessageMany": "{{count}} new announcements in {{className}} · {{senderName}}: “{{excerpt}}”",
       "weekly_one": "Last week: {{count}} paper handed in, {{toGrade}} to grade, {{flagged}} flagged",
-      "weekly_other": "Last week: {{count}} papers handed in, {{toGrade}} to grade, {{flagged}} flagged"
+      "weekly_other": "Last week: {{count}} papers handed in, {{toGrade}} to grade, {{flagged}} flagged",
+      "practice_one": "{{count}} word to review today",
+      "practice_other": "{{count}} words to review today"
     },
     "bell": {
       "label": "Notifications",

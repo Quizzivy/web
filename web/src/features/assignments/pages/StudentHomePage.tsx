@@ -6,6 +6,9 @@ import { EmptyState, LoadError } from "@/components/shared/ListState";
 import { Button } from "@/components/ui/button";
 import { myClassesQuery } from "@/features/classes/api";
 import { JoinDialog } from "@/features/join/components/JoinDialog";
+import { flashcardsQuery } from "@/features/learn/api";
+import { PracticeCard } from "@/features/learn/components/PracticeCard";
+import { hasWords } from "@/features/learn/practice";
 import type { Locale } from "@/lib/i18n";
 import {
   appDaysUntil,
@@ -54,13 +57,17 @@ function subLine(sub: HomeSub, now: Date, locale: Locale, t: TFunction): string 
 /**
  * StudentHomePage is the student's Home, as the design deck draws it: a
  * greeting for the time of day, one sentence about what is next, the attempt
- * in progress, the papers still to do and the latest results. Everything on
- * it is derived from the assignment lists the shell's badge also reads, and
- * from the clock: the page repaints each minute, so a tab left open does not
+ * in progress, the papers still to do, today's words and the latest results.
+ * All but the words is derived from the assignment lists the shell's badge
+ * also reads, and from the clock: the page repaints each minute, so a tab left open does not
  * keep yesterday's greeting and pills. A list that has loaded stays on screen
  * when a later refetch fails. Until Grades ships, every result is listed, not
  * the deck's three: Home is then the only screen that links to one. A student
  * in no class is offered the Join dialog.
+ *
+ * The practice card is there for a student with words to learn, once the
+ * lists have answered; Learn is the page that says when the words did not
+ * load. It stands above the results, or beside them where there is room.
  */
 export default function StudentHomePage() {
   useDisplayTimeZone();
@@ -72,13 +79,19 @@ export default function StudentHomePage() {
     queryFn: ({ signal }) => listMyAssignments(signal),
   });
   const classes = useQuery(myClassesQuery);
+  const flashcards = useQuery({ ...flashcardsQuery, enabled: modules.learn });
   const [joining, setJoining] = useState(false);
   useMinute(true);
   const now = new Date();
   const view = assignments.data === undefined ? null : homeView(assignments.data, now);
   const line = view === null ? null : subLine(view.sub, now, locale, t);
   const nothing = view?.sub.kind === "none";
-  const results = view?.results.slice(0, modules.grades ? RECENT_RESULTS : undefined);
+  const results =
+    view?.results.slice(0, modules.grades ? RECENT_RESULTS : undefined) ?? [];
+  const words =
+    !assignments.isPending && flashcards.data !== undefined && hasWords(flashcards.data)
+      ? flashcards.data
+      : null;
 
   return (
     <div className="mx-auto flex w-full max-w-240 flex-col gap-6">
@@ -117,9 +130,20 @@ export default function StudentHomePage() {
         <ResumeCard key={view.resume.id} card={view.resume} />
       )}
       {view !== null && view.rows.length > 0 && <ComingUp rows={view.rows} now={now} />}
-      {results !== undefined && results.length > 0 && (
-        <RecentResults results={results} />
+      {words !== null && results.length > 0 && (
+        <div className="grid items-start gap-5.5 @min-[820px]/student:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+          <div className="min-w-0 @min-[820px]/student:order-last">
+            <PracticeCard home={words} />
+          </div>
+          <RecentResults results={results} />
+        </div>
       )}
+      {words !== null && results.length === 0 && (
+        <div className="min-[768px]:max-w-100">
+          <PracticeCard home={words} />
+        </div>
+      )}
+      {words === null && results.length > 0 && <RecentResults results={results} />}
       <JoinDialog open={joining} onOpenChange={setJoining} />
     </div>
   );

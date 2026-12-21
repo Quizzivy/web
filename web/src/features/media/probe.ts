@@ -1,6 +1,6 @@
 import type { components } from "@/lib/api/schema";
 import {
-  MAX_DURATION_MS,
+  maxDurationMs,
   hasAcceptedExtension,
   maxBytes,
   type Rejection,
@@ -72,7 +72,7 @@ export async function precheck(
 
   const durationMs = await readDuration(file);
   if (durationMs === null) return null;
-  if (durationMs > MAX_DURATION_MS)
+  if (durationMs > maxDurationMs(kind))
     return { name: file.name, bytes: file.size, kind, reason: "duration", durationMs };
   return null;
 }

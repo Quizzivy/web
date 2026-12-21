@@ -10,7 +10,7 @@ import {
 } from "@/features/media/api";
 import { RetentionNote } from "@/features/media/components/RetentionNote";
 import { UploadStatus } from "@/features/media/components/UploadStatus";
-import { acceptAttribute } from "@/features/media/limits";
+import { acceptAttribute, LIMITS } from "@/features/media/limits";
 import { quickCheck } from "@/features/media/probe";
 import { removalToast, replaceNote, replaceRefusal } from "@/features/media/retention";
 import { rejectionMessage, useMediaUpload } from "@/features/media/useMediaUpload";
@@ -26,9 +26,11 @@ const INITIAL: ReplaceValues = { file: null };
  * theirs. Before the file is sent it says what becomes of the old one, with
  * its download: kept for the published tests that use it, or deleted for good
  * seven days later (DG-206). The file is checked against the kind's limits
- * before it is sent. A replacement is not idempotent, so a failure is never
- * retried: `onSettled` runs after every answer, failures included, for the
- * caller to re-read what may have changed. A quota refusal for a file that
+ * before it is sent, a video's against 95 MB and 30 minutes. A replacement
+ * is not idempotent, so a failure is never retried, except a video the server
+ * was too busy to take (429 `UPLOAD_BUSY`), which nothing received. `onSettled`
+ * runs after every answer, failures included, for the caller to re-read what
+ * may have changed. A quota refusal for a file that
  * published tests hold, and a rate limit, are worded for this dialog. Focus
  * goes to `returnFocus` when the dialog closes.
  */
@@ -60,7 +62,7 @@ export function ReplaceDialog({
       name: "file",
       required: true,
       accept: acceptAttribute(kind),
-      limits: t(kind === "image" ? "media.limitsImage" : "media.limitsAudio"),
+      limits: t(LIMITS[kind]),
     },
   ];
 
@@ -102,7 +104,12 @@ export function ReplaceDialog({
       {asset === null ? null : (
         <RetentionNote asset={asset}>{replaceNote(t, asset)}</RetentionNote>
       )}
-      <UploadStatus state={upload.state} kind={kind} onCancel={upload.cancel} />
+      <UploadStatus
+        state={upload.state}
+        kind={kind}
+        onCancel={upload.cancel}
+        onAgain={upload.again}
+      />
     </FormDialog>
   );
 }

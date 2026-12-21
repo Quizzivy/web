@@ -18,7 +18,7 @@ import { openFilePicker } from "@/features/media/filePicker";
 import { UploadStatus } from "@/features/media/components/UploadStatus";
 import { useMediaUpload } from "@/features/media/useMediaUpload";
 import { assetMeta, formatBytes } from "@/features/media/format";
-import { kindOfName, type Rejection } from "@/features/media/limits";
+import { AUDIO_AND_IMAGES, kindOfName, type Rejection } from "@/features/media/limits";
 import type { LibraryAsset, MediaAsset, MediaKind } from "@/features/media/api";
 import {
   DEFAULT_AUDIO_POLICY,
@@ -178,6 +178,7 @@ export function QuestionMediaField({
         onFile={(file) => send([file], requested.current)}
       />
       <AssetLibraryDialog
+        kinds={AUDIO_AND_IMAGES}
         open={picking}
         onOpenChange={setPicking}
         returnFocus={anchor}

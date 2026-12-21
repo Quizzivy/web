@@ -203,7 +203,7 @@ describe("the version history", () => {
       expect(router.state.location.pathname).toBe(`/teacher/tests/${TEST_ID}/edit`),
     );
     expect(detail.drafted).toEqual([1]);
-    expect(screen.getByText("builder")).toBeVisible();
+    expect(await screen.findByText("builder")).toBeVisible();
     expect(
       await screen.findByText("Đã khôi phục bản nháp từ phiên bản 1"),
     ).toBeVisible();

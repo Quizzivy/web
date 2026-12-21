@@ -167,11 +167,24 @@ export function copyQuestionSet(id: string, questionIds?: readonly string[]) {
 
 /**
  * copyShared makes the caller's own copy of what a grant shares: a test's
- * current draft, or a whole question set.
+ * current draft, a whole question set, a word list, or a course with its own
+ * copies of the tests and lists its lessons use.
  */
 export async function copyShared(
   item: Pick<SharedWithMeItem, "kind" | "resourceId">,
 ): Promise<void> {
-  if (item.kind === "test") await copyTest(item.resourceId);
-  else await copyQuestionSet(item.resourceId);
+  const path = { id: item.resourceId };
+  switch (item.kind) {
+    case "test":
+      await copyTest(item.resourceId);
+      return;
+    case "question_set":
+      await copyQuestionSet(item.resourceId);
+      return;
+    case "word_list":
+      await api("post", "/teacher/word-lists/{id}/copy", { path });
+      return;
+    case "course":
+      await api("post", "/teacher/courses/{id}/copy", { path });
+  }
 }

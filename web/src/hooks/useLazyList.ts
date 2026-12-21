@@ -38,6 +38,7 @@ export function useLazyList<T>({
     isError: query.isError,
     hasMore: query.hasNextPage,
     loadingMore: query.isFetchingNextPage,
+    retry: () => void query.refetch(),
     loadMore: () => {
       if (query.hasNextPage) void query.fetchNextPage({ cancelRefetch: false });
     },

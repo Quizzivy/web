@@ -33,7 +33,7 @@ export function MaterialAssetDialog({
   onInsert,
   insertError,
 }: Readonly<{
-  kind: MediaKind;
+  kind: Exclude<MediaKind, "video">;
   insertError: string | null;
   onClose: () => void;
   onInsert: (asset: MediaAsset, label: string) => void;

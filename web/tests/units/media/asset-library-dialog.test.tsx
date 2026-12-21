@@ -8,7 +8,8 @@ import {
   AssetLibraryDialog,
   type LibraryKind,
 } from "@/features/media/components/AssetLibraryDialog";
-import type { LibraryAsset } from "@/features/media/api";
+import type { LibraryAsset, MediaKind } from "@/features/media/api";
+import { AUDIO_AND_IMAGES } from "@/features/media/limits";
 import { contractJson } from "@tests/support/contractResponse";
 import {
   installIntersectionObserver,
@@ -19,16 +20,23 @@ import "@/lib/i18n";
 
 const BASE = "http://localhost:8080";
 
-function asset(n: number, kind: "audio" | "image"): LibraryAsset {
+const NAMES = {
+  audio: (n: number) => `bai-nghe-${n}.mp3`,
+  image: (n: number) => `anh-${n}.png`,
+  video: (n: number) => `bai-giang-${n}.mp4`,
+} as const;
+const TYPES = { audio: "audio/mpeg", image: "image/png", video: "video/mp4" } as const;
+
+function asset(n: number, kind: MediaKind): LibraryAsset {
   const id = `018f0000-0000-7000-8000-${String(n).padStart(12, "0")}`;
-  const name = kind === "audio" ? `bai-nghe-${n}.mp3` : `anh-${n}.png`;
+  const name = NAMES[kind](n);
   return {
     id,
     kind,
     url: `https://example.test/${name}`,
-    mimeType: kind === "audio" ? "audio/mpeg" : "image/png",
+    mimeType: TYPES[kind],
     bytes: 2_400_000,
-    durationMs: kind === "audio" ? 110_000 : null,
+    durationMs: kind === "image" ? null : 110_000,
     originalFilename: name,
     createdAt: "2026-01-01T00:00:00Z",
     displayName: name,
@@ -36,6 +44,10 @@ function asset(n: number, kind: "audio" | "image"): LibraryAsset {
     width: kind === "image" ? 1200 : null,
     height: kind === "image" ? 800 : null,
     questionCount: n % 2,
+    wordCount: 0,
+    lessonCount: 0,
+    usedInWords: [],
+    usedInLessons: [],
   };
 }
 
@@ -44,11 +56,13 @@ const LIBRARY = [
   ...Array.from({ length: 4 }, (_, i) => asset(i + 101, "image")),
 ];
 
+let library: LibraryAsset[] = LIBRARY;
 let requests: URLSearchParams[] = [];
 let failing = false;
 
 beforeEach(() => {
   installIntersectionObserver();
+  library = LIBRARY;
   requests = [];
   failing = false;
   server.use(
@@ -60,7 +74,7 @@ beforeEach(() => {
       const kind = query.get("kind");
       const page = Number(query.get("page") ?? "1");
       const limit = Number(query.get("limit") ?? "24");
-      const matching = LIBRARY.filter((item) => item.displayName.includes(q));
+      const matching = library.filter((item) => item.displayName.includes(q));
       const shown = matching.filter((item) => kind === null || item.kind === kind);
       return contractJson("/teacher/media", "get", 200, {
         items: shown.slice((page - 1) * limit, page * limit),
@@ -72,15 +86,21 @@ beforeEach(() => {
           all: matching.length,
           audio: matching.filter((item) => item.kind === "audio").length,
           image: matching.filter((item) => item.kind === "image").length,
+          video: matching.filter((item) => item.kind === "video").length,
           unused: 0,
         },
-        usage: { audioBytes: 0, imageBytes: 0, quotaBytes: 5_368_709_120 },
+        usage: {
+          audioBytes: 0,
+          imageBytes: 0,
+          videoBytes: 0,
+          quotaBytes: 5_368_709_120,
+        },
       });
     }),
   );
 });
 
-function renderDialog() {
+function renderDialog(kinds?: readonly MediaKind[]) {
   const onPick = vi.fn();
   const onUploadNew = vi.fn<(kind: LibraryKind) => void>();
   function Harness() {
@@ -95,6 +115,7 @@ function renderDialog() {
           onOpenChange={setOpen}
           onPick={onPick}
           onUploadNew={onUploadNew}
+          {...(kinds === undefined ? {} : { kinds })}
         />
       </>
     );
@@ -276,8 +297,13 @@ describe("Choose from Media", () => {
           pageSize: 24,
           total: 0,
           totalBytes: 0,
-          facets: { all: 0, audio: 0, image: 0, unused: 0 },
-          usage: { audioBytes: 0, imageBytes: 0, quotaBytes: 5_368_709_120 },
+          facets: { all: 0, audio: 0, image: 0, video: 0, unused: 0 },
+          usage: {
+            audioBytes: 0,
+            imageBytes: 0,
+            videoBytes: 0,
+            quotaBytes: 5_368_709_120,
+          },
         }),
       ),
     );
@@ -287,5 +313,42 @@ describe("Choose from Media", () => {
     expect(
       await within(dialog).findByText("Chưa có tệp nào. Tải tệp mới lên để bắt đầu."),
     ).toBeInTheDocument();
+  });
+});
+
+describe("Choose from Media with a lesson's videos", () => {
+  const VIDEOS = Array.from({ length: 2 }, (_, i) => asset(i + 201, "video"));
+
+  it("filters on Video, counted, and asks for the videos alone", async () => {
+    library = [...LIBRARY, ...VIDEOS];
+    const { user } = renderDialog();
+    const dialog = await open(user);
+    const kinds = within(dialog).getByRole("group", { name: "Loại tệp" });
+
+    await waitFor(() => expect(kinds).toHaveTextContent(/Tất cả\s*36/));
+    expect(kinds).toHaveTextContent(/Video\s*2/);
+    await user.click(within(kinds).getByRole("button", { name: /Video/ }));
+
+    await waitFor(() => expect(requests.at(-1)?.get("kind")).toBe("video"));
+    expect(
+      await within(dialog).findByRole("button", { name: /bai-giang-201\.mp4/ }),
+    ).toBeVisible();
+    expect(
+      within(dialog).queryByRole("button", { name: /bai-nghe-1\.mp3/ }),
+    ).toBeNull();
+  });
+
+  it("offers no video, nor counts one under All, to a host that takes audio and images", async () => {
+    library = [...VIDEOS, ...LIBRARY];
+    const { user } = renderDialog(AUDIO_AND_IMAGES);
+    const dialog = await open(user);
+    const kinds = within(dialog).getByRole("group", { name: "Loại tệp" });
+
+    await waitFor(() => expect(kinds).toHaveTextContent(/Tất cả\s*34/));
+    expect(within(kinds).queryByRole("button", { name: /Video/ })).toBeNull();
+    expect(
+      await within(dialog).findByRole("button", { name: /bai-nghe-1\.mp3/ }),
+    ).toBeVisible();
+    expect(within(dialog).queryByRole("button", { name: /bai-giang-/ })).toBeNull();
   });
 });

@@ -22,17 +22,21 @@ const COPY: Record<(typeof STUDENT_EVENTS)[number], { title: string; hint: strin
     title: "notifications.settings.messages",
     hint: "notifications.settings.messagesHint",
   },
+  "practice.reminder": {
+    title: "notifications.settings.practice",
+    hint: "notifications.settings.practiceHint",
+  },
 };
 
 /**
  * StudentNotificationsSection is the Notifications card of the student's
- * Settings: "Test due soon", "Result ready" and "Messages from teachers",
- * each switch turning its event on or off in the app and by email at once
- * (DG-82), which the sentence under the card says, with the student's
- * address. A switch saves as it moves and shows the new value while the
+ * Settings: "Test due soon", "Result ready", "Messages from teachers" and
+ * "Daily practice reminder", each switch turning its event on or off in the
+ * app and by email at once (DG-82), which the sentence under the card says,
+ * with the student's address. Nothing is ever emailed for the reminder: its
+ * hint and that sentence both say so. A switch saves as it moves and shows the new value while the
  * save is out, keeping focus and taking no other change until it answers; a
- * failed save puts the saved value back and says so. The deck's fourth row,
- * the practice reminder, arrives with R10.
+ * failed save puts the saved value back and says so.
  */
 export function StudentNotificationsSection() {
   const { t } = useTranslation();

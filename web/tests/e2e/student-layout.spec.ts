@@ -1,6 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { sessionAs, studentUser, stubApi } from "./support/api";
-import { classes, fits, gradedResult, student } from "./support/student";
+import {
+  assignment,
+  classes,
+  classId,
+  fits,
+  gradedResult,
+  student,
+} from "./support/student";
 
 for (const width of [320, 360, 768, 1024, 1440, 1920]) {
   test(`student discovery uses available space at ${width}px`, async ({
@@ -51,6 +58,79 @@ for (const width of [320, 360, 768, 1024, 1440, 1920]) {
     const join = await page.getByRole("button", { name: "Tham gia lớp" }).boundingBox();
     expect(join!.height).toBe(40);
     await fits(page);
+  });
+}
+
+for (const [width, beside] of [
+  [360, false],
+  [819, false],
+  [820, true],
+  [1280, true],
+] as const) {
+  test(`today's words stand ${beside ? "beside" : "above"} the results at ${width}px`, async ({
+    page,
+  }, info) => {
+    const day = new Date().toISOString().slice(0, 10);
+    await page.setViewportSize({ width, height: 900 });
+    await stubApi(page, {
+      ...sessionAs(studentUser),
+      "GET /app/classes": { body: { items: classes } },
+      "GET /app/assignments": {
+        body: {
+          dueNow: [],
+          upcoming: [],
+          completed: [
+            {
+              ...assignment(1, false),
+              attemptsUsed: 1,
+              lastAttemptId: "018f0000-0000-7000-8000-0000000000a1",
+              lastSubmittedAt: new Date(Date.now() - 86400000).toISOString(),
+            },
+          ],
+        },
+      },
+      "GET /app/flashcards": {
+        body: {
+          dueToday: { total: 12, review: 7, new: 5 },
+          minutes: 4,
+          nextDue: null,
+          lists: [
+            {
+              id: "018f0000-0000-7000-8000-0000000000b1",
+              name: "Environment",
+              class: { id: classId, name: classes[0]!.name },
+              known: 15,
+              words: 28,
+              due: 12,
+            },
+          ],
+          streak: { current: 0, week: [{ date: day, practised: false }] },
+        },
+      },
+    });
+    await page.goto("/");
+    const words = page.getByRole("region", { name: "Ôn từ" });
+    await expect(words.getByRole("link", { name: "Ôn ngay" })).toHaveAttribute(
+      "href",
+      "/learn/flashcards",
+    );
+    const card = (await words.boundingBox())!;
+    const results = (await page
+      .getByRole("region", { name: "Kết quả gần đây" })
+      .boundingBox())!;
+    if (beside) {
+      expect(card.x).toBeGreaterThan(results.x + results.width);
+      expect(card.y).toBeCloseTo(results.y, 0);
+      expect(results.width / card.width).toBeCloseTo(1.4, 1);
+    } else {
+      expect(card.y + card.height).toBeLessThan(results.y);
+      expect(card.width).toBeCloseTo(results.width, 0);
+    }
+    await fits(page);
+    await page.screenshot({
+      path: info.outputPath(`home-words-${width}.png`),
+      fullPage: true,
+    });
   });
 }
 
@@ -146,6 +226,7 @@ for (const width of [767, 768]) {
       await expect(destinations.getByRole("link")).toHaveText([
         /Trang chủ$/,
         "Lớp",
+        "Học tập",
         "Điểm số",
         "Tôi",
       ]);
@@ -155,6 +236,7 @@ for (const width of [767, 768]) {
       await expect(destinations.getByRole("link")).toHaveText([
         /^Trang chủ/,
         "Lớp",
+        "Học tập",
         "Điểm số",
       ]);
       expect(box.y + box.height).toBeLessThan(60);
@@ -208,15 +290,4 @@ test("the student console follows the dark theme", async ({ page }) => {
   await expect(
     page.getByRole("link", { name: "Trang chủ Quizzivy" }).locator("img"),
   ).toHaveAttribute("src", "/brand/quizzivy-mark-on-dark.svg");
-});
-
-test("a destination whose module has not shipped is not a page", async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
-  await student(page);
-  for (const path of ["/learn"]) {
-    await page.goto(path);
-    await expect(
-      page.getByRole("heading", { name: "Trang này không tồn tại" }),
-    ).toBeVisible();
-  }
 });

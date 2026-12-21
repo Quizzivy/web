@@ -53,6 +53,8 @@ interface Destination {
  * in the page, so nothing in it extends the document. When the route changes
  * it returns to the top and takes focus, so the keyboard scrolls the new
  * page; it does neither when a page moves between its own sections.
+ * A destination is lit on its own pages too, as Learn is on a course, a
+ * lesson and the flashcards; Home is lit only on itself.
  * A destination whose module has not shipped is absent (`app/modules`), and
  * so are the bell while notifications are off and the Messages button while
  * messages are; both read `/me/summary`, which is polled while either is on.
@@ -69,7 +71,8 @@ export default function StudentLayout() {
     modules.notifications || modules.messages,
   );
   const [own, setTitle] = useState<string | null>(null);
-  const context = useMemo(() => ({ setTitle }) satisfies DetailShell, []);
+  const [ownBack, setBack] = useState<string | null>(null);
+  const context = useMemo(() => ({ setTitle, setBack }) satisfies DetailShell, []);
   const main = useRef<HTMLElement>(null);
 
   useLayoutEffect(() => {
@@ -107,7 +110,7 @@ export default function StudentLayout() {
         {phoneDetail ? (
           <>
             <Link
-              to={detail.back}
+              to={ownBack ?? detail.back}
               aria-label={t("common.back")}
               className="hover:bg-hover -ml-1.5 grid size-9 flex-none place-items-center rounded-md"
             >
@@ -131,7 +134,7 @@ export default function StudentLayout() {
               <NavLink
                 key={destination.to}
                 to={destination.to}
-                end
+                end={destination.to === "/"}
                 className={({ isActive }) =>
                   cn(
                     "hover:bg-hover hover:text-fg flex h-9 items-center gap-[0.4375rem] rounded-md px-3 text-base whitespace-nowrap",
@@ -175,7 +178,7 @@ export default function StudentLayout() {
             <NavLink
               key={tab.to}
               to={tab.to}
-              end
+              end={tab.to === "/"}
               className={({ isActive }) =>
                 cn(
                   "group text-2xs flex h-13 flex-col items-center justify-center gap-0.5",

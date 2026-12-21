@@ -90,6 +90,7 @@ function show() {
     },
     { path: "/assignments/:id", element: <p>intro page</p> },
     { path: "/attempts/:id/result", element: <p>result page</p> },
+    { path: "/learn/flashcards", element: <p>session</p> },
   ]);
 }
 
@@ -224,6 +225,7 @@ afterEach(async () => {
     toast.dismiss();
   });
   flags.grades = false;
+  flags.learn = false;
   vi.useRealTimers();
   vi.unstubAllGlobals();
   focusManager.setFocused();
@@ -855,11 +857,151 @@ describe("recent results", () => {
     expect(within(links[1]!).getByText("8 / 10")).toBeInTheDocument();
   });
 
-  it("is not drawn with no result, and nothing is drawn for practice", async () => {
+  it("is not drawn with no result", async () => {
     home({ dueNow: [card()] });
     await screen.findByRole("link", { name: /Unit 5/ });
     expect(screen.queryByRole("heading", { name: "Kết quả gần đây" })).toBeNull();
-    expect(screen.queryByRole("heading", { name: /Luyện tập/ })).toBeNull();
+  });
+});
+
+describe("the practice card", () => {
+  const LIST = {
+    id: id(701),
+    name: "Environment",
+    class: { id: id(702), name: "IELTS Foundation" },
+    known: 15,
+    words: 28,
+    due: 12,
+  };
+  const WEEK = ["24", "25", "26", "27", "28", "29", "30"].map((day, index) => ({
+    date: `2026-08-${day}`,
+    practised: index < 3,
+  }));
+  const practice = (over: Record<string, unknown> = {}) => ({
+    dueToday: { total: 12, review: 7, new: 5 },
+    minutes: 4,
+    nextDue: null,
+    lists: [LIST],
+    streak: { current: 3, week: WEEK },
+    ...over,
+  });
+  const RESULT = card({
+    id: id(1),
+    testTitle: "Paper 1",
+    lastAttemptId: id(901),
+    attemptsUsed: 1,
+    lastSubmittedAt: "2026-08-25T03:00:00Z",
+  });
+
+  function words(body: () => Record<string, unknown> | Response) {
+    flags.learn = true;
+    const seen = { reads: 0 };
+    server.use(
+      http.get(`${BASE}/app/flashcards`, () => {
+        seen.reads += 1;
+        const held = body();
+        return held instanceof Response
+          ? (held as HttpResponse<null>)
+          : contractJson("/app/flashcards", "get", 200, held);
+      }),
+    );
+    return seen;
+  }
+  const section = () => screen.findByRole("region", { name: "Ôn từ" });
+
+  it("says how many words wait today, and starts the session at once", async () => {
+    words(() => practice());
+    home({ completed: [RESULT] });
+    const box = within(await section());
+    expect(box.getByText("12 từ cần ôn hôm nay")).toBeVisible();
+    expect(box.getByText("7 từ ôn lại · 5 từ mới · khoảng 4 phút")).toBeVisible();
+    await userEvent.click(box.getByRole("link", { name: "Ôn ngay" }));
+    expect(await screen.findByText("session")).toBeVisible();
+  });
+
+  it("draws the week, with today outlined until a word is practised", async () => {
+    words(() => practice());
+    home({ completed: [RESULT] });
+    const strip = within(await section()).getByRole("img", {
+      name: "Tuần này bạn đã ôn 3 ngày",
+    });
+    const days = [...strip.children];
+    expect(days.map((day) => day.hasAttribute("data-practised"))).toEqual([
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+    ]);
+    expect(days.findIndex((day) => day.hasAttribute("data-today"))).toBe(5);
+  });
+
+  it("says when the next words come once today is done, with no button", async () => {
+    words(() =>
+      practice({
+        dueToday: { total: 0, review: 0, new: 0 },
+        minutes: 0,
+        nextDue: { on: "2026-08-30", count: 9 },
+      }),
+    );
+    home({ completed: [RESULT] });
+    const box = within(await section());
+    expect(box.getByText("Hôm nay bạn đã ôn xong")).toBeVisible();
+    expect(box.getByText("Lần ôn tới: ngày mai, 9 từ.")).toBeVisible();
+    expect(box.queryByRole("link")).not.toBeInTheDocument();
+  });
+
+  it("comes before the results", async () => {
+    words(() => practice());
+    home({ completed: [RESULT] });
+    await section();
+    expect(
+      screen.getAllByRole("heading", { level: 2 }).map((title) => title.textContent),
+    ).toEqual(["Ôn từ", "Kết quả gần đây"]);
+  });
+
+  it("is there for a student with no test yet", async () => {
+    words(() => practice());
+    home({});
+    expect(await section()).toBeVisible();
+    expect(screen.getByText("Hiện chưa có bài nào được giao.")).toBeVisible();
+  });
+
+  it.each([
+    ["no list", []],
+    ["only a list with no words yet", [{ ...LIST, known: 0, words: 0, due: 0 }]],
+  ])("is not drawn with %s", async (_, lists) => {
+    const seen = words(() =>
+      practice({ lists, dueToday: { total: 0, review: 0, new: 0 }, minutes: 0 }),
+    );
+    home({ completed: [RESULT] });
+    await screen.findByRole("link", { name: /Paper 1/ });
+    await waitFor(() => expect(seen.reads).toBe(1));
+    expect(screen.queryByRole("region", { name: "Ôn từ" })).not.toBeInTheDocument();
+  });
+
+  it("leaves Home as it is when the words do not load", async () => {
+    const seen = words(() =>
+      HttpResponse.json(
+        { error: { code: "INTERNAL", message: "x", requestId: "r" } },
+        { status: 500 },
+      ),
+    );
+    home({ completed: [RESULT] });
+    await screen.findByRole("link", { name: /Paper 1/ });
+    await waitFor(() => expect(seen.reads).toBeGreaterThan(0));
+    expect(screen.queryByRole("region", { name: "Ôn từ" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("is not asked for while Learn has not shipped", async () => {
+    const seen = words(() => practice());
+    flags.learn = false;
+    home({ completed: [RESULT] });
+    await screen.findByRole("link", { name: /Paper 1/ });
+    expect(seen.reads).toBe(0);
   });
 });
 

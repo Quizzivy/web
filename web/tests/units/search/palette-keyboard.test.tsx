@@ -318,6 +318,8 @@ describe("the command palette as it opens", () => {
       "Lớp học",
       "Tin nhắn",
       "Thư viện media",
+      "Khoá học",
+      "Từ vựng",
       "Lịch",
       "Sổ điểm",
       "Cài đặt",

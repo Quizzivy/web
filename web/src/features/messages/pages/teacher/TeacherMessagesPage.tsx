@@ -80,7 +80,7 @@ import type { Outgoing } from "../../compose";
 import { listedOf, mergeByLatest, type Listed } from "../../merge";
 import { useDraft, type Draft } from "../../drafts";
 import { MediaProvider } from "../../components/MediaProvider";
-import { mediaFilesOf } from "../../media";
+import { mediaFilesOf, type ViewedFile } from "../../media";
 import { buildStream, type StreamEntry } from "../../stream";
 import { clock, rowTime } from "../../time";
 import { useThread, type ThreadSource } from "../../useThread";
@@ -639,7 +639,7 @@ function StaffThreadPane({
   const isClass = open.kind === "class";
   const view = paneView(open, data?.head, row, t);
 
-  const download = (attachment: MessageAttachment) => {
+  const download = (attachment: ViewedFile) => {
     setDownloading(attachment.id);
     getStaffAttachmentUrl(attachment.id).then(
       (link) => {

@@ -14,6 +14,7 @@ import { RowMenu } from "@/components/shared/RowMenu";
 import { audioLength } from "@/lib/i18n/datetime";
 import type { LibraryAsset, MediaAsset } from "@/features/media/api";
 import { AssetLibraryDialog } from "@/features/media/components/AssetLibraryDialog";
+import { AUDIO_AND_IMAGES } from "@/features/media/limits";
 import { AudioPlayer } from "@/features/media/components/AudioPlayer";
 import { FileInput } from "@/features/media/components/FileInput";
 import { UploadStatus } from "@/features/media/components/UploadStatus";
@@ -107,6 +108,7 @@ export function RecordingPicker({
         />
       </div>
       <AssetLibraryDialog
+        kinds={AUDIO_AND_IMAGES}
         open={picking}
         onOpenChange={setPicking}
         kind="audio"

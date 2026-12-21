@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { FileText, LayoutDashboard, MessageSquare, UsersRound } from "lucide-react";
+import {
+  FileText,
+  Layers,
+  LayoutDashboard,
+  MessageSquare,
+  UsersRound,
+} from "lucide-react";
 import i18n from "@/lib/i18n";
 import { loadSpec } from "@tests/support/openapi";
 import {
@@ -26,12 +32,18 @@ import {
 const [
   sharedTest,
   sharedSet,
+  sharedList,
+  sharedCourse,
   published,
   fromStudent,
   fromTeacher,
   announcement,
   weekly,
+  practice,
 ] = collaborationNotices as [
+  Notification,
+  Notification,
+  Notification,
   Notification,
   Notification,
   Notification,
@@ -55,6 +67,24 @@ const expected = [
     sharedSet,
     "Phan Minh Đức đã chia sẻ bộ câu hỏi Collocations · B1 với bạn",
     "Phan Minh Đức shared the question set Collocations · B1 with you",
+    UsersRound,
+    "info",
+    "/teacher/shared-with-me",
+    "teacher",
+  ],
+  [
+    sharedList,
+    "Phan Minh Đức đã chia sẻ danh sách từ Travel · Unit 4 với bạn",
+    "Phan Minh Đức shared the word list Travel · Unit 4 with you",
+    UsersRound,
+    "info",
+    "/teacher/shared-with-me",
+    "teacher",
+  ],
+  [
+    sharedCourse,
+    "Phan Minh Đức đã chia sẻ khoá học IELTS Reading Foundations với bạn",
+    "Phan Minh Đức shared the course IELTS Reading Foundations with you",
     UsersRound,
     "info",
     "/teacher/shared-with-me",
@@ -104,6 +134,15 @@ const expected = [
     "neutral",
     "/teacher",
     "teacher",
+  ],
+  [
+    practice,
+    "12 từ cần ôn hôm nay",
+    "12 words to review today",
+    Layers,
+    "info",
+    "/learn/flashcards",
+    "student",
   ],
 ] as const;
 
@@ -183,7 +222,7 @@ describe("R7's notification kinds (T-R7.23)", () => {
       words(
         {
           ...sharedTest,
-          params: { ...sharedTest.params, contentKind: "course" },
+          params: { ...sharedTest.params, contentKind: "classroom" },
         } as unknown as Notification,
         "en",
       ),
@@ -218,6 +257,7 @@ describe("every route a notification may name", () => {
     // A class wins over a teacher when a target names both.
     studentMessages: `/messages/class/${classId}`,
     dashboard: "/teacher",
+    flashcards: "/learn/flashcards",
   };
 
   it("has a page for each of the contract's routes", () => {

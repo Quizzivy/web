@@ -193,6 +193,29 @@ describe("the shell from 768", () => {
     expect(destinations()).toEqual(["Trang chủ", "Lớp", "Học tập", "Điểm số"]);
   });
 
+  it.each([
+    ["a course", "/learn/courses/c1", "learn/courses/:courseId"],
+    ["a lesson", "/learn/lessons/l1", "learn/lessons/:lessonId"],
+    ["the flashcards", "/learn/flashcards", "learn/flashcards"],
+  ])("lights Learn on %s, as the deck does, and not Home", async (_, path, route) => {
+    flags.learn = true;
+    serveStudent({});
+    shell(
+      path,
+      <p>trang</p>,
+      { detail: { titleKey: "student.lesson.title", back: "/learn" } },
+      route,
+    );
+    const nav = within(await screen.findByRole("navigation", { name: NAV }));
+    expect(nav.getByRole("link", { name: "Học tập" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(nav.getByRole("link", { name: "Trang chủ" })).not.toHaveAttribute(
+      "aria-current",
+    );
+  });
+
   it("follows the chosen theme and draws the mark for it", async () => {
     writeThemePreference("dark");
     serveStudent({});

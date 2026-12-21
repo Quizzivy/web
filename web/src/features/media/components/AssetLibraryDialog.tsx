@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 export type LibraryKind = "all" | MediaKind;
 
 const PAGE_SIZE = 24;
-const KINDS: readonly LibraryKind[] = ["all", "image", "audio"];
+const KINDS: readonly MediaKind[] = ["image", "audio", "video"];
 const KIND_LABELS: Record<LibraryKind, string> = {
   all: "media.picker.all",
   image: "media.picker.images",
@@ -31,8 +31,10 @@ const KIND_LABELS: Record<LibraryKind, string> = {
  * picks it, and "Upload new" closes the dialog and hands its kind to
  * `onUploadNew`. It opens on `kind`, "all" unless the host names one, and
  * with `only` it shows that kind alone, for a host that takes no other. It
- * gives focus back to `returnFocus` when that is in the page. Picking
- * rather than re-uploading keeps one file shared across questions (§11.1).
+ * gives focus back to `returnFocus` when that is in the page. `kinds` are
+ * the kinds the host takes, every kind unless it names fewer: the filter
+ * offers those alone, and "All" counts and shows only them. Picking rather
+ * than re-uploading keeps one file shared across questions (§11.1).
  */
 export function AssetLibraryDialog({
   open,
@@ -41,6 +43,7 @@ export function AssetLibraryDialog({
   onUploadNew,
   kind = "all",
   only = false,
+  kinds = KINDS,
   returnFocus,
 }: Readonly<{
   open: boolean;
@@ -49,6 +52,7 @@ export function AssetLibraryDialog({
   onUploadNew?: ((kind: LibraryKind) => void) | undefined;
   kind?: LibraryKind;
   only?: boolean;
+  kinds?: readonly MediaKind[];
   returnFocus?: RefObject<HTMLElement | null> | undefined;
 }>) {
   const { t } = useTranslation();
@@ -67,6 +71,7 @@ export function AssetLibraryDialog({
         <Picker
           initialKind={kind}
           only={only}
+          kinds={kinds}
           onCancel={() => onOpenChange(false)}
           onPick={(asset) => {
             onOpenChange(false);
@@ -88,12 +93,14 @@ export function AssetLibraryDialog({
 function Picker({
   initialKind,
   only,
+  kinds,
   onCancel,
   onPick,
   onUploadNew,
 }: Readonly<{
   initialKind: LibraryKind;
   only: boolean;
+  kinds: readonly MediaKind[];
   onCancel: () => void;
   onPick: (asset: LibraryAsset) => void;
   onUploadNew: ((kind: LibraryKind) => void) | undefined;
@@ -120,7 +127,15 @@ function Picker({
       last.page * last.pageSize < last.total ? last.page + 1 : undefined,
   });
   const facets = library.data?.pages[0]?.facets;
-  const items = library.data?.pages.flatMap((page) => page.items) ?? [];
+  const taken = KINDS.filter((value) => kinds.includes(value));
+  const count = (value: LibraryKind): number | undefined => {
+    if (facets === undefined) return undefined;
+    if (value !== "all" || taken.length === KINDS.length) return facets[value];
+    return taken.reduce((sum, each) => sum + facets[each], 0);
+  };
+  const items = (library.data?.pages.flatMap((page) => page.items) ?? []).filter(
+    (item) => kinds.includes(item.kind),
+  );
 
   return (
     <>
@@ -133,10 +148,10 @@ function Picker({
               setKind(next as LibraryKind);
               setSelected(null);
             }}
-            options={KINDS.map((value) => ({
+            options={(["all", ...taken] as const).map((value) => ({
               value,
               label: t(KIND_LABELS[value]),
-              count: facets?.[value],
+              count: count(value),
             }))}
           />
         )}
@@ -152,9 +167,7 @@ function Picker({
         <PickerBody
           status={library.status}
           items={items}
-          empty={
-            facets !== undefined && facets[only ? kind : "all"] === 0 && search === ""
-          }
+          empty={count(only ? kind : "all") === 0 && search === ""}
           selected={selected}
           hasMore={library.hasNextPage}
           loadingMore={library.isFetchingNextPage}

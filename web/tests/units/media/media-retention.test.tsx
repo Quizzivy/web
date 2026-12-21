@@ -457,7 +457,9 @@ describe("the storage card counts the files kept for published tests", () => {
     renderPage();
 
     expect(
-      await screen.findByText("0.15 GB trên 5 GB · âm thanh 100 MB · hình ảnh 20 MB"),
+      await screen.findByText(
+        "0.15 GB trên 5 GB · âm thanh 100 MB · hình ảnh 20 MB · video 0 B",
+      ),
     ).toBeVisible();
     expect(screen.getByText("Giữ lại cho đề đã xuất bản · 30 MB")).toBeVisible();
     expect(screen.queryByText(/Chờ xoá hẳn/)).toBeNull();
@@ -479,7 +481,9 @@ describe("the storage card counts the files kept for published tests", () => {
       await screen.findByText("Chờ xoá hẳn · 12 MB · từ ngày 19/10/2026"),
     ).toBeVisible();
     expect(
-      screen.getByText("0.12 GB trên 5 GB · âm thanh 100 MB · hình ảnh 20 MB"),
+      screen.getByText(
+        "0.12 GB trên 5 GB · âm thanh 100 MB · hình ảnh 20 MB · video 0 B",
+      ),
     ).toBeVisible();
     expect(screen.queryByText(/Giữ lại cho đề/)).toBeNull();
   });
@@ -502,7 +506,7 @@ describe("the storage card counts the files kept for published tests", () => {
       screen.getByText("Pending deletion · 12 MB · from 19 Oct 2026"),
     ).toBeVisible();
     expect(
-      screen.getByText("0.15 GB of 5 GB · audio 100 MB · images 20 MB"),
+      screen.getByText("0.15 GB of 5 GB · audio 100 MB · images 20 MB · videos 0 B"),
     ).toBeVisible();
   });
 
@@ -510,7 +514,9 @@ describe("the storage card counts the files kept for published tests", () => {
     renderPage();
 
     expect(
-      await screen.findByText("0.12 GB trên 5 GB · âm thanh 100 MB · hình ảnh 20 MB"),
+      await screen.findByText(
+        "0.12 GB trên 5 GB · âm thanh 100 MB · hình ảnh 20 MB · video 0 B",
+      ),
     ).toBeVisible();
     await waitFor(() => expect(screen.queryByText(/Giữ lại cho đề/)).toBeNull());
     expect(screen.queryByText(/Chờ xoá hẳn/)).toBeNull();

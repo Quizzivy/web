@@ -44,6 +44,13 @@ export function hasAcceptedExtension(name: string, kind: MediaKind = "audio"): b
   return EXTENSIONS[kind].some((ext) => lower.endsWith(ext));
 }
 
+/** LIMITS names, for each kind, the line under a file field that states its limits. */
+export const LIMITS = {
+  audio: "media.limitsAudio",
+  image: "media.limitsImage",
+  video: "media.limitsVideo",
+} as const satisfies Record<MediaKind, string>;
+
 /** acceptAttribute is the file input's `accept` for a kind. */
 export function acceptAttribute(kind: MediaKind): string {
   if (kind === "video") return ".mp4,video/mp4";
@@ -61,9 +68,20 @@ export function maxDurationMs(kind: MediaKind): number {
   return kind === "video" ? MAX_VIDEO_DURATION_MS : MAX_DURATION_MS;
 }
 
-/** kindOfName guesses a file's kind from its extension, or null when no kind takes it. */
-export function kindOfName(name: string): MediaKind | null {
-  if (hasAcceptedExtension(name, "audio")) return "audio";
-  if (hasAcceptedExtension(name, "image")) return "image";
-  return null;
+/**
+ * AUDIO_AND_IMAGES are the kinds a question or a word takes: a video only goes
+ * into a lesson.
+ */
+export const AUDIO_AND_IMAGES: readonly MediaKind[] = ["audio", "image"];
+
+/**
+ * kindOfName guesses a file's kind from its extension, among `kinds` (a
+ * question's audio and image unless the host takes more), or null when none
+ * of them takes it.
+ */
+export function kindOfName(
+  name: string,
+  kinds: readonly MediaKind[] = AUDIO_AND_IMAGES,
+): MediaKind | null {
+  return kinds.find((kind) => hasAcceptedExtension(name, kind)) ?? null;
 }

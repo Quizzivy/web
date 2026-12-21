@@ -14,7 +14,7 @@ import { createMemoryRouter, RouterProvider } from "react-router";
 import { http } from "msw";
 import MediaPage from "@/features/media/pages/teacher/MediaPage";
 import type { LibraryAsset } from "@/features/media/api";
-import { MAX_IMAGE_BYTES } from "@/features/media/limits";
+import { MAX_IMAGE_BYTES, MAX_VIDEO_BYTES } from "@/features/media/limits";
 import { Toaster } from "@/components/ui/sonner";
 import { server } from "@tests/support/server";
 import { contractJson } from "@tests/support/contractResponse";
@@ -73,8 +73,20 @@ const MAP = asset({
   questionCount: 2,
 });
 
+const LESSON_VIDEO = asset({
+  id: "018f0000-0000-7000-8000-0000000000a4",
+  kind: "video",
+  url: "https://example.test/skimming.mp4",
+  mimeType: "video/mp4",
+  bytes: 41_943_040,
+  durationMs: 360_000,
+  displayName: "Skimming and scanning.mp4",
+  lessonCount: 1,
+});
+
 let lists: URLSearchParams[] = [];
 let items: LibraryAsset[] = [AIRPORT, PODCAST, MAP];
+let videoBytes = 0;
 let failList = false;
 
 function libraryBody(query: URLSearchParams) {
@@ -82,7 +94,8 @@ function libraryBody(query: URLSearchParams) {
   const shown = searched.filter(
     (row) =>
       (query.get("kind") === null || row.kind === query.get("kind")) &&
-      (query.get("unused") !== "true" || row.questionCount === 0),
+      (query.get("unused") !== "true" ||
+        row.questionCount + row.lessonCount + row.wordCount === 0),
   );
   return {
     items: shown,
@@ -94,13 +107,15 @@ function libraryBody(query: URLSearchParams) {
       all: searched.length,
       audio: searched.filter((row) => row.kind === "audio").length,
       image: searched.filter((row) => row.kind === "image").length,
-      video: 0,
-      unused: searched.filter((row) => row.questionCount === 0).length,
+      video: searched.filter((row) => row.kind === "video").length,
+      unused: searched.filter(
+        (row) => row.questionCount + row.lessonCount + row.wordCount === 0,
+      ).length,
     },
     usage: {
       audioBytes: 1_127_428_915,
       imageBytes: 214_748_365,
-      videoBytes: 0,
+      videoBytes,
       quotaBytes: QUOTA,
     },
   };
@@ -123,6 +138,7 @@ function durationUnreadable() {
 beforeEach(() => {
   lists = [];
   items = [AIRPORT, PODCAST, MAP];
+  videoBytes = 0;
   failList = false;
   durationUnreadable();
   server.use(
@@ -174,9 +190,15 @@ describe("the Media page", () => {
     expect(
       screen.getByRole("heading", { level: 1, name: "Thư viện media" }),
     ).toBeVisible();
-    expect(screen.getByText("Âm thanh và hình ảnh dùng trong câu hỏi.")).toBeVisible();
     expect(
-      await screen.findByText("1.25 GB trên 5 GB · âm thanh 1.05 GB · hình ảnh 0.2 GB"),
+      screen.getByText(
+        "Âm thanh, hình ảnh và video dùng trong câu hỏi, từ vựng và bài học.",
+      ),
+    ).toBeVisible();
+    expect(
+      await screen.findByText(
+        "1.25 GB trên 5 GB · âm thanh 1.05 GB · hình ảnh 0.2 GB · video 0 B",
+      ),
     ).toBeVisible();
 
     const airport = card("Unit 4 · Airport announcements.mp3");
@@ -702,6 +724,180 @@ describe("the upload dialog", () => {
       await within(dialog).findByText(/không phải JPG, PNG hoặc WebP/),
     ).toBeVisible();
     expect(uploads).toBe(0);
+  });
+});
+
+describe("a lesson's video in the library", () => {
+  const VIDEO_ASSET = {
+    id: "018f0000-0000-7000-8000-0000000000c2",
+    kind: "video",
+    url: "https://example.test/unit-6.mp4",
+    mimeType: "video/mp4",
+    bytes: 1024,
+    durationMs: 120_000,
+    originalFilename: "unit-6.mp4",
+    createdAt: "2026-10-08T00:00:00Z",
+  } as const;
+
+  async function openUploadAsVideo(user: ReturnType<typeof userEvent.setup>) {
+    await screen.findByText("Directions map.png");
+    await user.click(screen.getByRole("button", { name: "Tải lên" }));
+    const dialog = await screen.findByRole("dialog", { name: "Tải lên media" });
+    await user.click(within(dialog).getByRole("button", { name: "Video" }));
+    return dialog;
+  }
+
+  it("draws a video's card with its first frame, its length and the lessons that use it", async () => {
+    items = [AIRPORT, LESSON_VIDEO];
+    videoBytes = LESSON_VIDEO.bytes;
+    renderPage();
+
+    await screen.findByText("Skimming and scanning.mp4");
+    const lesson = card("Skimming and scanning.mp4");
+    const video = lesson.querySelector("video");
+    expect(video).toHaveAttribute("src", "https://example.test/skimming.mp4#t=0.1");
+    expect(video).toHaveAttribute("preload", "metadata");
+    expect(
+      within(lesson).getByRole("button", { name: "Phát Skimming and scanning.mp4" }),
+    ).toBeVisible();
+    expect(within(lesson).getByText("6:00 · 40 MB")).toBeVisible();
+    expect(within(lesson).getByText("Dùng trong 1 bài học")).toBeVisible();
+    expect(within(lesson).queryByText(/lượt nghe|Không giới hạn/)).toBeNull();
+    expect(
+      screen.getByText(
+        "1.29 GB trên 5 GB · âm thanh 1.05 GB · hình ảnh 0.2 GB · video 40 MB",
+      ),
+    ).toBeVisible();
+  });
+
+  it("counts the videos on their own tab and asks for them alone", async () => {
+    items = [AIRPORT, PODCAST, MAP, LESSON_VIDEO];
+    const user = renderPage();
+    const tabs = await screen.findByRole("group", { name: "Lọc tệp" });
+    const videos = within(tabs).getByRole("button", { name: /Video/ });
+    await waitFor(() => expect(videos).toHaveTextContent("1"));
+    expect(within(tabs).getByRole("button", { name: /Tất cả/ })).toHaveTextContent("4");
+
+    await user.click(videos);
+    await waitFor(() => expect(lists.at(-1)?.get("kind")).toBe("video"));
+    expect(lastRouter.state.location.search).toBe("?tab=video");
+    expect(await screen.findByText("Skimming and scanning.mp4")).toBeVisible();
+    expect(screen.queryByText("Directions map.png")).toBeNull();
+  });
+
+  it("uploads a video without a play limit, under the video's rules", async () => {
+    let sent: URLSearchParams | null = null;
+    server.use(
+      http.post(`${BASE}/teacher/media`, ({ request }) => {
+        sent = new URL(request.url).searchParams;
+        return contractJson("/teacher/media", "post", 201, VIDEO_ASSET);
+      }),
+    );
+    const user = renderPage();
+    const dialog = await openUploadAsVideo(user);
+
+    expect(dialog).not.toHaveTextContent("Giới hạn lượt nghe");
+    expect(dialog).toHaveTextContent("MP4 · tối đa 95 MB và 30 phút");
+    const input = dialog.querySelector<HTMLInputElement>("input[type=file]")!;
+    expect(input).toHaveAttribute("accept", ".mp4,video/mp4");
+    await user.upload(input, new File([new Uint8Array(16)], "unit-6.mp4"));
+    await user.click(within(dialog).getByRole("button", { name: "Tải lên" }));
+
+    expect(await screen.findByText("Đã tải lên unit-6.mp4")).toBeVisible();
+    expect(sent!.get("defaultMaxPlays")).toBeNull();
+  });
+
+  it("refuses, before sending, a video that is no MP4 or is over 95 MB", async () => {
+    let uploads = 0;
+    server.use(
+      http.post(`${BASE}/teacher/media`, () => {
+        uploads += 1;
+        return new Response(null, { status: 500 });
+      }),
+    );
+    const user = renderPage("/teacher/media", false);
+    const dialog = await openUploadAsVideo(user);
+    const input = dialog.querySelector<HTMLInputElement>("input[type=file]")!;
+
+    await user.upload(input, new File([new Uint8Array(16)], "unit-6.webm"));
+    await user.click(within(dialog).getByRole("button", { name: "Tải lên" }));
+    expect(await within(dialog).findByText(/unit-6.webm không phải MP4/)).toBeVisible();
+
+    const big = new File([new Uint8Array(16)], "unit-6.mp4");
+    Object.defineProperty(big, "size", { value: MAX_VIDEO_BYTES + 1 });
+    await user.upload(input, big);
+    await user.click(within(dialog).getByRole("button", { name: "Tải lên" }));
+    expect(await within(dialog).findByText(/vượt quá 95 MB/)).toBeVisible();
+    expect(uploads).toBe(0);
+  });
+
+  it("sends the same video again when the server was busy with another one", async () => {
+    let calls = 0;
+    server.use(
+      http.post(`${BASE}/teacher/media`, () => {
+        calls += 1;
+        return calls === 1
+          ? contractJson("/teacher/media", "post", 429, {
+              error: {
+                code: "UPLOAD_BUSY",
+                message: "The server is receiving another video.",
+                requestId: "018f0000-0000-7000-8000-0000000000ff",
+              },
+            })
+          : contractJson("/teacher/media", "post", 201, {
+              ...VIDEO_ASSET,
+              originalFilename: "unit-7.mp4",
+            });
+      }),
+    );
+    const user = renderPage();
+    const dialog = await openUploadAsVideo(user);
+    await user.upload(
+      dialog.querySelector<HTMLInputElement>("input[type=file]")!,
+      new File([new Uint8Array(16)], "unit-7.mp4"),
+    );
+    await user.click(within(dialog).getByRole("button", { name: "Tải lên" }));
+
+    expect(
+      await within(dialog).findByText("Máy chủ đang nhận một video khác"),
+    ).toBeVisible();
+    await user.click(within(dialog).getByRole("button", { name: "Thử lại" }));
+
+    expect(await screen.findByText("Đã tải lên unit-7.mp4")).toBeVisible();
+    expect(calls).toBe(2);
+  });
+
+  it("opens the upload on Video for a dropped MP4", async () => {
+    renderPage();
+    await screen.findByText("Directions map.png");
+    const drop = new Event("drop", { bubbles: true, cancelable: true });
+    Object.defineProperty(drop, "dataTransfer", {
+      value: { types: ["Files"], files: [new File([new Uint8Array(4)], "unit-6.mp4")] },
+    });
+    act(() => {
+      window.dispatchEvent(drop);
+    });
+
+    const dialog = await screen.findByRole("dialog", { name: "Tải lên media" });
+    expect(
+      within(dialog).getByRole("button", { name: "Video", pressed: true }),
+    ).toBeVisible();
+    expect(dialog).toHaveTextContent("unit-6.mp4");
+  });
+
+  it("states the video's limits when a video is replaced", async () => {
+    items = [AIRPORT, LESSON_VIDEO];
+    const user = renderPage();
+    await openMenu(user, "Skimming and scanning.mp4");
+    await user.click(await screen.findByRole("menuitem", { name: "Thay tệp" }));
+
+    const dialog = await screen.findByRole("dialog", { name: "Thay tệp" });
+    expect(dialog).toHaveTextContent("MP4 · tối đa 95 MB và 30 phút");
+    expect(dialog).not.toHaveTextContent("MP3 hoặc M4A");
+    expect(dialog.querySelector("input[type=file]")).toHaveAttribute(
+      "accept",
+      ".mp4,video/mp4",
+    );
   });
 });
 

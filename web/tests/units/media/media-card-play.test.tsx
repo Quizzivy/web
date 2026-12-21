@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { MediaCard } from "@/features/media/components/MediaCard";
 import type { LibraryAsset } from "@/features/media/api";
+import { Toaster } from "@/components/ui/sonner";
 import "@/lib/i18n";
 
 /**
@@ -201,5 +202,125 @@ describe("the media card's thumbnail", () => {
     );
     fireEvent.error(document.querySelector("img")!);
     expect(onExpired).toHaveBeenCalledTimes(2);
+  });
+});
+
+const VIDEO: LibraryAsset = {
+  ...ASSET,
+  id: "018f0000-0000-7000-8000-0000000000e3",
+  kind: "video",
+  url: "https://example.test/skimming.mp4?sig=1",
+  mimeType: "video/mp4",
+  bytes: 41_943_040,
+  durationMs: 360_000,
+  displayName: "Skimming and scanning.mp4",
+  defaultMaxPlays: null,
+  questionCount: 0,
+  lessonCount: 2,
+};
+
+function videoCard(
+  props: { active?: boolean; asset?: LibraryAsset; onPlay?: (id: string) => void } = {},
+  onExpired: () => void = vi.fn(),
+) {
+  return (
+    <MediaCard
+      asset={props.asset ?? VIDEO}
+      active={props.active ?? false}
+      onPlay={props.onPlay ?? vi.fn()}
+      onExpired={onExpired}
+      onRename={vi.fn()}
+      onReplace={vi.fn()}
+      onDelete={vi.fn()}
+    />
+  );
+}
+
+describe("the media card of a video", () => {
+  it("shows the first frame, loads only the metadata and plays nothing before the click", () => {
+    render(videoCard());
+
+    const video = document.querySelector("video")!;
+    expect(video).toHaveAttribute("src", `${VIDEO.url}#t=0.1`);
+    expect(video).toHaveAttribute("preload", "metadata");
+    expect(video).not.toHaveAttribute("controls");
+    expect(screen.getByText("6:00 · 40 MB")).toBeVisible();
+    expect(screen.getByText("Dùng trong 2 bài học")).toBeVisible();
+    expect(play).not.toHaveBeenCalled();
+  });
+
+  it("plays in the click's own tick, then hands over to the browser's controls", () => {
+    const onPlay = vi.fn();
+    render(videoCard({ onPlay }));
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Phát Skimming and scanning.mp4" }),
+    );
+
+    expect(play).toHaveBeenCalledTimes(1);
+    expect(onPlay).toHaveBeenCalledWith(VIDEO.id);
+    expect(document.querySelector("video")).toHaveAttribute("controls");
+    expect(screen.queryByRole("button", { name: /^Phát / })).toBeNull();
+  });
+
+  it("tells the page when its own controls start it again", () => {
+    const onPlay = vi.fn();
+    render(videoCard({ onPlay }));
+
+    fireEvent.play(document.querySelector("video")!);
+
+    expect(onPlay).toHaveBeenCalledWith(VIDEO.id);
+  });
+
+  it("pauses when another card becomes the one playing", () => {
+    const { rerender } = render(videoCard({ active: true }));
+    fireEvent.click(screen.getByRole("button", { name: /^Phát / }));
+    pause.mockClear();
+
+    rerender(videoCard({ active: false }));
+
+    expect(pause).toHaveBeenCalledTimes(1);
+  });
+
+  it("says when the browser blocks the playback", async () => {
+    play.mockImplementation(() =>
+      Promise.reject(new DOMException("blocked", "NotAllowedError")),
+    );
+    render(
+      <>
+        {videoCard()}
+        <Toaster />
+      </>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /^Phát / }));
+
+    expect(
+      await screen.findByText(/Trình duyệt chưa phát được âm thanh/),
+    ).toBeVisible();
+  });
+
+  it("asks for a fresh URL once when its signed URL fails, and shows the video is missing", () => {
+    const onExpired = vi.fn();
+    const { rerender } = render(videoCard({}, onExpired));
+
+    fireEvent.error(document.querySelector("video")!);
+    expect(onExpired).toHaveBeenCalledTimes(1);
+    expect(document.querySelector("video")).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Phát / })).toBeNull();
+
+    rerender(videoCard({}, onExpired));
+    expect(onExpired).toHaveBeenCalledTimes(1);
+
+    rerender(
+      videoCard(
+        { asset: { ...VIDEO, url: "https://example.test/skimming.mp4?sig=2" } },
+        onExpired,
+      ),
+    );
+    expect(document.querySelector("video")).toHaveAttribute(
+      "src",
+      "https://example.test/skimming.mp4?sig=2#t=0.1",
+    );
   });
 });

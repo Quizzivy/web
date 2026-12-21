@@ -25,7 +25,7 @@ import { FileInput } from "@/features/media/components/FileInput";
 import { UploadStatus } from "@/features/media/components/UploadStatus";
 import { ProseMediaPreview } from "./components/ProseMediaPreview";
 import { openFilePicker } from "@/features/media/filePicker";
-import { kindOfName, type Rejection } from "@/features/media/limits";
+import { AUDIO_AND_IMAGES, kindOfName, type Rejection } from "@/features/media/limits";
 import { useMediaUpload } from "@/features/media/useMediaUpload";
 import type { LibraryAsset, MediaAsset, MediaKind } from "@/features/media/api";
 import { notify } from "@/lib/toast";
@@ -299,6 +299,7 @@ export function useProseMedia({
         }}
       />
       <AssetLibraryDialog
+        kinds={AUDIO_AND_IMAGES}
         open={library !== null}
         kind={library?.kind ?? "all"}
         onOpenChange={(open) => {

@@ -6,7 +6,7 @@ import { toast } from "@/components/ui/sonner";
 import { uploadMedia, type MediaAsset, type MediaKind } from "@/features/media/api";
 import { UploadStatus } from "@/features/media/components/UploadStatus";
 import { playLimitLabel } from "@/features/media/format";
-import { acceptAttribute, kindOfName } from "@/features/media/limits";
+import { acceptAttribute, kindOfName, LIMITS } from "@/features/media/limits";
 import { quickCheck } from "@/features/media/probe";
 import { rejectionMessage, useMediaUpload } from "@/features/media/useMediaUpload";
 
@@ -17,14 +17,22 @@ type UploadValues = {
 };
 
 const PLAY_LIMITS = ["0", "1", "2", "3"] as const;
+const KINDS = ["audio", "image", "video"] as const satisfies readonly MediaKind[];
+const KIND_LABELS = {
+  audio: "media.kindAudio",
+  image: "media.kindImage",
+  video: "media.kindVideo",
+} as const;
 
 /**
- * UploadDialog is the deck's "Upload media": the kind, the file and, for
- * audio, the default play limit the file is stored with. The file is checked
- * against its kind's limits before it is sent, and the dialog shows the
- * upload's progress until the server answers; closing it cancels the upload.
+ * UploadDialog is the deck's "Upload media": the kind (audio, image or a
+ * lesson's video), the file and, for audio, the default play limit the file
+ * is stored with. The file is checked against its kind's limits before it is
+ * sent, and the dialog shows the upload's progress until the server answers;
+ * closing it cancels the upload. A server busy with another video refuses
+ * with 429 `UPLOAD_BUSY`, and "Retry" sends the same file again.
  * `initialFile` opens it with a file already chosen, as a drop on the page
- * does.
+ * does, on the kind its extension names.
  */
 export function UploadDialog({
   open,
@@ -52,7 +60,7 @@ export function UploadDialog({
     label: t("media.file"),
     required: true,
     accept: acceptAttribute(kind),
-    limits: t(kind === "image" ? "media.limitsImage" : "media.limitsAudio"),
+    limits: t(LIMITS[kind]),
     when: (values) => values.kind === kind,
   });
   const fields: readonly FormField<UploadValues>[] = [
@@ -60,13 +68,9 @@ export function UploadDialog({
       kind: "seg",
       name: "kind",
       label: t("media.type"),
-      options: [
-        { value: "audio", label: t("media.kindAudio") },
-        { value: "image", label: t("media.kindImage") },
-      ],
+      options: KINDS.map((value) => ({ value, label: t(KIND_LABELS[value]) })),
     },
-    fileField("audio"),
-    fileField("image"),
+    ...KINDS.map(fileField),
     {
       kind: "select",
       name: "plays",
@@ -91,7 +95,9 @@ export function UploadDialog({
       icon={Upload}
       initial={{
         kind:
-          initialFile === null ? "audio" : (kindOfName(initialFile.name) ?? "audio"),
+          initialFile === null
+            ? "audio"
+            : (kindOfName(initialFile.name, KINDS) ?? "audio"),
         file: initialFile,
         plays: "2",
       }}
@@ -114,7 +120,12 @@ export function UploadDialog({
         });
       }}
     >
-      <UploadStatus state={upload.state} kind={sending} onCancel={upload.cancel} />
+      <UploadStatus
+        state={upload.state}
+        kind={sending}
+        onCancel={upload.cancel}
+        onAgain={upload.again}
+      />
     </FormDialog>
   );
 }

@@ -24,6 +24,7 @@ import {
   DeckDialogCancel,
 } from "@/components/shared/DeckDialog";
 import { EmptyState, LoadError } from "@/components/shared/ListState";
+import { stickyAction } from "@/components/shared/stickyAction";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -33,9 +34,11 @@ import {
   fullscreenSupported,
 } from "@/features/integrity/fullscreen";
 import { useDueSoonOn } from "@/features/notifications/useDueSoonOn";
+import { lessonPath } from "@/features/learn/paths";
 import { startOrResumeAttempt } from "@/features/take-test/api";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useMinute } from "@/hooks/useTick";
+import { useDetailBack } from "@/layouts/detailShell";
 import { ApiError } from "@/lib/api/errors";
 import type { Locale } from "@/lib/i18n";
 import {
@@ -46,13 +49,10 @@ import {
   weekdayName,
   useDisplayTimeZone,
 } from "@/lib/i18n/datetime";
-import { cn } from "@/lib/utils";
 import { continueAttempt, getMyAssignment, type StudentAssignmentDetail } from "../api";
 import { closeMoment, studentRules, type RuleKind } from "../studentRules";
 
 const COLUMN = "mx-auto flex w-full max-w-180 flex-col gap-4.5";
-const ACTION =
-  "to-bg after:bg-bg sticky bottom-0 flex flex-col gap-2 bg-linear-to-b from-transparent to-30% pt-3 pb-1 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:content-['']";
 const CTA = "text-title h-12.5 w-full gap-2 rounded-[11px]";
 const HINT = "text-muted-fg text-meta text-center leading-normal";
 const ROWS = ["first", "second", "third", "fourth"] as const;
@@ -68,10 +68,6 @@ const ICON: Record<RuleKind, LucideIcon> = {
 };
 
 type Detail = StudentAssignmentDetail;
-
-function actionBar(wide: boolean): string {
-  return cn(ACTION, wide ? "after:h-12" : "after:h-7");
-}
 
 function refusal(cause: unknown, t: TFunction): string {
   if (!(cause instanceof ApiError)) return t("student.intro.startFailed");
@@ -132,7 +128,8 @@ function startBody(a: Detail, now: Date, locale: Locale, t: TFunction): string {
  * test's close passes. The server decides what the test's state is. Under a
  * flexible assignment (F1) there is no time limit: the duration reads "No
  * timer", the rules say the student may stop and come back until the close,
- * and the start dialog and the resume line name the close.
+ * and the start dialog and the resume line name the close. A test that is a
+ * course's lesson leads back to that lesson, in the phone's bar too (T-R10.16).
  */
 export default function AssignmentIntroPage() {
   useDisplayTimeZone();
@@ -159,13 +156,16 @@ export default function AssignmentIntroPage() {
   useEffect(() => {
     if (over) void refetch();
   }, [over, refetch]);
+  const lesson = detail.data?.courseLesson;
+  const lessonTo = lesson === undefined ? null : lessonPath(lesson.lessonId);
+  useDetailBack(lessonTo);
   const back = wide ? (
     <Link
-      to="/"
+      to={lessonTo ?? "/"}
       className="text-muted-fg hover:text-fg text-ui inline-flex items-center gap-1.5 self-start leading-4.5"
     >
       <ArrowLeft aria-hidden="true" className="size-[15px]" />
-      {t("student.shell.home")}
+      {t(lessonTo === null ? "student.shell.home" : "student.lesson.title")}
     </Link>
   ) : null;
 
@@ -382,7 +382,7 @@ function Action({
   wide,
 }: Readonly<{ assignment: Detail; now: Date; wide: boolean }>) {
   const { t, i18n } = useTranslation();
-  const bar = actionBar(wide);
+  const bar = stickyAction(wide);
   const locale = i18n.language as Locale;
   const navigate = useNavigate();
   const queryClient = useQueryClient();

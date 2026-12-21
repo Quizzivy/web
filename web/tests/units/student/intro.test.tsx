@@ -552,6 +552,7 @@ describe("what a paper that has not opened promises", () => {
     "result.ready",
     "message.received",
     "summary.weekly",
+    "practice.reminder",
   ] as const;
 
   function switches(dueSoon: boolean) {

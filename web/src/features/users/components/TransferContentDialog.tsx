@@ -44,6 +44,8 @@ const MOVED = [
   "questions",
   "questionGroups",
   "questionSets",
+  "wordLists",
+  "courses",
   "media",
   "assignments",
 ] as const;

@@ -73,6 +73,33 @@ describe("the share dialog", () => {
     expect(screen.queryByRole("button", { name: "Huỷ" })).toBeNull();
   });
 
+  it.each([
+    [
+      "word_list",
+      "Mở danh sách, giao cho lớp của họ và tạo bản sao riêng.",
+      "Thêm vào đó, thêm, sửa và xoá từ. Bạn thấy thay đổi của họ.",
+    ],
+    [
+      "course",
+      "Mở khoá học, giao cho lớp của họ và tạo bản sao riêng.",
+      "Thêm vào đó, sửa chương và bài học. Bạn thấy thay đổi của họ.",
+    ],
+  ] as const)("says what each access means for a %s", async (kind, use, edit) => {
+    await openDialog(kind);
+
+    expect(await screen.findByText(use)).toBeVisible();
+    expect(screen.getByText(edit)).toBeVisible();
+  });
+
+  it("closes with the course's own words once it may no longer be shared", async () => {
+    state.listStatus = 403;
+    await openDialog("course");
+
+    expect(
+      await screen.findByText("Bạn không còn quyền chia sẻ khoá học này."),
+    ).toBeVisible();
+  });
+
   it("walks the suggestions with the arrows, skips a disabled account, and adds with Enter", async () => {
     const { user } = await openDialog();
     await screen.findByText("Chưa chia sẻ với ai.");

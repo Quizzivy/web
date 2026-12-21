@@ -24,8 +24,8 @@ importers:
         specifier: ^5.9.1
         version: 5.9.1(@standard-schema/spec@1.1.0)(ajv-formats@3.0.1(ajv@8.20.0))(ajv@8.20.0)(react-hook-form@7.86.0(react@19.2.8))(zod@4.4.3)
       '@quizzivy/sdk':
-        specifier: 0.16.5
-        version: 0.16.5
+        specifier: 0.16.6-dev.202612190217.gefe59a2
+        version: 0.16.6-dev.202612190217.gefe59a2
       '@radix-ui/react-dialog':
         specifier: ^1.1.15
         version: 1.1.23(@types/react-dom@19.2.5(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -865,8 +865,8 @@ packages:
     engines: {node: '>=20'}
     hasBin: true
 
-  '@quizzivy/sdk@0.16.5':
-    resolution: {integrity: sha512-/CObMfVjxzm4PodB/BQXf4zICQ5DHtGGdrUYZqhossKvqMvn2vhE0l2UtJt9BSMs0mptERDarTPrxVSmj5Qv7A==, tarball: https://npm.pkg.github.com/download/@quizzivy/sdk/0.16.5/0a9429c056bdd958e8f766e0d73e693971673439}
+  '@quizzivy/sdk@0.16.6-dev.202612190217.gefe59a2':
+    resolution: {integrity: sha512-HLOtEs3968PqyAd6tjPV3XuHGh0aGDTKRAUADr1kLdi0DC4eJINsQy2QKt0ckxUrcVCxN92shrvj+vB28tRpCQ==, tarball: https://npm.pkg.github.com/download/@quizzivy/sdk/0.16.6-dev.202612190217.gefe59a2/28250d2ee9224fdea31fd2214076f79c6f722971}
 
   '@radix-ui/number@1.1.3':
     resolution: {integrity: sha512-Road2bidD0uu/1BGDOWNdPI06g0lIRy6IF9GZcIrDK2KGItfor8IQwQa+yM2ERgHM1MmHxaxpTzk0/Jp42lNfA==}
@@ -4791,7 +4791,7 @@ snapshots:
     dependencies:
       playwright: 1.62.1
 
-  '@quizzivy/sdk@0.16.5': {}
+  '@quizzivy/sdk@0.16.6-dev.202612190217.gefe59a2': {}
 
   '@radix-ui/number@1.1.3': {}
 

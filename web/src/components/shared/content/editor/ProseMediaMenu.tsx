@@ -85,12 +85,8 @@ export function ProseMediaMenu({
   if (kind === "image")
     note = t("contentEditor.media.imageNote", { shortcut: editorShortcut("V").label });
   else if (blocked !== null) note = blocked;
-  else
-    note = t(
-      prompt
-        ? "contentEditor.media.promptAudioNote"
-        : "contentEditor.media.explanationAudioNote",
-    );
+  else if (prompt) note = t("contentEditor.media.promptAudioNote");
+  else note = host.recordingNote ?? t("contentEditor.media.explanationAudioNote");
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>

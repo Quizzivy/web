@@ -26,7 +26,6 @@ import { Tooltip } from "@/components/shared/Tooltip";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { cn } from "@/lib/utils";
-import type { MessageAttachment } from "../api";
 import {
   isPicture,
   MAX_ZOOM,
@@ -36,6 +35,7 @@ import {
   type Media,
   type MediaFile,
   type Opened,
+  type ViewedFile,
 } from "../media";
 import type { drawPage, PDFDocumentLoadingTask, PDFDocumentProxy } from "../pdf";
 
@@ -182,6 +182,25 @@ function BarButton({
   );
 }
 
+/** DownloadButton is the top bar's Download, on a page that gives one. */
+function DownloadButton({
+  attachment,
+  media,
+}: Readonly<{ attachment: ViewedFile; media: Media }>) {
+  const { t } = useTranslation();
+  const { download } = media;
+  if (download === null) return null;
+  return (
+    <BarButton
+      label={t("messages.chip.download", { name: attachment.filename })}
+      disabled={media.downloading === attachment.id}
+      onClick={() => download(attachment)}
+    >
+      <Download className="size-4" />
+    </BarButton>
+  );
+}
+
 /** ZoomGroup is zoom out, the zoom as a percentage (back to fit), and zoom in. */
 function ZoomGroup({
   percent,
@@ -225,24 +244,32 @@ function ZoomGroup({
   );
 }
 
-/** Heading is the top bar's file: its name, and who sent it and when. */
+/** Heading is the top bar's file: its name, and who sent it and when if somebody did. */
 function Heading({ file, lead }: Readonly<{ file: MediaFile; lead: ReactNode }>) {
-  const { t } = useTranslation();
-  const when = useWhen(file.at);
   return (
     <div className="flex min-w-0 flex-1 items-center gap-2.5">
       {lead}
       <div className="min-w-0">
         <p className="truncate text-sm font-semibold">{file.attachment.filename}</p>
-        <p className="text-viewer-fg/70 truncate text-xs">
-          {t("messages.media.sentBy", { name: file.sender.name, when })}
-        </p>
+        {file.sender !== null && file.at !== null && (
+          <SentLine name={file.sender.name} at={file.at} />
+        )}
       </div>
     </div>
   );
 }
 
-/** Failure is a viewer's error: a sentence, and Retry when there is one, and Download. */
+function SentLine({ name, at }: Readonly<{ name: string; at: string }>) {
+  const { t } = useTranslation();
+  const when = useWhen(at);
+  return (
+    <p className="text-viewer-fg/70 truncate text-xs">
+      {t("messages.media.sentBy", { name, when })}
+    </p>
+  );
+}
+
+/** Failure is a viewer's error: a sentence, and Retry and Download when there is one. */
 function Failure({
   icon,
   text,
@@ -252,11 +279,12 @@ function Failure({
 }: Readonly<{
   icon: ReactNode;
   text: string;
-  attachment: MessageAttachment;
+  attachment: ViewedFile;
   media: Media;
   onRetry?: (() => void) | undefined;
 }>) {
   const { t } = useTranslation();
+  const { download } = media;
   const solid = "bg-viewer-fg text-viewer hover:bg-viewer-fg/90";
   return (
     <div
@@ -278,17 +306,19 @@ function Failure({
             {t("common.retry")}
           </Button>
         )}
-        <Button
-          type="button"
-          className={solid}
-          aria-disabled={media.downloading === attachment.id || undefined}
-          onClick={() => {
-            if (media.downloading !== attachment.id) media.download(attachment);
-          }}
-        >
-          <Download aria-hidden="true" />
-          {t("messages.chip.download", { name: attachment.filename })}
-        </Button>
+        {download !== null && (
+          <Button
+            type="button"
+            className={solid}
+            aria-disabled={media.downloading === attachment.id || undefined}
+            onClick={() => {
+              if (media.downloading !== attachment.id) download(attachment);
+            }}
+          >
+            <Download aria-hidden="true" />
+            {t("messages.chip.download", { name: attachment.filename })}
+          </Button>
+        )}
       </div>
     </div>
   );
@@ -503,7 +533,7 @@ function ImageViewer({
         <Heading
           file={file}
           lead={
-            wide ? (
+            wide && file.sender !== null ? (
               <Avatar
                 name={file.sender.name}
                 src={file.sender.avatarUrl}
@@ -531,13 +561,7 @@ function ImageViewer({
             onIn={() => setScale(nextZoom(scale, fit, true))}
           />
         )}
-        <BarButton
-          label={t("messages.chip.download", { name })}
-          disabled={media.downloading === attachment.id}
-          onClick={() => media.download(attachment)}
-        >
-          <Download className="size-4" />
-        </BarButton>
+        <DownloadButton attachment={attachment} media={media} />
         {wide && (
           <BarButton label={t("common.close")} onClick={onClose}>
             <X className="size-4.5" />
@@ -880,13 +904,7 @@ function PdfViewer({
             onIn={() => step(true)}
           />
         )}
-        <BarButton
-          label={t("messages.chip.download", { name: attachment.filename })}
-          disabled={media.downloading === attachment.id}
-          onClick={() => media.download(attachment)}
-        >
-          <Download className="size-4" />
-        </BarButton>
+        <DownloadButton attachment={attachment} media={media} />
         {wide && (
           <BarButton label={t("common.close")} onClick={onClose}>
             <X className="size-4.5" />

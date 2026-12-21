@@ -13,6 +13,8 @@ import { contractJson } from "@tests/support/contractResponse";
 import { teacherUser } from "@tests/support/fixtures";
 import { server } from "@tests/support/server";
 import { testFixture } from "@tests/units/tests/detailHarness";
+import { course } from "@tests/units/courses/support";
+import { wordList } from "@tests/units/vocabulary/support";
 import { BASE } from "./support";
 
 type Item = components["schemas"]["SharedWithMeItem"];
@@ -52,6 +54,8 @@ function item(
 
 const MOCK = item(1, "test", "IELTS Writing Task 2 · Mock set", DUC, "edit");
 const COLLOCATIONS = item(2, "question_set", "Collocations", DUC, "use", 48);
+const TRAVEL = item(5, "word_list", "Travel · Unit 4", DUC, "use");
+const READING = item(6, "course", "Reading Foundations", DUC, "edit");
 const PHRASAL = item(4, "question_set", "Phrasal verbs · B1", VAN, "use", 32);
 
 /** The server's side: what is shared, what was asked, and how it answers. */
@@ -70,6 +74,8 @@ function counts(items: readonly Item[]) {
     all: items.length,
     test: items.filter((x) => x.kind === "test").length,
     questionSet: items.filter((x) => x.kind === "question_set").length,
+    wordList: items.filter((x) => x.kind === "word_list").length,
+    course: items.filter((x) => x.kind === "course").length,
   };
 }
 
@@ -126,6 +132,14 @@ function serve() {
         setId: "018f0000-0000-7000-8000-000000000501",
         questionIds: [],
       });
+    }),
+    http.post(`${BASE}/teacher/word-lists/:id/copy`, ({ params }) => {
+      state.copied.push(`list:${String(params["id"])}`);
+      return contractJson("/teacher/word-lists/{id}/copy", "post", 201, wordList());
+    }),
+    http.post(`${BASE}/teacher/courses/:id/copy`, ({ params }) => {
+      state.copied.push(`course:${String(params["id"])}`);
+      return contractJson("/teacher/courses/{id}/copy", "post", 201, course());
     }),
     http.delete(`${BASE}/teacher/shared-with-me/:id`, ({ params }) => {
       const id = String(params["id"]);
@@ -184,7 +198,7 @@ afterEach(() => {
 });
 
 describe("Shared with me", () => {
-  it("draws the deck's header, callout, tabs with counts and rows, naming only tests and questions", async () => {
+  it("draws the deck's header, callout, tabs with counts and rows", async () => {
     renderPage();
 
     expect(
@@ -192,10 +206,9 @@ describe("Shared with me", () => {
     ).toBeVisible();
     expect(
       screen.getByText(
-        "Đề thi và câu hỏi mà giáo viên khác chia sẻ với bạn. Chúng vẫn thuộc về giáo viên đã chia sẻ.",
+        "Đề thi, câu hỏi, danh sách từ và khoá học mà giáo viên khác chia sẻ với bạn. Chúng vẫn thuộc về giáo viên đã chia sẻ.",
       ),
     ).toBeVisible();
-    expect(screen.queryByText(/danh sách từ|khoá học/i)).toBeNull();
     expect(
       screen.getByText("cho phép bạn mở, giao cho lớp của mình và tạo bản sao riêng.", {
         exact: false,
@@ -209,6 +222,8 @@ describe("Shared with me", () => {
       "Tất cả 3",
       "Đề thi 1",
       "Câu hỏi 2",
+      "Danh sách từ 0",
+      "Khoá học 0",
     ]);
     expect(tabs.getByRole("button", { name: /^Tất cả/ })).toHaveAttribute(
       "aria-pressed",
@@ -341,6 +356,49 @@ describe("Shared with me", () => {
     expect(state.copied).toEqual([`test:${MOCK.resourceId}`]);
   });
 
+  it.each([
+    ["word_list", "Danh sách từ", TRAVEL, `/teacher/vocabulary/${TRAVEL.resourceId}`],
+    ["course", "Khoá học", READING, `/teacher/courses/${READING.resourceId}`],
+  ])(
+    "has a tab with its count for a %s, and opens it on its own page",
+    async (kind, label, shared, href) => {
+      state.items = [MOCK, TRAVEL, READING];
+      const { user, router } = renderPage();
+      await screen.findByRole("row", { name: /IELTS Writing/ });
+      expect(tab(label)).toHaveTextContent(`${label} 1`);
+      await user.click(tab(label));
+
+      await waitFor(() => expect(lastRead().get("kind")).toBe(kind));
+      expect(router.state.location.search).toBe(`?kind=${kind}`);
+      await waitFor(() =>
+        expect(screen.queryByRole("row", { name: /IELTS Writing/ })).toBeNull(),
+      );
+      const line = within(row(shared.name));
+      expect(line.getByText(label)).toBeVisible();
+      expect(line.getByRole("link", { name: "Mở" })).toHaveAttribute("href", href);
+    },
+  );
+
+  it.each([
+    [TRAVEL, "Đã sao chép vào Từ vựng của bạn", "list"],
+    [READING, "Đã sao chép vào Khoá học của bạn", "course"],
+  ])("copies $kind and says where the copy is", async (shared, toasted, path) => {
+    state.items = [TRAVEL, READING];
+    const { user } = renderPage();
+    await screen.findByRole("row", { name: new RegExp(shared.name) });
+    await user.click(
+      within(row(shared.name)).getByRole("button", { name: "Tạo bản sao" }),
+    );
+    await user.click(
+      within(await screen.findByRole("dialog")).getByRole("button", {
+        name: "Tạo bản sao",
+      }),
+    );
+
+    expect(await screen.findByText(toasted)).toBeVisible();
+    expect(state.copied).toEqual([`${path}:${shared.resourceId}`]);
+  });
+
   it("offers Make a copy only for the kinds the teacher may write", async () => {
     signIn(teacherUser.permissions.filter((key) => key !== "content.tests.write"));
     renderPage();
@@ -454,7 +512,7 @@ describe("Shared with me", () => {
 
     expect(
       await screen.findByText(
-        "Chưa có gì được chia sẻ với bạn. Khi một giáo viên chia sẻ đề thi hoặc bộ câu hỏi, nó sẽ hiện ở đây.",
+        "Chưa có gì được chia sẻ với bạn. Khi một giáo viên chia sẻ đề thi, bộ câu hỏi, danh sách từ hoặc khoá học, nó sẽ hiện ở đây.",
       ),
     ).toBeVisible();
     expect(screen.queryByRole("button", { name: "Xoá bộ lọc" })).toBeNull();

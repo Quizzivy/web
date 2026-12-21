@@ -12,6 +12,8 @@ import {
   MAX_AUDIO_BYTES,
   MAX_DURATION_MS,
   MAX_IMAGE_BYTES,
+  MAX_VIDEO_BYTES,
+  MAX_VIDEO_DURATION_MS,
 } from "@/features/media/limits";
 
 /**
@@ -92,25 +94,27 @@ describe("§11.1's upload limits agree across the layers", () => {
   const properties = asset["properties"] as Record<string, Record<string, Json>>;
   const limits = asset["x-media-limits"] as Record<string, Json>;
 
-  it("the three constants are MediaAsset's x-media-limits", () => {
+  it("the five constants are MediaAsset's x-media-limits", () => {
     expect(limits).toEqual({
       audioBytes: MAX_AUDIO_BYTES,
       imageBytes: MAX_IMAGE_BYTES,
       durationMs: MAX_DURATION_MS,
+      videoBytes: MAX_VIDEO_BYTES,
+      videoDurationMs: MAX_VIDEO_DURATION_MS,
     });
   });
 
-  it("MAX_AUDIO_BYTES matches MediaAsset.bytes.maximum", () => {
-    expect(properties["bytes"]?.["maximum"]).toBe(MAX_AUDIO_BYTES);
+  it("MAX_VIDEO_BYTES matches MediaAsset.bytes.maximum", () => {
+    expect(properties["bytes"]?.["maximum"]).toBe(MAX_VIDEO_BYTES);
   });
 
-  it("MAX_DURATION_MS matches MediaAsset.durationMs.maximum", () => {
-    expect(properties["durationMs"]?.["maximum"]).toBe(MAX_DURATION_MS);
+  it("MAX_VIDEO_DURATION_MS matches MediaAsset.durationMs.maximum", () => {
+    expect(properties["durationMs"]?.["maximum"]).toBe(MAX_VIDEO_DURATION_MS);
   });
 
-  it("the transport lets through the largest audio and its multipart framing", () => {
+  it("the transport lets through the largest video and its multipart framing", () => {
     const upload = ops.find((o) => o.op["operationId"] === "uploadMedia");
-    expect(upload?.op["x-max-body-bytes"]).toBe(MAX_AUDIO_BYTES + 128 * 1024);
+    expect(upload?.op["x-max-body-bytes"]).toBe(MAX_VIDEO_BYTES + 128 * 1024);
   });
 });
 

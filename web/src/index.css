@@ -386,6 +386,12 @@
   --toast-bottom: 84px;
 }
 
+/* A lesson's button stays at the foot of the page; the toast that answers it
+   sits above it. */
+:root:has([data-slot="lesson-bar"]) {
+  --toast-bottom: 88px;
+}
+
 :focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;

@@ -104,6 +104,8 @@ function serve(mode: Mode): typeof window.fetch {
           all: shown.length,
           test: shown.filter((x) => x.kind === "test").length,
           questionSet: shown.filter((x) => x.kind === "question_set").length,
+          wordList: 0,
+          course: 0,
         },
       });
     }

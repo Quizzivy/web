@@ -92,7 +92,17 @@
   },
   "student": {
     "myAssignments": "Bài của tôi",
-    "score": "{{earned}}/{{total}}"
+    "score": "{{earned}}/{{total}}",
+    "lesson": {
+      "markDone": "Đánh dấu đã học",
+      "zoom": "Phóng to ảnh: {{alt}}",
+      "videoFailed": "Không phát được video. Kiểm tra mạng rồi thử lại.",
+      "recordingFailed": "Không phát được bài nghe. Kiểm tra mạng rồi thử lại.",
+      "wordsTodo_other": "{{count}} từ cần luyện",
+      "wordsTodoHint": "Bạn học xong bài khi đã ôn mỗi từ một lần.",
+      "wordsDone_other": "Đã ôn đủ {{count}} từ",
+      "wordsDoneHint": "Khi đến hạn ôn, các từ này hiện lại trong Học tập."
+    }
   },
   "changePassword": {
     "current": "Mật khẩu hiện tại",
@@ -426,12 +436,15 @@
       "teacherChanged": "Lớp {{className}} đã được giao cho {{teacherName}}",
       "sharedTest": "{{sharerName}} đã chia sẻ đề thi {{name}} với bạn",
       "sharedSet": "{{sharerName}} đã chia sẻ bộ câu hỏi {{name}} với bạn",
+      "sharedList": "{{sharerName}} đã chia sẻ danh sách từ {{name}} với bạn",
+      "sharedCourse": "{{sharerName}} đã chia sẻ khoá học {{name}} với bạn",
       "coPublished": "{{editorName}} đã phát hành phiên bản {{version}} của {{title}}",
       "message": "{{senderName}}: “{{excerpt}}”",
       "messageMany": "{{count}} tin nhắn mới từ {{senderName}}: “{{excerpt}}”",
       "classMessage": "Thông báo lớp mới ở {{className}} · {{senderName}}: “{{excerpt}}”",
       "classMessageMany": "{{count}} thông báo lớp mới ở {{className}} · {{senderName}}: “{{excerpt}}”",
-      "weekly_other": "Tuần qua: {{count}} bài nộp, {{toGrade}} bài chờ chấm, {{flagged}} lượt bị gắn cờ"
+      "weekly_other": "Tuần qua: {{count}} bài nộp, {{toGrade}} bài chờ chấm, {{flagged}} lượt bị gắn cờ",
+      "practice_other": "{{count}} từ cần ôn hôm nay"
     },
     "bell": {
       "label": "Thông báo",

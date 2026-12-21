@@ -155,6 +155,7 @@ describe("notification kinds and sentences", () => {
       "assignment.due_soon",
       "result.ready",
       "message.received",
+      "practice.reminder",
     ]);
     // "New message" for a teacher is "Messages from teachers" for a student.
     expect(

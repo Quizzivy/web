@@ -28,12 +28,13 @@ import { removalToast } from "@/features/media/retention";
 
 const PAGE_SIZES = [24, 48] as const;
 const FRESH_URL_MS = 60_000;
-const TABS = ["all", "audio", "image", "unused"] as const;
+const TABS = ["all", "audio", "image", "video", "unused"] as const;
 type Tab = (typeof TABS)[number];
 const TAB_LABELS = {
   all: "media.tabAll",
   audio: "media.tabAudio",
   image: "media.tabImages",
+  video: "media.tabVideos",
   unused: "media.tabUnused",
 } as const;
 const EDITED_BY_REPLACE = [
@@ -44,6 +45,8 @@ const EDITED_BY_REPLACE = [
   "teacher-groups",
   "teacher-test",
   "teacher-test-preview",
+  "course",
+  "word-lists",
 ] as const;
 
 function toTab(value: string | null): Tab {
@@ -56,10 +59,10 @@ function menuTrigger(id: string): HTMLElement | null {
 
 /**
  * MediaPage is the teacher's media library: storage against the quota, the
- * files as cards filtered by kind or by use and searched by name, 24 or 48 a
- * page, and the upload, rename, replace, download and delete of a file. The
- * pager shows whenever the library holds a match, so a page past the end
- * still leads back.
+ * files as cards filtered by kind (audio, images, lessons' videos) or by use
+ * and searched by name, 24 or 48 a page, and the upload, rename, replace,
+ * download and delete of a file. The pager shows whenever the library holds
+ * a match, so a page past the end still leads back.
  */
 export default function MediaPage() {
   const { t } = useTranslation();
@@ -84,7 +87,7 @@ export default function MediaPage() {
           page,
           limit: size,
           ...(search === "" ? {} : { q: search }),
-          ...(tab === "audio" || tab === "image" ? { kind: tab } : {}),
+          ...(tab === "all" || tab === "unused" ? {} : { kind: tab }),
           ...(tab === "unused" ? { unused: true } : {}),
         },
         signal,
@@ -316,7 +319,7 @@ function StorageCard({ usage }: Readonly<{ usage: MediaUsage }>) {
   const locale = useLocale();
   const held = usage.heldBytes ?? 0;
   const pending = usage.pendingBytes ?? 0;
-  const used = usage.audioBytes + usage.imageBytes + held;
+  const used = usage.audioBytes + usage.imageBytes + usage.videoBytes + held;
   const share = (bytes: number) =>
     `${Math.min(100, (bytes / usage.quotaBytes) * 100)}%`;
   return (
@@ -333,6 +336,7 @@ function StorageCard({ usage }: Readonly<{ usage: MediaUsage }>) {
       >
         <span className="bg-brand" style={{ width: share(usage.audioBytes) }} />
         <span className="bg-info" style={{ width: share(usage.imageBytes) }} />
+        <span className="bg-warning" style={{ width: share(usage.videoBytes) }} />
         <span className="bg-muted-fg/60" style={{ width: share(held) }} />
       </span>
       <span className="text-meta text-muted-fg min-w-0 leading-normal tabular-nums">
@@ -341,6 +345,7 @@ function StorageCard({ usage }: Readonly<{ usage: MediaUsage }>) {
           quota: formatStorage(usage.quotaBytes),
           audio: formatStorage(usage.audioBytes),
           image: formatStorage(usage.imageBytes),
+          video: formatStorage(usage.videoBytes),
         })}
       </span>
       {held > 0 || pending > 0 ? (

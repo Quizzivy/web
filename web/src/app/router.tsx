@@ -308,6 +308,49 @@ const teacherTree: RouteObject = {
           lazy: page(() => import("@/features/media/pages/teacher/MediaPage")),
         },
         {
+          path: "courses",
+          handle: { crumb: [{ key: "teacherShell.nav.courses" }] },
+          lazy: page(() => import("@/features/courses/pages/teacher/CoursesPage")),
+        },
+        {
+          path: "courses/:id",
+          handle: {
+            crumb: [
+              { key: "teacherShell.nav.courses", to: "/teacher/courses" },
+              { key: "courses.course.crumb" },
+            ],
+          },
+          lazy: page(() => import("@/features/courses/pages/teacher/CourseDetailPage")),
+        },
+        {
+          path: "courses/:id/lessons/:lessonId",
+          handle: {
+            crumb: [
+              { key: "teacherShell.nav.courses", to: "/teacher/courses" },
+              { key: "courses.course.crumb" },
+              { key: "courses.editor.crumb" },
+            ],
+          },
+          lazy: page(() => import("@/features/courses/pages/teacher/LessonEditorPage")),
+        },
+        {
+          path: "vocabulary",
+          handle: { crumb: [{ key: "teacherShell.nav.vocabulary" }] },
+          lazy: page(
+            () => import("@/features/vocabulary/pages/teacher/VocabularyPage"),
+          ),
+        },
+        {
+          path: "vocabulary/:id",
+          handle: {
+            crumb: [
+              { key: "teacherShell.nav.vocabulary", to: "/teacher/vocabulary" },
+              { key: "vocabulary.list.crumb" },
+            ],
+          },
+          lazy: page(() => import("@/features/vocabulary/pages/teacher/WordListPage")),
+        },
+        {
           path: "assignments",
           handle: { crumb: [{ key: "teacherShell.nav.assignments" }] },
           lazy: page(
@@ -577,6 +620,36 @@ const studentTree: RouteObject = {
                 lazy: page(
                   () => import("@/features/gradebook/pages/student/GradesPage"),
                 ),
+              },
+            ]
+          : []),
+        // Learn is a destination of its own as Grades is (T-R10.15).
+        ...(modules.learn
+          ? [
+              {
+                path: "learn",
+                lazy: page(() => import("@/features/learn/pages/LearnPage")),
+              },
+              {
+                path: "learn/courses/:courseId",
+                handle: {
+                  detail: { titleKey: "student.course.title", back: "/learn" },
+                },
+                lazy: page(() => import("@/features/learn/pages/CoursePage")),
+              },
+              {
+                path: "learn/lessons/:lessonId",
+                handle: {
+                  detail: { titleKey: "student.lesson.title", back: "/learn" },
+                },
+                lazy: page(() => import("@/features/learn/pages/LessonPage")),
+              },
+              {
+                path: "learn/flashcards",
+                handle: {
+                  detail: { titleKey: "student.flashcards.title", back: "/learn" },
+                },
+                lazy: page(() => import("@/features/learn/pages/FlashcardsPage")),
               },
             ]
           : []),

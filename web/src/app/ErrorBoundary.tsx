@@ -9,7 +9,7 @@ import { CopyButton } from "@/components/shared/CopyButton";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { homePathFor } from "@/features/auth/home";
-import { maintenanceWindow } from "@/lib/api/errors";
+import { ApiError, maintenanceWindow } from "@/lib/api/errors";
 import { useAuthStore } from "@/stores/auth";
 
 function useErrorId(error: unknown): string {
@@ -28,8 +28,8 @@ function useErrorId(error: unknown): string {
 }
 
 /**
- * ErrorBoundary is §9's global error boundary. A router 404 renders the 404
- * page and a 503 `MAINTENANCE` the maintenance page; anything else is the
+ * ErrorBoundary is §9's global error boundary. A router 404, and a page that
+ * throws the API's, render the 404 page and a 503 `MAINTENANCE` the maintenance page; anything else is the
  * unexpected-error page, with the server's request id as the error ID when
  * the error carries one.
  */
@@ -43,7 +43,8 @@ export function ErrorBoundary() {
     console.error("[quizzivy] unhandled route error", { errorId, error });
   }, [error, errorId]);
 
-  if (isRouteErrorResponse(error) && error.status === 404) {
+  const answered = isRouteErrorResponse(error) || error instanceof ApiError;
+  if (answered && error.status === 404) {
     return <NotFoundPage />;
   }
   const maintenance = maintenanceWindow(error);

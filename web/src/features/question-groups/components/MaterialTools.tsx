@@ -25,7 +25,7 @@ export function MaterialTools({
   lead?: ReactNode;
 }>) {
   const { t } = useTranslation();
-  const [assetKind, setAssetKind] = useState<MediaKind | null>(null);
+  const [assetKind, setAssetKind] = useState<Exclude<MediaKind, "video"> | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [snapshot, setSnapshot] = useState(() => ({
     doc: editor.state.doc,

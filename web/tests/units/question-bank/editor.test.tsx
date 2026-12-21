@@ -192,8 +192,13 @@ describe("the question editor, per question type", () => {
       http.get("http://localhost:8080/teacher/media", () =>
         contractJson("/teacher/media", "get", 200, {
           totalBytes: 2_400_000,
-          facets: { all: 1, audio: 1, image: 0, unused: 1 },
-          usage: { audioBytes: 2_400_000, imageBytes: 0, quotaBytes: 5_368_709_120 },
+          facets: { all: 1, audio: 1, image: 0, video: 0, unused: 1 },
+          usage: {
+            audioBytes: 2_400_000,
+            imageBytes: 0,
+            videoBytes: 0,
+            quotaBytes: 5_368_709_120,
+          },
           page: 1,
           pageSize: 50,
           total: 0,
@@ -205,6 +210,10 @@ describe("the question editor, per question type", () => {
               width: null,
               height: null,
               questionCount: 0,
+              wordCount: 0,
+              lessonCount: 0,
+              usedInWords: [],
+              usedInLessons: [],
             },
           ],
           nextCursor: null,
@@ -247,8 +256,13 @@ describe("the question editor, per question type", () => {
         http.get("http://localhost:8080/teacher/media", () =>
           contractJson("/teacher/media", "get", 200, {
             totalBytes: 2_400_000,
-            facets: { all: 1, audio: 1, image: 0, unused: 1 },
-            usage: { audioBytes: 2_400_000, imageBytes: 0, quotaBytes: 5_368_709_120 },
+            facets: { all: 1, audio: 1, image: 0, video: 0, unused: 1 },
+            usage: {
+              audioBytes: 2_400_000,
+              imageBytes: 0,
+              videoBytes: 0,
+              quotaBytes: 5_368_709_120,
+            },
             page: 1,
             pageSize: 50,
             total: 0,
@@ -260,6 +274,10 @@ describe("the question editor, per question type", () => {
                 width: null,
                 height: null,
                 questionCount: 0,
+                wordCount: 0,
+                lessonCount: 0,
+                usedInWords: [],
+                usedInLessons: [],
               },
             ],
             nextCursor: null,

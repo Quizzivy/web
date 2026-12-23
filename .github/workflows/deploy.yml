@@ -394,6 +394,43 @@ jobs:
           LANDING_PAGES_PROJECT: ${{ vars.LANDING_PAGES_PROJECT }}
         run: ../deploy/wrangler/node_modules/.bin/wrangler pages deploy dist-landing --project-name="$LANDING_PAGES_PROJECT" --branch=main
 
+      # What the hosts serve, read as a visitor reads it: the build above on
+      # each of them, the app's hosts kept out of search results and
+      # quizzivy.com not, and the site's page and share picture in place. The
+      # hosts move to a new build a minute or two apart. The sites are already
+      # out when this fails: it says so, and undoes nothing.
+      - name: Read the sites back
+        env:
+          BUILD: ${{ needs.resolve.outputs.sha }}
+          LANDING_PAGES_PROJECT: ${{ vars.LANDING_PAGES_PROJECT }}
+        run: |
+          sites="$STUDENT_ORIGIN $STAFF_ORIGIN"
+          [ -z "$LANDING_PAGES_PROJECT" ] || sites="$sites $LANDING_ORIGIN"
+          for site in $sites; do
+            for attempt in $(seq 1 30); do
+              curl -fsS -m 10 "$site/version.json" | grep -qF "\"build\":\"$BUILD\"" && break
+              [ "$attempt" -lt 30 ] || {
+                echo "::error::$site does not serve $BUILD five minutes after its deploy"; exit 1; }
+              sleep 10
+            done
+            echo "$site serves $BUILD"
+          done
+          noindex() { curl -fsS -m 10 -o /dev/null -D - "$1/" | grep -qi '^x-robots-tag:.*noindex'; }
+          for app in "$STUDENT_ORIGIN" "$STAFF_ORIGIN"; do
+            noindex "$app" || { echo "::error::$app/ is not kept out of search results"; exit 1; }
+          done
+          [ -n "$LANDING_PAGES_PROJECT" ] || exit 0
+          if noindex "$LANDING_ORIGIN"; then
+            echo "::error::$LANDING_ORIGIN/ tells search engines to leave it out"; exit 1
+          fi
+          page=$(curl -fsS -m 10 "$LANDING_ORIGIN/")
+          for part in '<h1' "$LANDING_ORIGIN/share.png"; do
+            case "$page" in *"$part"*) ;; *) echo "::error::$LANDING_ORIGIN/ lacks $part"; exit 1 ;; esac
+          done
+          kind=$(curl -fsS -m 10 -o /dev/null -w '%{content_type}' "$LANDING_ORIGIN/share.png")
+          [ "$kind" = image/png ] || { echo "::error::$LANDING_ORIGIN/share.png is $kind, not a picture"; exit 1; }
+          echo "$LANDING_ORIGIN has its page and its share picture"
+
       - name: Say that the landing site was left out
         if: ${{ vars.LANDING_PAGES_PROJECT == '' }}
         run: echo "::notice::LANDING_PAGES_PROJECT is unset, so the landing site is not built or deployed"

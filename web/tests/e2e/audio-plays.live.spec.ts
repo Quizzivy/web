@@ -30,7 +30,7 @@ async function publishListeningTest(page: Page, title: string) {
   await page.getByRole("button", { name: "Đề thi mới" }).first().click();
   await expect(page).toHaveURL(/\/teacher\/tests\/[0-9a-f-]+\/edit$/);
 
-  await page.getByRole("button", { name: "Tên đề thi", exact: true }).click();
+  await page.getByRole("button", { name: /^Tên đề thi/, exact: true }).click();
   await page.getByRole("textbox", { name: "Tên đề thi", exact: true }).fill(title);
   await page.getByRole("textbox", { name: "Tên đề thi", exact: true }).press("Enter");
   await page.getByRole("button", { name: "Thêm phần" }).click();
@@ -101,7 +101,7 @@ async function publishGroupListeningTest(page: Page, title: string) {
   await page.goto("/teacher/tests");
   await page.getByRole("button", { name: "Đề thi mới" }).first().click();
   await expect(page).toHaveURL(/\/teacher\/tests\/[0-9a-f-]+\/edit$/);
-  await page.getByRole("button", { name: "Tên đề thi", exact: true }).click();
+  await page.getByRole("button", { name: /^Tên đề thi/, exact: true }).click();
   await page.getByRole("textbox", { name: "Tên đề thi", exact: true }).fill(title);
   await page.getByRole("textbox", { name: "Tên đề thi", exact: true }).press("Enter");
   await page.getByRole("button", { name: "Thêm phần" }).click();

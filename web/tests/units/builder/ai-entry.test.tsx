@@ -209,7 +209,9 @@ describe("the builder's AI entry points", () => {
   it("save pending edits before a panel opens, as Preview does", async () => {
     aiOn();
     const { user } = await renderBuilder();
-    await user.click(screen.getByRole("button", { name: vi_.builder.titleLabel }));
+    await user.click(
+      screen.getByRole("button", { name: new RegExp(`^${vi_.builder.titleLabel}`) }),
+    );
     await user.type(
       screen.getByRole("textbox", { name: vi_.builder.titleLabel }),
       " (AI)",

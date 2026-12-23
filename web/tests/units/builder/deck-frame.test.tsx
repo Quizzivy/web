@@ -142,7 +142,7 @@ function renderBuilder() {
 describe("the deck builder frame", () => {
   it("opens the actual title input with the keyboard and commits trimmed text on Enter", async () => {
     const { user } = renderBuilder();
-    const trigger = await screen.findByRole("button", { name: "Tên đề thi" });
+    const trigger = await screen.findByRole("button", { name: /^Tên đề thi/ });
     trigger.focus();
     await user.keyboard("{Enter}");
     const input = screen.getByRole("textbox", { name: "Tên đề thi" });
@@ -150,7 +150,7 @@ describe("the deck builder frame", () => {
     await user.clear(input);
     await user.type(input, "  Revised title  {Enter}");
     expect(screen.queryByRole("textbox", { name: "Tên đề thi" })).toBeNull();
-    expect(screen.getByRole("button", { name: "Tên đề thi" })).toHaveTextContent(
+    expect(screen.getByRole("button", { name: /^Tên đề thi/ })).toHaveTextContent(
       "Revised title",
     );
     await waitFor(() => expect(patches.at(-1)?.title).toBe("Revised title"), {
@@ -160,7 +160,7 @@ describe("the deck builder frame", () => {
   it("names the test in the breadcrumb as the teacher types its title", async () => {
     const { user } = renderBuilder();
     await waitFor(() => expect(tails.at(-1)).toEqual([{ label: "Unit 5" }]));
-    await user.click(screen.getByRole("button", { name: "Tên đề thi" }));
+    await user.click(screen.getByRole("button", { name: /^Tên đề thi/ }));
     const input = screen.getByRole("textbox", { name: "Tên đề thi" });
     await user.clear(input);
     expect(tails.at(-1)).toEqual([{ label: "Đề thi chưa đặt tên" }]);
@@ -169,11 +169,11 @@ describe("the deck builder frame", () => {
   });
   it("blurs on Escape and uses the real Untitled fallback for empty text", async () => {
     const { user } = renderBuilder();
-    await user.click(await screen.findByRole("button", { name: "Tên đề thi" }));
+    await user.click(await screen.findByRole("button", { name: /^Tên đề thi/ }));
     const input = screen.getByRole("textbox", { name: "Tên đề thi" });
     await user.clear(input);
     await user.keyboard("{Escape}");
-    expect(screen.getByRole("button", { name: "Tên đề thi" })).toHaveTextContent(
+    expect(screen.getByRole("button", { name: /^Tên đề thi/ })).toHaveTextContent(
       "Đề thi chưa đặt tên",
     );
     await waitFor(() => expect(patches.at(-1)?.title).toBe("Đề thi chưa đặt tên"), {
@@ -213,7 +213,7 @@ describe("the deck builder frame", () => {
   it("clamps remembered outline width to content minus 374 and resets its own key", async () => {
     localStorage.setItem("quizzivy.builder.outline", "900");
     renderBuilder();
-    await screen.findByRole("button", { name: "Tên đề thi" });
+    await screen.findByRole("button", { name: /^Tên đề thi/ });
     const grip = screen.getByRole("separator", { name: "Độ rộng dàn bài" });
     vi.spyOn(grip.parentElement!, "getBoundingClientRect").mockReturnValue({
       width: 720,
@@ -239,7 +239,7 @@ describe("the deck builder frame", () => {
 
 it("keeps the composing title focused until an ordinary Enter commits it", async () => {
   const { user } = renderBuilder();
-  await user.click(await screen.findByRole("button", { name: "Tên đề thi" }));
+  await user.click(await screen.findByRole("button", { name: /^Tên đề thi/ }));
   const input = screen.getByRole("textbox", { name: "Tên đề thi" });
   fireEvent.compositionStart(input);
   fireEvent.change(input, { target: { value: "  Tiếng Việt  " } });
@@ -253,7 +253,7 @@ it("keeps the composing title focused until an ordinary Enter commits it", async
   fireEvent.compositionEnd(input);
   await user.keyboard("{Enter}");
   expect(screen.queryByRole("textbox", { name: "Tên đề thi" })).toBeNull();
-  const trigger = screen.getByRole("button", { name: "Tên đề thi" });
+  const trigger = screen.getByRole("button", { name: /^Tên đề thi/ });
   expect(trigger).toHaveFocus();
   expect(trigger).toHaveTextContent("Tiếng Việt");
   await waitFor(() => expect(patches.at(-1)?.title).toBe("Tiếng Việt"), {
@@ -267,7 +267,7 @@ it("uses the pinned title and section marquee geometry on the actual builder", a
   } as DOMRect);
   vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(200);
   const { container } = renderBuilder();
-  const title = await screen.findByRole("button", { name: "Tên đề thi" });
+  const title = await screen.findByRole("button", { name: /^Tên đề thi/ });
   const titleMarquee = title.querySelector<HTMLElement>(".qz-marquee")!;
   expect(titleMarquee.style.maskImage).toContain("16px");
   expect(

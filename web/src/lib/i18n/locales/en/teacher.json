@@ -4240,8 +4240,8 @@
       "shared": "Shared · {{count}}",
       "sharedWith": "Shared with {{count}}",
       "shareNamed": "Share {{name}}",
-      "manage_one": "Shared with {{count}} teacher. Manage sharing",
-      "manage_other": "Shared with {{count}} teachers. Manage sharing"
+      "manage_one": "Shared · {{count}} teacher. Manage sharing",
+      "manage_other": "Shared · {{count}} teachers. Manage sharing"
     },
     "toast": {
       "shared_one": "Shared with {{count}} teacher",

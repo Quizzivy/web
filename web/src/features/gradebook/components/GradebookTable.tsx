@@ -72,7 +72,7 @@ function ColumnHead({
         <button
           type="button"
           title={t("gradebook.page.editColumn", { title: column.title })}
-          aria-label={`${column.title}, ${meta}. ${t("gradebook.page.editColumn", { title: column.title })}`}
+          aria-label={`${column.title} ${meta}. ${t("gradebook.page.editColumn", { title: column.title })}`}
           onClick={() => onEdit(column)}
           className="group hover:bg-hover focus-visible:bg-hover relative mx-auto block rounded-md px-1.5 py-0.5"
         >

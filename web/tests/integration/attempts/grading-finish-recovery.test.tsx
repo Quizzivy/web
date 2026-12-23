@@ -503,7 +503,7 @@ it("refill preserves server order, complete counts and saved progress across ano
   ).toBeInTheDocument();
   expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "1");
   await user.click(
-    screen.getByRole("button", { name: /Second student · Unit 5 · Còn 249/ }),
+    screen.getByRole("button", { name: /Second student Unit 5 Còn 249/ }),
   );
   expect(await screen.findByText("Second answer")).toBeInTheDocument();
   expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "1");
@@ -627,7 +627,7 @@ it("same frozen question in different assignments stays in two canonical questio
     ),
   );
   const { user } = mount("/teacher/grading?mode=question");
-  const rows = await screen.findAllByRole("button", { name: "Câu 2 · Unit 5 · Còn 1" });
+  const rows = await screen.findAllByRole("button", { name: "Câu 2 Unit 5 Còn 1" });
   expect(rows).toHaveLength(2);
   await user.click(rows[1]!);
   expect(await screen.findByText("Different frozen paper")).toBeInTheDocument();
@@ -674,10 +674,10 @@ it("repeated student names remain distinct while one student's assignments stay 
   );
   const { user } = mount();
   const secondGroup = await screen.findByRole("button", {
-    name: "Nguyễn Đức Minh · Unit 5 · Còn 1",
+    name: "Nguyễn Đức Minh Unit 5 Còn 1",
   });
   expect(
-    screen.getByRole("button", { name: "Nguyễn Đức Minh · Unit 5 · Còn 2" }),
+    screen.getByRole("button", { name: "Nguyễn Đức Minh Unit 5 Còn 2" }),
   ).toBeInTheDocument();
   await user.click(secondGroup);
   expect(await screen.findByText("Same name different student")).toBeInTheDocument();
@@ -778,7 +778,7 @@ it("selecting the next pending group row flushes the current comment under its o
   await waitFor(() => expect(screen.getByLabelText(/^Nhận xét/)).toBeEnabled());
   await user.type(screen.getByLabelText(/^Nhận xét/), "Current comment");
   await user.click(
-    screen.getByRole("button", { name: "Nguyễn Đức Minh · Unit 5 · Còn 1" }),
+    screen.getByRole("button", { name: "Nguyễn Đức Minh Unit 5 Còn 1" }),
   );
   expect(await screen.findByText("Next question answer")).toBeInTheDocument();
   expect(grades).toEqual([

@@ -119,7 +119,7 @@ const expected = [
   ],
   [
     announcement,
-    "3 thông báo lớp mới ở IELTS 6.5 Evening · Giàu Bùi: “Lớp tối nay nghỉ”",
+    "3 thông báo mới của lớp IELTS 6.5 Evening · Giàu Bùi: “Lớp tối nay nghỉ”",
     "3 new announcements in IELTS 6.5 Evening · Giàu Bùi: “Lớp tối nay nghỉ”",
     MessageSquare,
     "neutral",
@@ -180,7 +180,7 @@ describe("R7's notification kinds (T-R7.23)", () => {
       "New announcement in IELTS 6.5 Evening · Giàu Bùi: “Lớp tối nay nghỉ”",
     );
     expect(words(single, "vi")?.text).toBe(
-      "Thông báo lớp mới ở IELTS 6.5 Evening · Giàu Bùi: “Lớp tối nay nghỉ”",
+      "Thông báo mới của lớp IELTS 6.5 Evening · Giàu Bùi: “Lớp tối nay nghỉ”",
     );
     const quiet = { ...weekly, params: { ...weekly.params, count: 1 } };
     expect(words(quiet, "en")?.text).toBe(

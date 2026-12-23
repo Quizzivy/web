@@ -157,7 +157,7 @@ describe("publishing a course", () => {
     expect(
       within(
         dialog.getByRole("list", {
-          name: "1 bài còn thiếu nội dung, giữ là bản nháp:",
+          name: "1 bài còn thiếu nội dung nên vẫn là bản nháp:",
         }),
       ).getByRole("listitem"),
     ).toHaveTextContent("No testchưa chọn đề");

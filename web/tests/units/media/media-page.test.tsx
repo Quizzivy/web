@@ -389,7 +389,7 @@ describe("a file's menu", () => {
 
     const dialog = await screen.findByRole("dialog", { name: "Thay tệp" });
     expect(dialog).toHaveTextContent(
-      "Câu hỏi trong ngân hàng và bản nháp sẽ dùng tệp mới. Các phiên bản đã xuất bản vẫn giữ tệp cũ.",
+      "Câu hỏi trong ngân hàng và bản nháp sẽ dùng tệp mới. Các phiên bản đã phát hành vẫn giữ tệp cũ.",
     );
     expect(dialog).toHaveTextContent("MP3 hoặc M4A · tối đa 50 MB và 5 phút");
     const before = lists.length;
@@ -558,7 +558,7 @@ describe("a file's menu", () => {
     await user.click(within(dialog).getByRole("button", { name: "Xoá" }));
 
     const notice = await screen.findByRole("dialog", {
-      name: "Tệp đang được một phiên bản đã xuất bản sử dụng nên không xoá được",
+      name: "Tệp đang được một phiên bản đã phát hành sử dụng nên không xoá được",
     });
     expect(within(notice).getByRole("link", { name: "Đề nghe 7" })).toHaveAttribute(
       "href",

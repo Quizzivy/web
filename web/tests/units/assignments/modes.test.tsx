@@ -299,7 +299,7 @@ describe("the Settings tab's mode", () => {
     expect(rowOf(timing, "Kiểu làm bài")).toHaveTextContent(
       "Nghiêm ngặtCó thời gian làm bài",
     );
-    expect(within(timing).getByText("Đã khóa")).toBeVisible();
+    expect(within(timing).getByText("Đã khoá")).toBeVisible();
     const integrity = screen.getByRole("region", { name: "Tính toàn vẹn" });
     expect(rowOf(integrity, "Rời khỏi bài")).toHaveTextContent(
       "Cho phép 2 lần, quá thì đánh dấu để xem lại",

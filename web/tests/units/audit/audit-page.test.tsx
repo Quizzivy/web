@@ -51,7 +51,7 @@ describe("the audit log's rows", () => {
     renderAudit();
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "Nhật ký kiểm tra" }),
+      screen.getByRole("heading", { level: 1, name: "Nhật ký hoạt động" }),
     ).toBeVisible();
     expect(
       screen.getByText("Bản ghi các thay đổi quan trọng. Không thể sửa hay xoá."),
@@ -373,7 +373,7 @@ describe("the categories", () => {
       await screen.findByRole("button", { name: "Tất cả 1.248" }, { timeout: 4000 }),
     ).toBeVisible();
     await user.type(
-      screen.getByRole("textbox", { name: "Tìm trong nhật ký kiểm tra" }),
+      screen.getByRole("textbox", { name: "Tìm trong nhật ký hoạt động" }),
       "nam",
     );
 
@@ -391,7 +391,7 @@ describe("the search", () => {
     const { router } = renderAudit();
     const user = userEvent.setup();
 
-    const box = screen.getByRole("textbox", { name: "Tìm trong nhật ký kiểm tra" });
+    const box = screen.getByRole("textbox", { name: "Tìm trong nhật ký hoạt động" });
     expect(screen.queryByRole("button", { name: "Xoá tìm kiếm" })).toBeNull();
     await user.type(box, "Hoàng");
     expect(box).toHaveValue("Hoàng");
@@ -411,7 +411,7 @@ describe("the search", () => {
     const asked = serves(() => ({ items: ROWS }));
     renderAudit(`?q=${"x".repeat(250)}`);
 
-    const box = screen.getByRole("textbox", { name: "Tìm trong nhật ký kiểm tra" });
+    const box = screen.getByRole("textbox", { name: "Tìm trong nhật ký hoạt động" });
     expect(box).toHaveAttribute("maxlength", "200");
     expect(box).toHaveValue("x".repeat(200));
     await waitFor(() =>
@@ -424,7 +424,7 @@ describe("the search", () => {
     renderAudit("?q=lớp");
 
     expect(
-      screen.getByRole("textbox", { name: "Tìm trong nhật ký kiểm tra" }),
+      screen.getByRole("textbox", { name: "Tìm trong nhật ký hoạt động" }),
     ).toHaveValue("lớp");
     await waitFor(() => expect(lastAsked(asked).searchParams.get("q")).toBe("lớp"));
   });
@@ -522,7 +522,7 @@ describe("the date range", () => {
 
 describe("where focus goes", () => {
   const search = () =>
-    screen.getByRole("textbox", { name: "Tìm trong nhật ký kiểm tra" });
+    screen.getByRole("textbox", { name: "Tìm trong nhật ký hoạt động" });
 
   it("returns to the search field after its clear button, which leaves", async () => {
     serves(() => ({ items: ROWS }));
@@ -642,7 +642,7 @@ describe("the states", () => {
     renderAudit();
     const user = userEvent.setup();
 
-    expect(await screen.findByText("Không tải được nhật ký kiểm tra.")).toBeVisible();
+    expect(await screen.findByText("Không tải được nhật ký hoạt động.")).toBeVisible();
     failing = false;
     await user.click(screen.getByRole("button", { name: "Thử lại" }));
 

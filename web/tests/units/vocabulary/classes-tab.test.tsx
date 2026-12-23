@@ -324,9 +324,9 @@ describe("assigning the list", () => {
     expect(
       dialog.getByRole("switch", { name: "Nhắc lúc 19:00 hằng ngày" }),
     ).toBeChecked();
-    expect(dialog.getByText(/gặp hết 28 từ trong 3 ngày/)).toBeVisible();
+    expect(dialog.getByText(/học hết 28 từ mới trong 3 ngày/)).toBeVisible();
     await user.click(dialog.getByRole("button", { name: "5" }));
-    expect(dialog.getByText(/gặp hết 28 từ trong 6 ngày/)).toBeVisible();
+    expect(dialog.getByText(/học hết 28 từ mới trong 6 ngày/)).toBeVisible();
   });
 
   it("finds a class whatever its accents, and lists the ticked ones first after that", async () => {

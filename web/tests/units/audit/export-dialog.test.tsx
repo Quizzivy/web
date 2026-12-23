@@ -57,7 +57,7 @@ async function openExport(search = "") {
   const user = userEvent.setup();
   await screen.findByRole("button", { name: /Đã tạo lớp/ });
   await user.click(screen.getByRole("button", { name: "Xuất CSV" }));
-  const dialog = await screen.findByRole("dialog", { name: "Xuất nhật ký kiểm tra" });
+  const dialog = await screen.findByRole("dialog", { name: "Xuất nhật ký hoạt động" });
   return { user, dialog };
 }
 
@@ -159,8 +159,8 @@ describe("exporting the log", () => {
     const [saved, fallback] = vi.mocked(saveDownloadedFile).mock.calls[0]!;
     expect(saved.filename).toBe("quizzivy-audit-7d.csv");
     expect(fallback).toBe("audit-log.json");
-    expect(await screen.findByText("Đã tải xuống nhật ký kiểm tra.")).toBeVisible();
-    expect(screen.queryByRole("dialog", { name: "Xuất nhật ký kiểm tra" })).toBeNull();
+    expect(await screen.findByText("Đã tải xuống nhật ký hoạt động.")).toBeVisible();
+    expect(screen.queryByRole("dialog", { name: "Xuất nhật ký hoạt động" })).toBeNull();
   });
 
   it("downloads once however fast the button is pressed", async () => {
@@ -194,7 +194,7 @@ describe("exporting the log", () => {
         }),
       );
       const { user, dialog } = await openExport();
-      const toasts = screen.queryAllByText("Đã tải xuống nhật ký kiểm tra.").length;
+      const toasts = screen.queryAllByText("Đã tải xuống nhật ký hoạt động.").length;
 
       await user.click(within(dialog).getByRole("button", { name: "Xuất tệp" }));
       await waitFor(() => expect(asked).toHaveLength(1));
@@ -208,14 +208,14 @@ describe("exporting the log", () => {
 
       await waitFor(() =>
         expect(
-          screen.queryByRole("dialog", { name: "Xuất nhật ký kiểm tra" }),
+          screen.queryByRole("dialog", { name: "Xuất nhật ký hoạt động" }),
         ).toBeNull(),
       );
       await waitFor(() => expect(aborted).toBe(true));
       release();
       await new Promise((resolve) => setTimeout(resolve, 50));
       expect(saveDownloadedFile).not.toHaveBeenCalled();
-      expect(screen.queryAllByText("Đã tải xuống nhật ký kiểm tra.")).toHaveLength(
+      expect(screen.queryAllByText("Đã tải xuống nhật ký hoạt động.")).toHaveLength(
         toasts,
       );
     },
@@ -236,12 +236,12 @@ describe("exporting the log", () => {
     await user.click(within(dialog).getByRole("button", { name: "Huỷ" }));
     await waitFor(() =>
       expect(
-        screen.queryByRole("dialog", { name: "Xuất nhật ký kiểm tra" }),
+        screen.queryByRole("dialog", { name: "Xuất nhật ký hoạt động" }),
       ).toBeNull(),
     );
 
     await user.click(screen.getByRole("button", { name: "Xuất CSV" }));
-    const again = await screen.findByRole("dialog", { name: "Xuất nhật ký kiểm tra" });
+    const again = await screen.findByRole("dialog", { name: "Xuất nhật ký hoạt động" });
     await user.click(within(again).getByRole("button", { name: "Xuất tệp" }));
 
     await waitFor(() => expect(saveDownloadedFile).toHaveBeenCalledOnce());
@@ -345,7 +345,9 @@ describe("exporting the log", () => {
 
     expect(await within(dialog).findByRole("alert")).toBeVisible();
     expect(saveDownloadedFile).not.toHaveBeenCalled();
-    expect(screen.getByRole("dialog", { name: "Xuất nhật ký kiểm tra" })).toBeVisible();
+    expect(
+      screen.getByRole("dialog", { name: "Xuất nhật ký hoạt động" }),
+    ).toBeVisible();
   });
 
   it("forgets a refusal when the dialog is closed and opened again", async () => {
@@ -365,12 +367,12 @@ describe("exporting the log", () => {
     await user.keyboard("{Escape}");
     await waitFor(() =>
       expect(
-        screen.queryByRole("dialog", { name: "Xuất nhật ký kiểm tra" }),
+        screen.queryByRole("dialog", { name: "Xuất nhật ký hoạt động" }),
       ).toBeNull(),
     );
     await user.click(screen.getByRole("button", { name: "Xuất CSV" }));
 
-    const again = await screen.findByRole("dialog", { name: "Xuất nhật ký kiểm tra" });
+    const again = await screen.findByRole("dialog", { name: "Xuất nhật ký hoạt động" });
     expect(within(again).queryByRole("alert")).toBeNull();
   });
 });

@@ -686,7 +686,7 @@ describe("the sign-in page", () => {
 
 describe("the join page", () => {
   const heading = () =>
-    screen.queryByRole("heading", { name: "Tham gia bằng mã đang tắt" });
+    screen.queryByRole("heading", { name: "Hiện không vào lớp bằng mã được" });
 
   it("shows the code form while joining with a code is on", async () => {
     answers({ joinCodes: true });
@@ -712,7 +712,7 @@ describe("the join page", () => {
     answers({ joinCodes: false });
     renderPage(<JoinPage />, { path: "/join/ABCD2345" });
     expect(
-      await screen.findByRole("heading", { name: "Tham gia bằng mã đang tắt" }),
+      await screen.findByRole("heading", { name: "Hiện không vào lớp bằng mã được" }),
     ).toBeVisible();
     expect(screen.queryByLabelText("Mã lớp")).toBeNull();
     expect(screen.getByRole("link", { name: "Quay lại đăng nhập" })).toHaveAttribute(
@@ -729,7 +729,7 @@ describe("the join page", () => {
     });
     answers({ joinCodes: false });
     const signedOut = renderPage(<JoinPage />, { path: "/join/ABCD2345" });
-    await screen.findByRole("heading", { name: "Tham gia bằng mã đang tắt" });
+    await screen.findByRole("heading", { name: "Hiện không vào lớp bằng mã được" });
     expect(readJoinContext()).toBeNull();
     signedOut.unmount();
 

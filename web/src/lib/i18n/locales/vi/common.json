@@ -48,7 +48,7 @@
   },
   "forbidden": {
     "title": "Bạn không có quyền mở trang này",
-    "body": "Tài khoản của bạn không mở được trang này. Tài khoản của bạn không có vấn đề gì.",
+    "body": "Trang này không dành cho loại tài khoản của bạn. Tài khoản vẫn hoạt động bình thường.",
     "signedIn": "Đang đăng nhập",
     "home": "Về trang chủ của tôi",
     "switchAccount": "Đăng nhập bằng tài khoản khác",
@@ -290,7 +290,7 @@
     "tipRecording": "Bài nghe ở đây. Vuốt sang phải hoặc chạm để mở.",
     "sharedAudioLabel": "Bài nghe {{n}}",
     "sharedAudioScope": "Lượt nghe dùng chung cho các câu của bài nghe này.",
-    "sharedAudioPending": "Lượt nghe đang chờ đồng bộ.",
+    "sharedAudioPending": "Lượt nghe chưa được ghi nhận, đang gửi lại.",
     "answerOptions": "Các phương án",
     "blankLabel": "Chỗ trống {{n}}",
     "blankPlaceholder": "nhập ở đây",
@@ -323,10 +323,10 @@
     "lockedSuperseded": "Bài này đang mở ở thiết bị khác. Bạn không thể sửa ở đây nữa.",
     "lockedDeadline": "Đã hết giờ làm bài.",
     "lockedClosed": "Bài làm này đã kết thúc.",
-    "manualGrading": "giáo viên chấm tay",
+    "manualGrading": "giáo viên chấm",
     "points_other": "{{points}} điểm",
     "perBlank": "mỗi chỗ trống {{points}} điểm",
-    "audioLabel": "Đoạn ghi âm của câu hỏi",
+    "audioLabel": "Bài nghe của câu hỏi",
     "imageLabel": "Hình ảnh của câu hỏi",
     "flagOff": "Đánh dấu xem lại",
     "flagQuestion": "Đánh dấu câu {{n}}",
@@ -397,8 +397,8 @@
       "gaps_other": "{{count}} chỗ trống",
       "gapsOf": "{{shown}} trong {{count}} chỗ trống",
       "hint": "Các chỗ trống nằm trong đoạn văn. Chọn chỗ trống ở đây hoặc trong đoạn văn.",
-      "elsewhereOne": "Chỗ trống {{list}} có màn hình riêng.",
-      "elsewhereMany": "Các chỗ trống {{list}} có màn hình riêng.",
+      "elsewhereOne": "Chỗ trống {{list}} nằm ở màn hình riêng.",
+      "elsewhereMany": "Các chỗ trống {{list}} nằm ở màn hình riêng.",
       "gap": "Chỗ trống {{n}}",
       "filled": "Đã điền {{filled}}/{{count}} chỗ trống",
       "chip": "Chỗ trống {{n}}, {{word}}",
@@ -461,7 +461,7 @@
   },
   "result": {
     "noAnswer": "Chưa trả lời",
-    "explanationAudio": "Âm thanh giải thích",
+    "explanationAudio": "Lời giải thích bằng âm thanh",
     "cloze": {
       "chip": "Câu {{n}}, {{word}}"
     }
@@ -482,9 +482,9 @@
       "help": "Cần hỗ trợ đăng nhập? Hãy hỏi giáo viên hoặc quầy lễ tân."
     },
     "transition": {
-      "accountPending": "Yêu cầu tài khoản vẫn đang được xử lý.",
-      "cleanupPending": "Việc dọn dữ liệu tài khoản chưa hoàn tất.",
-      "cleanupFailed": "Không thể dọn dữ liệu tài khoản. Thử lại.",
+      "accountPending": "Đang xử lý tài khoản. Bạn đợi một chút nhé.",
+      "cleanupPending": "Đang xoá dữ liệu của tài khoản trước khỏi máy này…",
+      "cleanupFailed": "Chưa xoá được dữ liệu của tài khoản trước khỏi máy này. Hãy thử lại.",
       "checkStatus": "Kiểm tra lại"
     },
     "signedOutElsewhere": "Bạn đã đăng xuất ở một tab khác của trình duyệt này."
@@ -518,7 +518,7 @@
     "updateBody": "Tải lại để dùng phiên bản mới nhất. Chỉ mất vài giây.",
     "updateNow": "Tải lại ngay",
     "expiredTitle": "Vui lòng đăng nhập lại",
-    "expiredBody": "Bạn đã được đăng xuất để bảo mật tài khoản.",
+    "expiredBody": "Phiên đăng nhập đã kết thúc để bảo vệ tài khoản của bạn.",
     "signIn": "Đăng nhập",
     "version": "Quizzivy · v{{version}}"
   },

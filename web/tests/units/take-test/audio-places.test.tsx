@@ -199,7 +199,7 @@ describe("two audio questions in a row", () => {
 
     expect(sounding.has(first)).toBe(false);
     expect(audio()).not.toBe(first);
-    const card = screen.getByRole("group", { name: "Đoạn ghi âm của câu hỏi" });
+    const card = screen.getByRole("group", { name: "Bài nghe của câu hỏi" });
     expect(card).toHaveAttribute("data-phase", "ready");
     expect(cardButton()).toHaveAccessibleName("Phát");
   });

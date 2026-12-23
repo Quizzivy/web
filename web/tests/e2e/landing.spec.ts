@@ -148,7 +148,9 @@ test("the consultation form is the page's one call, and carries no credentials",
 
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Gửi yêu cầu tư vấn" }).click();
-  await expect(page.getByText("Cảm ơn, chúng tôi đã nhận")).toBeVisible();
+  await expect(
+    page.getByText("Cảm ơn bạn, chúng tôi đã nhận được yêu cầu"),
+  ).toBeVisible();
   await expect(
     page.getByText("Tư vấn viên sẽ gọi cho Trần Thu Hà trong vòng 1 ngày làm việc."),
   ).toBeVisible();

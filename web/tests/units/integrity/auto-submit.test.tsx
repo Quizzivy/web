@@ -72,7 +72,7 @@ describe("the notice that replaces the paper", () => {
     "Bạn đã rời trang làm bài quá số lần được phép nên bài đang được nộp. Câu trả lời của bạn được giữ lại để chấm. Giáo viên đã được báo.";
   const SENDING = "Đang gửi câu trả lời và nộp bài…";
   const WAITING =
-    "Chưa xác nhận được việc nộp bài. Câu trả lời được giữ trên thiết bị và sẽ tự gửi lại. Vui lòng giữ trang này mở.";
+    "Chưa xác nhận được việc nộp bài. Câu trả lời vẫn ở trên máy bạn và sẽ tự gửi lại. Hãy để trang này mở.";
   const retry = () => screen.getByRole("button", { name: "Thử lưu lại" });
 
   afterEach(async () => {

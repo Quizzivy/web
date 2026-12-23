@@ -84,7 +84,7 @@ describe("coming back from sign-in to join", () => {
     expect(joins).toBe(1);
     expect(readJoinContext()).toBeNull();
 
-    await user.click(screen.getByRole("link", { name: "Đến lớp của tôi" }));
+    await user.click(screen.getByRole("link", { name: "Xem lớp của tôi" }));
     expect(router.state.location.pathname).toBe("/classes");
   });
 
@@ -119,7 +119,7 @@ describe("coming back from sign-in to join", () => {
       }),
     ).toBeVisible();
     expect(screen.getByRole("alert")).toHaveTextContent("Mã lớp này đã dùng hết lượt.");
-    expect(screen.getByRole("link", { name: "Đến lớp của tôi" })).toBeVisible();
+    expect(screen.getByRole("link", { name: "Xem lớp của tôi" })).toBeVisible();
     expect(readJoinContext()).toBeNull();
   });
 

@@ -135,7 +135,7 @@ describe("/join", () => {
     renderJoin();
     await user.type(field(), "K7Q0-2PXA");
     expect(screen.getByRole("alert")).toHaveTextContent(
-      "Mã lớp không bao giờ có 0, O, 1 hoặc I.",
+      "Mã lớp không dùng các ký tự 0, O, 1 và I.",
     );
     expect(field()).toHaveAttribute("aria-invalid", "true");
     await new Promise((resolve) => setTimeout(resolve, 400));
@@ -325,7 +325,7 @@ describe("/join", () => {
       await screen.findByRole("heading", { name: `Bạn đã vào lớp ${CLASS_NAME}` }),
     ).toBeVisible();
     expect(joined).toEqual({ joinCode: CODE });
-    expect(screen.queryByText("Đã ở trong một lớp?")).toBeNull();
+    expect(screen.queryByText("Bạn đã có lớp rồi?")).toBeNull();
   });
 
   it.each([

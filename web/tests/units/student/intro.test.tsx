@@ -593,7 +593,7 @@ describe("what a paper that has not opened promises", () => {
     expect(
       await screen.findByText("Chúng tôi sẽ báo cho bạn khi bài mở."),
     ).toBeInTheDocument();
-    expect(screen.queryByText("Bạn bắt đầu được khi bài mở.")).toBeNull();
+    expect(screen.queryByText("Bạn có thể bắt đầu khi bài mở.")).toBeNull();
   });
 
   it("keeps the plain line for a student who switched 'Test due soon' off", async () => {
@@ -601,7 +601,7 @@ describe("what a paper that has not opened promises", () => {
     await waiting();
     await waitFor(() => expect(count.read).toBe(1));
     await act(() => vi.advanceTimersByTimeAsync(100));
-    expect(screen.getByText("Bạn bắt đầu được khi bài mở.")).toBeInTheDocument();
+    expect(screen.getByText("Bạn có thể bắt đầu khi bài mở.")).toBeInTheDocument();
     expect(screen.queryByText("Chúng tôi sẽ báo cho bạn khi bài mở.")).toBeNull();
   });
 
@@ -613,7 +613,7 @@ describe("what a paper that has not opened promises", () => {
       }),
     );
     await waiting();
-    expect(screen.getByText("Bạn bắt đầu được khi bài mở.")).toBeInTheDocument();
+    expect(screen.getByText("Bạn có thể bắt đầu khi bài mở.")).toBeInTheDocument();
     await act(() => vi.advanceTimersByTimeAsync(600));
     expect(
       await screen.findByText("Chúng tôi sẽ báo cho bạn khi bài mở."),
@@ -623,7 +623,9 @@ describe("what a paper that has not opened promises", () => {
   it("keeps the plain line when the switches cannot be read", async () => {
     server.use(http.get(PREFERENCES, () => HttpResponse.json({}, { status: 500 })));
     await waiting();
-    expect(await screen.findByText("Bạn bắt đầu được khi bài mở.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Bạn có thể bắt đầu khi bài mở."),
+    ).toBeInTheDocument();
   });
 
   it("does not read the switches for a test that is open", async () => {

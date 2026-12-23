@@ -59,7 +59,9 @@ for (const width of [320, 768, 1440]) {
     await expect(
       card.getByRole("button", { name: "Phát lại", exact: true }),
     ).toBeVisible();
-    await expect(page.getByText("Lượt nghe đang chờ đồng bộ.")).toHaveCount(0);
+    await expect(
+      page.getByText("Lượt nghe chưa được ghi nhận, đang gửi lại."),
+    ).toHaveCount(0);
     expect(seen.size).toBe(1);
     const gap = page.getByRole("button", { name: "Chỗ trống 2, trống" });
     await gap.focus();

@@ -178,7 +178,7 @@ describe("the submitted screen", () => {
     ).toHaveClass("text-xl", "font-semibold");
     expect(
       screen.getByText(
-        "Bài làm của bạn đã được nộp với các câu bạn đã trả lời. Mọi câu đã lưu đều được giữ nguyên.",
+        "Bài nộp gồm các câu bạn đã trả lời. Mọi câu đã lưu đều được giữ nguyên.",
       ),
     ).toHaveClass("text-muted-fg", "text-base");
     expect(screen.getByText("Nộp lúc 12:00 · 22/09 · 3/8 câu đã trả lời")).toHaveClass(
@@ -245,7 +245,7 @@ describe("the timer at zero", () => {
       reason: "timer_expired",
     });
     expect(
-      screen.getByRole("heading", { name: "Bài đã hết giờ và được nộp tự động." }),
+      screen.getByRole("heading", { name: "Đã hết giờ. Bài được nộp tự động." }),
     ).toBeInTheDocument();
     expect(
       screen.getByText(
@@ -269,7 +269,7 @@ describe("the timer at zero", () => {
 
     await sending.land();
     expect(
-      screen.getByRole("heading", { name: "Bài đã hết giờ và được nộp tự động." }),
+      screen.getByRole("heading", { name: "Đã hết giờ. Bài được nộp tự động." }),
     ).toBeInTheDocument();
   });
 
@@ -312,7 +312,9 @@ describe("an auto-submit", () => {
 
     await sending.land();
     expect(
-      screen.getByRole("heading", { name: "Bài đã được nộp vì rời trang lần nữa." }),
+      screen.getByRole("heading", {
+        name: "Bài đã được nộp vì bạn rời trang quá số lần được phép.",
+      }),
     ).toBeInTheDocument();
     expect(screen.getByText(AUTO_BODY)).toBeInTheDocument();
     expect(screen.getByRole("main")).not.toHaveTextContent(/vi phạm|gian lận/i);
@@ -325,7 +327,7 @@ describe("an auto-submit", () => {
     await leaveFor(4_000);
 
     expect(screen.getByRole("alertdialog")).toHaveTextContent(
-      "Lần này được tính là lần 1 trong 1 lần được phép. Nếu bạn rời trang lần nữa, bài sẽ được nộp ngay.",
+      "Đây là lần thứ 1 trong 1 lần được phép. Nếu bạn rời trang lần nữa, bài sẽ được nộp ngay.",
     );
     expect(submitAttempt).not.toHaveBeenCalled();
   });
@@ -405,7 +407,7 @@ describe("leaving fullscreen when the attempt ends", () => {
     expect(exit).not.toHaveBeenCalled();
     await pass(2_000);
     expect(
-      screen.getByRole("heading", { name: "Bài đã hết giờ và được nộp tự động." }),
+      screen.getByRole("heading", { name: "Đã hết giờ. Bài được nộp tự động." }),
     ).toBeInTheDocument();
     expect(exit).toHaveBeenCalledTimes(1);
   });
@@ -569,7 +571,7 @@ describe("the return-to-fullscreen bar on the page", () => {
 describe("the focus dialog on the page", () => {
   it("counts an absence of the minimum length against the allowance, and the header follows", async () => {
     await open();
-    expect(header().getByText("Còn 2 lần rời trang")).toBeInTheDocument();
+    expect(header().getByText("Còn được rời trang 2 lần")).toBeInTheDocument();
 
     await leaveFor(2_999);
     expect(screen.queryByRole("alertdialog")).toBeNull();
@@ -578,18 +580,18 @@ describe("the focus dialog on the page", () => {
     const alert = screen.getByRole("alertdialog");
     expect(alert).toHaveAccessibleName("Bạn vừa rời trang làm bài");
     expect(alert).toHaveTextContent(
-      "Lần này được tính là lần 1 trong 2 lần được phép. Hãy ở lại trang này cho đến khi nộp bài.",
+      "Đây là lần thứ 1 trong 2 lần được phép. Hãy ở lại trang này cho đến khi nộp bài.",
     );
 
     fireEvent.click(within(alert).getByRole("button", { name: "Quay lại bài làm" }));
     await pass(0);
     expect(screen.queryByRole("alertdialog")).toBeNull();
-    expect(header().getByText("Còn 1 lần rời trang")).toBeInTheDocument();
+    expect(header().getByText("Còn được rời trang 1 lần")).toBeInTheDocument();
   });
 
   it("says the teacher has been told once the server's count and this sitting's pass the allowance", async () => {
     await open(counted(2));
-    expect(header().getByText("Hết lần rời trang")).toBeInTheDocument();
+    expect(header().getByText("Đã hết số lần được rời trang")).toBeInTheDocument();
 
     await leaveFor(4_000);
     expect(screen.getByRole("alertdialog")).toHaveTextContent(

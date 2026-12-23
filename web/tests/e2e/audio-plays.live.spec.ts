@@ -160,7 +160,7 @@ test("E2E 8: the listening count is the server's and survives a reload", async (
       .click();
     await expect(page).toHaveURL(/\/attempts\/[0-9a-f-]+$/);
 
-    const card = page.getByRole("group", { name: "Đoạn ghi âm của câu hỏi" });
+    const card = page.getByRole("group", { name: "Bài nghe của câu hỏi" });
     const position = () => playedTo(page);
     await expect(card.getByText("Lượt nghe 1/2", { exact: true })).toBeVisible();
 

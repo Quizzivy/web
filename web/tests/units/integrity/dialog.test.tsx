@@ -58,7 +58,7 @@ describe("the frame", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(dialog()).toHaveAccessibleName("Bạn vừa rời trang làm bài");
     expect(dialog()).toHaveAccessibleDescription(
-      `Lần này được tính là lần 1 trong 2 lần được phép. ${STAY}`,
+      `Đây là lần thứ 1 trong 2 lần được phép. ${STAY}`,
     );
     expect(dialog()).toHaveClass(
       "w-[min(26.25rem,calc(100%-1.5rem))]",
@@ -93,16 +93,12 @@ describe("the frame", () => {
 describe("what the dialog says", () => {
   it("counts this absence against the allowance while some of it is left", () => {
     render(<Harness strikes={1} />);
-    expect(body()).toHaveTextContent(
-      `Lần này được tính là lần 1 trong 2 lần được phép. ${STAY}`,
-    );
+    expect(body()).toHaveTextContent(`Đây là lần thứ 1 trong 2 lần được phép. ${STAY}`);
   });
 
   it("says the same at the last one allowed, which is not yet past the allowance", () => {
     render(<Harness strikes={2} />);
-    expect(body()).toHaveTextContent(
-      `Lần này được tính là lần 2 trong 2 lần được phép. ${STAY}`,
-    );
+    expect(body()).toHaveTextContent(`Đây là lần thứ 2 trong 2 lần được phép. ${STAY}`);
     expect(body()).not.toHaveTextContent("Giáo viên");
   });
 
@@ -123,9 +119,7 @@ describe("what the dialog says", () => {
 
   it("reads the server's count as the starting point", () => {
     render(<Harness strikes={1} baseline={1} />);
-    expect(body()).toHaveTextContent(
-      "Lần này được tính là lần 2 trong 2 lần được phép.",
-    );
+    expect(body()).toHaveTextContent("Đây là lần thứ 2 trong 2 lần được phép.");
   });
 
   it("states no number when no absence is allowed", () => {
@@ -150,21 +144,21 @@ describe("what the dialog says", () => {
       />,
     );
     expect(body()).toHaveTextContent(
-      "Lần này được tính là lần 1 trong 3 lần được phép. Sau đó, bài sẽ được nộp ngay.",
+      "Đây là lần thứ 1 trong 3 lần được phép. Quá số lần này, bài sẽ được nộp ngay.",
     );
   });
 
   it("says the next absence submits the test at the last one allowed under auto_submit", () => {
     render(<Harness strikes={2} over={{ onLimitExceeded: "auto_submit" }} />);
     expect(body()).toHaveTextContent(
-      "Lần này được tính là lần 2 trong 2 lần được phép. Nếu bạn rời trang lần nữa, bài sẽ được nộp ngay.",
+      "Đây là lần thứ 2 trong 2 lần được phép. Nếu bạn rời trang lần nữa, bài sẽ được nộp ngay.",
     );
   });
 
   it("does not say the next absence submits while one more is allowed under auto_submit", () => {
     render(<Harness strikes={1} over={{ onLimitExceeded: "auto_submit" }} />);
     expect(body()).toHaveTextContent(
-      "Lần này được tính là lần 1 trong 2 lần được phép. Sau đó, bài sẽ được nộp ngay.",
+      "Đây là lần thứ 1 trong 2 lần được phép. Quá số lần này, bài sẽ được nộp ngay.",
     );
   });
 
@@ -265,13 +259,13 @@ describe("when it opens", () => {
   it("opens again on the next absence, with the new count", async () => {
     const user = userEvent.setup();
     const { rerender } = render(<Harness strikes={1} />);
-    expect(body()).toHaveTextContent("lần 1 trong 2");
+    expect(body()).toHaveTextContent("lần thứ 1 trong 2");
 
     await user.click(screen.getByRole("button", { name: BACK }));
     noDialog();
 
     rerender(<Harness strikes={2} />);
-    expect(body()).toHaveTextContent("lần 2 trong 2");
+    expect(body()).toHaveTextContent("lần thứ 2 trong 2");
   });
 
   it("does not open for an absence that was not counted", () => {
@@ -341,13 +335,13 @@ describe("the standing count", () => {
 
   it("is a plain number while some of the allowance is left", () => {
     const view = indicator(1);
-    expect(view).toHaveTextContent("Còn 1 lần rời trang");
+    expect(view).toHaveTextContent("Còn được rời trang 1 lần");
     expect(view.firstElementChild).not.toHaveClass("font-medium");
   });
 
   it("reads in the full ink once the allowance is spent", () => {
     const view = indicator(2);
-    expect(view).toHaveTextContent("Hết lần rời trang");
+    expect(view).toHaveTextContent("Đã hết số lần được rời trang");
     expect(view.firstElementChild).toHaveClass("text-fg", "font-medium");
   });
 
@@ -370,7 +364,9 @@ describe("the standing count", () => {
   });
 
   it("starts spent when no absence is allowed, and is absent when there is no limit", () => {
-    expect(indicator(0, { maxFocusLoss: -1 })).toHaveTextContent("Hết lần rời trang");
+    expect(indicator(0, { maxFocusLoss: -1 })).toHaveTextContent(
+      "Đã hết số lần được rời trang",
+    );
     expect(indicator(5, { maxFocusLoss: 0 })).toBeEmptyDOMElement();
   });
 });

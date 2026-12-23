@@ -58,7 +58,7 @@ describe("the Landing's join box", () => {
     const { open, field } = setup();
     await userEvent.type(field, "k7q02pxa{Enter}");
     expect(screen.getByRole("alert")).toHaveTextContent(
-      "Mã lớp không bao giờ có 0, O, 1 hoặc I.",
+      "Mã lớp không dùng các ký tự 0, O, 1 và I.",
     );
     expect(field).toHaveAttribute("aria-invalid", "true");
     expect(open).not.toHaveBeenCalled();

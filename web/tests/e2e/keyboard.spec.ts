@@ -171,7 +171,9 @@ test("the Landing on a phone's width: the menu, a question and the form", async 
   await page.keyboard.press("Space");
   await tabTo(page, page.getByRole("button", { name: "Gửi yêu cầu tư vấn" }));
   await page.keyboard.press("Enter");
-  await expect(page.getByText("Cảm ơn, chúng tôi đã nhận")).toBeVisible();
+  await expect(
+    page.getByText("Cảm ơn bạn, chúng tôi đã nhận được yêu cầu"),
+  ).toBeVisible();
   expect(sent).toEqual([
     expect.objectContaining({ fullName: "Nguyễn Văn An", interests: ["ielts"] }),
   ]);

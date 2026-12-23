@@ -251,7 +251,7 @@ test("admin edits persist through selection, empty-group drops and immutable ver
   await goAway(page, 3500);
   await expect(
     page.getByRole("heading", {
-      name: "Bài đã được nộp vì rời trang lần nữa.",
+      name: "Bài đã được nộp vì bạn rời trang quá số lần được phép.",
       exact: true,
     }),
   ).toBeVisible({ timeout: 15_000 });

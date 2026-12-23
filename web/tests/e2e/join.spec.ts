@@ -103,7 +103,7 @@ test("E2E 3: an anonymous visitor joins a class from a deep link", async ({ page
   const exchange = calls.filter((c) => c === "POST /auth/google");
   expect(exchange, "the authorization code is exchanged exactly once").toHaveLength(1);
 
-  await page.getByRole("link", { name: "Đến lớp của tôi" }).click();
+  await page.getByRole("link", { name: "Xem lớp của tôi" }).click();
   await expect(page).toHaveURL(/\/classes$/);
   await expect(page.getByText(CLASS_NAME).first()).toBeVisible();
 });

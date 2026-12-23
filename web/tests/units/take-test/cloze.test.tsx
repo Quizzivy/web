@@ -444,9 +444,9 @@ describe("a gap with media of its own", () => {
         "Câu 23–25 trên 34 · Điền từ vào đoạn văn · 3 trong 5 chỗ trống",
       ),
     ).toBeVisible();
-    expect(screen.getByText("Các chỗ trống 26 và 27 có màn hình riêng.").tagName).toBe(
-      "STRONG",
-    );
+    expect(
+      screen.getByText("Các chỗ trống 26 và 27 nằm ở màn hình riêng.").tagName,
+    ).toBe("STRONG");
     expect(within(card()).getByText("Đã điền 0/3 chỗ trống")).toBeVisible();
     expect(
       within(passage()).getAllByRole("button", { name: /^Chỗ trống \d+, / }),

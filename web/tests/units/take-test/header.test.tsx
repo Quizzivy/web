@@ -307,14 +307,14 @@ describe("the header at 1280", () => {
         minAwayMs: 3000,
       },
     });
-    expect(banner().getByText("Còn 2 lần rời trang")).toBeInTheDocument();
+    expect(banner().getByText("Còn được rời trang 2 lần")).toBeInTheDocument();
     expect(banner().getByText(SAVED)).toBeInTheDocument();
     expect(strip()).toBeNull();
   });
 
   it("draws no strike count when departures are not counted", async () => {
     await open();
-    expect(screen.queryByText(/lần rời trang/)).toBeNull();
+    expect(screen.queryByText(/được rời trang/)).toBeNull();
     expect(banner().queryByText("·")).toBeNull();
   });
 
@@ -818,25 +818,25 @@ describe("the header on a phone", () => {
         minAwayMs: 3000,
       },
     });
-    expect(strip()).toHaveTextContent("Còn 2 lần rời trang");
+    expect(strip()).toHaveTextContent("Còn được rời trang 2 lần");
     expect(strip()).not.toHaveTextContent(SAVED);
-    expect(banner().queryByText("Còn 2 lần rời trang")).toBeNull();
+    expect(banner().queryByText("Còn được rời trang 2 lần")).toBeNull();
 
     const row = strip();
     vi.mocked(saveAnswers).mockRejectedValueOnce(new Error("boom"));
     type();
-    expect(strip()).toHaveTextContent("Còn 2 lần rời trang");
+    expect(strip()).toHaveTextContent("Còn được rời trang 2 lần");
     expect(strip()).not.toHaveTextContent(SAVING);
 
     await pass(FLUSH_DEBOUNCE_MS);
     expect(strip()).toBe(row);
     expect(strip()).toHaveTextContent(FAILED);
-    expect(strip()).toHaveTextContent("Còn 2 lần rời trang");
+    expect(strip()).toHaveTextContent("Còn được rời trang 2 lần");
 
     await pass(2_000);
     expect(store().dirty.size).toBe(0);
     expect(strip()).toBe(row);
-    expect(strip()).toHaveTextContent("Còn 2 lần rời trang");
+    expect(strip()).toHaveTextContent("Còn được rời trang 2 lần");
     expect(strip()).not.toHaveTextContent(FAILED);
   });
 

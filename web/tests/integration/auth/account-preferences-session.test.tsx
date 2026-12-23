@@ -180,7 +180,9 @@ it("holds one departure through real logout and cleanup, rejects B admission, an
   clear.open();
   await completion;
   expect(
-    await screen.findByText("Không thể dọn dữ liệu tài khoản. Thử lại."),
+    await screen.findByText(
+      "Chưa xoá được dữ liệu của tài khoản trước khỏi máy này. Hãy thử lại.",
+    ),
   ).toBeInTheDocument();
   expect(transitionStatus().phase).toBe("cleanup");
   await act(async () => {
@@ -215,7 +217,7 @@ it("settles the ten-second cleanup status while keeping B blocked until natural 
     await completion;
   });
   expect(
-    screen.getByText("Việc dọn dữ liệu tài khoản chưa hoàn tất."),
+    screen.getByText("Đang xoá dữ liệu của tài khoản trước khỏi máy này…"),
   ).toBeInTheDocument();
   await checkLogoutCleanup();
   expect(drafts.clear).toHaveBeenCalledOnce();
@@ -276,13 +278,15 @@ it("reports actual cleanup rejection even after the raw logout UI deadline", asy
     await completion;
   });
   expect(
-    screen.getByText("Yêu cầu tài khoản vẫn đang được xử lý."),
+    screen.getByText("Đang xử lý tài khoản. Bạn đợi một chút nhé."),
   ).toBeInTheDocument();
   logout.open();
   await waitFor(() => expect(drafts.clear).toHaveBeenCalledOnce());
   try {
     expect(
-      await screen.findByText("Không thể dọn dữ liệu tài khoản. Thử lại."),
+      await screen.findByText(
+        "Chưa xoá được dữ liệu của tài khoản trước khỏi máy này. Hãy thử lại.",
+      ),
     ).toBeInTheDocument();
   } finally {
     await act(async () => {
@@ -502,7 +506,9 @@ it("reports a failed Login cleanup Check and keeps credentials unsent until expl
     await user.click(await screen.findByRole("button", { name: "Thử lại" }));
     await waitFor(() => expect(drafts.clear).toHaveBeenCalledTimes(2));
     expect(
-      screen.getByText("Không thể dọn dữ liệu tài khoản. Thử lại."),
+      screen.getByText(
+        "Chưa xoá được dữ liệu của tài khoản trước khỏi máy này. Hãy thử lại.",
+      ),
     ).toBeInTheDocument();
     expect(sends).not.toHaveBeenCalled();
     expect(useAuthStore.getState().user).toBeNull();
@@ -619,7 +625,7 @@ it("handles Login cleanup retry timeout without overlapping cleanup or admitting
     await vi.advanceTimersByTimeAsync(10_000);
   });
   expect(
-    screen.getByText("Việc dọn dữ liệu tài khoản chưa hoàn tất."),
+    screen.getByText("Đang xoá dữ liệu của tài khoản trước khỏi máy này…"),
   ).toBeInTheDocument();
   expect(drafts.clear).toHaveBeenCalledTimes(2);
   await user.click(screen.getByRole("button", { name: "Kiểm tra lại" }));
@@ -829,10 +835,12 @@ it("guards late Login cleanup feedback by both actor generation and user identit
   });
   try {
     expect(
-      screen.getByText("Việc dọn dữ liệu tài khoản chưa hoàn tất."),
+      screen.getByText("Đang xoá dữ liệu của tài khoản trước khỏi máy này…"),
     ).toBeInTheDocument();
     expect(
-      screen.queryByText("Không thể dọn dữ liệu tài khoản. Thử lại."),
+      screen.queryByText(
+        "Chưa xoá được dữ liệu của tài khoản trước khỏi máy này. Hãy thử lại.",
+      ),
     ).not.toBeInTheDocument();
   } finally {
     await act(async () => {
@@ -866,7 +874,9 @@ it("names known failed departure recovery Retry", async () => {
   await submitLogin();
   try {
     expect(
-      screen.getByText("Không thể dọn dữ liệu tài khoản. Thử lại."),
+      screen.getByText(
+        "Chưa xoá được dữ liệu của tài khoản trước khỏi máy này. Hãy thử lại.",
+      ),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Thử lại" })).toBeEnabled();
     expect(

@@ -255,7 +255,7 @@ test("E2E 1: an admin authors a test with every question type, publishes and ass
   await expect(paper.getByText(/^Câu 10 trên 10 · /)).toBeVisible();
   await expect(paper.getByText("Người phụ nữ đề nghị làm gì?")).toBeVisible();
   await expect(
-    paper.getByRole("group", { name: "Đoạn ghi âm của câu hỏi" }),
+    paper.getByRole("group", { name: "Bài nghe của câu hỏi" }),
   ).toBeVisible();
   await expect(
     paper.getByRole("button", { name: "Hoàn tất", exact: true }),

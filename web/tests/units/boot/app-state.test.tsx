@@ -169,7 +169,7 @@ describe("the sign-in-again overlay", () => {
 
     expect(screen.getByText("Vui lòng đăng nhập lại")).toBeInTheDocument();
     expect(
-      screen.getByText("Bạn đã được đăng xuất để bảo mật tài khoản."),
+      screen.getByText("Phiên đăng nhập đã kết thúc để bảo vệ tài khoản của bạn."),
     ).toBeInTheDocument();
     expect(useAuthStore.getState().user).toEqual(studentUser);
     expect(document.activeElement).toBe(

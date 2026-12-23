@@ -23,14 +23,14 @@ test("E2E 6: leaving the page warns the student and the count comes back from th
 
   // The allowance before anything happens, so the assertion after the reload
   // is comparing two different states rather than matching a constant.
-  await expect(page.getByText("Còn 1 lần rời trang")).toBeVisible();
+  await expect(page.getByText("Còn được rời trang 1 lần")).toBeVisible();
 
   await goAway(page, 500);
 
   const dialog = page.getByRole("alertdialog");
   await expect(dialog.getByText("Bạn vừa rời trang làm bài")).toBeVisible();
   await expect(
-    dialog.getByText(/Lần này được tính là lần 1 trong 1 lần được phép/),
+    dialog.getByText(/Đây là lần thứ 1 trong 1 lần được phép/),
   ).toBeVisible();
   await dialog.getByRole("button", { name: "Quay lại bài làm" }).click();
   await expect(dialog).toBeHidden();
@@ -43,6 +43,8 @@ test("E2E 6: leaving the page warns the student and the count comes back from th
   // allowance it shows afterwards was read back from the server.
   await page.reload();
   await expect(page).toHaveURL(new RegExp(`/attempts/${attemptId}$`));
-  await expect(page.getByText("Hết lần rời trang")).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByText("Còn 1 lần rời trang")).toBeHidden();
+  await expect(page.getByText("Đã hết số lần được rời trang")).toBeVisible({
+    timeout: 30_000,
+  });
+  await expect(page.getByText("Còn được rời trang 1 lần")).toBeHidden();
 });

@@ -203,7 +203,7 @@ describe("/login", () => {
 
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent(
-      "Email và mật khẩu không khớp. Hãy kiểm tra lỗi gõ, hoặc nhờ giáo viên đặt lại mật khẩu.",
+      "Email hoặc mật khẩu không đúng. Hãy kiểm tra lại, hoặc nhờ giáo viên đặt lại mật khẩu.",
     );
   });
 

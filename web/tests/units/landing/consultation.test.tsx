@@ -91,7 +91,9 @@ describe("the consultation form", () => {
     await userEvent.click(form.consent);
     await form.submit();
 
-    expect(screen.getByRole("status")).toHaveTextContent("Cảm ơn, chúng tôi đã nhận");
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Cảm ơn bạn, chúng tôi đã nhận được yêu cầu",
+    );
     expect(
       screen.getByText(
         "Tư vấn viên sẽ gọi cho Trần Thu Hà trong vòng 1 ngày làm việc.",

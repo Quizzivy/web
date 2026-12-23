@@ -148,7 +148,7 @@ it("draws the passage and the questions as the engine's panes, with nothing to a
   const field = screen.getByRole("textbox", { name: "Bài làm của bạn" });
   expect(field).toBeDisabled();
   expect(field).toHaveAttribute("placeholder", "Nhập câu trả lời");
-  expect(screen.getByText("2 điểm · giáo viên chấm tay")).toBeVisible();
+  expect(screen.getByText("2 điểm · giáo viên chấm")).toBeVisible();
   expect(screen.queryByRole("button", { name: "Đánh dấu xem lại" })).toBeNull();
 });
 

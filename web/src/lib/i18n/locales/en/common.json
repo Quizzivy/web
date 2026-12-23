@@ -509,7 +509,8 @@
       "cleanupPending": "Account data cleanup has not finished.",
       "cleanupFailed": "Could not clear account data. Retry.",
       "checkStatus": "Check again"
-    }
+    },
+    "signedOutElsewhere": "You signed out in another tab of this browser."
   },
   "maintenance": {
     "title": "Quizzivy is being updated",

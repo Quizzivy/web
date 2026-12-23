@@ -16,6 +16,33 @@ import {
 
 let recover: (() => Promise<void>) | null = null;
 
+/** forgetInMemory drops what this tab holds of the account, and the "sign in again" card with it. */
+function forgetInMemory(client: QueryClient) {
+  void client.cancelQueries();
+  client.clear();
+  clearHeldSessions();
+  clearMessageDrafts();
+  if (useAppState.getState().overlay.kind === "expired")
+    useAppState.getState().closeOverlay();
+}
+
+/**
+ * followSignOut signs this tab out after `userId` has signed out in another
+ * one, and says whether it did: a tab that holds nobody, or somebody else, is
+ * left alone. What the tabs share was cleared by the one the user pressed in.
+ * This one takes away only what it may have written for that user since,
+ * because the word can reach a sleeping tab late, when the next person on the
+ * computer already has drafts of their own.
+ */
+export function followSignOut(userId: string, client: QueryClient): boolean {
+  if (useAuthStore.getState().user?.id !== userId) return false;
+  useAuthStore.getState().signOut();
+  forgetInMemory(client);
+  clearAnswerDrafts(userId);
+  clearGroupPlayDrafts(userId);
+  return true;
+}
+
 /** beginAccountDeparture invalidates mounted account data and retains cleanup under its original admission owner. */
 export function beginAccountDeparture(
   ticket: AccountTransition,
@@ -26,14 +53,9 @@ export function beginAccountDeparture(
   if (signedOut) useAuthStore.getState().signOut();
   else useAuthStore.getState().clearSession();
   const actor = authStore.captureActor();
-  void client.cancelQueries();
-  client.clear();
+  forgetInMemory(client);
   clearAnswerDrafts();
   clearGroupPlayDrafts();
-  clearHeldSessions();
-  clearMessageDrafts();
-  if (useAppState.getState().overlay.kind === "expired")
-    useAppState.getState().closeOverlay();
   let cleanup: Promise<void> | null = null;
   const retry = () => {
     if (!authStore.isCurrent(actor)) return Promise.resolve();

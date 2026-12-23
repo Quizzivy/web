@@ -68,11 +68,16 @@ export function forgetGroupPlay(playId: string): void {
   }
 }
 
-/** clearGroupPlayDrafts removes unconfirmed listening telemetry from a shared browser on logout. */
-export function clearGroupPlayDrafts(): void {
+/** clearGroupPlayDrafts removes unconfirmed listening telemetry from a shared browser on logout: every student's, or only that of `studentId`. */
+export function clearGroupPlayDrafts(studentId?: string): void {
   try {
     for (const key of Object.keys(localStorage)) {
-      if (key.startsWith(prefix)) localStorage.removeItem(key);
+      if (!key.startsWith(prefix)) continue;
+      if (studentId !== undefined) {
+        const play = schema.safeParse(parse(localStorage.getItem(key)));
+        if (!play.success || play.data.studentId !== studentId) continue;
+      }
+      localStorage.removeItem(key);
     }
   } catch {
     return;

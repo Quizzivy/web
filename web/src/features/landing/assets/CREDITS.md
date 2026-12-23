@@ -27,6 +27,12 @@ training models on them. Take any further ones from unDraw itself.
 Their colours are drawn in, so each sits on a tile that stays light in the
 dark theme (`.landing-tile`).
 
+## Shown with a shared link
+
+`share.png` (1200 × 630) is ours: drawn from the shapes below, the brand's logo
+and the product's question card, in `docs/design/landing/share.html`. Change it
+there and run `node ../docs/design/landing/share.mjs` from `web/`.
+
 ## Drawn for the page
 
 `brush.svg`, `sparkle.svg`, `squiggle.svg` and `underline.svg` are shapes

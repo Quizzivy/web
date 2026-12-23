@@ -146,9 +146,9 @@
       "nameTooLong": "Họ và tên tối đa 200 ký tự."
     },
     "navigation": "Mục cài đặt",
-    "preferenceSaving": "Đang lưu tùy chọn…",
-    "preferenceSaved": "Đã lưu tùy chọn.",
-    "preferenceFailed": "Chưa lưu được tùy chọn.",
+    "preferenceSaving": "Đang lưu tuỳ chọn…",
+    "preferenceSaved": "Đã lưu tuỳ chọn.",
+    "preferenceFailed": "Chưa lưu được tuỳ chọn.",
     "accountZoneUnsupported": "Trình duyệt này chưa hỗ trợ múi giờ của tài khoản. Thời gian tạm hiển thị theo giờ Việt Nam."
   },
   "media": {
@@ -441,8 +441,8 @@
       "coPublished": "{{editorName}} đã phát hành phiên bản {{version}} của {{title}}",
       "message": "{{senderName}}: “{{excerpt}}”",
       "messageMany": "{{count}} tin nhắn mới từ {{senderName}}: “{{excerpt}}”",
-      "classMessage": "Thông báo lớp mới ở {{className}} · {{senderName}}: “{{excerpt}}”",
-      "classMessageMany": "{{count}} thông báo lớp mới ở {{className}} · {{senderName}}: “{{excerpt}}”",
+      "classMessage": "Thông báo mới của lớp {{className}} · {{senderName}}: “{{excerpt}}”",
+      "classMessageMany": "{{count}} thông báo mới của lớp {{className}} · {{senderName}}: “{{excerpt}}”",
       "weekly_other": "Tuần qua: {{count}} bài nộp, {{toGrade}} bài chờ chấm, {{flagged}} lượt bị gắn cờ",
       "practice_other": "{{count}} từ cần ôn hôm nay"
     },

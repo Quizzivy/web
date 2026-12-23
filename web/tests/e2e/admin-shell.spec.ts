@@ -69,7 +69,7 @@ test("the Admin console is a drawer at 360px and the page does not scroll sidewa
     Promise.all(node.getAnimations().map((motion) => motion.finished)),
   );
   expect((await drawer.boundingBox())?.width).toBe(272);
-  await drawer.getByRole("link", { name: "Nhật ký kiểm tra" }).click();
+  await drawer.getByRole("link", { name: "Nhật ký hoạt động" }).click();
   await expect(page).toHaveURL(/\/admin\/audit$/);
   await expect(drawer).toBeHidden();
   expect(

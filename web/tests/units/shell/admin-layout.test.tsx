@@ -47,7 +47,7 @@ const LABELS = [
   "Yêu cầu tư vấn",
   "Lớp học",
   "Tín dụng AI",
-  "Nhật ký kiểm tra",
+  "Nhật ký hoạt động",
   "Tài liệu API",
   "Cài đặt",
 ];

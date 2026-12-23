@@ -37,10 +37,10 @@ describe("the Settings tab", () => {
     serveDetail(detailAssignment());
     renderDetail("settings");
     const timing = await screen.findByRole("region", { name: "Đề và thời gian" });
-    const pill = within(timing).getByText("Đã khóa");
+    const pill = within(timing).getByText("Đã khoá");
     expect(pill.closest("[title]")).toHaveAttribute(
       "title",
-      "Bị khóa khi học viên đang làm bài",
+      "Bị khoá khi học viên đang làm bài",
     );
     expect(within(timing).queryByRole("button", { name: /^Sửa/ })).toBeNull();
     for (const name of [
@@ -67,7 +67,7 @@ describe("the Settings tab", () => {
     );
     renderDetail("settings");
     const window = await screen.findByRole("region", { name: "Thời gian mở" });
-    expect(within(window).getByText("Đã khóa").closest("[title]")).toHaveAttribute(
+    expect(within(window).getByText("Đã khoá").closest("[title]")).toHaveAttribute(
       "title",
       "Bài đã đóng: dùng Gia hạn để mở lại hoặc đổi giờ đóng",
     );
@@ -134,7 +134,7 @@ describe("the Settings tab", () => {
     );
     renderDetail("settings");
     const timing = await screen.findByRole("region", { name: "Đề và thời gian" });
-    expect(within(timing).queryByText("Đã khóa")).toBeNull();
+    expect(within(timing).queryByText("Đã khoá")).toBeNull();
     expect(
       within(timing).getByRole("button", { name: "Sửa Đề và thời gian" }),
     ).toBeEnabled();

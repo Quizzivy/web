@@ -155,7 +155,7 @@ describe("Settings › AI assistant", () => {
     serves();
     renderSettings("/teacher/settings/ai");
 
-    const prefs = await screen.findByRole("region", { name: "Tùy chọn" }, LOAD);
+    const prefs = await screen.findByRole("region", { name: "Tuỳ chọn" }, LOAD);
     expect(within(prefs).getByRole("button", { name: "Tiếng Việt" })).toHaveAttribute(
       "aria-pressed",
       "true",
@@ -176,7 +176,7 @@ describe("Settings › AI assistant", () => {
     serves();
     renderSettings("/teacher/settings/ai");
 
-    const prefs = await screen.findByRole("region", { name: "Tùy chọn" }, LOAD);
+    const prefs = await screen.findByRole("region", { name: "Tuỳ chọn" }, LOAD);
     expect(
       within(prefs).getByRole("switch", { name: "Đọc tệp nhập bằng AI" }),
     ).toHaveAccessibleDescription("Xử lý PDF quét, ảnh chụp đề in và bố cục lạ.");
@@ -196,7 +196,7 @@ describe("Settings › AI assistant", () => {
     );
     renderSettings("/teacher/settings/ai");
 
-    const prefs = await screen.findByRole("region", { name: "Tùy chọn" }, LOAD);
+    const prefs = await screen.findByRole("region", { name: "Tuỳ chọn" }, LOAD);
     expect(within(prefs).getByRole("button", { name: "English" })).toHaveAttribute(
       "aria-pressed",
       "true",
@@ -217,7 +217,7 @@ describe("Settings › AI assistant", () => {
         },
       ]),
     );
-    expect(await screen.findByText("Đã lưu tùy chọn.", {}, LOAD)).toBeVisible();
+    expect(await screen.findByText("Đã lưu tuỳ chọn.", {}, LOAD)).toBeVisible();
     expect(useAuthStore.getState().user?.preferences?.ai?.readImports).toBe(true);
     expect(
       within(prefs).getByRole("switch", { name: "Đọc tệp nhập bằng AI" }),
@@ -234,7 +234,7 @@ describe("Settings › AI assistant", () => {
     );
     renderSettings("/teacher/settings/ai");
 
-    const prefs = await screen.findByRole("region", { name: "Tùy chọn" }, LOAD);
+    const prefs = await screen.findByRole("region", { name: "Tuỳ chọn" }, LOAD);
     const tags = within(prefs).getByRole("switch", { name: "Gắn thẻ bản nháp AI" });
     await userEvent.click(tags);
 
@@ -255,7 +255,7 @@ describe("Settings › AI assistant", () => {
       "page",
     );
     expect(screen.queryByRole("region", { name: "Mức dùng AI tháng này" })).toBeNull();
-    expect(screen.queryByRole("region", { name: "Tùy chọn" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Tuỳ chọn" })).toBeNull();
     expect(reads.usage).toBe(0);
   });
 
@@ -267,7 +267,7 @@ describe("Settings › AI assistant", () => {
     expect(
       await screen.findByText("AI chưa được bật cho trung tâm này.", {}, LOAD),
     ).toBeVisible();
-    expect(screen.queryByRole("region", { name: "Tùy chọn" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Tuỳ chọn" })).toBeNull();
   });
 
   it("is not offered without ai.use, and its address falls back to Profile", async () => {
@@ -320,7 +320,7 @@ describe("Settings › AI assistant", () => {
     expect(await within(card).findByRole("alert")).toHaveTextContent(
       "Không tải được mức dùng AI.",
     );
-    expect(screen.getByRole("region", { name: "Tùy chọn" })).toBeVisible();
+    expect(screen.getByRole("region", { name: "Tuỳ chọn" })).toBeVisible();
     expect(
       within(card).queryByRole("button", { name: "Xin thêm tín dụng" }),
     ).toBeNull();

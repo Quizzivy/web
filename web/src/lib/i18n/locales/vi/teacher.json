@@ -4032,7 +4032,7 @@
       "shared": "Đã chia sẻ · {{count}}",
       "sharedWith": "Đã chia sẻ với {{count}}",
       "shareNamed": "Chia sẻ {{name}}",
-      "manage_other": "Đã chia sẻ với {{count}} giáo viên. Quản lý chia sẻ"
+      "manage_other": "Đã chia sẻ · {{count}} giáo viên. Quản lý chia sẻ"
     },
     "toast": {
       "shared_other": "Đã chia sẻ với {{count}} giáo viên",

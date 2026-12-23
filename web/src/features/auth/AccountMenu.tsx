@@ -244,7 +244,12 @@ function DeckAccountMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        aria-label={t("nav.account", { name: user.displayName ?? user.fullName })}
+        aria-label={[
+          t("nav.account", { name: user.displayName ?? user.fullName }),
+          sidebar === "expanded" && user.role ? roleName(user.role, t) : "",
+        ]
+          .filter(Boolean)
+          .join(", ")}
         className={cn(form.trigger, sidebar === "collapsed" && "justify-center")}
       >
         <Avatar

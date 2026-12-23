@@ -48,7 +48,7 @@ test("admin edits persist through selection, empty-group drops and immutable ver
   await expect(page).toHaveURL(/\/teacher\/tests\/[0-9a-f-]+\/edit$/);
   const id = page.url().split("/").at(-2);
   const title = `Admin CR ${Date.now()}`;
-  await page.getByRole("button", { name: "Tên đề thi", exact: true }).click();
+  await page.getByRole("button", { name: /^Tên đề thi/, exact: true }).click();
   await page.getByRole("textbox", { name: "Tên đề thi", exact: true }).fill(title);
   await page.getByRole("textbox", { name: "Tên đề thi", exact: true }).press("Enter");
   await page.getByRole("button", { name: "Thêm phần", exact: true }).click();

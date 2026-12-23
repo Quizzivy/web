@@ -132,7 +132,7 @@ describe("a Can edit recipient's question edit that forks", () => {
     expect(questionPatches).toBe(0);
 
     // The outline adopts the test's updatedAt each edit answered, and holds the fork.
-    await user.click(screen.getByRole("button", { name: "Tên đề thi" }));
+    await user.click(screen.getByRole("button", { name: /^Tên đề thi/ }));
     await user.type(screen.getByRole("textbox", { name: "Tên đề thi" }), " A");
     await waitFor(() => expect(outline).toHaveLength(1), { timeout: 4000 });
     expect(outline[0]?.["expectedUpdatedAt"]).toBe(testAt);

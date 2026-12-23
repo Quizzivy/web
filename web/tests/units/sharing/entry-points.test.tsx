@@ -105,7 +105,7 @@ describe("the tests list's share button", () => {
     const shared = await card("Unit 6");
     expect(
       within(shared).getByRole("button", {
-        name: "Đã chia sẻ với 2 giáo viên. Quản lý chia sẻ",
+        name: "Đã chia sẻ · 2 giáo viên. Quản lý chia sẻ",
       }),
     ).toHaveTextContent("Đã chia sẻ · 2");
     const theirs = await card("Mock IELTS");

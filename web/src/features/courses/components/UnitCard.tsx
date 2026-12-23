@@ -124,7 +124,7 @@ export function UnitCard({
             ) : (
               <Grip
                 item={{ kind: "unit", id: unit.id }}
-                label={t("courses.unit.reorder", { title: unit.title })}
+                label={`${index + 1}. ${t("courses.unit.reorder", { title: unit.title })}`}
                 setGrip={setGrip}
                 listeners={listeners}
                 move={move}

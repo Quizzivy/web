@@ -230,7 +230,7 @@ describe("the teacher shell from 768", () => {
     const block = sidebar()!.querySelector<HTMLElement>("[data-slot='workspace']")!;
     expect(block.tagName).toBe("DIV");
     expect(within(sidebar()!).getAllByRole("button")).toEqual([
-      screen.getByRole("button", { name: "Tài khoản của Trần Thị Bình" }),
+      screen.getByRole("button", { name: /^Tài khoản của Trần Thị Bình/ }),
     ]);
   });
 
@@ -243,7 +243,7 @@ describe("the teacher shell from 768", () => {
     expect(block.tagName).toBe("BUTTON");
     expect(within(sidebar()!).getAllByRole("button")).toEqual([
       block,
-      screen.getByRole("button", { name: "Tài khoản của Thuong" }),
+      screen.getByRole("button", { name: /^Tài khoản của Thuong/ }),
     ]);
     expect(within(sidebar()!).getByText("Quản trị viên")).toBeInTheDocument();
   });
@@ -411,7 +411,7 @@ describe("collapsing the sidebar", () => {
     for (const link of links()) expect(link).toHaveClass("justify-center");
     expect(within(links()[0]!).getByText("Tổng quan")).toHaveClass("sr-only");
     expect(
-      screen.getByRole("button", { name: "Tài khoản của Trần Thị Bình" }),
+      screen.getByRole("button", { name: /^Tài khoản của Trần Thị Bình/ }),
     ).toBeInTheDocument();
     expect(sidebar()!.querySelector("img")).toHaveAttribute("alt", "Quizzivy");
     expect(localStorage.getItem(STORED)).toBe("collapsed");

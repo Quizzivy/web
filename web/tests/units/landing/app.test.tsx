@@ -168,7 +168,7 @@ describe("the landing site's pages", () => {
   it("switches to English and keeps the choice", async () => {
     openAt("/");
     renderLanding(<LandingApp />);
-    await userEvent.click(screen.getByRole("button", { name: "English" }));
+    await userEvent.click(screen.getByRole("button", { name: "EN, English" }));
     expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent(
       /Learn English in class,\s*take your tests\s*on Quizzivy/,
     );

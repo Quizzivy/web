@@ -59,7 +59,7 @@ export function CalendarEvent({
       >
         {itemTitle(item, t)}
       </span>{" "}
-      <span className="text-caption block truncate leading-[1.3] opacity-85">
+      <span className="text-caption block truncate leading-[1.3]">
         {itemTime(item, t)}
       </span>
     </>

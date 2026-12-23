@@ -72,14 +72,6 @@ export function GradingQueueAside({
               onClick={() => {
                 if (item) onSelect(item);
               }}
-              aria-label={t("grading.queueRow", {
-                name: label,
-                assignment: group.sub,
-                remaining:
-                  group.remaining > 0
-                    ? t("grading.left", { count: group.remaining })
-                    : t("grading.done"),
-              })}
               aria-current={active ? "true" : undefined}
               className={cn(
                 "hover:bg-muted flex w-full items-center gap-2.5 border-b px-3.5 py-2.5 text-left leading-[normal] disabled:opacity-50",

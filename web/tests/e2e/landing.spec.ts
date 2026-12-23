@@ -289,7 +289,7 @@ test("on a phone the menu holds the links, the two sign-ins, the language and th
   );
   await menu.getByRole("switch", { name: "Giao diện tối" }).click();
   await expect(page.locator("html")).toHaveClass(/dark/);
-  await menu.getByRole("button", { name: "English" }).click();
+  await menu.getByRole("button", { name: "EN, English" }).click();
   await expect(menu.getByRole("link", { name: "Fair tests" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(menu).toHaveCount(0);
@@ -402,7 +402,7 @@ test("the site names the centre by the build's name, in its tags and in both lan
   await expect(footer).toContainText(`trực tuyến của ${LANDING_CENTRE}.`);
   expect(await otherCentre()).toBe(false);
 
-  await page.getByRole("button", { name: "English", exact: true }).click();
+  await page.getByRole("button", { name: "EN, English", exact: true }).click();
   await expect(
     page.getByText(`testing system of ${LANDING_CENTRE}. Students`),
   ).toBeVisible();

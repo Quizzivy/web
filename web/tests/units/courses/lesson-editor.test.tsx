@@ -83,7 +83,7 @@ function saves() {
 const save = () => screen.getByRole("button", { name: "Lưu" });
 
 async function rename(user: ReturnType<typeof openCourses>["user"], title: string) {
-  await user.click(screen.getByRole("button", { name: "Tiêu đề bài học" }));
+  await user.click(screen.getByRole("button", { name: /^Tiêu đề bài học/ }));
   const field = screen.getByRole("textbox", { name: "Tiêu đề bài học" });
   await user.clear(field);
   await user.type(field, `${title}{Enter}`);

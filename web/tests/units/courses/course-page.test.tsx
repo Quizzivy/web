@@ -456,7 +456,7 @@ describe("moving from the keyboard", () => {
     const { user } = await opened();
     await settled();
     screen
-      .getByRole("button", { name: "Sắp xếp lại chương “Skimming and scanning”" })
+      .getByRole("button", { name: /Sắp xếp lại chương “Skimming and scanning”$/ })
       .focus();
     await user.keyboard(" {ArrowDown}");
     expect(screen.getByText("Vị trí 2 trên 3.")).toBeInTheDocument();

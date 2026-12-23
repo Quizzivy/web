@@ -79,7 +79,7 @@ function open(
 }
 
 async function rename(user: ReturnType<typeof renderBuilder>["user"], text: string) {
-  await user.click(await screen.findByRole("button", { name: "Tên đề thi" }));
+  await user.click(await screen.findByRole("button", { name: /^Tên đề thi/ }));
   const title = screen.getByRole("textbox", { name: "Tên đề thi" });
   await user.type(title, text);
 }
@@ -125,7 +125,7 @@ describe("the builder for a Can use recipient", () => {
       `/teacher/assignments/new?test=${TEST_ID}`,
     );
     expect(screen.queryByRole("button", { name: "Phát hành" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Tên đề thi" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Tên đề thi/ })).toBeNull();
     expect(screen.queryByRole("button", { name: /^Thêm câu hỏi/ })).toBeNull();
     expect(screen.queryByRole("button", { name: "Từ ngân hàng câu hỏi" })).toBeNull();
 

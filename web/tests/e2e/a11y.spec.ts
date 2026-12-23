@@ -34,26 +34,57 @@ for (const [width, height] of [
   });
 }
 
-test("the front door", async ({ page }) => {
-  await stubApi(page, {
-    ...anonymous,
-    "GET /public/organization": { body: {} },
-    "POST /join/preview": {
-      body: {
-        classId: "019535d9-3df7-79fb-b466-fa907fa17f9e",
-        className: "Tiếng Anh giao tiếp — Lớp A",
-        teacherName: "Hoàng Thương",
-        schedule: null,
-        room: null,
+for (const [width, height] of [
+  [390, 800],
+  [1280, 900],
+] as const) {
+  test(`the front door, at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await stubApi(page, {
+      ...anonymous,
+      "GET /public/organization": { body: {} },
+      "POST /join/preview": {
+        body: {
+          classId: "019535d9-3df7-79fb-b466-fa907fa17f9e",
+          className: "Tiếng Anh giao tiếp — Lớp A",
+          teacherName: "Hoàng Thương",
+          schedule: null,
+          room: null,
+        },
       },
-    },
+    });
+    for (const path of ["/login", "/forgot-password", "/join", "/join/K7M3P9QR"]) {
+      await page.goto(path);
+      await expect(page.getByRole("heading").first()).toBeVisible();
+      await expectAccessible(page, path);
+    }
   });
-  for (const path of ["/login", "/forgot-password", "/join", "/join/K7M3P9QR"]) {
-    await page.goto(path);
-    await expect(page.getByRole("heading").first()).toBeVisible();
-    await expectAccessible(page, path);
-  }
-});
+
+  test(`the test engine, a question on its own, at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await start(page);
+    await expectAccessible(page, "the engine");
+  });
+
+  test(`the test engine, a passage with a recording, at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await startGroupPaper(page);
+    await expectAccessible(page, "the engine with a passage");
+  });
+
+  test(`a result, at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await stubApi(page, {
+      ...sessionAs(studentUser),
+      "GET /app/attempts/result/result": { body: gradedResult },
+    });
+    await page.goto("/attempts/result/result");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expectAccessible(page, "a result");
+  });
+}
 
 test("the system pages: not found, no access, a change of password, an update", async ({
   page,
@@ -89,22 +120,36 @@ test("the system pages: not found, no access, a change of password, an update", 
   await expectAccessible(page, "maintenance");
 });
 
-test("the test engine, a question on its own", async ({ page }) => {
-  await start(page);
-  await expectAccessible(page, "the engine");
-});
-
-test("the test engine, a passage with a recording", async ({ page }) => {
-  await startGroupPaper(page);
-  await expectAccessible(page, "the engine with a passage");
-});
-
-test("a result", async ({ page }) => {
+test("what a student sees when a page fails, and when the app itself does", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 800 });
   await stubApi(page, {
     ...sessionAs(studentUser),
-    "GET /app/attempts/result/result": { body: gradedResult },
+    "GET /app/classes": { body: { items: [] } },
+    "GET /app/assignments": {
+      status: 500,
+      body: {
+        error: {
+          code: "INTERNAL",
+          message: "boom",
+          requestId: "019535d9-3df7-79fb-b466-fa907fa17f9e",
+        },
+      },
+    },
   });
-  await page.goto("/attempts/result/result");
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expectAccessible(page, "a result");
+  await page.goto("/");
+  await expect(page.getByRole("alert")).toBeVisible({ timeout: 15_000 });
+  await expectAccessible(page, "a page that failed to load");
+
+  // An answer of another shape breaks the render, which the crash page catches.
+  await stubApi(page, {
+    ...sessionAs(studentUser),
+    "GET /app/classes": { body: { items: [] } },
+    "GET /app/assignments": { body: { dueNow: [null], upcoming: [], completed: [] } },
+  });
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Đã xảy ra lỗi" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Tải lại trang" })).toBeVisible();
+  await expectAccessible(page, "the crash page");
 });

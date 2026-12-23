@@ -126,8 +126,25 @@ test("a sign-out the server never answered leaves the other tab signed in", asyn
   });
   await page.goto("/");
   const { other } = await otherTab(page, "/classes");
+  const heard = await other.evaluateHandle(() => {
+    const users: string[] = [];
+    new BroadcastChannel("quizzivy.signed-out").addEventListener(
+      "message",
+      (event: MessageEvent<{ userId: string }>) => users.push(event.data.userId),
+    );
+    return users;
+  });
+  const unanswered = page.waitForEvent("requestfailed", (request) =>
+    request.url().endsWith("/auth/logout"),
+  );
   await signOut(page);
-  await other.waitForTimeout(500);
+  await unanswered;
+  // A word about somebody else, sent after it, arrives: one about this user
+  // would have come first.
+  await page.evaluate(() =>
+    new BroadcastChannel("quizzivy.signed-out").postMessage({ userId: "nobody" }),
+  );
+  await expect.poll(() => heard.jsonValue()).toEqual(["nobody"]);
   await expect(other.getByRole("heading", { level: 1 })).toBeVisible();
   expect(new URL(other.url()).pathname).toBe("/classes");
 });
@@ -142,6 +159,7 @@ test("a test open in the other tab closes and leaves none of its answers behind"
   });
   await page.goto("/");
   const other = await page.context().newPage();
+  await other.clock.install();
   await start(other);
   // The save never comes back, so the answer stays in the browser alone.
   await other.route("**/app/attempts/paper/answers", () => new Promise(() => {}));
@@ -156,7 +174,7 @@ test("a test open in the other tab closes and leaves none of its answers behind"
 
   await expect(other.getByLabel("Email")).toBeVisible();
   expect(new URL(other.url()).search).toBe("");
-  // Longer than the engine waits before it saves (FLUSH_DEBOUNCE_MS).
-  await other.waitForTimeout(2_500);
+  // Far longer than the engine waits before it saves (FLUSH_DEBOUNCE_MS).
+  await other.clock.fastForward("01:00");
   expect(await drafts()).toEqual([]);
 });

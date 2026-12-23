@@ -437,6 +437,26 @@ jobs:
           retention-days: 7
           overwrite: true
 
+      # A test that fails and passes on its retry leaves the job green and, until
+      # now, nothing to read. The page as it stood when it failed, and the API's
+      # log beside it, say whether the test or the product was at fault.
+      - name: Gather what a retried test saw
+        id: retried
+        if: ${{ success() }}
+        run: |
+          if ! compgen -G 'web/test-results/*/error-context.md' > /dev/null; then exit 0; fi
+          mkdir "$RUNNER_TEMP/retried"
+          cp -R web/test-results "$RUNNER_TEMP/api.log" "$RUNNER_TEMP/retried/"
+          echo "found=true" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ steps.retried.outputs.found == 'true' }}
+        with:
+          name: live-retried-tests
+          path: ${{ runner.temp }}/retried
+          retention-days: 14
+          overwrite: true
+
       - uses: ./.github/actions/record
         if: always()
         with:

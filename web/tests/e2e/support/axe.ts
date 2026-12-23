@@ -7,8 +7,8 @@ const LEVELS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 /**
  * decorated says the words an element shows are in its name once what is not
  * a word of its label is left out: the initials that stand for a portrait,
- * and the key caps of a shortcut. axe counts both as the label, and nobody
- * says "BN" or "Control K" to press the button.
+ * the key caps of a shortcut, and a figure such as "4 · 3/8". axe counts them
+ * as the label, and nobody says "BN" or "Control K" to press the button.
  */
 async function decorated(page: Page, selector: string): Promise<boolean> {
   return page
@@ -25,7 +25,13 @@ async function decorated(page: Page, selector: string): Promise<boolean> {
         .map((part) => part.textContent)
         .join(" ");
       const name = words(element.getAttribute("aria-label") ?? "");
-      return name !== "" && name.includes(words(shown || (copy.textContent ?? "")));
+      const label = words(shown || (copy.textContent ?? ""));
+      if (name === "" || name.includes(label)) return name !== "";
+      // "4 · 3/8" is a figure and not words to say: the name spells it out,
+      // with the same numbers in the same order.
+      return (
+        !/\p{L}/u.test(label) && (name.match(/\d+/g) ?? []).join(" ").includes(label)
+      );
     });
 }
 

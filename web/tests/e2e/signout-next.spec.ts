@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { anonymous, sessionAs, stubApi, studentUser } from "./support/api";
+import { start } from "./support/engine";
 import { assignment, classes } from "./support/student";
 
 const listing = {
@@ -74,4 +75,88 @@ test("a session that expired still returns the user to their page", async ({
   await expect(page.getByText("Vui lòng đăng nhập lại")).toBeVisible();
   await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
   await expect(page).toHaveURL("/login?next=%2Fclasses");
+});
+
+/** The other tab is on `path` with the student signed in; its addresses are collected from then on. */
+async function otherTab(page: Page, path: string) {
+  const other = await page.context().newPage();
+  await stubApi(other, { ...sessionAs(studentUser), ...listing });
+  await other.goto(path);
+  await expect(other.getByRole("heading", { level: 1 })).toBeVisible();
+  return { other, seen: addresses(other) };
+}
+
+async function signOut(page: Page) {
+  await page.getByRole("button", { name: /^Tài khoản của/ }).click();
+  await page.getByRole("menuitem", { name: "Đăng xuất" }).click();
+  await expect(page.getByLabel("Email")).toBeVisible();
+}
+
+// Quizzivy/web#4: on a shared computer the next student signed in on the tab
+// left open, and landed on the first one's page. Only two real tabs of one
+// browser show that the word crosses.
+test("a sign-out signs out the browser's other tab, which offers no next", async ({
+  page,
+}) => {
+  await stubApi(page, {
+    ...sessionAs(studentUser),
+    ...listing,
+    "POST /auth/logout": (route) => route.fulfill({ status: 204 }),
+  });
+  await page.goto("/");
+  const { other, seen } = await otherTab(page, "/classes");
+
+  await signOut(page);
+
+  await expect(other.getByLabel("Email")).toBeVisible();
+  await expect(
+    other.getByText("Bạn đã đăng xuất ở một tab khác của trình duyệt này."),
+  ).toBeVisible();
+  expect(seen.filter((url) => url.includes("next="))).toEqual([]);
+  expect(new URL(other.url()).pathname + new URL(other.url()).search).toBe("/login");
+});
+
+test("a sign-out the server never answered leaves the other tab signed in", async ({
+  page,
+}) => {
+  await stubApi(page, {
+    ...sessionAs(studentUser),
+    ...listing,
+    "POST /auth/logout": (route) => route.abort("internetdisconnected"),
+  });
+  await page.goto("/");
+  const { other } = await otherTab(page, "/classes");
+  await signOut(page);
+  await other.waitForTimeout(500);
+  await expect(other.getByRole("heading", { level: 1 })).toBeVisible();
+  expect(new URL(other.url()).pathname).toBe("/classes");
+});
+
+test("a test open in the other tab closes and leaves none of its answers behind", async ({
+  page,
+}) => {
+  await stubApi(page, {
+    ...sessionAs(studentUser),
+    ...listing,
+    "POST /auth/logout": (route) => route.fulfill({ status: 204 }),
+  });
+  await page.goto("/");
+  const other = await page.context().newPage();
+  await start(other);
+  // The save never comes back, so the answer stays in the browser alone.
+  await other.route("**/app/attempts/paper/answers", () => new Promise(() => {}));
+  await other.locator("label").filter({ hasText: "Đáp án A" }).click();
+  const drafts = () =>
+    page.evaluate(() =>
+      Object.keys(localStorage).filter((key) => key.includes("answer-draft")),
+    );
+  await expect.poll(drafts).toHaveLength(1);
+
+  await signOut(page);
+
+  await expect(other.getByLabel("Email")).toBeVisible();
+  expect(new URL(other.url()).search).toBe("");
+  // Longer than the engine waits before it saves (FLUSH_DEBOUNCE_MS).
+  await other.waitForTimeout(2_500);
+  expect(await drafts()).toEqual([]);
 });

@@ -486,7 +486,8 @@
       "cleanupPending": "Việc dọn dữ liệu tài khoản chưa hoàn tất.",
       "cleanupFailed": "Không thể dọn dữ liệu tài khoản. Thử lại.",
       "checkStatus": "Kiểm tra lại"
-    }
+    },
+    "signedOutElsewhere": "Bạn đã đăng xuất ở một tab khác của trình duyệt này."
   },
   "maintenance": {
     "title": "Quizzivy đang được cập nhật",

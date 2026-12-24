@@ -71,6 +71,7 @@ test("one browser holds a student session and a staff session, and signing out o
 test("an account is turned away at the other host, told where it signs in, and signs in there", async ({
   page,
   context,
+  browser,
 }) => {
   await submitSignIn(page, STAFF_HOST, STUDENT);
   await expect(page.getByRole("alert")).toContainText(
@@ -89,7 +90,12 @@ test("an account is turned away at the other host, told where it signs in, and s
   await expect(page).toHaveURL(`${STUDENT_HOST}/`);
   expect(await refreshCookies(context)).toEqual([STUDENT_COOKIE]);
 
-  const other = await context.newPage();
+  // The page asks nobody who is signed in to sign in again (T-R11.23).
+  await page.goto(`${STUDENT_HOST}/login`);
+  await expect(page).toHaveURL(`${STUDENT_HOST}/`);
+
+  const elsewhere = await browser.newContext();
+  const other = await elsewhere.newPage();
   await submitSignIn(other, STUDENT_HOST, TEACHER);
   await expect(other.getByRole("alert")).toContainText(
     "Tài khoản này dành cho giáo viên và quản trị viên. Hãy đăng nhập tại localhost:4175.",
@@ -97,7 +103,8 @@ test("an account is turned away at the other host, told where it signs in, and s
   await expect(
     other.getByRole("link", { name: "Mở trang đăng nhập của localhost:4175" }),
   ).toHaveAttribute("href", `${STAFF_HOST}/login`);
-  expect(await refreshCookies(context)).toEqual([STUDENT_COOKIE]);
+  expect(await refreshCookies(elsewhere)).toEqual([]);
+  await elsewhere.close();
 });
 
 async function addUser(owner: Page, name: string, email: string, role: string) {

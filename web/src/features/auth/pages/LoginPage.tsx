@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useForm, type FieldErrors } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslation } from "react-i18next";
@@ -30,7 +30,11 @@ import { MIN_PASSWORD_LENGTH } from "@/lib/password";
 import { authStore, useAuthStore } from "@/stores/auth";
 import { useAppState } from "@/stores/appState";
 import { signInAccount } from "@/features/auth/accountPreferences";
-import { TransitionPendingError, transitionStatus } from "@/lib/api/authTransition";
+import {
+  subscribeTransitions,
+  TransitionPendingError,
+  transitionStatus,
+} from "@/lib/api/authTransition";
 import { accountDepartureNeedsRetry } from "@/features/auth/accountDeparture";
 import { checkLogoutCleanup } from "@/features/auth/useSession";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
@@ -48,13 +52,20 @@ function noPassword(text: string): boolean {
   return length < MIN_PASSWORD_LENGTH || length > MAX_PASSWORD_LENGTH;
 }
 
+/** accountsChanging says that someone is still being signed in or out on this device. */
+function accountsChanging(): boolean {
+  const { kind } = transitionStatus();
+  return kind !== "idle" && kind !== "refresh";
+}
+
 /**
  * LoginPage is §5.1's password sign-in and §5.3's Google entry point. When a
  * visitor arrives from joining a class, it names the class and hands the
  * signed-in user back to `/join/:code` to finish. Its link for a visitor who
  * holds a class code names the student host's join page from the staff host,
  * which has none (§5.8). Someone already signed in, who followed "Đăng nhập" on
- * quizzivy.com say, goes where a sign-in would take them (T-R11.23).
+ * quizzivy.com say, goes where a sign-in would take them (T-R11.23), once
+ * nothing of the account before them is left to clear.
  */
 export default function LoginPage() {
   const { t } = useTranslation();
@@ -86,6 +97,7 @@ export default function LoginPage() {
   });
   const submitting = form.formState.isSubmitting;
   const user = useAuthStore((s) => s.user);
+  const changing = useSyncExternalStore(subscribeTransitions, accountsChanging);
   const arrival = (who: User) =>
     joining ? `/join/${joining.code}` : destinationAfterSignIn(next, who);
   const clear = { onChange: () => setError(null) };
@@ -156,7 +168,8 @@ export default function LoginPage() {
   }
 
   // A sign-in from this page leaves by itself, once it has settled.
-  if (user !== null && !submitting) return <Navigate to={arrival(user)} replace />;
+  if (user !== null && !submitting && !changing)
+    return <Navigate to={arrival(user)} replace />;
 
   const shown = error ?? (showGoogle ? google.error : null);
   const joinElsewhere = onStudentHost("/join");

@@ -31,15 +31,20 @@ export function useSavedSync(
   return { dirty: local !== base, elsewhere: saved !== base };
 }
 
+/** pointsOf reads typed points, taking a comma as the decimal mark, as a Vietnamese keypad types it; NaN when it is not a number. */
+export function pointsOf(text: string): number {
+  const trimmed = text.trim().replace(",", ".");
+  return trimmed === "" ? Number.NaN : Number(trimmed);
+}
+
 /**
- * pointsSignature is a points box's text as the number it saves, so "0.50"
- * and the server's 0.5 read as one grade. Text that is not a number stays
+ * pointsSignature is a points box's text as the number it saves, so "0.50",
+ * "0,5" and the server's 0.5 read as one grade. Text that is not a number stays
  * as typed.
  */
 export function pointsSignature(text: string): string {
-  const trimmed = text.trim();
-  const value = Number(trimmed);
-  return trimmed !== "" && Number.isFinite(value) ? String(value) : trimmed;
+  const value = pointsOf(text);
+  return Number.isFinite(value) ? String(value) : text.trim();
 }
 
 /**

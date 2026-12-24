@@ -767,6 +767,11 @@ To view one, start the server above and open, for example,
   (DG-238); 16, something removed is answered in several ways and sometimes drops the whole app (DG-239);
   17, six gaps in signing in and joining a class (DG-40). They are listed and not drawn as frames: 15 and
   16 use the card Khoá học and Từ vựng already show. None is approved.
+- 2026-12-24 — Thuong chose eight of the changes on `proposals/V1 UX Review.dc.html` for v1.0: 15, 1, 2, 3,
+  4, 5, 16 and 17 ("Làm cả tám"), built as T-R11.16 to T-R11.23 (Quizzivy/web#293 to #300). He was told the
+  defaults that come with them and did not object, so Q2 to Q4 stand as drawn: an untouched new test is
+  deleted on leaving, the digit is the score everywhere, and the sidebar counts the missed registers. DG-40,
+  68, 86, 102, 179 and 235 to 239 say so. 6 to 9 were not part of the choice; 10 to 14 stay after v1.0.
 
 ## The brand
 

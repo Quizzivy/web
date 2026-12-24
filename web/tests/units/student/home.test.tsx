@@ -1280,6 +1280,10 @@ describe("today", () => {
   /** Monday 24 to Sunday 30 August; the clock stands on Saturday the 29th. */
   function week(items: unknown[], status: 200 | 500 = 200) {
     flags.schedule = true;
+    const listed = new Map<number, unknown[]>([
+      [4, [LESSON]],
+      [5, items],
+    ]);
     server.use(
       http.get(`${BASE}/app/week`, () =>
         status === 500
@@ -1292,7 +1296,7 @@ describe("today", () => {
               end: "2026-08-30",
               days: Array.from({ length: 7 }, (_, i) => ({
                 date: `2026-08-${24 + i}`,
-                items: i === 5 ? items : i === 4 ? [LESSON] : [],
+                items: listed.get(i) ?? [],
               })),
             }),
       ),

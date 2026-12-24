@@ -55,10 +55,9 @@ function done(n: number, over: Partial<StudentAssignmentCard> = {}) {
   });
 }
 
-function view(
-  lists: Partial<Record<"dueNow" | "upcoming" | "completed", StudentAssignmentCard[]>>,
-  now = NOW,
-) {
+type ListName = "dueNow" | "upcoming" | "completed";
+
+function view(lists: Partial<Record<ListName, StudentAssignmentCard[]>>, now = NOW) {
   return homeView({ dueNow: [], upcoming: [], completed: [], ...lists }, now);
 }
 
@@ -401,11 +400,7 @@ describe("the line under the greeting", () => {
 describe("the paper a class names as next", () => {
   const A = id(701);
   const B = id(702);
-  const next = (
-    lists: Partial<
-      Record<"dueNow" | "upcoming" | "completed", StudentAssignmentCard[]>
-    >,
-  ) =>
+  const next = (lists: Partial<Record<ListName, StudentAssignmentCard[]>>) =>
     [...nextByClass({ dueNow: [], upcoming: [], completed: [], ...lists }, NOW)].map(
       ([classId, row]) => [classId, row.card.id, row.pill],
     );
@@ -518,9 +513,7 @@ describe("today's classes and closing papers", () => {
   }
 
   function withToday(
-    lists: Partial<
-      Record<"dueNow" | "upcoming" | "completed", StudentAssignmentCard[]>
-    >,
+    lists: Partial<Record<ListName, StudentAssignmentCard[]>>,
     today: WeekItem[],
   ) {
     return homeView({ dueNow: [], upcoming: [], completed: [], ...lists }, NOW, today);

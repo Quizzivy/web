@@ -425,9 +425,7 @@ describe("/login", () => {
     expect(screen.getByText("Đăng nhập để tham gia TOEIC 600 Weekend.")).toBeVisible();
     expect(
       screen.getByRole("button", { name: "Tiếp tục với Google" }),
-    ).toHaveAccessibleDescription(
-      "Chưa có tài khoản? Nút này tạo tài khoản cho bạn.",
-    );
+    ).toHaveAccessibleDescription("Chưa có tài khoản? Nút này tạo tài khoản cho bạn.");
 
     await user.type(screen.getByLabelText("Email"), "thuong@example.com");
     await user.type(screen.getByLabelText("Mật khẩu"), "quizzivy-dev");

@@ -1601,6 +1601,7 @@ function Builder({ test, access }: Readonly<{ test: Test; access: TestAccess }>)
         minSecond={360}
         storageKey="quizzivy.builder.outline"
         split={split}
+        secondOnTop={starting}
         className="items-stretch gap-y-3.5"
         secondClassName="flex min-w-0 items-start"
         first={

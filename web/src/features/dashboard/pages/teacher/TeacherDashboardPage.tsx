@@ -25,6 +25,7 @@ import { createTest } from "@/features/tests/api";
 import { newTestState } from "@/features/tests/useNewTest";
 import { useIdlePolling, useRefetchOnResume } from "@/hooks/useIdlePolling";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { useWidthAtLeast } from "@/hooks/useWidthAtLeast";
 import { useMinute } from "@/hooks/useTick";
 import { useAuthStore } from "@/stores/auth";
 import type { Locale } from "@/lib/i18n";
@@ -56,6 +57,8 @@ import {
 
 const RANGES: readonly DashboardRange[] = ["7d", "14d", "30d"];
 const FRAME = "bg-card shadow-card min-w-0 rounded-xl border";
+/** The width from which the chart (520px) and today (300px) stand beside each other. */
+const TWO_COLUMNS = 832;
 
 /** TeacherDashboardPage presents the caller's current teaching work with permission-aware real destinations. */
 export default function TeacherDashboardPage() {
@@ -71,7 +74,7 @@ export default function TeacherDashboardPage() {
   const name = useAuthStore((state) =>
     givenName(state.user?.displayName ?? state.user?.fullName ?? ""),
   );
-  const phone = !useMediaQuery("(min-width: 768px)");
+  const [columns, beside] = useWidthAtLeast<HTMLDivElement>(TWO_COLUMNS);
   const minute = useMinute(workspace);
   const now = new Date(minute * 60_000);
   const range = dashboardRange(location.search);
@@ -112,7 +115,7 @@ export default function TeacherDashboardPage() {
     create.mutate();
   };
   if (!workspace) return null;
-  // A phone has one column: what today holds comes before the past days' chart.
+  // In one column, what today holds comes before the past days' chart.
   const submissions = (
     <section
       key="submissions"
@@ -218,8 +221,8 @@ export default function TeacherDashboardPage() {
       >
         {(data) => <DashboardKpis data={data} />}
       </QueryStates>
-      <div className="flex flex-wrap gap-3">
-        {phone ? [today, submissions] : [submissions, today]}
+      <div ref={columns} className="flex flex-wrap gap-3">
+        {beside ? [submissions, today] : [today, submissions]}
       </div>
       <div className="flex flex-wrap gap-3">
         <section
@@ -510,7 +513,7 @@ function MissedRegisters() {
                 </span>
                 <span className="text-muted-fg text-meta block">{when}</span>
               </span>
-              <Button asChild variant="outline" size="sm">
+              <Button asChild variant="outline" size="sm" className="max-[767px]:h-10">
                 <Link
                   to={registerHref(session.classId, session.id)}
                   aria-label={t("attendance.takeFor", {

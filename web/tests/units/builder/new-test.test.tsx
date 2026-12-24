@@ -171,6 +171,19 @@ describe("a test with nothing in it", () => {
     expect(link).toHaveAttribute("href", "/teacher/imports/new");
   });
 
+  it("puts them above the outline where the two are stacked", async () => {
+    const { resize } = viewport(1280);
+    await open(made());
+    const paneFirst = () =>
+      screen
+        .getByRole("region", { name: "Bắt đầu đề này" })
+        .compareDocumentPosition(screen.getByRole("button", { name: /^Phần 1/ })) ===
+      Node.DOCUMENT_POSITION_FOLLOWING;
+    expect(paneFirst()).toBe(false);
+    act(() => resize(360));
+    await waitFor(() => expect(paneFirst()).toBe(true));
+  });
+
   it("offers no import where this deployment has none", async () => {
     server.use(
       http.get(`${BASE}/teacher/imports/capabilities`, () =>

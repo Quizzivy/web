@@ -56,6 +56,25 @@ afterEach(() => {
 });
 
 describe("SplitPane", () => {
+  it("stands the second pane on top only while stacked, and keeps what both hold", () => {
+    const pane = (split: boolean, secondOnTop: boolean) => (
+      <SplitPane
+        {...PIXELS}
+        split={split}
+        secondOnTop={secondOnTop}
+        first={<Counter name="outline" />}
+        second={<Counter name="start" />}
+      />
+    );
+    const names = () => screen.getAllByRole("button").map((b) => b.textContent);
+    const { rerender } = render(pane(false, true));
+    expect(names()).toEqual(["start 0", "outline 0"]);
+    for (const button of screen.getAllByRole("button")) fireEvent.click(button);
+    rerender(pane(false, false));
+    expect(names()).toEqual(["outline 1", "start 1"]);
+    rerender(pane(true, true));
+    expect(names()).toEqual(["outline 1", "start 1"]);
+  });
   it("exposes pixel values and the Vietnamese grip hint", () => {
     const { container } = render(
       <SplitPane {...PIXELS} first={<p>first</p>} second={<p>second</p>} />,

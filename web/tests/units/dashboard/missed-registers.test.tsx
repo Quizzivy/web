@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it } from "vitest";
-import { act, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import TeacherDashboardPage from "@/features/dashboard/pages/teacher/TeacherDashboardPage";
 import type { AttendanceSessionRow } from "@/features/attendance/api";
@@ -13,7 +13,6 @@ import {
 } from "@tests/support/dashboard23";
 import { teacherUser } from "@tests/support/fixtures";
 import { server } from "@tests/support/server";
-import { viewport } from "@tests/support/viewport";
 import { BASE, DASHBOARD, renderRoutes } from "../shell/support";
 import "@/lib/i18n";
 
@@ -67,6 +66,8 @@ function open(user = teacherUser) {
 }
 
 const today = () => screen.findByRole("region", { name: "Hôm nay" });
+
+afterEach(() => vi.restoreAllMocks());
 
 beforeEach(() => {
   asked = [];
@@ -162,19 +163,20 @@ describe("the sessions with no register (T-R11.21)", () => {
     expect(screen.queryByRole("link", { name: /^Điểm danh/ })).toBeNull();
   });
 
-  it("puts today before the chart on a phone, in the order a keyboard reads", async () => {
-    const names = () =>
+  it.each([
+    [832, ["dashboard-submissions", "dashboard-today"]],
+    [831, ["dashboard-today", "dashboard-submissions"]],
+  ])("at %ipx for the two cards, a keyboard reads %j", async (width, order) => {
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
+      width,
+    } as DOMRect);
+    open();
+    await today();
+    expect(
       screen
         .getAllByRole("region")
         .map((region) => region.getAttribute("aria-labelledby"))
-        .filter((id) => id === "dashboard-today" || id === "dashboard-submissions");
-    const { resize } = viewport(1280);
-    open();
-    await today();
-    expect(names()).toEqual(["dashboard-submissions", "dashboard-today"]);
-    act(() => resize(360));
-    await waitFor(() =>
-      expect(names()).toEqual(["dashboard-today", "dashboard-submissions"]),
-    );
+        .filter((id) => id !== null && order.includes(id)),
+    ).toEqual(order);
   });
 });

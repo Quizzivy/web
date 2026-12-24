@@ -491,7 +491,8 @@
   "auth": {
     "panel": {
       "headline": "Bài kiểm tra, bài học và luyện tập cho lớp tiếng Anh của bạn.",
-      "help": "Cần hỗ trợ đăng nhập? Hãy hỏi giáo viên hoặc quầy lễ tân."
+      "help": "Cần hỗ trợ đăng nhập? Hãy hỏi giáo viên hoặc quầy lễ tân.",
+      "helpStaff": "Cần hỗ trợ đăng nhập? Hãy hỏi quản trị viên của trung tâm."
     },
     "transition": {
       "accountPending": "Đang xử lý tài khoản. Bạn đợi một chút nhé.",

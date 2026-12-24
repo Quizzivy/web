@@ -74,7 +74,10 @@ describe("/forgot-password", () => {
       screen.getByText(/Quản trị viên của trung tâm có thể đặt lại mật khẩu/),
     ).toBeInTheDocument();
     expect(screen.getByText("Bạn đăng nhập bằng Google?")).toBeInTheDocument();
-    expect(screen.queryByText(/Giáo viên/)).toBeNull();
+    expect(
+      screen.getByText("Cần hỗ trợ đăng nhập? Hãy hỏi quản trị viên của trung tâm."),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/giáo viên/i)).toBeNull();
     expect(screen.queryByText(/đăng ký/)).toBeNull();
   });
 });

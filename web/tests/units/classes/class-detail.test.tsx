@@ -378,11 +378,15 @@ describe("the class's head", () => {
     );
     renderDetail();
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Không tìm thấy lớp" }),
+      await screen.findByRole("heading", { name: "Không tìm thấy lớp này" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText("Lớp này không có hoặc bạn không dạy lớp này."),
+      screen.getByText("Lớp có thể đã bị xoá, hoặc bạn không dạy lớp này."),
     ).toBeVisible();
+    expect(screen.getByRole("link", { name: "Về Lớp học" })).toHaveAttribute(
+      "href",
+      "/teacher/classes",
+    );
     expect(screen.queryByRole("button", { name: "Thử lại" })).toBeNull();
   });
 

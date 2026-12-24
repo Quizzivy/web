@@ -172,7 +172,7 @@ for (const theme of ["light", "dark"] as const) {
       });
       await page.goto("/teacher/media");
 
-      await expect(page.getByText("Giữ lại cho đề đã xuất bản · 30 MB")).toBeVisible();
+      await expect(page.getByText("Giữ lại cho đề đã phát hành · 30 MB")).toBeVisible();
       await expect(
         page.getByText("Chờ xoá hẳn · 12 MB · từ ngày 19/10/2026"),
       ).toBeVisible();
@@ -183,7 +183,7 @@ for (const theme of ["light", "dark"] as const) {
       await page.getByRole("menuitem", { name: "Thay tệp" }).click();
       const dialog = page.getByRole("dialog", { name: "Thay tệp" });
       await expect(
-        dialog.getByText(/^2 đề đã xuất bản vẫn dùng tệp này/),
+        dialog.getByText(/^2 đề đã phát hành vẫn dùng tệp này/),
       ).toBeVisible();
       const download = dialog.getByRole("link", {
         name: `Tải xuống ${HELD_ITEM.displayName}`,

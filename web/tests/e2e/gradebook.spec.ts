@@ -1,6 +1,7 @@
 import { expect, test, type Page, type Route } from "@playwright/test";
 import type { components } from "@/lib/api/schema";
 import { adminUser, stubApi } from "./support/api";
+import { tabTo } from "./support/keyboard";
 import { dashboard23Summary } from "../support/dashboard23";
 import { contractJson } from "../support/contractResponse";
 
@@ -162,6 +163,9 @@ test("the gradebook: from the sidebar to a class's grades, an attempt, and the e
   const table = page.getByRole("table", { name: "Điểm của lớp" });
   await expect(table.getByRole("row")).toHaveCount(3);
   await expect(table.getByRole("link", { name: /^58%/ })).toHaveClass(/bg-danger-soft/);
+  // A grade's tooltip comes with the focus, not with the mouse alone (T-R11.11).
+  await tabTo(page, table.getByRole("link", { name: /^58%/ }));
+  await expect(page.getByRole("tooltip")).toBeVisible();
 
   await page.getByRole("button", { name: "Xuất" }).click();
   const dialog = page.getByRole("dialog", { name: "Xuất sổ điểm" });

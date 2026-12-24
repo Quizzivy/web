@@ -169,7 +169,7 @@ describe("the replace dialog says what becomes of the old file", () => {
 
     const dialog = await screen.findByRole("dialog", { name: "Thay tệp" });
     expect(dialog).toHaveTextContent(
-      "Chưa có đề đã xuất bản nào dùng tệp này, nên tệp cũ bị xoá hẳn 7 ngày sau khi thay và không khôi phục được. Hãy tải về ngay nếu bạn muốn giữ một bản sao.",
+      "Chưa có đề đã phát hành nào dùng tệp này, nên tệp cũ bị xoá hẳn 7 ngày sau khi thay và không khôi phục được. Hãy tải về ngay nếu bạn muốn giữ một bản sao.",
     );
     const download = within(dialog).getByRole("link", {
       name: "Tải xuống Free listening.mp3",
@@ -186,7 +186,7 @@ describe("the replace dialog says what becomes of the old file", () => {
 
     const dialog = await screen.findByRole("dialog", { name: "Thay tệp" });
     expect(dialog).toHaveTextContent(
-      "2 đề đã xuất bản vẫn dùng tệp này. Tệp được giữ lại cho các đề đó và bị xoá hẳn 7 ngày sau khi không còn đề nào dùng. Hãy tải về ngay nếu bạn muốn giữ một bản sao.",
+      "2 đề đã phát hành vẫn dùng tệp này. Tệp được giữ lại cho các đề đó và bị xoá hẳn 7 ngày sau khi không còn đề nào dùng. Hãy tải về ngay nếu bạn muốn giữ một bản sao.",
     );
     expect(
       within(dialog).getByRole("link", { name: "Tải xuống Held listening.mp3" }),
@@ -267,7 +267,9 @@ describe("the replace dialog says what becomes of the old file", () => {
     await user.click(within(dialog).getByRole("button", { name: "Thay tệp" }));
 
     expect(
-      await screen.findByText("Đã thay tệp. Tệp cũ được giữ lại cho 2 đề đã xuất bản."),
+      await screen.findByText(
+        "Đã thay tệp. Tệp cũ được giữ lại cho 2 đề đã phát hành.",
+      ),
     ).toBeVisible();
   });
 
@@ -298,7 +300,7 @@ describe("the replace dialog's refusals", () => {
     await user.click(within(dialog).getByRole("button", { name: "Thay tệp" }));
 
     expect(await within(dialog).findByRole("alert")).toHaveTextContent(
-      "Không đủ dung lượng để thay tệp. Tệp cũ vẫn được giữ lại cho đề đã xuất bản và vẫn tính vào dung lượng, nên thư viện cần đủ chỗ cho cả hai tệp. Hãy xoá bớt tệp khác rồi thử lại.",
+      "Không đủ dung lượng để thay tệp. Tệp cũ vẫn được giữ lại cho đề đã phát hành và vẫn tính vào dung lượng, nên thư viện cần đủ chỗ cho cả hai tệp. Hãy xoá bớt tệp khác rồi thử lại.",
     );
   });
 
@@ -395,7 +397,9 @@ describe("the delete dialog says what becomes of the file", () => {
     await openAction(user, "Held listening.mp3", "Xoá");
 
     const dialog = await screen.findByRole("dialog");
-    expect(dialog).toHaveTextContent("Tệp đang được một phiên bản đã xuất bản sử dụng");
+    expect(dialog).toHaveTextContent(
+      "Tệp đang được một phiên bản đã phát hành sử dụng",
+    );
     expect(within(dialog).queryByRole("link", { name: /Tải xuống/ })).toBeNull();
     expect(dialog).not.toHaveTextContent("xoá hẳn");
   });
@@ -461,7 +465,7 @@ describe("the storage card counts the files kept for published tests", () => {
         "0.15 GB trên 5 GB · âm thanh 100 MB · hình ảnh 20 MB · video 0 B",
       ),
     ).toBeVisible();
-    expect(screen.getByText("Giữ lại cho đề đã xuất bản · 30 MB")).toBeVisible();
+    expect(screen.getByText("Giữ lại cho đề đã phát hành · 30 MB")).toBeVisible();
     expect(screen.queryByText(/Chờ xoá hẳn/)).toBeNull();
   });
 

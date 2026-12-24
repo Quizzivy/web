@@ -37,7 +37,7 @@
       "codeLabel": "Mã lớp",
       "joinClass": "Tham gia lớp",
       "joinShort": "Nhập đủ 8 ký tự.",
-      "joinExcluded": "Mã lớp không bao giờ có 0, O, 1 hoặc I.",
+      "joinExcluded": "Mã lớp không dùng các ký tự 0, O, 1 và I.",
       "orSignIn": "Đã có tài khoản?",
       "signIn": "Đăng nhập",
       "consultLink": "đăng ký tư vấn miễn phí"
@@ -67,7 +67,7 @@
         "kicker": "Dạng câu hỏi",
         "title": "Nghe, đọc, điền từ, nối và viết luận trong cùng một bài",
         "body": "Giáo viên soạn đề từ tám dạng câu hỏi: một đáp án, nhiều đáp án, đúng/sai, đúng/sai/không có thông tin, điền từ, trả lời ngắn, nối và bài luận. Bài nghe phát ngay trong bài làm, bài đọc đi kèm các câu hỏi của nó.",
-        "p1": "Bài nghe có số lượt nghe do giáo viên đặt",
+        "p1": "Giáo viên đặt số lượt được nghe cho mỗi bài nghe",
         "p2": "Câu hỏi xếp theo phần và theo kỹ năng",
         "p3": "Câu hỏi có thể kèm hình ảnh"
       },
@@ -93,7 +93,7 @@
       "sub": "Trước khi bắt đầu, học viên đọc quy định của bài bằng lời dễ hiểu. Trong lúc làm, Quizzivy ghi lại những gì xảy ra, còn quyết định là của giáo viên.",
       "i1": {
         "title": "Làm bài toàn màn hình",
-        "body": "Rời khỏi bài làm sẽ được ghi lại. Rời vài giây thì bỏ qua."
+        "body": "Mỗi lần rời khỏi bài làm đều được ghi lại. Rời vài giây thì không tính."
       },
       "i2": {
         "title": "Không sao chép, không dán",
@@ -148,7 +148,7 @@
       "errLimited": "Có quá nhiều yêu cầu từ kết nối này. Hãy thử lại sau {{count}} phút.",
       "errFailed": "Chưa gửi được yêu cầu. Vui lòng thử lại, hoặc gọi {{phone}}.",
       "errFailedNoPhone": "Chưa gửi được yêu cầu. Vui lòng thử lại.",
-      "sentTitle": "Cảm ơn, chúng tôi đã nhận",
+      "sentTitle": "Cảm ơn bạn, chúng tôi đã nhận được yêu cầu",
       "sentBody": "Tư vấn viên sẽ gọi cho {{name}} trong vòng 1 ngày làm việc.",
       "sendAnother": "Gửi yêu cầu khác"
     },
@@ -163,11 +163,11 @@
       },
       "q2": {
         "q": "Học viên làm bài trên điện thoại được không?",
-        "a": "Được. Bài làm chạy trên điện thoại, máy tính bảng và laptop, đáp án tự lưu sau vài giây."
+        "a": "Được. Học viên làm bài trên điện thoại, máy tính bảng hay laptop đều được, câu trả lời tự lưu sau vài giây."
       },
       "q3": {
         "q": "Quizzivy có ngăn gian lận không?",
-        "a": "Không trình duyệt nào ngăn hoàn toàn được. Quizzivy chặn copy/dán, ghi lại mỗi lần học viên rời bài và để giáo viên quyết định."
+        "a": "Không trang web nào ngăn được hoàn toàn. Quizzivy chặn sao chép và dán, ghi lại mỗi lần học viên rời bài và để giáo viên quyết định."
       },
       "q4": {
         "q": "Tôi đăng nhập bằng Google được không?",
@@ -228,7 +228,7 @@
     "p2c": "Chúng tôi không lưu địa chỉ IP hay thông tin về thiết bị của bạn cùng với yêu cầu. Máy chủ chỉ giữ địa chỉ IP tạm thời trong bộ nhớ, để chặn việc gửi form quá nhiều lần.",
     "p3t": "Dùng để làm gì",
     "p3a": "Để tư vấn viên của trung tâm gọi lại cho bạn về khoá học, và xếp lịch kiểm tra trình độ nếu bạn muốn. Chúng tôi chỉ dùng thông tin này cho việc đó, không dùng để quảng cáo và không bán cho ai.",
-    "p4t": "Vì sao chúng tôi được dùng",
+    "p4t": "Vì sao chúng tôi được dùng thông tin này",
     "p4a": "Vì bạn đã đồng ý. Trước khi gửi form, bạn đánh dấu vào ô đồng ý; không đánh dấu thì form không gửi đi. Đây là căn cứ theo Luật Bảo vệ dữ liệu cá nhân của Việt Nam (Luật số 91/2025/QH15).",
     "p5t": "Ai xem được, và lưu ở đâu",
     "p5a": "Chỉ tư vấn viên và quản trị viên của trung tâm xem được yêu cầu của bạn.",

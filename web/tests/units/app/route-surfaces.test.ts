@@ -66,13 +66,16 @@ describe("the strings each route tree waits for", () => {
   });
 
   it("the student's home and the take-test screen: the student's", async () => {
-    const studentLayout = routes.find(
-      (route) =>
-        route.children?.[0]?.children?.some(
-          (child) => child.path === "attempts/:attemptId/result",
-        ) ?? false,
-    )!;
-    expect(await surfacesOf(first(studentLayout))).toEqual(["student"]);
+    const studentLayout = routes
+      .filter(
+        (route) =>
+          route.lazy !== undefined &&
+          all(route.children ?? []).some(
+            (child) => child.path === "attempts/:attemptId/result",
+          ),
+      )
+      .at(-1)!;
+    expect(await surfacesOf(studentLayout)).toEqual(["student"]);
     expect(await surfacesOf(at("attempts/:attemptId"))).toEqual(["student"]);
   });
 });

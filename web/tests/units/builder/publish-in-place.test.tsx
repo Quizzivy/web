@@ -181,12 +181,12 @@ async function renderBuilder() {
     </QueryClientProvider>,
   );
   const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-  await screen.findByRole("button", { name: "Tên đề thi" });
+  await screen.findByRole("button", { name: /^Tên đề thi/ });
   return { user, router };
 }
 
 async function rename(user: ReturnType<typeof userEvent.setup>, text: string) {
-  await user.click(screen.getByRole("button", { name: "Tên đề thi" }));
+  await user.click(screen.getByRole("button", { name: /^Tên đề thi/ }));
   const title = screen.getByRole<HTMLInputElement>("textbox", { name: "Tên đề thi" });
   title.setSelectionRange(title.value.length, title.value.length);
   await user.type(title, text);

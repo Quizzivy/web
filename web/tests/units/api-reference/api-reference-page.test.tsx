@@ -96,7 +96,7 @@ describe("the API reference screen", () => {
     readsSummary();
     renderPage();
 
-    const card = await screen.findByRole("button", { name: /Bài kiểm tra/ });
+    const card = await screen.findByRole("button", { name: /Đề thi/ });
     expect(within(card).getByText("1.240 endpoint")).toBeVisible();
   });
 
@@ -169,7 +169,7 @@ describe("opening the reference", () => {
     const user = userEvent.setup();
     renderPage();
 
-    await user.click(await screen.findByRole("button", { name: /Bài kiểm tra/ }));
+    await user.click(await screen.findByRole("button", { name: /Đề thi/ }));
 
     await waitFor(() =>
       expect(tab.location.href).toBe(`${BASE_URL}/docs#tag/teacher-tests`),
@@ -242,7 +242,7 @@ describe("opening the reference", () => {
     const user = userEvent.setup();
     renderPage();
 
-    await user.click(await screen.findByRole("button", { name: /Bài kiểm tra/ }));
+    await user.click(await screen.findByRole("button", { name: /Đề thi/ }));
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Không mở được tài liệu API.",
     );

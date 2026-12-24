@@ -123,8 +123,8 @@
       "addTo_other": "Thêm {{count}} câu vào {{section}}",
       "addToGroup_other": "Thêm {{count}} câu vào “{{group}}”",
       "saveToBank_other": "Lưu {{count}} câu vào ngân hàng",
-      "added_other": "Đã thêm {{count}} câu hỏi vào {{section}}. Hãy kiểm tra từng câu trước khi xuất bản.",
-      "addedToGroup_other": "Đã thêm {{count}} câu hỏi vào “{{group}}”. Hãy kiểm tra từng câu trước khi xuất bản.",
+      "added_other": "Đã thêm {{count}} câu hỏi vào {{section}}. Hãy kiểm tra từng câu trước khi phát hành.",
+      "addedToGroup_other": "Đã thêm {{count}} câu hỏi vào “{{group}}”. Hãy kiểm tra từng câu trước khi phát hành.",
       "groupFull": "Một bài đọc, bài điền từ hay bài nghe chứa tối đa {{max}} câu, và “{{group}}” chỉ còn chỗ cho {{room}} câu. Hãy bỏ chọn bớt rồi thử lại.",
       "sectionGone": "«{{section}}» đã bị xoá nên chưa thêm được câu nào. Hãy chọn một phần khác.",
       "saved_other": "Đã lưu {{count}} câu hỏi vào ngân hàng",
@@ -196,7 +196,7 @@
       "intoGroup": "vào bài đọc này",
       "allFailed": "Chưa tạo được phần nào.",
       "addToSections_other": "Thêm {{count}} câu vào {{sections}} phần",
-      "addedToSections_other": "Đã thêm {{count}} câu hỏi vào {{sections}} phần. Hãy kiểm tra từng câu trước khi xuất bản.",
+      "addedToSections_other": "Đã thêm {{count}} câu hỏi vào {{sections}} phần. Hãy kiểm tra từng câu trước khi phát hành.",
       "saveRefused": "Chưa thêm được vào {{section}}: {{reason}} Các phần khác đã được thêm."
     },
     "check": {
@@ -206,7 +206,7 @@
       "step1": "Đang đọc câu hỏi và bài đọc",
       "step2": "Đang đối chiếu đáp án với văn bản",
       "step3": "Đang xem câu chữ và các lựa chọn",
-      "empty": "Không còn gì cần xem. Đề đã sẵn sàng để xuất bản.",
+      "empty": "Không còn gì cần xem. Đề đã sẵn sàng để phát hành.",
       "lookFor": "Tìm",
       "kinds": {
         "key": "Đáp án sai hoặc đáng ngờ",
@@ -333,7 +333,7 @@
       "inVietnamese": "Bằng tiếng Việt",
       "inEnglish": "Bằng tiếng Anh",
       "discard": "Bỏ qua",
-      "used": "Đã thêm lời giải thích. Bạn có thể sửa tùy ý."
+      "used": "Đã thêm lời giải thích. Bạn có thể sửa tuỳ ý."
     },
     "distract": {
       "suggest": "Gợi ý lựa chọn sai",
@@ -406,7 +406,8 @@
       "live_other": "{{count}} bài giao đang mở",
       "toGrade_other": "{{count}} câu trả lời chờ chấm",
       "unreadMessages_other": "{{count}} tin nhắn chưa đọc",
-      "shared_other": "{{count}} mục được chia sẻ với bạn"
+      "shared_other": "{{count}} mục được chia sẻ với bạn",
+      "missedRegisters_other": "{{count}} buổi chưa điểm danh"
     },
     "sidebar": {
       "collapse": "Thu gọn thanh bên",
@@ -603,8 +604,6 @@
     "removeSelected": "Xoá khỏi lớp",
     "removeSelectedBody": "Bài đã nộp và điểm của học viên vẫn được giữ.",
     "crumb": "Lớp",
-    "notFoundTitle": "Không tìm thấy lớp",
-    "notFound": "Lớp này không có hoặc bạn không dạy lớp này.",
     "membersHeading": "Học viên · {{count}}",
     "memberNoun_other": "học viên",
     "removedNamed": "Đã xoá {{name}} khỏi lớp",
@@ -638,7 +637,17 @@
     "noClass": "Chưa vào lớp nào",
     "addCount_other": "Thêm {{count}}",
     "expiresIn_other": "· còn {{count}} ngày",
-    "codeInactive": "Không hoạt động"
+    "codeInactive": "Không hoạt động",
+    "links": {
+      "label": "Công việc của lớp",
+      "next": "Buổi tới",
+      "noNext": "Chưa có lịch",
+      "gradebookHint": "Điểm từng bài",
+      "announcements": "Thông báo lớp",
+      "announcementsHint": "Nhắn cả lớp",
+      "announcementsRead": "Xem thông báo đã gửi",
+      "reportsHint": "Kết quả của lớp"
+    }
   },
   "classes": {
     "loadFailed": "Không tải được danh sách lớp.",
@@ -919,7 +928,7 @@
         }
       },
       "prefs": {
-        "title": "Tùy chọn",
+        "title": "Tuỳ chọn",
         "hint": "Áp dụng cho mọi tính năng AI trong không gian làm việc của bạn. Kết quả của AI luôn là bản nháp cho đến khi bạn duyệt.",
         "language": "Giải thích và nhận xét bằng",
         "languageHint": "Bạn vẫn có thể đổi ngôn ngữ trên từng gợi ý.",
@@ -969,7 +978,7 @@
     "description": "Âm thanh, hình ảnh và video dùng trong câu hỏi, từ vựng và bài học.",
     "storage": "Dung lượng",
     "storageUsage": "{{used}} trên {{quota}} · âm thanh {{audio}} · hình ảnh {{image}} · video {{video}}",
-    "storageHeld": "Giữ lại cho đề đã xuất bản · {{size}}",
+    "storageHeld": "Giữ lại cho đề đã phát hành · {{size}}",
     "storagePending": "Chờ xoá hẳn · {{size}} · từ ngày {{date}}",
     "storagePendingNoDate": "Chờ xoá hẳn · {{size}}",
     "filter": "Lọc tệp",
@@ -994,16 +1003,16 @@
     "name": "Tên",
     "renameFailed": "Không đổi được tên tệp.",
     "replaceTitle": "Thay tệp",
-    "replaceDescription": "Câu hỏi trong ngân hàng và bản nháp sẽ dùng tệp mới. Các phiên bản đã xuất bản vẫn giữ tệp cũ.",
+    "replaceDescription": "Câu hỏi trong ngân hàng và bản nháp sẽ dùng tệp mới. Các phiên bản đã phát hành vẫn giữ tệp cũ.",
     "replaceSubmit": "Thay tệp",
     "replaced": "Đã thay tệp",
-    "replaceKept_other": "{{count}} đề đã xuất bản vẫn dùng tệp này. Tệp được giữ lại cho các đề đó và bị xoá hẳn 7 ngày sau khi không còn đề nào dùng. Hãy tải về ngay nếu bạn muốn giữ một bản sao.",
-    "replaceGone": "Chưa có đề đã xuất bản nào dùng tệp này, nên tệp cũ bị xoá hẳn 7 ngày sau khi thay và không khôi phục được. Hãy tải về ngay nếu bạn muốn giữ một bản sao.",
-    "replaceQuotaFull": "Không đủ dung lượng để thay tệp. Tệp cũ vẫn được giữ lại cho đề đã xuất bản và vẫn tính vào dung lượng, nên thư viện cần đủ chỗ cho cả hai tệp. Hãy xoá bớt tệp khác rồi thử lại.",
+    "replaceKept_other": "{{count}} đề đã phát hành vẫn dùng tệp này. Tệp được giữ lại cho các đề đó và bị xoá hẳn 7 ngày sau khi không còn đề nào dùng. Hãy tải về ngay nếu bạn muốn giữ một bản sao.",
+    "replaceGone": "Chưa có đề đã phát hành nào dùng tệp này, nên tệp cũ bị xoá hẳn 7 ngày sau khi thay và không khôi phục được. Hãy tải về ngay nếu bạn muốn giữ một bản sao.",
+    "replaceQuotaFull": "Không đủ dung lượng để thay tệp. Tệp cũ vẫn được giữ lại cho đề đã phát hành và vẫn tính vào dung lượng, nên thư viện cần đủ chỗ cho cả hai tệp. Hãy xoá bớt tệp khác rồi thử lại.",
     "replaceRateLimitedSeconds_other": "Bạn đang thay tệp quá nhanh. Hãy thử lại sau {{count}} giây.",
     "replaceRateLimitedMinutes_other": "Bạn đang thay tệp quá nhanh. Hãy thử lại sau {{count}} phút.",
     "replacedOn": "Tệp cũ bị xoá hẳn vào ngày {{date}}.",
-    "replacedKept_other": "Tệp cũ được giữ lại cho {{count}} đề đã xuất bản.",
+    "replacedKept_other": "Tệp cũ được giữ lại cho {{count}} đề đã phát hành.",
     "replacedHeld": "Tệp cũ được giữ lại cho đến khi không còn gì dùng nó.",
     "uploadTitle": "Tải lên media",
     "uploadDescription": "Âm thanh và hình ảnh dùng được ở mọi nơi; video chỉ dùng trong bài học.",
@@ -1022,8 +1031,8 @@
     "deleteTitle": "Xoá {{name}}?",
     "deleteUnusedBody": "Chưa câu hỏi nào dùng tệp này.",
     "deleteUsedBody_other": "Đang dùng trong {{count}} câu hỏi. Các câu hỏi đó sẽ báo thiếu tệp.",
-    "deleteBlockedTitle": "Tệp đang được một phiên bản đã xuất bản sử dụng nên không xoá được",
-    "deleteBlockedBody": "{{name}} vẫn cần cho học viên làm các đề dưới đây. Bạn có thể thay tệp: phiên bản đã xuất bản vẫn giữ tệp cũ.",
+    "deleteBlockedTitle": "Tệp đang được một phiên bản đã phát hành sử dụng nên không xoá được",
+    "deleteBlockedBody": "{{name}} vẫn cần cho học viên làm các đề dưới đây. Bạn có thể thay tệp: phiên bản đã phát hành vẫn giữ tệp cũ.",
     "emptyTitle": "Chưa có media",
     "emptyHint": "Tải lên tệp nghe, hình ảnh hoặc video để dùng trong câu hỏi và bài học.",
     "noMatches": "Không có tệp nào khớp.",
@@ -1239,7 +1248,6 @@
     "delete": "Xoá câu hỏi",
     "deleteTitle": "Xoá câu hỏi này?",
     "deleteUnused": "Chưa đề nào dùng câu hỏi này. Các đề đã phát hành vẫn giữ bản sao riêng.",
-    "notFound": "Không tìm thấy câu hỏi này. Có thể nó đã bị xoá.",
     "backToBank": "Về ngân hàng câu hỏi",
     "leaveTitle": "Rời đi mà không lưu?",
     "leaveBody": "Những thay đổi của câu hỏi này chưa được lưu.",
@@ -1353,6 +1361,16 @@
     "titleLabel": "Tên đề thi",
     "noSelection": "Chọn một câu hỏi ở cột bên trái để bắt đầu sửa.",
     "empty": "Đề thi này chưa có câu hỏi nào.",
+    "start": {
+      "title": "Bắt đầu đề này",
+      "lead": "Chọn một cách. Bạn vẫn thêm được các cách khác sau đó.",
+      "question": "Viết câu hỏi mới",
+      "questionHint": "Trắc nghiệm, đúng/sai, điền từ, nối, trả lời ngắn hoặc viết luận.",
+      "sharedHint": "Một bài đọc hoặc bài nghe chung cho nhiều câu hỏi.",
+      "bankHint": "Dùng lại câu hỏi bạn đã soạn.",
+      "import": "Nhập từ Word, PDF hoặc dán đề",
+      "importHint": "Quizzivy tách câu hỏi, bạn rà soát trước khi tạo đề."
+    },
     "addQuestion": "Thêm câu hỏi",
     "addSection": "Thêm phần",
     "searchBank": "Tìm trong ngân hàng câu hỏi",
@@ -1776,7 +1794,7 @@
       "rangeLabel": "Khoảng thời gian bài nộp",
       "range": "{{count}} ngày",
       "submissionSummary": "{{total}} trong {{days}} ngày qua · điểm trung bình {{average}}",
-      "noAverage": "Chưa có điểm",
+      "submissionSummaryUngraded": "{{total}} trong {{days}} ngày qua · chưa có điểm",
       "chartDate": "Ngày",
       "chartTip": "{{count}} bài nộp · {{date}}",
       "today": "Hôm nay",
@@ -1799,6 +1817,7 @@
       "noToday": "Hôm nay không có buổi học, bài mở hay bài đóng nào.",
       "noActivity": "Chưa có hoạt động nào.",
       "waitingHint_other": "{{count}} học viên · lâu nhất {{age}}",
+      "waitingNone": "Không có học viên nào chờ",
       "across_other": "Trong {{count}} bài giao",
       "range_other": "{{count}} ngày",
       "chartTip_other": "{{count}} bài nộp · {{date}}",
@@ -1832,7 +1851,6 @@
     "updateFailed": "Không lưu được thay đổi. Vui lòng thử lại.",
     "detail": {
       "loadFailed": "Không tải được bài giao.",
-      "notFound": "Không tìm thấy bài giao.",
       "savedToday": "Lưu lúc {{time}} hôm nay",
       "savedOn": "Lưu lúc {{time}} · {{date}}",
       "opensAt": "Mở lúc {{when}}",
@@ -1840,7 +1858,6 @@
       "edit": "Chỉnh sửa",
       "publish": "Giao bài",
       "closeEarly": "Đóng sớm",
-      "backToList": "Về danh sách bài giao",
       "andMore": "và {{count}} nữa",
       "notSubmittedNames": "Chưa nộp: {{names}}",
       "openTable": "Mở bảng học viên",
@@ -2104,6 +2121,8 @@
       "submitted": "Đã nộp",
       "status": "Trạng thái",
       "meta_other": "Đề v{{version}} · {{count}} câu hỏi",
+      "courseLesson": "{{course}} · bài {{number}}",
+      "courseMeta_other": "{{lesson}} · {{count}} câu hỏi",
       "toGrade_other": "· {{count}} bài chờ chấm",
       "notAssigned": "Chưa giao cho ai",
       "students_other": "{{count}} học viên",
@@ -2287,8 +2306,8 @@
     "reset": {
       "confirmOne": "Đặt lại mật khẩu cho {{name}}?",
       "confirmMany_other": "Đặt lại {{count}} mật khẩu?",
-      "bodyOne": "Học viên nhận một mật khẩu tạm và phải chọn mật khẩu mới khi đăng nhập. Việc này được ghi vào nhật ký kiểm tra.",
-      "bodyMany": "Mỗi học viên nhận một mật khẩu tạm và phải chọn mật khẩu mới. Việc này được ghi vào nhật ký kiểm tra.",
+      "bodyOne": "Học viên nhận một mật khẩu tạm và phải chọn mật khẩu mới khi đăng nhập. Việc này được ghi vào nhật ký hoạt động.",
+      "bodyMany": "Mỗi học viên nhận một mật khẩu tạm và phải chọn mật khẩu mới. Việc này được ghi vào nhật ký hoạt động.",
       "submitOne": "Đặt lại mật khẩu",
       "submitMany_other": "Đặt lại {{count}}",
       "doneOne": "Mật khẩu tạm của {{name}}",
@@ -2422,7 +2441,6 @@
     "tabsLabel": "Các phần của bài làm",
     "loadFailed": "Không tải được bài làm này.",
     "loadFailedHint": "Điểm và nhận xét đã lưu vẫn còn nguyên.",
-    "notFound": "Không tìm thấy bài làm này.",
     "tabs": {
       "paper": "Bài làm",
       "integrity": "Tính toàn vẹn"
@@ -2474,17 +2492,9 @@
     "points": "Điểm",
     "decrease": "Giảm",
     "increase": "Tăng",
-    "keyPoints": "nhập điểm",
-    "keyNext": "câu tiếp theo",
     "comment": "Nhận xét",
-    "commentHint": "— học viên đọc được",
-    "saveNext": "Lưu & câu tiếp theo",
-    "skip": "Bỏ qua",
     "notYetSubmitted": "Học viên đang làm bài. Chấm được sau khi nộp.",
     "voided": "Lượt làm này đã bị huỷ nên không chấm.",
-    "keyTo": "–",
-    "keySep": "·",
-    "keyEnter": "Enter",
     "wordCount_other": "{{count}} từ",
     "overLimit": "Vượt giới hạn từ ({{words}}/{{max}} từ)",
     "notMatched": "Chưa nối",
@@ -2771,7 +2781,7 @@
     "instructions": "Hướng dẫn",
     "removeQuestion": "Xoá câu hỏi",
     "removeTitle": "Xoá câu hỏi này?",
-    "removeQuestionBody": "Câu hỏi và đáp án sẽ được xoá khỏi bài này. Các bản sao và đề đã xuất bản không thay đổi.",
+    "removeQuestionBody": "Câu hỏi và đáp án sẽ được xoá khỏi bài này. Các bản sao và đề đã phát hành không thay đổi.",
     "removeBoundHint": "Câu hỏi này trả lời cho một chỗ trống. Hãy xoá chỗ trống đó trong đoạn văn trước.",
     "moveMemberUp": "Chuyển lên",
     "moveMemberDown": "Chuyển xuống",
@@ -2961,7 +2971,6 @@
     "clearFilters": "Xoá bộ lọc",
     "noSources": "Chưa có tệp",
     "pendingUploads_other": "{{count}} tệp đang tải lên dở",
-    "notFound": "Không tìm thấy lần nhập này.",
     "detailFailed": "Không tải được lần nhập này.",
     "newTitle": "Nhập đề từ Word/PDF",
     "newHeading": "Tệp",
@@ -3881,9 +3890,10 @@
     "settings": {
       "shown": "Hiện",
       "hidden": "Ẩn",
-      "locked": "Bị khóa khi học viên đang làm bài",
+      "locked": "Bị khoá khi học viên đang làm bài",
       "lockedClosed": "Bài đã đóng: dùng Gia hạn để mở lại hoặc đổi giờ đóng",
-      "lockedPill": "Đã khóa",
+      "lockedCourse": "Do khoá học quản lý",
+      "lockedPill": "Đã khoá",
       "edit": "Sửa",
       "editLabel": "Sửa {{group}}",
       "editTitle": "Sửa {{group}}",
@@ -4032,7 +4042,7 @@
       "shared": "Đã chia sẻ · {{count}}",
       "sharedWith": "Đã chia sẻ với {{count}}",
       "shareNamed": "Chia sẻ {{name}}",
-      "manage_other": "Đã chia sẻ với {{count}} giáo viên. Quản lý chia sẻ"
+      "manage_other": "Đã chia sẻ · {{count}} giáo viên. Quản lý chia sẻ"
     },
     "toast": {
       "shared_other": "Đã chia sẻ với {{count}} giáo viên",
@@ -4522,13 +4532,13 @@
       "delete": "Xoá danh sách",
       "deleted": "Đã xoá danh sách “{{name}}”",
       "deleteTitle": "Xoá danh sách “{{name}}”?",
-      "deleteBody_other": "Danh sách và {{count}} từ của nó biến mất khỏi Từ vựng của bạn và của những giáo viên được chia sẻ.",
+      "deleteBody_other": "Danh sách và {{count}} từ trong đó sẽ không còn trong Từ vựng của bạn và của những giáo viên được chia sẻ.",
       "inUseClasses": "Chưa xoá được: danh sách đang được giao cho {{classes}}. Bỏ giao trong tab “Lớp và tiến độ” rồi xoá lại.",
       "inUseLessons": "Chưa xoá được: danh sách đang được dùng trong bài học {{lessons}}. Gỡ khỏi bài học rồi xoá lại.",
       "inUseOthers_other": "Chưa xoá được: danh sách đang được dùng ở {{count}} lớp hoặc bài học của giáo viên khác.",
       "inUse": "Chưa xoá được: danh sách đang được một lớp hoặc bài học sử dụng.",
       "goneTitle": "Không tìm thấy danh sách này",
-      "goneBody": "Danh sách đã bị xoá, hoặc không còn được chia sẻ với bạn.",
+      "goneBody": "Danh sách có thể đã bị xoá, hoặc không được chia sẻ với bạn.",
       "back": "Về Từ vựng",
       "useLead": "Bạn xem được danh sách này nhưng không sửa được.",
       "useRest": "Giao thẻ từ cho lớp của bạn, hoặc tạo bản sao để sửa.",
@@ -4613,7 +4623,7 @@
     "bulk": {
       "move": "Chuyển sang danh sách",
       "moveTitle_other": "Chuyển {{count}} từ",
-      "moveBody": "Tiến độ của học viên đi theo từ.",
+      "moveBody": "Tiến độ của học viên ở những từ này được giữ nguyên.",
       "target": "Danh sách từ",
       "targetPlaceholder": "Chọn danh sách",
       "targetRequired": "Chọn một danh sách",
@@ -4631,18 +4641,18 @@
       "failed": {
         "not_in_list_other": "{{count}} từ không còn trong danh sách",
         "already_in_target_other": "{{count}} từ đã có trong danh sách kia",
-        "target_full_other": "{{count}} từ không còn chỗ trong danh sách kia"
+        "target_full_other": "{{count}} từ chưa chuyển được vì danh sách kia đã đầy"
       }
     },
     "assign": {
       "title": "Giao “{{name}}” cho lớp",
       "body": "Học viên ôn bằng thẻ từ trong Học tập.",
       "perDay": "Từ mới mỗi ngày",
-      "perDayHint_other": "Với {{perDay}} từ mỗi ngày, học viên gặp hết {{words}} từ trong {{count}} ngày. Từ cần ôn lại không tính vào số này.",
+      "perDayHint_other": "Với {{perDay}} từ mỗi ngày, học viên học hết {{words}} từ mới trong {{count}} ngày. Số này chưa tính các từ cần ôn lại.",
       "reminder": "Nhắc lúc 19:00 hằng ngày",
-      "reminderHint": "Nhắc trong app, chỉ khi em còn từ cần ôn. Học viên có thể tắt.",
-      "remove_other": "Danh sách không còn trong Học tập của {{count}} học viên. Tiến độ ôn của các em được giữ, và dùng lại nếu bạn giao lại sau này.",
-      "removePlain": "Danh sách không còn trong Học tập của học viên lớp này. Tiến độ ôn của các em được giữ, và dùng lại nếu bạn giao lại sau này."
+      "reminderHint": "Nhắc trong app, chỉ khi học viên còn từ cần ôn. Học viên có thể tắt.",
+      "remove_other": "Danh sách sẽ không còn trong Học tập của {{count}} học viên. Tiến độ ôn của các em vẫn được giữ, để dùng tiếp nếu bạn giao lại sau này.",
+      "removePlain": "Danh sách sẽ không còn trong Học tập của học viên lớp này. Tiến độ ôn của các em vẫn được giữ, để dùng tiếp nếu bạn giao lại sau này."
     },
     "classTab": {
       "none": "Giao danh sách này để học viên ôn bằng thẻ từ. Tiến độ của từng em sẽ hiện ở đây.",
@@ -4760,18 +4770,18 @@
       "delete": "Xoá khoá học",
       "deleted": "Đã xoá khoá học “{{name}}”",
       "deleteTitle": "Xoá khoá học “{{name}}”?",
-      "deleteBody": "Khoá học biến mất khỏi danh sách của bạn và của những giáo viên được chia sẻ. Đề thi và danh sách từ mà khoá dùng vẫn còn.",
+      "deleteBody": "Khoá học sẽ không còn trong danh sách của bạn và của những giáo viên được chia sẻ. Đề thi và danh sách từ dùng trong khoá học vẫn còn.",
       "assigned": "Chưa xoá được: khoá học đang được giao cho {{classes}}. Bỏ giao trong tab “Lớp và tiến độ” rồi xoá lại.",
       "assignedOthers_other": "Chưa xoá được: khoá học đang được giao cho {{count}} lớp của giáo viên khác.",
       "assignedAlso_other": "Khoá học còn được giao cho {{count}} lớp của giáo viên khác.",
       "assignedSomewhere": "Chưa xoá được: khoá học đang được giao cho một lớp.",
       "goneTitle": "Không tìm thấy khoá học này",
-      "goneBody": "Khoá học đã bị xoá, hoặc không còn được chia sẻ với bạn.",
+      "goneBody": "Khoá học có thể đã bị xoá, hoặc không được chia sẻ với bạn.",
       "back": "Về Khoá học",
       "failed": "Không tải được khoá học.",
       "useLead": "Bạn xem được khoá học này nhưng không sửa được.",
       "useRest": "Giao khoá học cho lớp của bạn, hoặc tạo bản sao để sửa.",
-      "useDraftRest": "Tạo bản sao để sửa. Giao được cho lớp khi {{name}} phát hành khoá học.",
+      "useDraftRest": "Tạo bản sao để sửa. Bạn giao được khoá học này cho lớp sau khi {{name}} phát hành.",
       "editLead": "Thay đổi của bạn được lưu vào khoá học của {{name}}.",
       "editRest": "Đề thi và danh sách từ của khoá vẫn do {{name}} quản lý."
     },
@@ -4818,7 +4828,7 @@
       "incomplete": "Chưa phát hành được “{{title}}”: {{reason}}.",
       "move": "Chuyển sang chương khác",
       "moveTo": "Chương",
-      "moveHint": "Bài đứng cuối chương mới. Tiến độ của học viên được giữ.",
+      "moveHint": "Bài học sẽ nằm cuối chương mới. Tiến độ của học viên được giữ.",
       "moveOk": "Chuyển",
       "moved": "Đã chuyển sang “{{unit}}”",
       "delete": "Xoá bài học",
@@ -4860,14 +4870,14 @@
       "title": "Phát hành khoá học?",
       "body": "Sau khi phát hành, bạn có thể giao khoá học cho lớp.",
       "with_other": "Phát hành cùng {{count}} bài nháp đã đủ nội dung",
-      "not_other": "{{count}} bài còn thiếu nội dung, giữ là bản nháp:",
+      "not_other": "{{count}} bài còn thiếu nội dung nên vẫn là bản nháp:",
       "none": "Cần ít nhất một bài học được phát hành cùng khoá học.",
       "done": "Đã phát hành khoá học",
       "doneWith_other": "Đã phát hành khoá học và {{count}} bài học"
     },
     "assign": {
       "title": "Giao khoá học cho lớp",
-      "body": "Học viên thấy khoá học trong Học tập. Các chương mở theo quy tắc của chương.",
+      "body": "Học viên thấy khoá học trong Học tập. Mỗi chương mở theo quy tắc của chương đó.",
       "start": "Ngày bắt đầu",
       "pace": "Nhịp học",
       "paces": {
@@ -4877,9 +4887,9 @@
       "selfHint": "Chương mở theo quy tắc đã đặt trong khoá học.",
       "weekHint": "Ngoài quy tắc của chương, mỗi tuần chỉ mở thêm một chương.",
       "lastUnit": "Chương {{n}} mở từ {{date}}.",
-      "opened": "Chương học viên đã mở vẫn mở, kể cả khi ngày bắt đầu lùi lại.",
-      "remove_other": "Khoá học không còn trong Học tập của {{count}} học viên, và bài kiểm tra của khoá đóng lại. Bài đã học và điểm được giữ.",
-      "removePlain": "Khoá học không còn trong Học tập của học viên lớp này, và bài kiểm tra của khoá đóng lại. Bài đã học và điểm được giữ."
+      "opened": "Chương nào học viên đã mở thì vẫn mở, kể cả khi bạn dời ngày bắt đầu ra sau.",
+      "remove_other": "Khoá học sẽ không còn trong Học tập của {{count}} học viên, và các bài kiểm tra trong khoá sẽ đóng. Bài đã học và điểm vẫn được giữ.",
+      "removePlain": "Khoá học sẽ không còn trong Học tập của học viên lớp này, và các bài kiểm tra trong khoá sẽ đóng. Bài đã học và điểm vẫn được giữ."
     },
     "classTab": {
       "none": "Giao khoá học để học viên thấy trong Học tập. Tiến độ của từng em sẽ hiện ở đây.",
@@ -4895,7 +4905,7 @@
       "doneAverage": "Bài đã học, trung bình",
       "most": "Phần lớn đang ở",
       "students": "Học viên",
-      "future": "Khoá học bắt đầu ngày {{date}}. Học viên thấy khoá học trong Học tập và chưa mở được bài.",
+      "future": "Khoá học bắt đầu ngày {{date}}. Học viên đã thấy khoá học trong Học tập nhưng chưa mở được bài nào.",
       "allFine": "Không em nào cần để ý.",
       "now": "Đang học",
       "nowAt": "Đang học: {{title}}",
@@ -5014,9 +5024,42 @@
       "leave": "Rời trang",
       "loadFailed": "Không tải được bài học.",
       "goneTitle": "Không tìm thấy bài học này",
-      "goneBody": "Bài học đã bị xoá, hoặc khoá học không còn được chia sẻ với bạn.",
+      "goneBody": "Bài học có thể đã bị xoá, hoặc khoá học không được chia sẻ với bạn.",
       "backToCourse": "Về khoá học",
       "previewNote": "Đây là những gì đang có trên màn hình, kể cả phần chưa lưu."
+    }
+  },
+  "gone": {
+    "class": {
+      "title": "Không tìm thấy lớp này",
+      "hint": "Lớp có thể đã bị xoá, hoặc bạn không dạy lớp này.",
+      "back": "Về Lớp học"
+    },
+    "test": {
+      "title": "Không tìm thấy đề thi này",
+      "hint": "Đề thi có thể đã bị xoá, hoặc không được chia sẻ với bạn.",
+      "back": "Về danh sách đề thi"
+    },
+    "assignment": {
+      "title": "Không tìm thấy bài giao này",
+      "hint": "Bài giao có thể đã bị xoá, hoặc thuộc lớp bạn không dạy.",
+      "back": "Về danh sách bài giao"
+    },
+    "attempt": {
+      "title": "Không tìm thấy bài làm này",
+      "hint": "Bài làm có thể đã bị xoá, hoặc thuộc lớp bạn không dạy."
+    },
+    "group": {
+      "title": "Không tìm thấy bài này",
+      "hint": "Bài có thể đã bị xoá, hoặc không được chia sẻ với bạn."
+    },
+    "question": {
+      "title": "Không tìm thấy câu hỏi này",
+      "hint": "Câu hỏi có thể đã bị xoá, hoặc không được chia sẻ với bạn."
+    },
+    "import": {
+      "title": "Không tìm thấy lần nhập này",
+      "hint": "Lần nhập có thể đã bị xoá, hoặc là của người khác."
     }
   }
 }

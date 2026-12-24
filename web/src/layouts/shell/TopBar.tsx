@@ -70,13 +70,17 @@ export function TopBar({
             type="button"
             onClick={onSearch}
             aria-label={t("teacherShell.search")}
+            aria-keyshortcuts="Control+K Meta+K"
             className="bg-card text-muted-fg hover:bg-muted flex h-8.5 w-8.5 flex-none items-center gap-2 rounded-md border pr-2 pl-2.5 text-sm min-[768px]:w-50 min-[1100px]:w-65"
           >
             <Search className="size-[0.9375rem] flex-none" aria-hidden="true" />
             <span className="hidden min-w-0 flex-1 truncate text-left leading-4 min-[768px]:block">
               {t("teacherShell.search")}
             </span>
-            <span className="hidden flex-none gap-0.5 min-[768px]:flex">
+            <span
+              aria-hidden="true"
+              className="hidden flex-none gap-0.5 min-[768px]:flex"
+            >
               <Kbd className={KEY_CAP}>
                 <CommandKey />
               </Kbd>

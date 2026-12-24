@@ -57,6 +57,15 @@ export class ApiError extends Error {
 }
 
 /**
+ * isGone tells the answer to a read of something that is not there, or is not
+ * the reader's to see. An address whose id could not be one is answered 400,
+ * and is as good as gone.
+ */
+export function isGone(error: unknown): boolean {
+  return error instanceof ApiError && (error.status === 404 || error.status === 400);
+}
+
+/**
  * maintenanceWindow returns the period a 503 `MAINTENANCE` names in its
  * details, or null for any other failure.
  */

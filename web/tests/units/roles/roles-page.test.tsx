@@ -30,9 +30,9 @@ type User = components["schemas"]["CurrentUser"];
 const AI = "Dùng tính năng AI";
 const ATTENDANCE = "Điểm danh";
 const SHARE = "Chia sẻ nội dung của mình với giáo viên khác";
-const AUDIT = "Xem nhật ký kiểm tra";
+const AUDIT = "Xem nhật ký hoạt động";
 const TAKE_TESTS = "Làm bài kiểm tra và xem kết quả của mình";
-const WRITE = "Tạo và sửa bài kiểm tra";
+const WRITE = "Tạo và sửa đề thi";
 const ADMIN_NAME = "Quản trị viên";
 const TEACHER_NAME = "Giáo viên";
 const HEAD_NAME = "Tổ trưởng bộ môn";
@@ -92,10 +92,10 @@ describe("the page", () => {
     expect(within(assistantCard).getByText("0")).toBeVisible();
     expect(within(assistantCard).getByText("6")).toBeVisible();
     const custom = screen.getByRole("article", { name: HEAD_NAME });
-    expect(within(custom).getByText("Tùy chỉnh")).toBeVisible();
+    expect(within(custom).getByText("Tuỳ chỉnh")).toBeVisible();
     expect(
       within(screen.getByRole("article", { name: TEACHER_NAME })).queryByText(
-        "Tùy chỉnh",
+        "Tuỳ chỉnh",
       ),
     ).toBeNull();
   });
@@ -149,8 +149,10 @@ describe("the page", () => {
     for (const group of ["Nội dung", "Giảng dạy", "Mọi người", "Hệ thống"])
       expect(within(grid).getByText(group)).toBeVisible();
     expect(within(grid).getByText("Tạo tài khoản học viên")).toBeVisible();
-    expect(within(grid).getByText("Giúp bài kiểm tra có thể được giao")).toBeVisible();
-    expect(within(grid).getAllByText("Được ghi vào nhật ký kiểm tra")).toHaveLength(2);
+    expect(
+      within(grid).getByText("Đề thi phải được phát hành thì mới giao được cho lớp"),
+    ).toBeVisible();
+    expect(within(grid).getAllByText("Được ghi vào nhật ký hoạt động")).toHaveLength(2);
     expect(cell(WRITE, TEACHER_NAME)).toBeChecked();
     expect(cell(AUDIT, TEACHER_NAME)).not.toBeChecked();
     expect(cell(TAKE_TESTS, ADMIN_NAME)).not.toBeChecked();
@@ -682,7 +684,7 @@ describe("the keyboard", () => {
     await user.keyboard("{ArrowRight}");
     expect(cell(WRITE, TEACHER_NAME)).toHaveFocus();
     await user.keyboard("{ArrowDown}");
-    expect(cell("Xuất bản bài kiểm tra", TEACHER_NAME)).toHaveFocus();
+    expect(cell("Phát hành đề thi", TEACHER_NAME)).toHaveFocus();
     await user.keyboard("{ArrowLeft}{ArrowUp}");
     expect(first).toHaveFocus();
     await user.keyboard("{ArrowUp}{ArrowLeft}");

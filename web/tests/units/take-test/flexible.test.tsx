@@ -235,7 +235,7 @@ describe("the header under flexible", () => {
       expect(submitAttempt).toHaveBeenCalledWith("att-1", { reason: "timer_expired" }),
     );
     expect(
-      await screen.findByText("Bài đã hết giờ và được nộp tự động."),
+      await screen.findByText("Đã hết giờ. Bài được nộp tự động."),
     ).toBeInTheDocument();
   });
 });
@@ -449,7 +449,7 @@ describe("leaving the open paper under flexible", () => {
   it("says nothing in the header before an absence is counted", async () => {
     await open({ integrity: strict });
     expect(banner().queryByText("Giáo viên đã được báo")).toBeNull();
-    expect(banner().queryByText(/lần rời trang/)).toBeNull();
+    expect(banner().queryByText(/được rời trang/)).toBeNull();
     expect(banner().queryByText("·")).toBeNull();
   });
 
@@ -468,7 +468,7 @@ describe("leaving the open paper under flexible", () => {
       "text-warning-ink",
       "font-medium",
     );
-    expect(banner().queryByText(/lần rời trang/)).toBeNull();
+    expect(banner().queryByText(/được rời trang/)).toBeNull();
     await pass(5_000);
     expect(submitAttempt).not.toHaveBeenCalled();
     expect(screen.queryByText("Bài làm đang được nộp")).toBeNull();
@@ -548,7 +548,7 @@ describe("the submit dialog under flexible", () => {
     const dialog = await ask();
     expect(tiles(dialog)[2]).toEqual(["Bài đóng", "22:00, 26/09"]);
     expect(dialog).toHaveTextContent(
-      "Chỗ trống, cặp nối và câu hỏi chưa trả lời sẽ không có điểm. Bài đóng lúc 22:00, 26/09.",
+      "Những câu, chỗ trống và cặp nối chưa làm sẽ không có điểm. Bài đóng lúc 22:00, 26/09.",
     );
   });
 

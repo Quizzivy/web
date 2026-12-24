@@ -29,6 +29,22 @@ export async function fetchLatestBuild(): Promise<string | null> {
   }
 }
 
+let asking: Promise<void> | null = null;
+
+/**
+ * checkForUpdate marks an update as ready when `/version.json` names another
+ * build than this one. Asked again while an answer is on its way, it waits for
+ * that answer; a network failure marks nothing.
+ */
+export function checkForUpdate(): Promise<void> {
+  if (useAppState.getState().updateReady) return Promise.resolve();
+  asking ??= fetchLatestBuild().then((latest) => {
+    asking = null;
+    if (latest !== null && latest !== appBuild) useAppState.getState().setUpdateReady();
+  });
+  return asking;
+}
+
 /** isFocusRoute reports whether a route in matches declares `handle.focus`. */
 export function isFocusRoute(
   matches: readonly { route: { handle?: unknown } }[],
@@ -44,37 +60,28 @@ export function isFocusRoute(
 }
 
 /**
- * useVersionWatch looks for a newer deploy when the tab becomes visible and
- * every ten minutes while the user is active. A newer build shows the update
- * card at the next navigation that does not land on a focus route; a lazy
- * chunk that fails to load shows it at once, since that route cannot load.
+ * useVersionWatch looks for a newer deploy when the tab becomes visible, every
+ * ten minutes while the user is active, and when some code fails to load. A
+ * newer build shows the update card at the next navigation that does not land
+ * on a focus route; a page whose own code is gone shows it at once
+ * (`lazyPage`). A failed load is no proof of a newer build: the network fails
+ * too (T-R11.16).
  */
 export function useVersionWatch(router: DataRouter): void {
   useEffect(() => {
     let lastCheck = Date.now();
-    let checking = false;
 
-    const check = async () => {
-      if (checking || useAppState.getState().updateReady) return;
-      checking = true;
+    const check = () => {
       lastCheck = Date.now();
-      const latest = await fetchLatestBuild();
-      checking = false;
-      if (latest !== null && latest !== appBuild)
-        useAppState.getState().setUpdateReady();
+      void checkForUpdate();
     };
 
     const onVisibility = () => {
-      if (document.visibilityState === "visible") void check();
+      if (document.visibilityState === "visible") check();
     };
     const tick = window.setInterval(() => {
-      if (isActive() && Date.now() - lastCheck >= CHECK_EVERY_MS) void check();
+      if (isActive() && Date.now() - lastCheck >= CHECK_EVERY_MS) check();
     }, TICK_MS);
-    const onPreloadError = () => {
-      const state = useAppState.getState();
-      state.setUpdateReady();
-      state.showOverlay({ kind: "update" });
-    };
 
     let location = router.state.location.key;
     const unsubscribe = router.subscribe((state) => {
@@ -86,12 +93,12 @@ export function useVersionWatch(router: DataRouter): void {
     });
 
     document.addEventListener("visibilitychange", onVisibility);
-    window.addEventListener("vite:preloadError", onPreloadError);
+    window.addEventListener("vite:preloadError", check);
     return () => {
       unsubscribe();
       window.clearInterval(tick);
       document.removeEventListener("visibilitychange", onVisibility);
-      window.removeEventListener("vite:preloadError", onPreloadError);
+      window.removeEventListener("vite:preloadError", check);
     };
   }, [router]);
 }

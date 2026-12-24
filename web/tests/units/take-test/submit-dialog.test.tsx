@@ -138,7 +138,7 @@ describe("the Submit dialog", () => {
 
     expect(frame).toHaveAccessibleName(UNANSWERED);
     expect(frame).toHaveAccessibleDescription(
-      "Chỗ trống, cặp nối và câu hỏi chưa trả lời sẽ không có điểm. Bạn vẫn còn 38 phút.",
+      "Những câu, chỗ trống và cặp nối chưa làm sẽ không có điểm. Bạn vẫn còn 38 phút.",
     );
     expect(frame).toHaveClass("w-[min(27.5rem,calc(100%-1.5rem))]", "bg-card");
     expect(frame).toHaveClass("gap-3.5", "p-5.5", "rounded-2xl", "top-[50%]");
@@ -212,11 +212,11 @@ describe("the Submit dialog", () => {
     await open(MINUTE + 1_000);
     await ask();
     expect(dialog()).toHaveAccessibleDescription(
-      "Chỗ trống, cặp nối và câu hỏi chưa trả lời sẽ không có điểm. Bạn vẫn còn 1 phút.",
+      "Những câu, chỗ trống và cặp nối chưa làm sẽ không có điểm. Bạn vẫn còn 1 phút.",
     );
     await pass(2_000);
     expect(dialog()).toHaveAccessibleDescription(
-      "Chỗ trống, cặp nối và câu hỏi chưa trả lời sẽ không có điểm. Bạn còn chưa đầy một phút.",
+      "Những câu, chỗ trống và cặp nối chưa làm sẽ không có điểm. Bạn còn chưa đầy một phút.",
     );
   });
 
@@ -508,7 +508,7 @@ describe("the Submit dialog", () => {
 
     await request.land();
     expect(
-      screen.getByRole("heading", { name: "Bài đã hết giờ và được nộp tự động." }),
+      screen.getByRole("heading", { name: "Đã hết giờ. Bài được nộp tự động." }),
     ).toBeInTheDocument();
   });
 
@@ -546,7 +546,7 @@ describe("the Submit dialog", () => {
     await request.land();
     expect(submitAttempt).toHaveBeenCalledTimes(1);
     expect(
-      screen.getByRole("heading", { name: "Bài đã hết giờ và được nộp tự động." }),
+      screen.getByRole("heading", { name: "Đã hết giờ. Bài được nộp tự động." }),
     ).toBeInTheDocument();
   });
 
@@ -572,7 +572,9 @@ describe("the Submit dialog", () => {
     await request.land();
     expect(submitAttempt).toHaveBeenCalledTimes(1);
     expect(
-      screen.getByRole("heading", { name: "Bài đã được nộp vì rời trang lần nữa." }),
+      screen.getByRole("heading", {
+        name: "Bài đã được nộp vì bạn rời trang quá số lần được phép.",
+      }),
     ).toBeInTheDocument();
   });
 
@@ -627,7 +629,7 @@ describe("the Submit dialog", () => {
 
     await ask();
     expect(dialog()).toHaveAccessibleDescription(
-      "Chỗ trống, cặp nối và câu hỏi chưa trả lời sẽ không có điểm. Đã hết giờ làm bài.",
+      "Những câu, chỗ trống và cặp nối chưa làm sẽ không có điểm. Đã hết giờ làm bài.",
     );
     expect(facts()["Còn lại"]).toHaveTextContent(/^00:00$/);
 
@@ -651,7 +653,7 @@ describe("the Submit dialog", () => {
     await ask();
     expect(dialog()).toHaveAccessibleName("Nộp bài khi còn 4 câu chưa trả lời?");
     expect(dialog()).toHaveAccessibleDescription(
-      "Chỗ trống, cặp nối và câu hỏi chưa trả lời sẽ không có điểm. Đã hết giờ làm bài.",
+      "Những câu, chỗ trống và cặp nối chưa làm sẽ không có điểm. Đã hết giờ làm bài.",
     );
     expect(facts()["Còn lại"]).toHaveTextContent(/^00:00$/);
     expect(facts()["Còn lại"]).toHaveClass("text-danger-ink");
@@ -659,7 +661,7 @@ describe("the Submit dialog", () => {
 
     await pass(2_000);
     expect(dialog()).toHaveAccessibleDescription(
-      "Chỗ trống, cặp nối và câu hỏi chưa trả lời sẽ không có điểm. Đã hết giờ làm bài.",
+      "Những câu, chỗ trống và cặp nối chưa làm sẽ không có điểm. Đã hết giờ làm bài.",
     );
     expect(facts()["Còn lại"]).toHaveTextContent(/^00:00$/);
     expect(facts()["Còn lại"]).toHaveClass("text-danger-ink");
@@ -742,9 +744,7 @@ describe("the Submit dialog", () => {
     await pass(0);
 
     const alert = screen.getByRole("alertdialog");
-    expect(alert).toHaveTextContent(
-      "Lần này được tính là lần 1 trong 2 lần được phép.",
-    );
+    expect(alert).toHaveTextContent("Đây là lần thứ 1 trong 2 lần được phép.");
     expect(screen.queryByRole("dialog")).toBeNull();
 
     fireEvent.click(within(alert).getByRole("button", { name: "Quay lại bài làm" }));

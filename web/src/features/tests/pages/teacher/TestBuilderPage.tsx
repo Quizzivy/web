@@ -24,6 +24,7 @@ import {
   Layers,
 } from "lucide-react";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
+import { Gone } from "@/components/shared/Gone";
 import { ListSkeleton, LoadError } from "@/components/shared/ListState";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
@@ -79,6 +80,8 @@ import {
   AutosaveStatusLabel,
 } from "@/features/tests/components/AutosaveStatusLabel";
 import { QuestionPickerDialog } from "@/features/tests/components/QuestionPickerDialog";
+import { StartPane } from "@/features/tests/components/StartPane";
+import { useNewTest } from "@/features/tests/useNewTest";
 import {
   AutosaveRefused,
   mergeAutosave,
@@ -141,7 +144,7 @@ import {
   withUnits,
   type QuestionMove,
 } from "../../outlineUnits";
-import { ApiError, failureMessage } from "@/lib/api/errors";
+import { ApiError, failureMessage, isGone } from "@/lib/api/errors";
 import { notify } from "@/lib/toast";
 import { FormDialog } from "@/components/shared/form/FormDialog";
 
@@ -167,6 +170,14 @@ export default function TestBuilderPage() {
 
   if (test.isPending) {
     return <ListSkeleton rows={8} />;
+  }
+
+  if (isGone(test.error)) {
+    return (
+      <Gone title={t("gone.test.title")} hint={t("gone.test.hint")} to="/teacher/tests">
+        {t("gone.test.back")}
+      </Gone>
+    );
   }
 
   if (test.isError) {
@@ -231,9 +242,11 @@ function Builder({ test, access }: Readonly<{ test: Test; access: TestAccess }>)
   const wide = useMediaQuery("(min-width: 768px)");
   const room = useContentWidthAtLeast(594);
   const split = wide && room;
+  const firstTitle = t("builder.newSection", { n: 1 });
   const [sections, setSections] = useState<OutlineSection[]>(() =>
-    editableOutline(test),
+    withASection(editableOutline(test), firstTitle),
   );
+  const { keep, leaveFor } = useNewTest(test);
   const [selectedId, setSelectedId] = useState<string | null>(() =>
     test.sections[0]?.units?.[0]?.kind === "group"
       ? null
@@ -536,7 +549,9 @@ function Builder({ test, access }: Readonly<{ test: Test; access: TestAccess }>)
   }, [loaded, questionIds, violations, unkeyedDraft, t]);
 
   const updateOutline = useCallback(
-    (next: OutlineSection[]) => {
+    (changed: OutlineSection[]) => {
+      keep();
+      const next = withASection(changed, firstTitle);
       latestOutline.current = next;
       setSections(next);
       setSelectedId((current) => {
@@ -555,10 +570,11 @@ function Builder({ test, access }: Readonly<{ test: Test; access: TestAccess }>)
       });
       outline.schedule({ title, sections: next });
     },
-    [outline, title, selectedGroupId],
+    [outline, title, selectedGroupId, keep, firstTitle],
   );
 
   function updateTitle(next: string) {
+    keep();
     setTitle(next);
     outline.schedule({ title: next, sections: latestOutline.current });
   }
@@ -612,6 +628,7 @@ function Builder({ test, access }: Readonly<{ test: Test; access: TestAccess }>)
   }
 
   async function addGenerated(values: QuestionValues[], sectionId?: string) {
+    keep();
     const ids: string[] = [];
     try {
       for (const value of values) {
@@ -706,6 +723,7 @@ function Builder({ test, access }: Readonly<{ test: Test; access: TestAccess }>)
   }
 
   async function onCreateQuestion() {
+    keep();
     setPublishError(null);
     // The new question opens at once, so the selected draft must save first;
     // a draft the save refuses keeps it from adding a question it could not
@@ -899,10 +917,14 @@ function Builder({ test, access }: Readonly<{ test: Test; access: TestAccess }>)
     sectionIndex = destinationIndex(),
     start: GroupStart = "reading",
   ) {
+    keep();
     setCreating(true);
     setPublishError(null);
     try {
       await flushQuestion.current?.();
+      // A group is stored in a section the server knows, so the first one is saved now.
+      if (latestOutline.current[sectionIndex]?.id === null)
+        outline.schedule({ title, sections: latestOutline.current });
       await outline.flush();
       await writes.run(async () => {
         const section = latestOutline.current[sectionIndex];
@@ -974,6 +996,7 @@ function Builder({ test, access }: Readonly<{ test: Test; access: TestAccess }>)
    * copied into the owner's bank, so a full group leaves no unused copies.
    */
   function pickFromBank(ids: string[]) {
+    keep();
     const into = pickingInto;
     void (async () => {
       if (
@@ -1337,12 +1360,14 @@ function Builder({ test, access }: Readonly<{ test: Test; access: TestAccess }>)
       saveStatus.kind === "saving" ||
       saveStatus.kind === "failed" ||
       saveStatus.kind === "stale");
-  const leaving = useBlocker(
-    ({ currentLocation, nextLocation }) =>
+  const leaving = useBlocker(({ currentLocation, nextLocation }) => {
+    leaveFor(nextLocation.pathname);
+    return (
       unsaved &&
       nextLocation.pathname !== "/login" &&
-      currentLocation.pathname !== nextLocation.pathname,
-  );
+      currentLocation.pathname !== nextLocation.pathname
+    );
+  });
   useEffect(() => {
     if (!unsaved) return;
     const warn = (event: BeforeUnloadEvent) => event.preventDefault();
@@ -1397,6 +1422,15 @@ function Builder({ test, access }: Readonly<{ test: Test; access: TestAccess }>)
     onPrepareFailed: report,
   };
 
+  const createGroupHere = (start: GroupStart) =>
+    void insertGroup(undefined, undefined, start).catch(() => undefined);
+  const openBank = (opener: HTMLElement) => {
+    pickerOpener.current = opener;
+    setPickingInto(null);
+    setPicking(true);
+  };
+  const starting = sections.every((section) => unitsOf(section).length === 0);
+
   function activeEditor() {
     if (selectedGroupId)
       return (
@@ -1441,11 +1475,18 @@ function Builder({ test, access }: Readonly<{ test: Test; access: TestAccess }>)
           }}
         />
       );
+    if (starting)
+      return (
+        <StartPane
+          importable={access.mine}
+          onCreateQuestion={() => void onCreateQuestion()}
+          onCreateGroup={createGroupHere}
+          onPickFromBank={openBank}
+        />
+      );
     if (selectedId === null)
       return (
-        <p className="text-muted-foreground text-sm">
-          {questionIds.length === 0 ? t("builder.empty") : t("builder.noSelection")}
-        </p>
+        <p className="text-muted-foreground text-sm">{t("builder.noSelection")}</p>
       );
     const questionId = selectedId;
     return (
@@ -1560,6 +1601,7 @@ function Builder({ test, access }: Readonly<{ test: Test; access: TestAccess }>)
         minSecond={360}
         storageKey="quizzivy.builder.outline"
         split={split}
+        secondOnTop={starting}
         className="items-stretch gap-y-3.5"
         secondClassName="flex min-w-0 items-start"
         first={
@@ -1572,9 +1614,7 @@ function Builder({ test, access }: Readonly<{ test: Test; access: TestAccess }>)
                   selectedGroupId={selectedGroupId}
                   onSelectGroup={(id, questionId) => void selectGroup(id, questionId)}
                   onRenameGroup={(id) => void selectGroup(id, undefined, "title")}
-                  onCreateGroup={(start) =>
-                    void insertGroup(undefined, undefined, start).catch(() => undefined)
-                  }
+                  onCreateGroup={createGroupHere}
                   groupStarts={starts}
                   onRemoveGroup={(id, opener) => {
                     removeOpener.current = opener;
@@ -1596,11 +1636,7 @@ function Builder({ test, access }: Readonly<{ test: Test; access: TestAccess }>)
                   onSelect={(questionId) => void selectQuestion(questionId)}
                   onChange={updateOutline}
                   onCreateQuestion={() => void onCreateQuestion()}
-                  onPickFromBank={(opener) => {
-                    pickerOpener.current = opener;
-                    setPickingInto(null);
-                    setPicking(true);
-                  }}
+                  onPickFromBank={openBank}
                   onAddSection={onAddSection}
                 />
               </Suspense>
@@ -1611,7 +1647,7 @@ function Builder({ test, access }: Readonly<{ test: Test; access: TestAccess }>)
           <div data-columns className="flex min-w-0 flex-1 items-start">
             <div
               data-resize-middle
-              className={editorFrame(selectedId, selectedGroupId)}
+              className={editorFrame(selectedId === null && !starting, selectedGroupId)}
             >
               {activeEditor()}
             </div>
@@ -1888,6 +1924,7 @@ function BuilderHeading({
         access.mine && "flex-[1_1_320px]",
       )}
     >
+      <h1 className="sr-only">{title.trim() || t("tests.untitled")}</h1>
       <Button
         variant="ghost"
         size="icon"
@@ -2227,14 +2264,26 @@ function removedKind(
   return group ? groupKind(group, starts.get(removing.groupId)) : "reading";
 }
 
-function editorFrame(
-  selectedId: string | null,
-  selectedGroupId: string | null,
-): string {
+/** withASection gives a draft with no section its first: a test always has one to add to. */
+function withASection(sections: OutlineSection[], title: string): OutlineSection[] {
+  if (sections.length > 0) return sections;
+  return [
+    {
+      id: null,
+      clientId: crypto.randomUUID(),
+      units: [],
+      title,
+      instructions: null,
+      questionIds: [],
+    },
+  ];
+}
+
+function editorFrame(padded: boolean, selectedGroupId: string | null): string {
   if (selectedGroupId) return "min-w-0 flex-1";
   return cn(
     "bg-card shadow-card min-w-0 flex-1 rounded-xl border",
-    selectedId === null ? "p-4" : "p-0",
+    padded ? "p-4" : "p-0",
   );
 }
 

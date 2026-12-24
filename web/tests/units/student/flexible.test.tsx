@@ -156,7 +156,7 @@ describe("the intro under flexible", () => {
       await screen.findByRole("button", { name: "Tiếp tục làm bài" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText("Bạn làm tiếp được đến 22:00, Thứ 2, 31/08."),
+      screen.getByText("Bạn có thể làm tiếp đến 22:00, Thứ 2, 31/08."),
     ).toBeInTheDocument();
   });
 

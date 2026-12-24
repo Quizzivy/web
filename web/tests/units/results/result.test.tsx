@@ -59,13 +59,14 @@ let listReads = 0;
 const LOCKS: Record<string, string | null> = {
   "true true true": null,
   "false true true": "Giáo viên chưa công bố điểm cho bài này.",
-  "true false true": "Giáo viên không hiển thị đáp án đúng cho bài này.",
-  "true true false": "Giáo viên không hiển thị giải thích cho bài này.",
-  "false false true": "Giáo viên không hiển thị điểm và đáp án đúng cho bài này.",
-  "false true false": "Giáo viên không hiển thị điểm và giải thích cho bài này.",
-  "true false false": "Giáo viên không hiển thị đáp án đúng và giải thích cho bài này.",
+  "true false true": "Giáo viên không cho xem đáp án đúng của bài này.",
+  "true true false": "Giáo viên không cho xem lời giải thích của bài này.",
+  "false false true": "Giáo viên không cho xem điểm và đáp án đúng của bài này.",
+  "false true false": "Giáo viên không cho xem điểm và lời giải thích của bài này.",
+  "true false false":
+    "Giáo viên không cho xem đáp án đúng và lời giải thích của bài này.",
   "false false false":
-    "Giáo viên không hiển thị điểm, đáp án đúng và giải thích cho bài này.",
+    "Giáo viên không cho xem điểm, đáp án đúng và lời giải thích của bài này.",
 };
 
 function passive(review: Review, transcript: boolean): AttemptResult {
@@ -649,7 +650,7 @@ describe("the deck's three variants", () => {
     expect(document.querySelectorAll("[data-slot=tile-bar].bg-success")).toHaveLength(
       2,
     );
-    expect(screen.queryByText(/Giáo viên không hiển thị/)).toBeNull();
+    expect(screen.queryByText(/Giáo viên không cho xem/)).toBeNull();
     expect(screen.getAllByRole("article")).toHaveLength(10);
 
     const right = item(/^She\s+in Hanoi since 2019\.$/);
@@ -707,7 +708,7 @@ describe("the deck's three variants", () => {
     ).toEqual(["bg-brand", "bg-warning", "bg-info"]);
     expect(
       screen.getByText(
-        "Giáo viên không hiển thị đáp án đúng và giải thích cho bài này.",
+        "Giáo viên không cho xem đáp án đúng và lời giải thích của bài này.",
       ),
     ).toBeVisible();
 
@@ -1407,7 +1408,7 @@ describe("before and instead of a result", () => {
       renderResult();
       expect(
         await screen.findByText(
-          "Không tìm thấy kết quả này, hoặc đây không phải bài của bạn.",
+          "Kết quả có thể đã bị xoá, hoặc đây không phải bài của bạn.",
         ),
       ).toBeVisible();
       expect(screen.queryByText("Không có quyền.")).toBeNull();
@@ -1890,7 +1891,7 @@ describe("a cloze on the result", () => {
 });
 
 describe("an answer the centre's retention policy removed", () => {
-  const NOTICE = "Câu trả lời đã được xoá theo chính sách lưu trữ của trung tâm.";
+  const NOTICE = "Câu trả lời đã được xoá vì hết thời hạn lưu trữ của trung tâm.";
 
   it("names the removal in place of the answer and keeps its mark and comment", async () => {
     serve(
@@ -1951,7 +1952,7 @@ describe("an answer the centre's retention policy removed", () => {
     const gone = (await screen.findByText("Bài viết không ai chấm")).closest(
       "article",
     )!;
-    expect(within(gone).getByText("Đã xoá theo chính sách lưu trữ")).toBeVisible();
+    expect(within(gone).getByText("Đã xoá vì hết hạn lưu trữ")).toBeVisible();
     expect(within(gone).queryByText("Sai")).toBeNull();
     expect(within(gone).queryByText(/^0 \/ /)).toBeNull();
     expect(gone).toHaveAttribute("data-verdict", "removed");

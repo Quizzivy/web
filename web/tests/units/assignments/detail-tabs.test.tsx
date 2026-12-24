@@ -37,10 +37,10 @@ describe("the Settings tab", () => {
     serveDetail(detailAssignment());
     renderDetail("settings");
     const timing = await screen.findByRole("region", { name: "Đề và thời gian" });
-    const pill = within(timing).getByText("Đã khóa");
+    const pill = within(timing).getByText("Đã khoá");
     expect(pill.closest("[title]")).toHaveAttribute(
       "title",
-      "Bị khóa khi học viên đang làm bài",
+      "Bị khoá khi học viên đang làm bài",
     );
     expect(within(timing).queryByRole("button", { name: /^Sửa/ })).toBeNull();
     for (const name of [
@@ -52,6 +52,38 @@ describe("the Settings tab", () => {
       expect(
         within(card(name)).getByRole("button", { name: `Sửa ${name}` }),
       ).toBeEnabled();
+  });
+
+  it("locks what the course decides of its test, open or not, and names the lesson", async () => {
+    serveDetail(
+      detailAssignment({
+        status: "scheduled",
+        window: {
+          opensAt: "2099-09-07T01:00:00Z",
+          closesAt: "2099-09-09T14:00:00Z",
+          closedAt: null,
+        },
+        courseLesson: {
+          courseId: "018f0000-0000-7000-8000-00000000c001",
+          courseTitle: "Reading Foundations",
+          lessonNo: 3,
+        },
+      }),
+    );
+    renderDetail("settings");
+    await screen.findByRole("region", { name: "Đề và thời gian" });
+    for (const name of ["Đề và thời gian", "Thời gian mở"]) {
+      const locked = within(card(name));
+      expect(locked.getByText("Đã khoá").closest("[title]")).toHaveAttribute(
+        "title",
+        "Do khoá học quản lý",
+      );
+      expect(locked.queryByRole("button", { name: /^Sửa/ })).toBeNull();
+    }
+    expect(
+      within(card("Kết quả")).getByRole("button", { name: "Sửa Kết quả" }),
+    ).toBeEnabled();
+    expect(screen.getByText(/^Reading Foundations · bài 3 · /)).toBeVisible();
   });
 
   it("locks Window on a closed assignment, whose close moves only through Extend (F2)", async () => {
@@ -67,7 +99,7 @@ describe("the Settings tab", () => {
     );
     renderDetail("settings");
     const window = await screen.findByRole("region", { name: "Thời gian mở" });
-    expect(within(window).getByText("Đã khóa").closest("[title]")).toHaveAttribute(
+    expect(within(window).getByText("Đã khoá").closest("[title]")).toHaveAttribute(
       "title",
       "Bài đã đóng: dùng Gia hạn để mở lại hoặc đổi giờ đóng",
     );
@@ -134,7 +166,7 @@ describe("the Settings tab", () => {
     );
     renderDetail("settings");
     const timing = await screen.findByRole("region", { name: "Đề và thời gian" });
-    expect(within(timing).queryByText("Đã khóa")).toBeNull();
+    expect(within(timing).queryByText("Đã khoá")).toBeNull();
     expect(
       within(timing).getByRole("button", { name: "Sửa Đề và thời gian" }),
     ).toBeEnabled();

@@ -16,8 +16,3 @@ export function lockOf(error: unknown): LessonLock | null {
   if (!(error instanceof ApiError) || error.code !== "LESSON_LOCKED") return null;
   return (error.details ?? null) as LessonLock | null;
 }
-
-/** isMissing tells a read of something that is not there, or not the student's to see. */
-export function isMissing(error: unknown): boolean {
-  return error instanceof ApiError && error.status === 404;
-}

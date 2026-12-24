@@ -3,7 +3,7 @@ import { StatusBadge } from "@/components/shared/StatusBadge";
 import type { Assignment, AssignmentStatus } from "@/features/assignments/api";
 import { ModeChip } from "@/features/assignments/components/ModeChip";
 import { statusAt } from "@/features/assignments/status";
-import { targetsOf, windowOf, type ListTab } from "./assignmentWindow";
+import { courseLessonOf, targetsOf, windowOf, type ListTab } from "./assignmentWindow";
 
 const PILL_SHAPE = "border-0 rounded-full px-2";
 
@@ -40,9 +40,11 @@ export function AssignmentStatusPill({
 
 /**
  * AssignmentCell is the Assignment column: the title, "Test v{n} · {q}
- * questions" and the Flexible chip of a flexible assignment, what is left to grade in warning ink when `toGrade` (the table
- * has hidden its To grade column), and `inline`, the classes, when the table
- * has hidden Assigned to.
+ * questions" and the Flexible chip of a flexible assignment, what is left to
+ * grade in warning ink when `toGrade` (the table has hidden its To grade
+ * column), and `inline`, the classes, when the table has hidden Assigned to. A
+ * course's test says "{course} · lesson {n}" where the version stands, which
+ * the course decides.
  */
 export function AssignmentCell({
   assignment,
@@ -51,15 +53,16 @@ export function AssignmentCell({
 }: Readonly<{ assignment: Assignment; toGrade: boolean; inline: string | null }>) {
   const { t } = useTranslation();
   const toGrade = assignment.pendingGradingCount ?? 0;
+  const count = assignment.questionCount ?? 0;
+  const lesson = courseLessonOf(assignment, t);
   return (
     <span className="flex min-w-0 flex-col">
       <span className="truncate font-medium">{assignment.testTitle}</span>
       <span className="text-muted-fg flex flex-wrap items-center gap-x-2 text-[12.5px]">
         <span>
-          {t("assignments.list.meta", {
-            version: assignment.testVersion,
-            count: assignment.questionCount ?? 0,
-          })}
+          {lesson === null
+            ? t("assignments.list.meta", { version: assignment.testVersion, count })
+            : t("assignments.list.courseMeta", { lesson, count })}
         </span>
         <ModeChip mode={assignment.mode} />
         {showToGrade && toGrade > 0 ? (
@@ -114,8 +117,9 @@ export function SubmittedBar({ assignment }: Readonly<{ assignment: Assignment }
 }
 
 /**
- * AssignmentCard is a row below 768px: title and status, "classes · when"
- * after the Flexible chip of a flexible assignment, then the bar.
+ * AssignmentCard is a row below 768px: title and status, the course and the
+ * lesson of a course's test, "classes · when" after the Flexible chip of a
+ * flexible assignment, then the bar.
  */
 export function AssignmentCard({
   assignment,
@@ -123,12 +127,16 @@ export function AssignmentCard({
   now,
 }: Readonly<{ assignment: Assignment; tab: ListTab; now: Date }>) {
   const { t } = useTranslation();
+  const lesson = courseLessonOf(assignment, t);
   return (
     <>
       <span className="flex items-start justify-between gap-2.5">
         <span className="text-base font-medium">{assignment.testTitle}</span>
         <AssignmentStatusPill assignment={assignment} now={now} className="flex-none" />
       </span>
+      {lesson === null ? null : (
+        <span className="text-muted-fg text-[12.5px]">{lesson}</span>
+      )}
       <span className="text-muted-fg flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px]">
         <ModeChip mode={assignment.mode} />
         <span>

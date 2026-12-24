@@ -12,9 +12,10 @@ import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/shared/Callout";
 import { ListSkeleton, LoadError } from "@/components/shared/ListState";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
+import { Gone } from "@/components/shared/Gone";
 import { PageHead } from "@/layouts/shell/PageHead";
 import { useAuthStore } from "@/stores/auth";
-import { ApiError } from "@/lib/api/errors";
+import { ApiError, isGone } from "@/lib/api/errors";
 import { createGroup, getGroup, updateGroup, type StoredGroup } from "../../api";
 import { groupIssue } from "../../model";
 import { independentBundle } from "../../recovery";
@@ -42,6 +43,16 @@ export default function GroupEditorPage() {
     queryFn: ({ signal }) => getGroup(id, signal),
   });
   if (query.isPending) return <ListSkeleton rows={8} />;
+  if (isGone(query.error))
+    return (
+      <Gone
+        title={t("gone.group.title")}
+        hint={t("gone.group.hint")}
+        to="/teacher/question-bank"
+      >
+        {t("questionEditor.backToBank")}
+      </Gone>
+    );
   if (query.isError)
     return (
       <LoadError error={query.error} onRetry={() => void query.refetch()}>

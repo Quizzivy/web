@@ -90,7 +90,7 @@ describe("resetting one student's password", () => {
     const confirm = await screen.findByRole("dialog", {
       name: "Đặt lại mật khẩu cho Nguyễn Văn An?",
     });
-    expect(confirm).toHaveTextContent("Việc này được ghi vào nhật ký kiểm tra.");
+    expect(confirm).toHaveTextContent("Việc này được ghi vào nhật ký hoạt động.");
     expect(asked).toEqual([]);
     await user.click(within(confirm).getByRole("button", { name: "Đặt lại mật khẩu" }));
 

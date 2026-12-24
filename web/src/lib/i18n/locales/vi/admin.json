@@ -157,11 +157,11 @@
       "word_list.imported": "Đã nhập từ vào danh sách",
       "word_list.updated": "Đã cập nhật danh sách từ"
     },
-    "title": "Nhật ký kiểm tra",
+    "title": "Nhật ký hoạt động",
     "lead": "Bản ghi các thay đổi quan trọng. Không thể sửa hay xoá.",
     "export": "Xuất CSV",
     "noun_other": "mục",
-    "loadFailed": "Không tải được nhật ký kiểm tra.",
+    "loadFailed": "Không tải được nhật ký hoạt động.",
     "empty": "Không có mục nào trong khoảng này.",
     "noMatches": "Không có mục nào khớp bộ lọc này.",
     "system": "Hệ thống",
@@ -178,7 +178,7 @@
     },
     "search": {
       "placeholder": "Tìm người, thao tác hoặc đối tượng",
-      "label": "Tìm trong nhật ký kiểm tra",
+      "label": "Tìm trong nhật ký hoạt động",
       "clear": "Xoá tìm kiếm"
     },
     "range": {
@@ -233,7 +233,7 @@
         "ai_settings": "Cài đặt AI",
         "ai_teacher_credits": "Hạn mức AI của giáo viên",
         "attempt_events": "Sự kiện làm bài",
-        "audit_log": "Nhật ký kiểm tra",
+        "audit_log": "Nhật ký hoạt động",
         "data_export": "Xuất dữ liệu",
         "maintenance_window": "Lịch bảo trì",
         "organization": "Trung tâm",
@@ -252,7 +252,7 @@
       "empty": "—"
     },
     "exportDialog": {
-      "title": "Xuất nhật ký kiểm tra",
+      "title": "Xuất nhật ký hoạt động",
       "description": "Tệp gồm các mục trong khoảng đã chọn, mục mới nhất ở đầu.",
       "period": "Khoảng thời gian",
       "periods": {
@@ -270,9 +270,9 @@
       "filtersOnlyHint": "Chỉ gồm nhóm thay đổi và từ khoá đang chọn. Khoảng thời gian lấy theo mục ở trên.",
       "submit": "Xuất tệp",
       "running": "Đang xuất…",
-      "done": "Đã tải xuống nhật ký kiểm tra.",
+      "done": "Đã tải xuống nhật ký hoạt động.",
       "tooLarge": "Khoảng này có hơn 100.000 mục. Hãy chọn khoảng ngắn hơn.",
-      "failed": "Không xuất được nhật ký kiểm tra. Vui lòng thử lại."
+      "failed": "Không xuất được nhật ký hoạt động. Vui lòng thử lại."
     }
   },
   "roles": {
@@ -284,7 +284,7 @@
     "previous": "Các vai trò trước",
     "next": "Các vai trò tiếp theo",
     "slide": "Đến vị trí {{n}}",
-    "custom": "Tùy chỉnh",
+    "custom": "Tuỳ chỉnh",
     "peopleLabel_other": "người",
     "permissionsLabel_other": "quyền",
     "editPermissions": "Sửa quyền",
@@ -310,31 +310,31 @@
     "saveFailed": "Không lưu được quyền. Hãy thử lại.",
     "stale": "Có người vừa thay đổi các vai trò này. Bảng đã được tải lại; hãy kiểm tra các ô đã đánh dấu rồi lưu lại.",
     "perm": {
-      "contentTestsWrite": "Tạo và sửa bài kiểm tra",
-      "contentTestsPublish": "Xuất bản bài kiểm tra",
+      "contentTestsWrite": "Tạo và sửa đề thi",
+      "contentTestsPublish": "Phát hành đề thi",
       "contentQuestionsWrite": "Quản lý ngân hàng câu hỏi",
-      "contentMediaWrite": "Tải lên và xóa tệp phương tiện",
+      "contentMediaWrite": "Tải lên và xoá tệp phương tiện",
       "contentShare": "Chia sẻ nội dung của mình với giáo viên khác",
       "aiUse": "Dùng tính năng AI",
       "teachingClassesWrite": "Tạo lớp học",
-      "teachingAssignmentsWrite": "Giao bài kiểm tra cho lớp",
+      "teachingAssignmentsWrite": "Giao đề thi cho lớp",
       "teachingGrading": "Chấm điểm câu trả lời",
-      "teachingAttemptsIntervene": "Đặt lại, hủy hoặc gia hạn bài làm",
+      "teachingAttemptsIntervene": "Đặt lại, huỷ hoặc gia hạn lượt làm bài",
       "teachingAttendance": "Điểm danh",
       "peopleStudentsRead": "Xem học viên trong lớp của mình",
       "peopleStudentsCreate": "Tạo tài khoản học viên",
       "peopleStudentsResetPassword": "Đặt lại mật khẩu học viên",
-      "peopleUsersManage": "Thêm và vô hiệu hóa người dùng",
+      "peopleUsersManage": "Thêm và vô hiệu hoá người dùng",
       "peopleRolesManage": "Thay đổi vai trò",
-      "systemAuditRead": "Xem nhật ký kiểm tra",
+      "systemAuditRead": "Xem nhật ký hoạt động",
       "systemSettingsWrite": "Thay đổi cài đặt hệ thống",
       "learningTakeTests": "Làm bài kiểm tra và xem kết quả của mình",
       "aiCreditsManage": "Quản lý tín dụng AI"
     },
     "hint": {
-      "contentTestsPublish": "Giúp bài kiểm tra có thể được giao",
-      "contentShare": "Bài kiểm tra, câu hỏi, danh sách từ và khóa học. Nếu không, chủ sở hữu chỉ thấy nội dung của chính mình.",
-      "audited": "Được ghi vào nhật ký kiểm tra"
+      "contentTestsPublish": "Đề thi phải được phát hành thì mới giao được cho lớp",
+      "contentShare": "Đề thi, câu hỏi, danh sách từ và khoá học. Nếu không chia sẻ, mỗi giáo viên chỉ thấy nội dung của mình.",
+      "audited": "Được ghi vào nhật ký hoạt động"
     },
     "newRole": {
       "title": "Vai trò mới",
@@ -347,7 +347,7 @@
       "description": "Mô tả",
       "descriptionPlaceholder": "Phụ trách nhóm IELTS",
       "taken": "Vai trò này đã tồn tại",
-      "sourceGone": "Vai trò này không còn để sao chép nữa. Hãy chọn lại.",
+      "sourceGone": "Không sao chép được từ vai trò này nữa. Hãy chọn lại.",
       "created": "Đã tạo vai trò {{name}}. Cột của vai trò nằm trong bảng bên dưới.",
       "failed": "Không tạo được vai trò. Hãy thử lại."
     },
@@ -371,7 +371,7 @@
       "graduation-cap": "Mũ cử nhân",
       "hand-helping": "Bàn tay hỗ trợ",
       "user": "Người dùng",
-      "key-round": "Chìa khóa",
+      "key-round": "Chìa khoá",
       "crown": "Vương miện",
       "briefcase": "Cặp công tác",
       "book-open": "Sách mở",
@@ -382,7 +382,7 @@
     },
     "colors": {
       "dark": "Đậm",
-      "lime": "Chanh",
+      "lime": "Xanh chanh",
       "blue": "Xanh dương",
       "green": "Xanh lá",
       "amber": "Hổ phách",
@@ -406,7 +406,7 @@
       "leads": "Yêu cầu tư vấn",
       "classes": "Lớp học",
       "ai": "Tín dụng AI",
-      "audit": "Nhật ký kiểm tra",
+      "audit": "Nhật ký hoạt động",
       "settings": "Cài đặt"
     },
     "count": {
@@ -530,7 +530,7 @@
       "summary_other": "{{count}} giáo viên đã dùng AI tháng này · {{idle}} chưa dùng",
       "empty": "Chưa có giáo viên nào được dùng AI.",
       "of": "trên {{allowance}}",
-      "ofCustom": "trên {{allowance}} · tùy chỉnh",
+      "ofCustom": "trên {{allowance}} · tuỳ chỉnh",
       "bar": "{{name}}: đã dùng {{used}} trên {{allowance}} tín dụng",
       "edit": "Sửa hạn mức của {{name}}",
       "status": {
@@ -545,7 +545,7 @@
       "used": "Đã dùng {{used}} tín dụng trong tháng này.",
       "mode": "Hạn mức hằng tháng",
       "default": "Mặc định · {{n}}",
-      "custom": "Tùy chỉnh",
+      "custom": "Tuỳ chỉnh",
       "credits": "Số tín dụng mỗi tháng",
       "creditsHint": "Có hiệu lực ngay. Mức đã dùng vẫn được tính.",
       "min": "Nhập ít nhất {{min}}",
@@ -559,7 +559,7 @@
     },
     "rules": {
       "title": "Quy tắc",
-      "hint": "Áp dụng cho mọi giáo viên không có hạn mức tùy chỉnh.",
+      "hint": "Áp dụng cho mọi giáo viên không có hạn mức tuỳ chỉnh.",
       "allowance": {
         "label": "Hạn mức hằng tháng của mỗi giáo viên",
         "hint": "Giáo viên xem số dư trong Cài đặt › Trợ lý AI."
@@ -782,15 +782,15 @@
       },
       "signInPlain": "Đã đăng nhập",
       "submitted": "Đã nộp {{title}}",
-      "submittedRemoved": "Đã nộp một bài kiểm tra đã bị xoá",
+      "submittedRemoved": "Đã nộp bài của một đề thi đã bị xoá",
       "joined": "Đã vào lớp {{name}}",
       "joinedRemoved": "Đã vào một lớp đã bị xoá",
       "audit": "Một thao tác đã được ghi vào nhật ký"
     },
     "changeRole": {
       "title": "Chuyển {{name}} thành {{role}}?",
-      "adminBody": "Quản trị viên có thể thay đổi mọi cài đặt và xem nhật ký kiểm tra.",
-      "body": "Quyền của họ thay đổi ở lần tải trang tiếp theo. Việc này được ghi vào nhật ký kiểm tra.",
+      "adminBody": "Quản trị viên có thể thay đổi mọi cài đặt và xem nhật ký hoạt động.",
+      "body": "Quyền của họ thay đổi ở lần tải trang tiếp theo. Việc này được ghi vào nhật ký hoạt động.",
       "submit": "Đổi vai trò",
       "done": "Đã đổi vai trò thành {{role}}",
       "failed": "Không đổi được vai trò."
@@ -918,8 +918,8 @@
       "disable": "Vô hiệu hoá",
       "tooMany_other": "Chọn tối đa {{count}} người cho một thao tác.",
       "resetTitle_other": "Đặt lại {{count}} mật khẩu?",
-      "resetLinkBody": "Mỗi người nhận một liên kết để tự đặt mật khẩu mới. Việc này được ghi vào nhật ký kiểm tra.",
-      "resetPasswordBody": "Mỗi người nhận một mật khẩu tạm thời và phải đổi khi đăng nhập lần tới. Việc này được ghi vào nhật ký kiểm tra.",
+      "resetLinkBody": "Mỗi người nhận một liên kết để tự đặt mật khẩu mới. Việc này được ghi vào nhật ký hoạt động.",
+      "resetPasswordBody": "Mỗi người nhận một mật khẩu tạm thời và phải đổi khi đăng nhập lần tới. Việc này được ghi vào nhật ký hoạt động.",
       "resetSubmit": "Đặt lại mật khẩu",
       "temporaryTooMany_other": "Mỗi lần chỉ hiện được tối đa {{count}} mật khẩu tạm thời. Hãy bỏ bớt người đã chọn hoặc gửi liên kết.",
       "resetDoneTitle": "Kết quả đặt lại mật khẩu",
@@ -1370,7 +1370,7 @@
         "blurb": "Đăng nhập, Google, phiên làm mới, đổi mật khẩu và các phiên của chính bạn."
       },
       "teacher-tests": {
-        "name": "Bài kiểm tra",
+        "name": "Đề thi",
         "blurb": "Bản nháp, nhóm dùng chung, phát hành, phiên bản và xem trước."
       },
       "teacher-questions": {
@@ -1470,7 +1470,7 @@
         "blurb": "Phiên xem tài liệu, phần tóm tắt và tệp hợp đồng."
       },
       "admin-audit": {
-        "name": "Nhật ký kiểm tra",
+        "name": "Nhật ký hoạt động",
         "blurb": "Lịch sử chỉ đọc của các thay đổi quan trọng, có thể xuất ra tệp."
       },
       "admin-exports": {

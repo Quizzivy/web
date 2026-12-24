@@ -160,7 +160,7 @@ export function RoleCarousel({
               type="button"
               aria-label={t("roles.slide", { n: page + 1 })}
               aria-current={page === at || undefined}
-              className="grid h-6 place-items-center px-[3px]"
+              className="grid h-6 min-w-6 place-items-center px-px"
               onClick={() => goTo(page)}
             >
               <span

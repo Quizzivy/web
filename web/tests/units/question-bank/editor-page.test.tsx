@@ -256,9 +256,7 @@ describe("the Question editor's frame", () => {
   it("says it cannot find a question that is gone", async () => {
     missing = true;
     renderPage();
-    expect(
-      await screen.findByText("Không tìm thấy câu hỏi này. Có thể nó đã bị xoá."),
-    ).toBeVisible();
+    expect(await screen.findByText("Không tìm thấy câu hỏi này")).toBeVisible();
     expect(screen.getByRole("link", { name: "Về ngân hàng câu hỏi" })).toHaveAttribute(
       "href",
       "/teacher/question-bank",
@@ -281,9 +279,7 @@ describe("the Question editor's frame", () => {
       ),
     );
     renderPage("/teacher/question-bank/khong-phai-uuid");
-    expect(
-      await screen.findByText("Không tìm thấy câu hỏi này. Có thể nó đã bị xoá."),
-    ).toBeVisible();
+    expect(await screen.findByText("Không tìm thấy câu hỏi này")).toBeVisible();
     expect(screen.queryByRole("button", { name: "Thử lại" })).toBeNull();
   });
 });

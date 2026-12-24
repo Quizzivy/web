@@ -141,10 +141,10 @@ describe("the Settings tab's Gradebook card (DG-93)", () => {
     const card = await screen.findByRole("region", { name: "Sổ điểm" });
     expect(
       within(screen.getByRole("region", { name: "Đề và thời gian" })).getByText(
-        "Đã khóa",
+        "Đã khoá",
       ),
     ).toBeVisible();
-    expect(within(card).queryByText("Đã khóa")).toBeNull();
+    expect(within(card).queryByText("Đã khoá")).toBeNull();
     expect(within(card).getByText("Bài kiểm tra")).toBeVisible();
     expect(within(card).getByText("25%")).toBeVisible();
     expect(within(card).getByText("Trong điểm tổng kết của học kỳ")).toBeVisible();

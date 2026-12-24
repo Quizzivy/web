@@ -1,7 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  Link,
   useBeforeUnload,
   useBlocker,
   useNavigate,
@@ -13,7 +12,8 @@ import { CircleAlert, Copy, TriangleAlert } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 import { Callout } from "@/components/shared/Callout";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
-import { EmptyState, LoadError } from "@/components/shared/ListState";
+import { Gone } from "@/components/shared/Gone";
+import { LoadError } from "@/components/shared/ListState";
 import { StickyAside } from "@/components/shared/StickyAside";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -53,7 +53,7 @@ import {
   type QuestionValues,
 } from "@/features/question-bank/questionSchema";
 import { PageHead } from "@/layouts/shell/PageHead";
-import { ApiError, fieldMessages } from "@/lib/api/errors";
+import { ApiError, fieldMessages, isGone } from "@/lib/api/errors";
 import { clockTime } from "@/lib/i18n/datetime";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { notify } from "@/lib/toast";
@@ -110,22 +110,11 @@ export default function QuestionEditorPage() {
 
   if (id !== undefined && existing.isPending) return <EditorSkeleton />;
   if (existing.isError) {
-    if (
-      existing.error instanceof ApiError &&
-      (existing.error.status === 404 || existing.error.status === 400)
-    )
+    if (isGone(existing.error))
       return (
-        <div className="w-full min-w-0">
-          <EmptyState
-            action={
-              <Button asChild size="sm" variant="outline">
-                <Link to={BANK}>{t("questionEditor.backToBank")}</Link>
-              </Button>
-            }
-          >
-            {t("questionEditor.notFound")}
-          </EmptyState>
-        </div>
+        <Gone title={t("gone.question.title")} hint={t("gone.question.hint")} to={BANK}>
+          {t("questionEditor.backToBank")}
+        </Gone>
       );
     return (
       <div className="w-full min-w-0">

@@ -10,7 +10,8 @@ type KpiTone = "warning" | "danger" | "success" | "muted";
  * KpiFigure is what a tile shows: its label, with an icon in a tone when it
  * has one, the value, the hint under it, and a `delta` set beside the value
  * (Reports' change against the previous period). `compact` sets the value a
- * size down, as Reports draws its four.
+ * size down, as Reports draws its four; `paired` makes the tile fit two to a
+ * row on a phone, where its arrow stands for the action's words.
  */
 type KpiFigure = {
   label: string;
@@ -21,6 +22,7 @@ type KpiFigure = {
   live?: boolean | undefined;
   delta?: ReactNode;
   compact?: boolean | undefined;
+  paired?: boolean | undefined;
 };
 
 type KpiDestination = { to: string; action: string } | { to?: never; action?: never };
@@ -51,6 +53,7 @@ export function KpiTile({
   live = false,
   delta,
   compact = false,
+  paired = false,
   to,
   action,
 }: KpiTileProps) {
@@ -82,9 +85,10 @@ export function KpiTile({
     </>
   );
 
+  const frame = cn(FRAME, paired && "max-md:gap-1 max-md:px-3 max-md:py-3");
   if (to === undefined) {
     return (
-      <div className={FRAME}>
+      <div className={frame}>
         {figure}
         <div className={FOOT}>
           <div>{hint}</div>
@@ -95,13 +99,13 @@ export function KpiTile({
   return (
     <Link
       to={to}
-      className={cn(FRAME, "hover:border-ring transition-colors ease-[ease]")}
+      className={cn(frame, "hover:border-ring transition-colors ease-[ease]")}
     >
       {figure}
       <div className={FOOT}>
         <div>{hint}</div>
         <div className="text-fg flex items-center gap-0.75 font-medium whitespace-nowrap">
-          {action}
+          <span className={cn(paired && "max-md:sr-only")}>{action}</span>
           <ArrowRight aria-hidden="true" className="size-[0.8125rem] shrink-0" />
         </div>
       </div>

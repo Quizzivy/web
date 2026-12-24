@@ -76,15 +76,36 @@ export function formatDate(
   });
 }
 
-/** G-09's moment: "08:00 · Thứ hai, 07/09", weekday capitalised as the deck writes it. */
+const HALF_A_YEAR_DAYS = 183;
+
+/**
+ * dayPattern is "dd/MM", and "dd/MM/yyyy" for a day of a later year more than
+ * half a year ahead: next year's "25/11" seen on 24 December reads as last
+ * month's.
+ */
+function dayPattern(utc: string | Date, now: Date, zone: string): string {
+  const far =
+    formatInTimeZone(utc, zone, "yyyy") !== formatInTimeZone(now, zone, "yyyy") &&
+    appDaysUntil(utc, now, zone) > HALF_A_YEAR_DAYS;
+  return far ? "dd/MM/yyyy" : "dd/MM";
+}
+
+/**
+ * G-09's moment: "08:00 · Thứ hai, 07/09", weekday capitalised as the deck
+ * writes it, with the year when the day alone would mislead.
+ */
 export function formatMoment(
   utc: string | Date,
   locale: AppLocale = "vi",
   zone = getDisplayTimeZone(),
+  now = new Date(),
 ) {
-  const text = formatInTimeZone(utc, zone, "HH:mm · EEEE, dd/MM", {
-    locale: dateFnsLocale[locale],
-  });
+  const text = formatInTimeZone(
+    utc,
+    zone,
+    `HH:mm · EEEE, ${dayPattern(utc, now, zone)}`,
+    { locale: dateFnsLocale[locale] },
+  );
   const sentence = locale === "vi" ? text.toLocaleLowerCase("vi") : text;
   return sentence.replace(
     /· (\p{L})/u,
@@ -397,9 +418,16 @@ export function countdown(ms: number): string {
   return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
 }
 
-/** compactMoment formats a table timestamp without repeating the current year. */
-export function compactMoment(utc: string | Date, zone = getDisplayTimeZone()) {
-  return formatInTimeZone(utc, zone, "HH:mm · dd/MM");
+/**
+ * compactMoment is a table's timestamp, "17:00 · 25/11", with the year when the
+ * day alone would mislead.
+ */
+export function compactMoment(
+  utc: string | Date,
+  zone = getDisplayTimeZone(),
+  now = new Date(),
+) {
+  return formatInTimeZone(utc, zone, `HH:mm · ${dayPattern(utc, now, zone)}`);
 }
 
 /**

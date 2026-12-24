@@ -636,7 +636,7 @@ describe("an import the page cannot show", () => {
         <RouterProvider router={router} />
       </QueryClientProvider>,
     );
-    expect(await screen.findByText("Không tìm thấy lần nhập này.")).toBeInTheDocument();
+    expect(await screen.findByText("Không tìm thấy lần nhập này")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Về mục Nhập đề" })).toHaveAttribute(
       "href",
       "/teacher/imports",

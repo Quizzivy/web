@@ -3,10 +3,12 @@ import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "react-router";
 import { RotateCw } from "lucide-react";
+import { Gone } from "@/components/shared/Gone";
 import { EmptyState } from "@/components/shared/ListState";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useDetailBack } from "@/layouts/detailShell";
+import { isGone } from "@/lib/api/errors";
 import { studentLessonQuery, type StudentLesson } from "../api";
 import { LessonBar } from "../components/LessonBar";
 import { LessonBody } from "../components/LessonBody";
@@ -19,7 +21,7 @@ import { LockedLesson } from "../components/LockedLesson";
 import { WayBack } from "../components/WayBack";
 import { KIND_ICON } from "../lessonIcons";
 import { kindLine } from "../lessonKinds";
-import { isMissing, lockOf } from "../lockedLesson";
+import { lockOf } from "../lockedLesson";
 import { coursePath } from "../paths";
 
 /** Middle is what the lesson's kind needs, and the teacher's text under a video or a recording. */
@@ -84,7 +86,16 @@ export default function LessonPage() {
   const lock = lockOf(lesson.error);
 
   let body: ReactNode;
-  if (isMissing(lesson.error)) throw lesson.error;
+  if (isGone(lesson.error))
+    body = (
+      <Gone
+        title={t("student.gone.lesson.title")}
+        hint={t("student.gone.lesson.hint")}
+        to="/learn"
+      >
+        {t("student.flashcards.backToLearn")}
+      </Gone>
+    );
   else if (lock !== null) body = <LockedLesson lock={lock} />;
   else if (lesson.data !== undefined)
     body = <Lesson key={lesson.data.id} lesson={lesson.data} />;

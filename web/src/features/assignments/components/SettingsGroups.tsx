@@ -90,7 +90,8 @@ const COLUMNS: readonly (readonly SettingsGroup[])[] = [
  * locked while the assignment is open (DG-65), and Window once it is closed,
  * since a closed assignment's close moves only through Extend or a reopening,
  * which keep the reason (DG-160): a locked card shows a Lock pill with its
- * reason in place of Edit. The mode is a row of Test & timing and locks with
+ * reason in place of Edit. Both stay locked on a course's test, whose course
+ * decides them (T-R10.8b). The mode is a row of Test & timing and locks with
  * it; once any attempt exists (`started`) the dialog rests the mode and says
  * why, as the server refuses the change too (F1). Editing needs
  * `teaching.assignments.write`.
@@ -126,7 +127,7 @@ export function SettingsGroups({
                   icon={ICONS[group]}
                   title={t(`assignmentDetail.settings.${group}.title`)}
                   hint={t(`assignmentDetail.settings.${group}.hint`)}
-                  locked={lockReason(group, status)}
+                  locked={lockReason(group, status, a.courseLesson !== undefined)}
                   onEdit={write ? () => setEditing(group) : null}
                   rows={rows[group]}
                 />
@@ -156,7 +157,9 @@ export function SettingsGroups({
   );
 }
 
-function lockReason(group: SettingsGroup, status: Status) {
+function lockReason(group: SettingsGroup, status: Status, ofCourse: boolean) {
+  if (ofCourse && (group === "timing" || group === "window"))
+    return "lockedCourse" as const;
   if (group === "timing" && status === "open") return "locked" as const;
   if (group === "window" && status === "closed") return "lockedClosed" as const;
   return null;
@@ -173,7 +176,7 @@ function SettingsCard({
   icon: LucideIcon;
   title: string;
   hint: string;
-  locked: "locked" | "lockedClosed" | null;
+  locked: ReturnType<typeof lockReason>;
   onEdit: (() => void) | null;
   rows: readonly Row[];
 }>) {

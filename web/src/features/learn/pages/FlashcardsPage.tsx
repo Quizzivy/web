@@ -6,7 +6,7 @@ import { CircleCheck, CircleX } from "lucide-react";
 import { EmptyState } from "@/components/shared/ListState";
 import { Button } from "@/components/ui/button";
 import { useDetailBack } from "@/layouts/detailShell";
-import { ApiError } from "@/lib/api/errors";
+import { isGone } from "@/lib/api/errors";
 import { useDisplayTimeZone } from "@/lib/i18n/datetime";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { flashcardsQuery, flashcardSessionQuery } from "../api";
@@ -44,10 +44,6 @@ function NothingDue({ back }: Readonly<{ back: Back }>) {
       {t("student.flashcards.none")}
     </EmptyState>
   );
-}
-
-function isGone(error: Error | null): boolean {
-  return error instanceof ApiError && (error.status === 404 || error.status === 400);
 }
 
 /**

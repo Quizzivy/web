@@ -24,7 +24,7 @@ const fields: readonly FormField<Values>[] = [
     label: "Màu thẻ",
     options: [
       { value: "dark", label: "Đậm", swatch: "bg-primary text-primary-fg" },
-      { value: "lime", label: "Chanh", swatch: "bg-brand-soft text-fg" },
+      { value: "lime", label: "Xanh chanh", swatch: "bg-brand-soft text-fg" },
       { value: "gray", label: "Xám", swatch: "bg-muted text-fg" },
     ],
   },
@@ -120,7 +120,7 @@ describe("the colours field", () => {
 
   it("paints each swatch with the classes it is given", () => {
     render(frame(() => undefined));
-    expect(screen.getByTitle("Chanh")).toHaveClass("bg-brand-soft");
+    expect(screen.getByTitle("Xanh chanh")).toHaveClass("bg-brand-soft");
     expect(screen.getByTitle("Đậm")).toHaveClass("bg-primary", "text-primary-fg");
   });
 });

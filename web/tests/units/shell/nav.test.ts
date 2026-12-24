@@ -65,7 +65,7 @@ describe("the teacher sidebar's destinations", () => {
     ]);
   });
 
-  it("count unread messages and papers to grade in the accent, live assignments and what is shared quietly, and nothing else", () => {
+  it("count unread messages, papers to grade and missed registers in the accent, live assignments and what is shared quietly, and nothing else", () => {
     const counted = TEACHER_NAV.flatMap((group) => group.items)
       .filter((item) => item.count !== undefined)
       .map((item) => [item.id, item.count]);
@@ -89,6 +89,14 @@ describe("the teacher sidebar's destinations", () => {
       [
         "grading",
         { figure: "toGrade", tone: "urgent", sentence: "teacherShell.count.toGrade" },
+      ],
+      [
+        "attendance",
+        {
+          figure: "missedRegisters",
+          tone: "urgent",
+          sentence: "teacherShell.count.missedRegisters",
+        },
       ],
       [
         "shared",

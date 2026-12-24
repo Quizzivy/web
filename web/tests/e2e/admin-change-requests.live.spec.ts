@@ -48,10 +48,9 @@ test("admin edits persist through selection, empty-group drops and immutable ver
   await expect(page).toHaveURL(/\/teacher\/tests\/[0-9a-f-]+\/edit$/);
   const id = page.url().split("/").at(-2);
   const title = `Admin CR ${Date.now()}`;
-  await page.getByRole("button", { name: "Tên đề thi", exact: true }).click();
+  await page.getByRole("button", { name: /^Tên đề thi/, exact: true }).click();
   await page.getByRole("textbox", { name: "Tên đề thi", exact: true }).fill(title);
   await page.getByRole("textbox", { name: "Tên đề thi", exact: true }).press("Enter");
-  await page.getByRole("button", { name: "Thêm phần", exact: true }).click();
   await addQuestion(page, "First saved prompt");
   await page.getByText("Tuỳ chọn khác", { exact: true }).click();
   await page.getByLabel("Thẻ", { exact: true }).fill("Ngữ pháp CR");
@@ -251,7 +250,7 @@ test("admin edits persist through selection, empty-group drops and immutable ver
   await goAway(page, 3500);
   await expect(
     page.getByRole("heading", {
-      name: "Bài đã được nộp vì rời trang lần nữa.",
+      name: "Bài đã được nộp vì bạn rời trang quá số lần được phép.",
       exact: true,
     }),
   ).toBeVisible({ timeout: 15_000 });

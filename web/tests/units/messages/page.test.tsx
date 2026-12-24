@@ -295,6 +295,26 @@ describe("the list", () => {
 });
 
 describe("a thread", () => {
+  it("says nothing of a class's size or a student's classes when neither read answers", async () => {
+    contentWidth(1000);
+    const down = () =>
+      HttpResponse.json(
+        { error: { code: "INTERNAL", message: "Down.", requestId: uid(996) } },
+        { status: 500 },
+      );
+    server.use(http.get(`${BASE}/teacher/messages/*`, down));
+    const failed = "Không tải được cuộc trò chuyện này.";
+
+    const student = renderPage(NAM_PATH);
+    expect(await screen.findByText(failed)).toBeInTheDocument();
+    expect(screen.queryByText("Chưa vào lớp nào")).toBeNull();
+    student.unmount();
+
+    renderPage(`/teacher/messages/class/${C1}`);
+    expect(await screen.findByText(failed)).toBeInTheDocument();
+    expect(screen.queryByText(/0 học viên/)).toBeNull();
+  });
+
   it("replaces the composer with the reason on 409 MESSAGING_NOT_ALLOWED, and keeps the thread", async () => {
     contentWidth(1000);
     state.postStatus = 409;

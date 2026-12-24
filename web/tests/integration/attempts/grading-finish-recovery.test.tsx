@@ -284,19 +284,20 @@ it("mode and filters preserve unrelated duplicate parameters and hash", async ()
 it("input, contenteditable, modifiers and composition do not trigger score shortcuts", async () => {
   mount();
   const comment = await screen.findByLabelText(/^Nhận xét/);
-  fireEvent.keyDown(comment, { key: "1" });
+  fireEvent.keyDown(comment, { key: "1", code: "Digit1" });
   const card = screen.getByRole("region", { name: "Chấm bài" });
-  fireEvent.keyDown(card, { key: "1", isComposing: true });
-  fireEvent.keyDown(card, { key: "1", ctrlKey: true });
-  fireEvent.keyDown(card, { key: "1", shiftKey: true });
+  fireEvent.keyDown(card, { key: "1", code: "Digit1", isComposing: true });
+  fireEvent.keyDown(card, { key: "1", code: "Digit1", ctrlKey: true });
+  fireEvent.keyDown(card, { key: "1", code: "Digit1", shiftKey: true });
   const editable = document.createElement("div");
   editable.contentEditable = "true";
   editable.setAttribute("contenteditable", "true");
   card.append(editable);
-  fireEvent.keyDown(editable, { key: "1" });
+  fireEvent.keyDown(editable, { key: "1", code: "Digit1" });
   expect(grades).toHaveLength(0);
   fireEvent.keyDown(within(card).getByRole("button", { name: "Chấm 0 điểm" }), {
     key: "1",
+    code: "Digit1",
   });
   await waitFor(() => expect(grades).toHaveLength(1));
 });
@@ -503,7 +504,7 @@ it("refill preserves server order, complete counts and saved progress across ano
   ).toBeInTheDocument();
   expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "1");
   await user.click(
-    screen.getByRole("button", { name: /Second student · Unit 5 · Còn 249/ }),
+    screen.getByRole("button", { name: /Second student Unit 5 Còn 249/ }),
   );
   expect(await screen.findByText("Second answer")).toBeInTheDocument();
   expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "1");
@@ -627,7 +628,7 @@ it("same frozen question in different assignments stays in two canonical questio
     ),
   );
   const { user } = mount("/teacher/grading?mode=question");
-  const rows = await screen.findAllByRole("button", { name: "Câu 2 · Unit 5 · Còn 1" });
+  const rows = await screen.findAllByRole("button", { name: "Câu 2 Unit 5 Còn 1" });
   expect(rows).toHaveLength(2);
   await user.click(rows[1]!);
   expect(await screen.findByText("Different frozen paper")).toBeInTheDocument();
@@ -674,10 +675,10 @@ it("repeated student names remain distinct while one student's assignments stay 
   );
   const { user } = mount();
   const secondGroup = await screen.findByRole("button", {
-    name: "Nguyễn Đức Minh · Unit 5 · Còn 1",
+    name: "Nguyễn Đức Minh Unit 5 Còn 1",
   });
   expect(
-    screen.getByRole("button", { name: "Nguyễn Đức Minh · Unit 5 · Còn 2" }),
+    screen.getByRole("button", { name: "Nguyễn Đức Minh Unit 5 Còn 2" }),
   ).toBeInTheDocument();
   await user.click(secondGroup);
   expect(await screen.findByText("Same name different student")).toBeInTheDocument();
@@ -711,7 +712,7 @@ it("acknowledged marks update the real mounted teacher-summary reading before Fi
   expect(finishes).toBe(0);
 });
 
-it("numeric fallback preserves half-point marks and refuses values above the real ceiling", async () => {
+it("the exact box takes a half point and refuses values above the real ceiling", async () => {
   server.use(
     http.get(`${BASE}/teacher/grading/queue`, () =>
       contractJson("/teacher/grading/queue", "get", 200, {
@@ -731,8 +732,8 @@ it("numeric fallback preserves half-point marks and refuses values above the rea
     ),
   );
   const { user } = mount();
-  const input = await screen.findByRole("spinbutton", { name: "Điểm (0–5)" });
-  expect(screen.queryByRole("button", { name: "Chấm 0 điểm" })).not.toBeInTheDocument();
+  const input = await screen.findByRole("textbox", { name: "Điểm (0–5)" });
+  expect(screen.getAllByRole("button", { name: /^Chấm \d điểm$/ })).toHaveLength(6);
   await user.type(input, "6");
   await user.tab();
   expect(input).toHaveAttribute("aria-invalid", "true");
@@ -778,7 +779,7 @@ it("selecting the next pending group row flushes the current comment under its o
   await waitFor(() => expect(screen.getByLabelText(/^Nhận xét/)).toBeEnabled());
   await user.type(screen.getByLabelText(/^Nhận xét/), "Current comment");
   await user.click(
-    screen.getByRole("button", { name: "Nguyễn Đức Minh · Unit 5 · Còn 1" }),
+    screen.getByRole("button", { name: "Nguyễn Đức Minh Unit 5 Còn 1" }),
   );
   expect(await screen.findByText("Next question answer")).toBeInTheDocument();
   expect(grades).toEqual([
@@ -1092,13 +1093,12 @@ it("places denied grading text in Alert's content column without revealing priva
   expect(finishes).toBe(0);
 });
 
-it("one numeric blur and Save-next click waits for its sole Grade before offering explicit Finish", async () => {
+it("a typed score goes with the Save-next click in one Grade, before the explicit Finish", async () => {
   let release: (() => void) | undefined;
   let asked = false;
   const held = new Promise<void>((resolve) => {
     release = resolve;
   });
-  let blurs = 0;
   server.use(
     http.get(`${BASE}/teacher/grading/queue`, () =>
       contractJson("/teacher/grading/queue", "get", 200, {
@@ -1131,14 +1131,10 @@ it("one numeric blur and Save-next click waits for its sole Grade before offerin
     }),
   );
   const { user } = mount();
-  const input = await screen.findByRole("spinbutton", { name: "Điểm (0–5)" });
-  input.addEventListener("blur", () => {
-    blurs += 1;
-  });
+  const input = await screen.findByRole("textbox", { name: "Điểm (0–5)" });
   await user.type(input, "2.5");
   await user.click(screen.getByRole("button", { name: "Lưu & câu tiếp theo" }));
   await waitFor(() => expect(asked).toBe(true));
-  expect(blurs).toBe(1);
   expect(grades).toEqual([
     { items: [{ questionId: ESSAY_ID, points: 2.5, comment: null }] },
   ]);
@@ -1158,7 +1154,7 @@ it("one numeric blur and Save-next click waits for its sole Grade before offerin
   expect(grades).toHaveLength(1);
 });
 
-it("numeric Save-next blur keeps a failed mark visible without advancing or finishing", async () => {
+it("a refused typed score stays in the box, without advancing or finishing", async () => {
   server.use(
     http.get(`${BASE}/teacher/grading/queue`, () =>
       contractJson("/teacher/grading/queue", "get", 200, {
@@ -1185,11 +1181,11 @@ it("numeric Save-next blur keeps a failed mark visible without advancing or fini
     }),
   );
   const { user } = mount();
-  const input = await screen.findByRole("spinbutton", { name: "Điểm (0–5)" });
+  const input = await screen.findByRole("textbox", { name: "Điểm (0–5)" });
   await user.type(input, "2.5");
   await user.click(screen.getByRole("button", { name: "Lưu & câu tiếp theo" }));
   expect(await screen.findByRole("alert")).toHaveTextContent("Numeric save refused");
-  expect(input).toHaveValue(2.5);
+  expect(input).toHaveValue("2,5");
   expect(grades).toHaveLength(1);
   expect(finishes).toBe(0);
   expect(
@@ -1203,11 +1199,7 @@ it("grading footer exposes the existing translated Previous control", async () =
   expect(screen.queryByText("common.previous")).not.toBeInTheDocument();
 });
 
-it("pointer cancellation leaves numeric blur as Grade only and does not queue advancement", async () => {
-  let release: (() => void) | undefined;
-  const held = new Promise<void>((resolve) => {
-    release = resolve;
-  });
+it("a press on Save-next that ends elsewhere sends nothing and keeps the typed score", async () => {
   server.use(
     http.get(`${BASE}/teacher/grading/queue`, () =>
       contractJson("/teacher/grading/queue", "get", 200, {
@@ -1225,35 +1217,16 @@ it("pointer cancellation leaves numeric blur as Grade only and does not queue ad
         studentsWaiting: 1,
       }),
     ),
-    http.post(`${BASE}/teacher/attempts/${ATTEMPT_ID}/grade`, async ({ request }) => {
-      grades.push(await request.json());
-      await held;
-      return contractJson("/teacher/attempts/{id}/grade", "post", 200, {
-        earned: 2.5,
-        total: 5,
-        pendingManual: 0,
-      });
-    }),
   );
   const { user } = mount();
-  const input = await screen.findByRole("spinbutton", { name: "Điểm (0–5)" });
+  const input = await screen.findByRole("textbox", { name: "Điểm (0–5)" });
   await user.type(input, "2.5");
   const next = screen.getByRole("button", { name: "Lưu & câu tiếp theo" });
   await user.pointer({ keys: "[MouseLeft>]", target: next });
-  await waitFor(() => expect(grades).toHaveLength(1));
-  fireEvent.pointerCancel(next);
-  expect(next).toBeDisabled();
-  await user.pointer({ keys: "[/MouseLeft]", target: next });
-  await act(async () => {
-    release?.();
-    await held;
-  });
-  await waitFor(() => expect(next).toBeEnabled());
-  expect(grades).toHaveLength(1);
-  expect(finishes).toBe(0);
-  expect(
-    screen.queryByRole("button", { name: "Hoàn tất chấm" }),
-  ).not.toBeInTheDocument();
+  await user.pointer({ keys: "[/MouseLeft]", target: document.body });
+  expect(grades).toHaveLength(0);
+  expect(input).toHaveFocus();
+  expect(input).toHaveValue("2.5");
 });
 
 it("actor departure cancels a numeric Save-next intent waiting for the old Grade", async () => {
@@ -1289,7 +1262,7 @@ it("actor departure cancels a numeric Save-next intent waiting for the old Grade
     }),
   );
   const { user } = mount();
-  await user.type(await screen.findByRole("spinbutton", { name: "Điểm (0–5)" }), "2.5");
+  await user.type(await screen.findByRole("textbox", { name: "Điểm (0–5)" }), "2.5");
   await user.click(screen.getByRole("button", { name: "Lưu & câu tiếp theo" }));
   await waitFor(() => expect(grades).toHaveLength(1));
   await act(() =>
@@ -1309,7 +1282,7 @@ it("actor departure cancels a numeric Save-next intent waiting for the old Grade
   expect(finishes).toBe(0);
 });
 
-it("numeric refusal before pointer-up is not replayed by the same Save-next activation", async () => {
+it("a refused typed score is sent once by one Save-next press", async () => {
   server.use(
     http.get(`${BASE}/teacher/grading/queue`, () =>
       contractJson("/teacher/grading/queue", "get", 200, {
@@ -1336,11 +1309,10 @@ it("numeric refusal before pointer-up is not replayed by the same Save-next acti
     }),
   );
   const { user } = mount();
-  await user.type(await screen.findByRole("spinbutton", { name: "Điểm (0–5)" }), "2.5");
+  await user.type(await screen.findByRole("textbox", { name: "Điểm (0–5)" }), "2.5");
   const next = screen.getByRole("button", { name: "Lưu & câu tiếp theo" });
-  await user.pointer({ keys: "[MouseLeft>]", target: next });
+  await user.click(next);
   expect(await screen.findByRole("alert")).toHaveTextContent("Already refused");
-  await user.pointer({ keys: "[/MouseLeft]", target: next });
   await waitFor(() => expect(next).toBeEnabled());
   expect(grades).toHaveLength(1);
   expect(finishes).toBe(0);

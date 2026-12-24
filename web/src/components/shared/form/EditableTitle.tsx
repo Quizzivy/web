@@ -6,8 +6,9 @@ import { cn } from "@/lib/utils";
 /**
  * EditableTitle is a page's title, renamed where it stands: pressed, it is a
  * field with its text selected. Enter, Escape and leaving the field all keep
- * what was typed, and a title left empty becomes `untitled`. Both the title
- * and its field are named by `label`. A title wider than its place scrolls.
+ * what was typed, and a title left empty becomes `untitled`. The field is
+ * named by `label`, and the title by `label` and what it says. A title wider
+ * than its place scrolls.
  */
 export function EditableTitle({
   title,
@@ -68,7 +69,7 @@ export function EditableTitle({
         <button
           ref={trigger}
           type="button"
-          aria-label={label}
+          aria-label={`${label}: ${title}`}
           className="text-stat relative block h-[34px] w-full min-w-0 rounded-[7px] py-0 pr-[calc(0.5rem+0.21em)] pl-2 text-left leading-[34px] font-semibold tracking-[-0.02em]"
           onClick={() => setEditing(true)}
         >

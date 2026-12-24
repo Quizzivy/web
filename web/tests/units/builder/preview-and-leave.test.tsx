@@ -115,7 +115,7 @@ async function renderBuilder() {
     </QueryClientProvider>,
   );
   const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-  await user.click(await screen.findByRole("button", { name: "Tên đề thi" }));
+  await user.click(await screen.findByRole("button", { name: /^Tên đề thi/ }));
   const title = screen.getByRole<HTMLInputElement>("textbox", { name: "Tên đề thi" });
   title.setSelectionRange(title.value.length, title.value.length);
   return {

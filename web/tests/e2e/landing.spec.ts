@@ -148,7 +148,9 @@ test("the consultation form is the page's one call, and carries no credentials",
 
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Gửi yêu cầu tư vấn" }).click();
-  await expect(page.getByText("Cảm ơn, chúng tôi đã nhận")).toBeVisible();
+  await expect(
+    page.getByText("Cảm ơn bạn, chúng tôi đã nhận được yêu cầu"),
+  ).toBeVisible();
   await expect(
     page.getByText("Tư vấn viên sẽ gọi cho Trần Thu Hà trong vòng 1 ngày làm việc."),
   ).toBeVisible();
@@ -289,7 +291,7 @@ test("on a phone the menu holds the links, the two sign-ins, the language and th
   );
   await menu.getByRole("switch", { name: "Giao diện tối" }).click();
   await expect(page.locator("html")).toHaveClass(/dark/);
-  await menu.getByRole("button", { name: "English" }).click();
+  await menu.getByRole("button", { name: "EN, English" }).click();
   await expect(menu.getByRole("link", { name: "Fair tests" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(menu).toHaveCount(0);
@@ -402,7 +404,7 @@ test("the site names the centre by the build's name, in its tags and in both lan
   await expect(footer).toContainText(`trực tuyến của ${LANDING_CENTRE}.`);
   expect(await otherCentre()).toBe(false);
 
-  await page.getByRole("button", { name: "English", exact: true }).click();
+  await page.getByRole("button", { name: "EN, English", exact: true }).click();
   await expect(
     page.getByText(`testing system of ${LANDING_CENTRE}. Students`),
   ).toBeVisible();

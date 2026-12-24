@@ -783,6 +783,7 @@ export function ReviewWorkspace({
 
   return (
     <div className="bg-card shadow-card flex h-[calc(100svh-8rem)] min-h-140 min-w-0 flex-col overflow-hidden rounded-xl border">
+      <h1 className="sr-only">{t("imports.review.crumb")}</h1>
       <ReviewTopBar
         title={working.title}
         readOnly={readOnly}

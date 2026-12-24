@@ -1078,7 +1078,7 @@ describe("what the question says it is worth", () => {
 
   it("says who grades a short answer, and claims no share", () => {
     render1(question({ type: "short_answer", points: 5 }));
-    expect(screen.getByText("5 điểm · giáo viên chấm tay")).toBeInTheDocument();
+    expect(screen.getByText("5 điểm · giáo viên chấm")).toBeInTheDocument();
   });
 
   it("says only the total for a choice question", () => {
@@ -1143,7 +1143,7 @@ describe("the fill-blank matching rule (S-05)", () => {
 
   it("puts a short answer's worth and word count on one row", () => {
     render1(question({ type: "short_answer", points: 5 }));
-    const row = screen.getByText("5 điểm · giáo viên chấm tay").parentElement!;
+    const row = screen.getByText("5 điểm · giáo viên chấm").parentElement!;
     expect(row).toHaveTextContent("0 từ");
     expect(screen.queryByRole("note")).toBeNull();
   });

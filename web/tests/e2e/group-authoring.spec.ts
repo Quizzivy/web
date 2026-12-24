@@ -308,17 +308,15 @@ test("expired drafts are removed and another account cannot restore a local draf
   ).toHaveCount(0);
 });
 
-test("logout clears local drafts and fences a stale writer in another tab", async ({
-  page,
-  context,
-}) => {
+/** draftThenLogout leaves an unsent draft on `page` and signs its user out in another tab. */
+async function draftThenLogout(page: Page) {
   const state = await setup(page);
   state.offline = true;
   await page
     .getByRole("textbox", { name: "Tiêu đề", exact: true })
     .fill("Chưa đồng bộ");
   await expect.poll(async () => (await records(page)).length).toBe(1);
-  const other = await context.newPage();
+  const other = await page.context().newPage();
   await stubApi(other, {
     ...sessionAs(adminUser),
     "POST /auth/logout": { status: 204 },
@@ -328,6 +326,26 @@ test("logout clears local drafts and fences a stale writer in another tab", asyn
   await other.getByRole("menuitem", { name: "Đăng xuất", exact: true }).click();
   await expect(other).toHaveURL(/\/login(?:\?|$)/);
   await expect.poll(async () => (await records(page)).length).toBe(0);
+}
+
+test("logout signs out a tab with an unsent draft, which leaves none behind", async ({
+  page,
+}) => {
+  await page.clock.install();
+  await draftThenLogout(page);
+  await expect(page).toHaveURL("/login");
+  // Far longer than the editor waits before it writes a draft.
+  await page.clock.fastForward("01:00");
+  expect(await records(page)).toHaveLength(0);
+});
+
+// A browser without the channel, or a tab the word has not reached yet, still
+// has the editor open: what it types may not be stored on the computer.
+test("logout clears local drafts and fences a stale writer in a tab that was not told", async ({
+  page,
+}) => {
+  await page.addInitScript(() => Reflect.deleteProperty(window, "BroadcastChannel"));
+  await draftThenLogout(page);
   await page
     .getByRole("textbox", { name: "Tiêu đề", exact: true })
     .fill("Tab cũ vẫn đang mở");

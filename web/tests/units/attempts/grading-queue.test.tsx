@@ -52,12 +52,10 @@ it("reports complete server counts rather than the returned prefix length", asyn
 
 it("the real grading leaf remains lazy and declares its deck shell metadata", async () => {
   const { router } = await import("@/app/router");
-  const routes = router.routes
-    .flatMap((root) => root.children ?? [])
-    .flatMap((root) => root.children ?? [])
-    .flatMap((root) => root.children ?? [])
-    .flatMap((root) => root.children ?? []);
-  const grading = routes.find((route) => route.path === "grading");
+  type Routes = typeof router.routes;
+  const all = (routes: Routes): Routes =>
+    routes.flatMap((route) => [route, ...all(route.children ?? [])]);
+  const grading = all(router.routes).find((route) => route.path === "grading");
   expect(grading?.handle).toEqual({
     crumb: [{ key: "teacherShell.nav.grading" }],
   });

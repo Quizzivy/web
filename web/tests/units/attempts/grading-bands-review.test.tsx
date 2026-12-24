@@ -101,7 +101,7 @@ it("grades an essay on the paper review with its band, not a points box", async 
   serve(essayPaper(false));
   const user = renderReview();
   const scale = await screen.findByRole("group", { name: "Band" });
-  expect(screen.queryByLabelText("Points")).toBeNull();
+  expect(screen.queryByLabelText(/^Score/)).toBeNull();
   const save = screen.getByRole("button", { name: "Save & next" });
   expect(save).toHaveAttribute("aria-disabled", "true");
   await user.click(save);
@@ -312,6 +312,13 @@ it("takes a grade saved elsewhere while untouched, and names it once marks are g
   expect(screen.queryByText(/graded elsewhere/)).toBeNull();
 });
 
+/** parkFocus leaves focus on the page itself, by way of a link outside the card. */
+function parkFocus() {
+  const [link] = screen.getAllByRole("link");
+  link!.focus();
+  link!.blur();
+}
+
 it("puts focus back on the band when a refused save left it on the page", async () => {
   refuse = "GRADE_NEEDS_BAND";
   let answer!: () => void;
@@ -322,10 +329,8 @@ it("puts focus back on the band when a refused save left it on the page", async 
   await user.click(screen.getByRole("button", { name: "Save & next" }));
   // A browser drops focus from the button the save pauses.
   await waitFor(() => expect(graded).toHaveLength(1));
-  // jsdom cannot blur the paused button, so park focus on the page by hand.
-  const comment = screen.getByLabelText(/^Comment/);
-  comment.focus();
-  comment.blur();
+  // jsdom cannot blur a paused control, so park focus on the page by hand.
+  parkFocus();
   expect(document.activeElement).toBe(document.body);
   answer();
   await screen.findByRole("alert");
@@ -521,11 +526,11 @@ it("keeps a G-04 points edit that came back to its start when a grade lands else
   expect(screen.queryByText(/graded elsewhere/)).toBeNull();
 });
 
-it("asks before the rail or Skip drops an unsaved band on the paper review", async () => {
+it("asks before the rail drops an unsaved band on the paper review", async () => {
   serve(essayPaper(false));
   const { user } = mountReview();
   await user.click(await screen.findByRole("button", { name: "Give band 6.0" }));
-  await user.click(screen.getByRole("button", { name: "Skip" }));
+  await user.click(screen.getByRole("button", { name: /^Question 1,/ }));
   const dialog = await screen.findByRole("dialog");
   expect(dialog).toHaveTextContent("Leave with unsaved marks?");
   // The safe answer has focus.
@@ -601,23 +606,24 @@ it("names a refused save on a G-04 points row and puts focus back on its box", a
   await waitFor(() => expect(box).toHaveFocus());
 });
 
-it("puts focus back on the points box when a refused save left it on the page", async () => {
+it("puts focus back on the score when a refused save left it on the page", async () => {
   refuse = "GRADE_NEEDS_POINTS";
   let answer!: () => void;
   hold = new Promise((resolve) => (answer = resolve));
   serve(review());
   const { user } = mountReview();
-  const box = await screen.findByLabelText("Points");
+  const box = await screen.findByLabelText("Score (0–5)");
   await user.type(box, "3");
   await user.click(screen.getByRole("button", { name: "Save & next" }));
   await waitFor(() => expect(graded).toHaveLength(1));
-  // jsdom cannot blur the paused button, so park focus on the page by hand.
-  box.focus();
-  box.blur();
+  // jsdom cannot blur a paused control, so park focus on the page by hand.
+  parkFocus();
   expect(document.activeElement).toBe(document.body);
   answer();
   await screen.findByRole("alert");
-  await waitFor(() => expect(box).toHaveFocus());
+  await waitFor(() =>
+    expect(screen.getByRole("button", { name: "Give 3 points" })).toHaveFocus(),
+  );
 });
 
 it("reads the paper again when the window regains focus", async () => {
@@ -670,7 +676,7 @@ it("writes a fractional question's points in the reader's form", async () => {
   paper.questions[1]!.points = 1.5;
   serve(paper);
   mountReview();
-  expect(await screen.findByText("Câu 2 · Trả lời ngắn · 1,5 điểm")).toBeVisible();
+  expect(await screen.findByText("Câu 2 · 1,5 điểm")).toBeVisible();
 });
 
 const OTHER_ATTEMPT = "018f0000-0000-7000-8000-0000000000f2";

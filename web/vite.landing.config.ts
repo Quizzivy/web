@@ -23,6 +23,18 @@ const CENTRE = "%VITE_ORG_NAME%";
  */
 const PRODUCT = "Quizzivy";
 
+/**
+ * The picture shown when the site's link is shared, drawn from
+ * docs/design/landing/share.html. It names no centre and shows no person.
+ */
+const SHARE = {
+  source: "src/features/landing/assets/share.png",
+  file: "share.png",
+  width: 1200,
+  height: 630,
+  alt: "Quizzivy: học tiếng Anh trên lớp, làm bài trên Quizzivy",
+} as const;
+
 function originOf(raw: string | undefined): string | null {
   let origin = raw?.trim() ?? "";
   while (origin.endsWith("/")) origin = origin.slice(0, -1);
@@ -52,8 +64,9 @@ function inAttribute(text: string): string {
  * `site` is the address the site is published at (`VITE_LANDING_URL`). With
  * it, the page names that address when its link is shared, and the build
  * writes a robots.txt and a sitemap.xml that name it, so the same pages on
- * another host of the Pages project never stand as the site's own. Without
- * it none of the three is written.
+ * another host of the Pages project never stand as the site's own. The picture
+ * shown with a shared link needs a whole address too, so its tags and its file
+ * are written then. Without it none of them is.
  *
  * `centre` is the centre's name (`VITE_ORG_NAME`, or the product's name where
  * the build sets none). landing.html spells no name: the page's description
@@ -84,17 +97,24 @@ function landingSite(site: string | null, centre: string): Plugin {
             site === null
               ? []
               : [
-                  {
-                    tag: "meta",
-                    attrs: { property: "og:url", content: `${site}/` },
-                    injectTo: "head",
-                  },
-                ],
+                  { property: "og:url", content: `${site}/` },
+                  { property: "og:image", content: `${site}/${SHARE.file}` },
+                  { property: "og:image:type", content: "image/png" },
+                  { property: "og:image:width", content: String(SHARE.width) },
+                  { property: "og:image:height", content: String(SHARE.height) },
+                  { property: "og:image:alt", content: SHARE.alt },
+                  { name: "twitter:card", content: "summary_large_image" },
+                ].map((attrs) => ({ tag: "meta", attrs, injectTo: "head" as const })),
         };
       },
     },
     generateBundle() {
       if (site === null || server) return;
+      this.emitFile({
+        type: "asset",
+        fileName: SHARE.file,
+        source: readFileSync(path.resolve(ROOT, SHARE.source)),
+      });
       const urls = LISTED.map((page) => `  <url><loc>${site}${page}</loc></url>`);
       this.emitFile({
         type: "asset",

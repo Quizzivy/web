@@ -28,11 +28,12 @@ import { Segmented } from "@/components/ui/segmented";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Callout } from "@/components/shared/Callout";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
+import { Gone } from "@/components/shared/Gone";
 import { EmptyState, LoadError } from "@/components/shared/ListState";
 import { formatBytes } from "@/features/media/format";
 import { useCrumbs } from "@/layouts/shell/crumbs";
 import { PageHead } from "@/layouts/shell/PageHead";
-import { ApiError, failureMessage } from "@/lib/api/errors";
+import { ApiError, failureMessage, isGone } from "@/lib/api/errors";
 import { formatDateTime, formatRelative } from "@/lib/i18n/datetime";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { cn } from "@/lib/utils";
@@ -317,19 +318,15 @@ function ImportWorkspace({ id }: Readonly<{ id: string }>) {
           </div>
         </div>
       );
-    if (query.error instanceof ApiError && query.error.status === 404)
+    if (isGone(query.error))
       return (
-        <div className="w-full min-w-0">
-          <EmptyState
-            action={
-              <Button asChild size="sm" variant="outline">
-                <Link to="/teacher/imports">{t("imports.backToHistory")}</Link>
-              </Button>
-            }
-          >
-            {t("imports.notFound")}
-          </EmptyState>
-        </div>
+        <Gone
+          title={t("gone.import.title")}
+          hint={t("gone.import.hint")}
+          to="/teacher/imports"
+        >
+          {t("imports.backToHistory")}
+        </Gone>
       );
     return (
       <div className="w-full min-w-0">

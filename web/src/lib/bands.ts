@@ -57,6 +57,25 @@ export function bandOfKey(
   return band <= 9 ? band : null;
 }
 
+const SCORE_KEY = /^(?:Digit|Numpad)(\d)$/;
+
+/**
+ * scoreOfKey reads a score key for a question worth `max` points, by the rule
+ * the band keys have: a digit is that score and Shift+digit the half point
+ * above (T-R11.20). It is null for every other key, for a score above `max`,
+ * so a key never rounds, and for a question worth more than 9 points, whose
+ * scores no single digit reaches.
+ */
+export function scoreOfKey(
+  event: Pick<KeyboardEvent, "code" | "shiftKey">,
+  max: number,
+): number | null {
+  const digit = SCORE_KEY.exec(event.code)?.[1];
+  if (digit === undefined || max > 9) return null;
+  const score = Number(digit) + (event.shiftKey ? 0.5 : 0);
+  return score <= max ? score : null;
+}
+
 /** formatBand writes a band with one decimal in the reader's locale: "6.0", or "6,0" in vi. */
 export function formatBand(band: number, locale: string): string {
   return new Intl.NumberFormat(locale, {

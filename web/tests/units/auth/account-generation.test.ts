@@ -109,7 +109,9 @@ it("settles its own PKCE attempt when a same-actor refresh starts during the dig
   });
   try {
     expect(hook.result.current.pending).toBe(false);
-    expect(hook.result.current.error).toBe("Yêu cầu tài khoản vẫn đang được xử lý.");
+    expect(hook.result.current.error).toBe(
+      "Đang xử lý tài khoản. Bạn đợi một chút nhé.",
+    );
     expect(remember.mock.calls.some(([key]) => key === "quizzivy.oauth.pending")).toBe(
       false,
     );

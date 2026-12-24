@@ -7,7 +7,7 @@ test.use({ actionTimeout: 10_000 });
 const API = "http://localhost:8080";
 const MEDIA_WRITE = "content.media.write";
 const AUDIO = fileURLToPath(new URL("./fixtures/unit5-listening.mp3", import.meta.url));
-const MEDIA_WRITE_FOR_TEACHER = "Tải lên và xóa tệp phương tiện — Giáo viên";
+const MEDIA_WRITE_FOR_TEACHER = "Tải lên và xoá tệp phương tiện — Giáo viên";
 
 async function grantTeacherMediaWrite(owner: Page, granted: boolean) {
   await owner.goto("/admin/roles");

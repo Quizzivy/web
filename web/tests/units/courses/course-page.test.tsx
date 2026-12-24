@@ -157,7 +157,7 @@ describe("publishing a course", () => {
     expect(
       within(
         dialog.getByRole("list", {
-          name: "1 bài còn thiếu nội dung, giữ là bản nháp:",
+          name: "1 bài còn thiếu nội dung nên vẫn là bản nháp:",
         }),
       ).getByRole("listitem"),
     ).toHaveTextContent("No testchưa chọn đề");
@@ -456,7 +456,7 @@ describe("moving from the keyboard", () => {
     const { user } = await opened();
     await settled();
     screen
-      .getByRole("button", { name: "Sắp xếp lại chương “Skimming and scanning”" })
+      .getByRole("button", { name: /Sắp xếp lại chương “Skimming and scanning”$/ })
       .focus();
     await user.keyboard(" {ArrowDown}");
     expect(screen.getByText("Vị trí 2 trên 3.")).toBeInTheDocument();

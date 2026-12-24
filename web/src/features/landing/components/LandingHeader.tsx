@@ -88,7 +88,7 @@ function LanguageSwitch({ ground }: Readonly<{ ground: "card" | "muted" }>) {
             key={language.id}
             type="button"
             lang={language.id}
-            aria-label={language.name}
+            aria-label={`${language.label}, ${language.name}`}
             aria-pressed={on}
             onClick={() => void setLocale(language.id)}
             className={cn(

@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import type { TFunction } from "i18next";
 import { authStore } from "@/stores/auth";
 import { can, hasWorkspace } from "@/features/auth/permissions";
 import { useAuthStore } from "@/stores/auth";
@@ -32,8 +31,8 @@ import {
   mergeQueueOrder,
   nextOpenItem,
   scanGradingCandidates,
-  scoreOptions,
 } from "./gradingRecovery";
+import { markFirst } from "../../gradingKeys";
 
 /**
  * GradingDraft retains the acknowledged mark separately from the current
@@ -76,16 +75,6 @@ export interface FinishState {
 /** CheckFinish is what a Finish from a ready paper's check ended with: the paper whose check opens next, or null after the last. */
 export interface CheckFinish {
   next: AttemptListRow | null;
-}
-
-/** markFirst is what Save & next says when the answer has no mark yet. */
-function markFirst(item: GradingQueueItem, t: TFunction) {
-  if (essay(item))
-    return t(
-      rubricOf(item).length ? "grading.pickCriteriaFirst" : "grading.pickBandFirst",
-    );
-  const count = scoreOptions(item.points).length;
-  return t(count ? "grading.pickFirstKeys" : "grading.pickFirst", { n: count });
 }
 
 function ungradedHere(draft: GradingDraft | undefined, item: GradingQueueItem) {
@@ -179,7 +168,9 @@ function scoreUnsettled(item: GradingQueueItem, draft: GradingDraft | undefined)
  * useGradingQueue serializes explicit marks and Finish actions under the
  * mounted actor and filter owner, and reports through `unsettled` a comment,
  * or a score `fill` laid, on the selected answer that no Grade has saved, and
- * through `unsavedScore` whether that score is among it. `readyGroups` holds
+ * through `unsavedScore` whether that score is among it. `moved` says the
+ * teacher has chosen an answer here, not only landed on the first.
+ * `readyGroups` holds
  * the papers waiting for an explicit Finish in the order the card lists them;
  * `candidate` is the one whose check is open, and a Finish from it opens the
  * next one, toasts, and sets `announcement` for a polite live region;
@@ -647,9 +638,9 @@ export function useGradingQueue(params: GradingQueueParams) {
       return undefined;
     return review.attempt.score?.pendingManual;
   };
-  const waitForScore = async (item: GradingQueueItem, numericIntent: boolean) => {
+  const waitForScore = async (item: GradingQueueItem) => {
     if (waitingNext.current || !current()) return false;
-    if (!lock.current && !numericIntent) return undefined;
+    if (!lock.current) return undefined;
     const operation = scoreSave.current;
     if (!operation || operation.key !== gradingItemKey(item)) return false;
     waitingNext.current = true;
@@ -660,10 +651,15 @@ export function useGradingQueue(params: GradingQueueParams) {
       waitingNext.current = false;
     }
   };
-  const next = async (numericIntent = false) => {
+  /**
+   * next saves the open answer and opens the next one to mark. `typed` is a
+   * score typed in the box and not given yet: it is laid in the draft first, so
+   * a refused save keeps it.
+   */
+  const next = async (typed?: number) => {
     if (!selected) return;
     const item = selected;
-    const savedDraft = await waitForScore(item, numericIntent);
+    const savedDraft = await waitForScore(item);
     if (savedDraft === false || !acquire()) return;
     const index = indexOf(item);
     const following =
@@ -681,7 +677,13 @@ export function useGradingQueue(params: GradingQueueParams) {
           ),
       );
     try {
-      const nextDraft = savedDraft ?? draftFor(item);
+      const stood = savedDraft ?? draftFor(item);
+      const nextDraft =
+        typed === undefined ? stood : { ...stood, points: typed, filled: true };
+      if (typed !== undefined) {
+        setFinishReady(null);
+        setDrafts((previous) => ({ ...previous, [gradingItemKey(item)]: nextDraft }));
+      }
       if (nextDraft.points === null) {
         const message = markFirst(item, t);
         setError(message);
@@ -808,6 +810,7 @@ export function useGradingQueue(params: GradingQueueParams) {
     recovery,
     items,
     selected,
+    moved: picked !== null,
     draft,
     unsettled,
     unsavedScore,

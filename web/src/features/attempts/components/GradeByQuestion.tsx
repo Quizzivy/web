@@ -36,7 +36,6 @@ import { useConfirmMove, useUnsavedSection } from "@/features/settings/unsavedSe
 import { useLocale } from "@/lib/i18n/useLocale";
 import { pointsSignature, useFocusWithin, useSavedSync } from "../savedSync";
 import { EssayBands, GradedElsewhere } from "./BandScale";
-import type { GradeMarks } from "./GradingCard";
 
 /**
  * G-04: one question across every paper, rubric pinned on the left, names

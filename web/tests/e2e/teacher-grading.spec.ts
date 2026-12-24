@@ -156,6 +156,39 @@ for (const theme of ["light", "dark"] as const) {
   }
 }
 
+/**
+ * One key, one score, wherever an answer is graded (T-R11.20). The queue saves
+ * the score at once, and the paper's page when it goes on.
+ */
+for (const [place, path] of [
+  ["the queue", "/teacher/grading"],
+  ["the paper's page", `/teacher/attempts/${ATTEMPT_ID}`],
+] as const) {
+  test(`1 is the score 1 in ${place}, and 7 is no score of one point`, async ({
+    page,
+  }) => {
+    const counts = await prepare(page, "light");
+    await page.goto(path);
+    const one = page.getByRole("button", { name: "Chấm 1 điểm", exact: true });
+    await expect(one).toHaveAttribute("aria-pressed", "false");
+    await page.keyboard.press("7");
+    await expect(one).toHaveAttribute("aria-pressed", "false");
+    const saved = page.waitForRequest(
+      (request) => request.method() === "POST" && request.url().endsWith("/grade"),
+    );
+    await page.keyboard.press("1");
+    await expect(one).toHaveAttribute("aria-pressed", "true");
+    if (place !== "the queue") {
+      expect(counts.grades()).toBe(0);
+      await page.keyboard.press("Enter");
+    }
+    expect((await saved).postDataJSON()).toMatchObject({
+      grades: [{ questionId: ESSAY_ID, points: 1 }],
+    });
+    await expect.poll(counts.grades).toBe(1);
+  });
+}
+
 for (const form of ["Markdown", "rich text"] as const) {
   test(`the prompt reads 15px on a 24px line when it is stored as ${form} (F-28)`, async ({
     page,

@@ -115,6 +115,8 @@ function renderReview() {
   return userEvent.setup();
 }
 
+const card = () => screen.getByRole("region", { name: "Câu trả lời đang chấm" });
+
 describe("an attempt the teacher cannot open (VER-47 obs 2)", () => {
   it("says it was not found, with no Retry, when the server answers 404", async () => {
     server.use(
@@ -138,27 +140,28 @@ describe("an attempt the teacher cannot open (VER-47 obs 2)", () => {
 describe("the review keeps keyboard focus through its own actions (QA-47-1)", () => {
   it("does not take focus when the page first opens", async () => {
     renderReview();
-    await screen.findByLabelText("Điểm");
+    await screen.findByLabelText("Điểm (0–5)");
     expect(document.body).toHaveFocus();
   });
 
-  it("puts focus in the next answer's points box after Enter saves", async () => {
+  it("puts focus on the next answer's card after Enter saves, where the next key is its score", async () => {
     const user = renderReview();
-    const points = await screen.findByLabelText("Điểm");
-    await user.click(points);
+    const points = await screen.findByLabelText("Điểm (0–5)");
     await user.type(points, "4{Enter}");
     await screen.findByText("Tả căn phòng của bạn.");
-    await waitFor(() => expect(screen.getByLabelText("Điểm")).toHaveFocus());
-    expect(screen.getByLabelText("Điểm")).not.toBe(points);
+    await waitFor(() => expect(card()).toHaveFocus());
+    expect(points).not.toBeInTheDocument();
     expect(scores[ESSAY_ID]).toBe(4);
+    await user.keyboard("3{Enter}");
+    await waitFor(() => expect(scores[SECOND_ESSAY]).toBe(3));
   });
 
-  it("puts focus in the next answer's points box after Save & next is clicked", async () => {
+  it("puts focus on the next answer's card after Save & next is clicked", async () => {
     const user = renderReview();
-    await user.type(await screen.findByLabelText("Điểm"), "3");
+    await user.type(await screen.findByLabelText("Điểm (0–5)"), "3");
     await user.click(screen.getByRole("button", { name: "Lưu & câu tiếp theo" }));
     await screen.findByText("Tả căn phòng của bạn.");
-    await waitFor(() => expect(screen.getByLabelText("Điểm")).toHaveFocus());
+    await waitFor(() => expect(card()).toHaveFocus());
   });
 
   it("keeps one focusable flag button while Flag becomes Remove flag and back", async () => {

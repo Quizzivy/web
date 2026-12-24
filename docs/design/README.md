@@ -752,6 +752,15 @@ To view one, start the server above and open, for example,
   are "Quên / Khó / Nhớ / Dễ", the tab is "Lớp và tiến độ", a unit is "Chương", "Mark as done" is "Đánh dấu
   đã học", a word has one recording with the browser's voice when there is none, a word is "Đã thuộc",
   "Đang học", "Khó" or "Chưa học", and practising words is "ôn từ" everywhere.
+- 2026-12-24 — Proposal page `proposals/V1 UX Review.dc.html`, for Quizzivy/web#291: the review of the
+  whole UI and UX that Thuong asked for before v1.0. The product was run with the real API and seed data,
+  as a student, a teacher, an Admin and a visitor. The page ranks fourteen changes, nine before v1.0 and
+  five after, and draws five beside a photograph of today's screen: a new test that is ready to write in
+  (DG-235), one grading card with one meaning per key (DG-68, DG-86), today's classes on the student's Home
+  (DG-102) and the missed registers on the teacher's (DG-236), a wait that shows and a Back that keeps its
+  place (DG-237, as a demo to try), and four links from a class to its work (DG-179). The photographs are in
+  `proposals/ux-review/`; the names in them are the seed data's. Web only, no contract change. Four
+  questions for Thuong with the default drawn; none is decided. No exported page changes.
 
 ## The brand
 

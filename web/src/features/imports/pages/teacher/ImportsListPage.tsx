@@ -13,7 +13,7 @@ import { useIdlePolling, useRefetchOnResume } from "@/hooks/useIdlePolling";
 import { useAuthStore } from "@/stores/auth";
 import { ImportDownloadMenu } from "../../components/ImportDownloadMenu";
 import { Pager } from "@/components/shared/data/Pager";
-import { SearchInput } from "@/components/shared/SearchInput";
+import { SearchInput, TOOLBAR_SEARCH } from "@/components/shared/SearchInput";
 import { trimmed, useDebouncedInput } from "@/hooks/useDebouncedInput";
 import { useListFilters } from "@/hooks/useListFilters";
 import { usePage, usePageSize } from "@/hooks/usePage";
@@ -248,7 +248,7 @@ export default function ImportsListPage() {
           onChange={(value) => setFilter("status", value === ALL ? null : value)}
         />
         <SearchInput
-          className="max-w-[280px] min-w-[200px] flex-[1_1_280px]"
+          className={cn(TOOLBAR_SEARCH, "flex-[0_1_280px]")}
           value={typed}
           onChange={setTyped}
           placeholder={t("imports.searchPlaceholder")}

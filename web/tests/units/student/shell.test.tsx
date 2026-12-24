@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { focusManager } from "@tanstack/react-query";
 import { Link } from "react-router";
@@ -174,6 +174,16 @@ describe("the shell from 768", () => {
     expect(
       screen.getByRole("link", { name: "Trang chủ Quizzivy" }),
     ).toBeInTheDocument();
+  });
+
+  it("names the browser tab after the page, as the phone's header does", async () => {
+    serveStudent({});
+    shell("/", <StudentHomePage />);
+    await waitFor(() => expect(document.title).toBe("Trang chủ · Quizzivy"));
+    cleanup();
+
+    shell("/settings", <StudentSettingsPage />, SETTINGS);
+    await waitFor(() => expect(document.title).toBe("Cài đặt · Quizzivy"));
   });
 
   it("adds a destination when its module ships", async () => {

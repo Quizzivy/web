@@ -27,6 +27,7 @@ import { StrikeIndicator } from "@/features/integrity/components/StrikeIndicator
 import { strikeState, type StrikeState } from "@/features/integrity/strikes";
 import { useClipboardNotice } from "@/features/integrity/useClipboardNotice";
 import { useIntegrityMonitor } from "@/features/integrity/useIntegrityMonitor";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { dotsOf } from "../answered";
 import { getAttempt } from "../api";
 import {
@@ -107,6 +108,7 @@ export default function TakeTestPage() {
   const reset = useTakeTestStore((s) => s.reset);
   const leave = useLeave();
   const paper = useLivePaperSource();
+  useDocumentTitle(useTakeTestStore((s) => s.testTitle));
 
   const [reloads, reload] = useReducer((n: number) => n + 1, 0);
   const stops = useMemo(() => paperStops(questions, groups), [questions, groups]);

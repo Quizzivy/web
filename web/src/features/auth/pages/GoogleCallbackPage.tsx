@@ -24,10 +24,12 @@ import {
   joinOutcomeState,
   readJoinContext,
 } from "@/features/join/context";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
 /** Where Google sends the browser back (§5.3 step 2). */
 export default function GoogleCallbackPage() {
   const { t } = useTranslation();
+  useDocumentTitle(t("login.title"));
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [params] = useSearchParams();

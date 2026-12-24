@@ -785,31 +785,51 @@ function paneView(
     };
   }
   const row = listed?.source === "staff" ? listed.row : undefined;
-  if (ref.kind === "class") {
-    const room = head?.kind === "class" ? head.room : null;
-    const count = room?.studentCount ?? row?.studentCount ?? 0;
-    return {
-      ref,
-      title: room?.name ?? row?.title ?? "",
-      sub: t("messages.thread.classSub", { count }),
-      avatarUrl: null,
-      former: false,
-      count,
-      classes: [],
-      otherClassNames: [],
-      taught: false,
-      canPost: true,
-      archived: room?.archived === true,
-    };
-  }
+  return ref.kind === "class"
+    ? classView(ref, head, row, t)
+    : directView(ref, head, row, t);
+}
+
+/** classView is a class thread's pane; its size is left out until the thread or its row gives it. */
+function classView(
+  ref: ThreadRef,
+  head: Head | undefined,
+  row: StaffThread | undefined,
+  t: TFunction,
+): PaneView {
+  const room = head?.kind === "class" ? head.room : null;
+  const count = room?.studentCount ?? row?.studentCount;
+  return {
+    ref,
+    title: room?.name ?? row?.title ?? "",
+    sub: count === undefined ? "" : t("messages.thread.classSub", { count }),
+    avatarUrl: null,
+    former: false,
+    count: count ?? 0,
+    classes: [],
+    otherClassNames: [],
+    taught: false,
+    canPost: true,
+    archived: room?.archived === true,
+  };
+}
+
+/** directView is a student thread's pane; the line under the name is left out until the thread or its row gives it. */
+function directView(
+  ref: ThreadRef,
+  head: Head | undefined,
+  row: StaffThread | undefined,
+  t: TFunction,
+): PaneView {
   const student = head?.kind === "direct" ? head.student : null;
   const former = student?.former ?? row?.former ?? false;
+  const known = student !== null || row !== undefined;
   const classNames = student?.classes.map((c) => c.name) ?? row?.classNames ?? [];
   const otherClassNames = student?.otherClassNames ?? row?.otherClassNames ?? [];
   return {
     ref,
     title: student?.name ?? row?.title ?? "",
-    sub: studentLine(former, classNames, otherClassNames, t),
+    sub: known ? studentLine(former, classNames, otherClassNames, t) : "",
     avatarUrl: student?.avatarUrl ?? row?.avatarUrl ?? null,
     former,
     count: 0,

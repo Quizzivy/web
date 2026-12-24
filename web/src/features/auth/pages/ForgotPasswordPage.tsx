@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { AuthLayout } from "@/features/auth/AuthLayout";
 import { GoogleMark } from "@/features/auth/components/GoogleMark";
 import { googleSignInAvailable } from "@/features/auth/google/useGoogleSignIn";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useOrganization } from "@/lib/organization";
 import { cn } from "@/lib/utils";
 
@@ -18,6 +19,7 @@ import { cn } from "@/lib/utils";
  */
 export default function ForgotPasswordPage() {
   const { t } = useTranslation();
+  useDocumentTitle(t("forgot.title"));
   const { frontDesk: desk, signIn } = useOrganization();
   const frontDesk = [desk.phone, desk.hours].filter(Boolean).join(" · ");
   const showGoogle = signIn.google && googleSignInAvailable();

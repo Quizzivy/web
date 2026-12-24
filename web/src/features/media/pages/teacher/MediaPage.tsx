@@ -9,7 +9,7 @@ import { toast } from "@/components/ui/sonner";
 import { CardGrid } from "@/components/shared/CardGrid";
 import { EmptyState, LoadError, QueryStates } from "@/components/shared/ListState";
 import { Pager } from "@/components/shared/data/Pager";
-import { SearchInput } from "@/components/shared/SearchInput";
+import { SearchInput, TOOLBAR_SEARCH } from "@/components/shared/SearchInput";
 import { PageHead } from "@/layouts/shell/PageHead";
 import { useFileDrop } from "@/hooks/useFileDrop";
 import { trimmed, useDebouncedInput } from "@/hooks/useDebouncedInput";
@@ -25,6 +25,7 @@ import { ReplaceDialog } from "@/features/media/components/ReplaceDialog";
 import { UploadDialog } from "@/features/media/components/UploadDialog";
 import { formatStorage } from "@/features/media/format";
 import { removalToast } from "@/features/media/retention";
+import { cn } from "@/lib/utils";
 
 const PAGE_SIZES = [24, 48] as const;
 const FRESH_URL_MS = 60_000;
@@ -253,7 +254,7 @@ export default function MediaPage() {
           onChange={(value) => setFilter("tab", value === "all" ? null : value)}
         />
         <SearchInput
-          className="[&_input]:bg-card [&_input]:border-border max-w-[280px] flex-[0_1_280px] [&_input]:h-8.5 [&_input]:pl-8.25 [&_input]:text-sm [&_svg]:top-[9.5px] [&_svg]:size-3.75"
+          className={cn(TOOLBAR_SEARCH, "flex-[0_1_280px]")}
           value={typed}
           onChange={setTyped}
           placeholder={t("media.searchPlaceholder")}

@@ -75,7 +75,9 @@ export function EmptyState({
             {hint}
           </p>
         )}
-        {action === undefined ? null : <div className="mt-1.5">{action}</div>}
+        {action === undefined ? null : (
+          <div className="mt-1.5 flex flex-wrap justify-center gap-2">{action}</div>
+        )}
       </div>
     );
   return (
@@ -84,7 +86,9 @@ export function EmptyState({
       {hint === undefined ? null : (
         <p className="text-muted-foreground mt-1.5 text-xs leading-relaxed">{hint}</p>
       )}
-      {action === undefined ? null : <div className="mt-3">{action}</div>}
+      {action === undefined ? null : (
+        <div className="mt-3 flex flex-wrap justify-center gap-2">{action}</div>
+      )}
     </div>
   );
 }

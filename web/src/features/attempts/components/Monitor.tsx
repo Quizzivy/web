@@ -132,7 +132,7 @@ export function Monitor({
       {
         id: "student",
         header: t("monitor.student"),
-        track: "minmax(180px,2fr)",
+        track: "minmax(120px,2fr)",
         cell: (row, visible) => (
           <span className="flex min-w-0 items-center gap-2.5">
             <Avatar name={row.fullName} className="text-2xs size-7.5" />

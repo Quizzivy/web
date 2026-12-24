@@ -200,11 +200,13 @@ export default function StudentMessagesPage() {
 
   return (
     <div className="mx-auto flex h-full min-h-120 w-full max-w-240 flex-col gap-3 min-[768px]:gap-4">
-      {wide && (
-        <h1 className="text-h1-student font-semibold tracking-[-0.02em]">
-          {t("messages.title")}
-        </h1>
-      )}
+      <h1
+        className={
+          wide ? "text-h1-student font-semibold tracking-[-0.02em]" : "sr-only"
+        }
+      >
+        {t("messages.title")}
+      </h1>
       <div className="bg-card shadow-card flex min-h-0 flex-1 overflow-hidden rounded-2xl border">
         {showList && (
           <ThreadList

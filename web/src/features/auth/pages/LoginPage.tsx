@@ -32,6 +32,7 @@ import { signInAccount } from "@/features/auth/accountPreferences";
 import { TransitionPendingError, transitionStatus } from "@/lib/api/authTransition";
 import { accountDepartureNeedsRetry } from "@/features/auth/accountDeparture";
 import { checkLogoutCleanup } from "@/features/auth/useSession";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
 /**
  * LoginPage is §5.1's password sign-in and §5.3's Google entry point. When a
@@ -42,6 +43,7 @@ import { checkLogoutCleanup } from "@/features/auth/useSession";
  */
 export default function LoginPage() {
   const { t } = useTranslation();
+  useDocumentTitle(t("login.title"));
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [params] = useSearchParams();

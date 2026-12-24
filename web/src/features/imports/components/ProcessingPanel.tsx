@@ -112,10 +112,12 @@ function StageRow({
       )}
     >
       <StageMark state={state} index={index} />
-      <span className="min-w-0 flex-1">{stageLabel(stage, exam !== undefined, t)}</span>
+      <span className="min-w-36 flex-1">
+        {stageLabel(stage, exam !== undefined, t)}
+      </span>
       {state === "done" ? <TextReceipt stage={stage} exam={exam} /> : null}
       {readWithAi && stage.key === "read" ? (
-        <span className="text-muted-fg inline-flex items-center gap-1 text-right text-xs font-normal">
+        <span className="text-muted-fg ml-auto inline-flex items-center gap-1 text-right text-xs font-normal">
           <Sparkles aria-hidden="true" className="text-brand-ink size-3.5" />
           {t("imports.processing.withAi")}
         </span>
@@ -175,13 +177,13 @@ function TextReceipt({
   if (exam === undefined) return null;
   if (stage.key === "validate" && exam.characters !== undefined)
     return (
-      <span className="text-muted-fg text-right text-xs">
+      <span className="text-muted-fg ml-auto text-right text-xs">
         {t("imports.processing.charactersChecked", { count: exam.characters })}
       </span>
     );
   if (stage.key === "read")
     return (
-      <span className="text-muted-fg text-right text-xs">
+      <span className="text-muted-fg ml-auto text-right text-xs">
         {t("imports.processing.plainText")}
       </span>
     );

@@ -5,10 +5,11 @@ import { cn } from "@/lib/utils";
 
 /**
  * TOOLBAR_SEARCH are the classes for a list toolbar's search field as the deck
- * draws it: up to 300px wide, 34px high, on the card surface.
+ * draws it: up to 300px wide, 34px high, on the card surface, and below 768px
+ * a row of its own.
  */
 export const TOOLBAR_SEARCH =
-  "w-auto min-w-0 flex-[0_1_300px] [&_input]:bg-card [&_input]:border-border [&_input]:h-8.5 [&_input]:pl-8.5 [&_input]:text-sm [&_svg]:top-[9.5px] [&_svg]:size-3.75";
+  "w-auto min-w-0 flex-[0_1_300px] max-[767px]:flex-[1_1_100%] [&_input]:bg-card [&_input]:border-border [&_input]:h-8.5 [&_input]:pl-8.5 [&_input]:text-sm [&_svg]:top-[9.5px] [&_svg]:size-3.75";
 
 /**
  * SearchInput is a list-toolbar search field with icon clearance at either

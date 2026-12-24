@@ -415,6 +415,7 @@ it.each(["unmount", "new-window"] as const)(
 
 function loginFixture(
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } }),
+  at = "/login",
 ) {
   function Destination() {
     const query = useQuery({
@@ -432,9 +433,10 @@ function loginFixture(
   const router = createMemoryRouter(
     [
       { path: "/login", element: <LoginPage /> },
+      { path: "/auth/google/callback", element: null },
       { path: "/", element: <Destination /> },
     ],
-    { initialEntries: ["/login"] },
+    { initialEntries: [at] },
   );
   const view = render(
     <QueryClientProvider client={client}>
@@ -463,14 +465,18 @@ it.each(["different-ID", "same-ID"] as const)(
       kind === "same-ID"
         ? studentUser
         : { ...studentUser, id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb" };
-    server.use(
-      http.post("http://localhost:8080/auth/login", () =>
-        HttpResponse.json({ accessToken: "b", expiresIn: 900, user: next }),
-      ),
-    );
     const before = useAuthStore.getState().actorGeneration;
-    const fixture = loginFixture(client);
-    await submitLogin();
+    // Google's way back is where one account can replace another that is still
+    // signed in: the sign-in page sends that one Home (T-R11.23).
+    const fixture = loginFixture(client, "/auth/google/callback");
+    await act(async () => {
+      await signInAccount(
+        "google",
+        () => Promise.resolve({ accessToken: "b", user: next }),
+        client,
+      );
+      await fixture.router.navigate("/");
+    });
     await waitFor(() => expect(fixture.router.state.location.pathname).toBe("/"));
     expect(screen.queryByText("A private assignment")).not.toBeInTheDocument();
     expect(screen.getByText("B has no cached assignments")).toBeInTheDocument();

@@ -1,17 +1,22 @@
 import { useTranslation } from "react-i18next";
-import { ArrowRight, Check, CircleAlert } from "lucide-react";
+import { ArrowRight, Check, CircleAlert, RotateCw } from "lucide-react";
 import { Link } from "react-router";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import type { JoinOutcome } from "../context";
+import { saveJoinContext, type JoinOutcome } from "../context";
 
 /**
  * JoinedState is the end of a join: the class the student is now in, or, when
- * the enrolment failed, the server's reason. Either way the way on is the
- * student's classes.
+ * the enrolment failed, the server's reason. The way on is the student's
+ * classes, and after a failure first to try again (T-R11.23): that joins at
+ * once when the request may now go through, and otherwise opens the form on
+ * the code, which says what is wrong with it and takes another.
  */
-export function JoinedState({ outcome }: Readonly<{ outcome: JoinOutcome }>) {
+export function JoinedState({
+  outcome,
+  code,
+}: Readonly<{ outcome: JoinOutcome; code: string }>) {
   const { t } = useTranslation();
   const joined = outcome.kind === "joined";
   const Icon = joined ? Check : CircleAlert;
@@ -41,7 +46,26 @@ export function JoinedState({ outcome }: Readonly<{ outcome: JoinOutcome }>) {
           </p>
         )}
       </div>
-      <Button asChild size="xl" className="h-12 self-stretch">
+      {outcome.kind === "failed" && (
+        <Button asChild size="xl" className="h-12 self-stretch">
+          <Link
+            to={`/join/${code}`}
+            replace
+            onClick={() => {
+              if (outcome.again !== null) saveJoinContext(outcome.again);
+            }}
+          >
+            <RotateCw aria-hidden="true" className="size-[17px]" />
+            {t("common.retry")}
+          </Link>
+        </Button>
+      )}
+      <Button
+        asChild
+        size="xl"
+        variant={joined ? "default" : "outline"}
+        className={cn("h-12 self-stretch", !joined && "bg-card hover:bg-muted")}
+      >
         <Link to="/classes">
           {t("join.goToClasses")}
           <ArrowRight aria-hidden="true" className="size-[17px]" />

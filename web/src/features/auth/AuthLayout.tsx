@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
+import { hostKind } from "@/app/host";
 import { BrandFrame } from "@/components/shared/BrandFrame";
 import { OrganizationIdentity } from "@/components/shared/OrganizationIdentity";
 
@@ -8,7 +9,8 @@ import { OrganizationIdentity } from "@/components/shared/OrganizationIdentity";
  * AuthLayout is the frame of the sign-in pages: the brand panel from 900px
  * with the product line and the organisation's logo and name, then the form column.
  * Join and its confirmation pass `panel={false}` and stay one column at every
- * width, as the deck draws them. `footer` sits under the form.
+ * width, as the deck draws them. `footer` sits under the form. The line about
+ * help names an Admin at the staff host, where nobody has a teacher to ask.
  */
 export function AuthLayout({
   children,
@@ -28,7 +30,7 @@ export function AuthLayout({
           <OrganizationIdentity variant="panel" />
         </div>
       }
-      caption={t("auth.panel.help")}
+      caption={t(hostKind() === "staff" ? "auth.panel.helpStaff" : "auth.panel.help")}
     >
       <div className="flex flex-col gap-5">{children}</div>
       {footer && <div className="text-muted-fg text-ui mt-5 text-center">{footer}</div>}

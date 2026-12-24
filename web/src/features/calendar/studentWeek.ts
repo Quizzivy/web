@@ -52,3 +52,8 @@ export function itemKey(item: WeekItem): string {
     ? `session:${item.classId}:${item.startsAt}`
     : `due:${item.assignmentId}`;
 }
+
+/** itemsOn are the sessions of `date` and the tests closing on it, in the week's order; none for a date outside the week. */
+export function itemsOn(week: StudentWeek, date: string): readonly WeekItem[] {
+  return week.days.find((day) => day.date === date)?.items ?? [];
+}

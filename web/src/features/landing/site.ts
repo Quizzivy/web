@@ -99,8 +99,3 @@ export function siteHost(): string {
 export function orgName(): string | null {
   return line(import.meta.env["VITE_ORG_NAME"]);
 }
-
-/** telHref is the `tel:` address of a phone number as the centre writes it. */
-export function telHref(phone: string): string {
-  return `tel:${phone.replace(/[^0-9+]/g, "")}`;
-}

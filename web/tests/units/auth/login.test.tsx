@@ -8,7 +8,7 @@ import LoginPage from "@/features/auth/pages/LoginPage";
 import { server } from "@tests/support/server";
 import { contractJson } from "@tests/support/contractResponse";
 import { saveJoinContext } from "@/features/join/context";
-import { teacherUser } from "@tests/support/fixtures";
+import { studentUser, teacherUser } from "@tests/support/fixtures";
 import { useAuthStore } from "@/stores/auth";
 import { asHost } from "@tests/support/host";
 import "@/lib/i18n";
@@ -168,6 +168,68 @@ describe("/login for an account of the other host", () => {
     await waitFor(() =>
       expect(screen.queryByRole("link", { name: /Mở trang đăng nhập của/ })).toBeNull(),
     );
+  });
+});
+
+/**
+ * What the walk of the sign-in screens found (T-R11.23). Fails when a password
+ * too short to be one reads as a broken field, when the staff host tells staff
+ * to ask a teacher, or when someone signed in is asked to sign in again.
+ */
+describe("/login after the walk of its screens", () => {
+  function refuse(status: 400 | 401, code: string, message: string) {
+    server.use(
+      http.post(`${BASE}/auth/login`, () =>
+        contractJson("/auth/login", "post", status, {
+          error: { code, message, requestId: "019535d9-3df7-79fb-b466-fa907fa17f9e" },
+        }),
+      ),
+    );
+  }
+
+  async function tryPassword(password: string) {
+    const user = userEvent.setup();
+    await user.type(screen.getByLabelText("Email"), "ai-do@example.com");
+    await user.type(screen.getByLabelText("Mật khẩu"), password);
+    await user.click(screen.getByRole("button", { name: "Đăng nhập" }));
+    return screen.findByRole("alert");
+  }
+
+  const FIELD = 'Trường "password" không hợp lệ.';
+
+  it("reads a password too short to be one as a wrong one", async () => {
+    refuse(400, "VALIDATION_FAILED", FIELD);
+    renderLogin();
+    expect(await tryPassword("abc")).toHaveTextContent(
+      "Email hoặc mật khẩu không đúng. Hãy kiểm tra lại, hoặc nhờ giáo viên đặt lại mật khẩu.",
+    );
+  });
+
+  it("keeps the server's words when the password is not what it refused", async () => {
+    refuse(400, "VALIDATION_FAILED", 'Trường "email" không hợp lệ.');
+    renderLogin();
+    expect(await tryPassword("mat-khau-dai")).toHaveTextContent(
+      'Trường "email" không hợp lệ.',
+    );
+  });
+
+  it("sends staff to an administrator on the staff host", async () => {
+    asHost("staff");
+    refuse(401, "INVALID_CREDENTIALS", "Email hoặc mật khẩu không đúng.");
+    renderLogin();
+    expect(await tryPassword("sai-mat-khau")).toHaveTextContent(
+      "Email hoặc mật khẩu không đúng. Hãy kiểm tra lại, hoặc nhờ quản trị viên đặt lại mật khẩu.",
+    );
+  });
+
+  it.each([
+    ["/login", "/"],
+    ["/login?next=%2Fjoin", "/join"],
+  ])("takes someone signed in from %s to %s", async (from, to) => {
+    useAuthStore.getState().setSession("token", studentUser);
+    const router = renderLogin(from);
+    await waitFor(() => expect(router.state.location.pathname).toBe(to));
+    expect(screen.queryByLabelText("Mật khẩu")).toBeNull();
   });
 });
 
@@ -361,6 +423,15 @@ describe("/login", () => {
     const user = userEvent.setup();
     const router = renderLogin();
     expect(screen.getByText("Đăng nhập để tham gia TOEIC 600 Weekend.")).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: "Tiếp tục với Google" }),
+    ).toHaveAccessibleDescription("Chưa có tài khoản? Nút này tạo tài khoản cho bạn.");
+    expect(screen.getByText(/Không phải lớp này\?/)).toBeVisible();
+    expect(screen.getByRole("link", { name: "Nhập mã khác" })).toHaveAttribute(
+      "href",
+      "/join",
+    );
+    expect(screen.queryByText(/Bạn có mã lớp/)).toBeNull();
 
     await user.type(screen.getByLabelText("Email"), "thuong@example.com");
     await user.type(screen.getByLabelText("Mật khẩu"), "quizzivy-dev");
@@ -372,5 +443,6 @@ describe("/login", () => {
   it("welcomes back a visitor who is not joining anything", () => {
     renderLogin();
     expect(screen.getByText("Chào mừng bạn trở lại.")).toBeVisible();
+    expect(screen.queryByText(/Nút này tạo tài khoản/)).toBeNull();
   });
 });

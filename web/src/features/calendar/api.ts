@@ -10,6 +10,7 @@ export type CalendarTerm = components["schemas"]["CalendarTerm"];
 export type SessionCreate = components["schemas"]["SessionCreate"];
 export type SessionPatch = components["schemas"]["SessionPatch"];
 export type SeriesPatch = components["schemas"]["SeriesPatch"];
+export type SeriesEnd = components["schemas"]["SeriesEnd"];
 export type SessionSeries = components["schemas"]["SessionSeries"];
 
 /**
@@ -105,9 +106,12 @@ export function updateClassSession(sessionId: string, body: SessionPatch) {
   });
 }
 
-/** deleteClassSession removes a one-off session that has no attendance. */
-export function deleteClassSession(sessionId: string) {
-  return api("delete", "/teacher/sessions/{sessionId}", { path: { sessionId } });
+/** deleteClassSession removes a one-off session that has no attendance, and tells the class with `notify`. */
+export function deleteClassSession(sessionId: string, notify = false) {
+  return api("delete", "/teacher/sessions/{sessionId}", {
+    path: { sessionId },
+    query: notify ? { notify } : {},
+  });
 }
 
 /** updateSessionSeries changes a weekly session from `fromDate` on; dates before it keep. */
@@ -119,13 +123,14 @@ export function updateSessionSeries(seriesId: string, body: SeriesPatch) {
 }
 
 /**
- * endSessionSeries sets a weekly session's last date. It answers the series,
+ * endSessionSeries sets a weekly session's last date, and tells the class with
+ * `notify`. It answers the series,
  * or nothing when the series was removed because `lastDate` is before it
  * started.
  */
-export function endSessionSeries(seriesId: string, lastDate: string) {
+export function endSessionSeries(seriesId: string, body: SeriesEnd) {
   return api("post", "/teacher/session-series/{seriesId}/end", {
     path: { seriesId },
-    body: { lastDate },
+    body,
   });
 }

@@ -6,7 +6,9 @@ import { CalendarPlus } from "lucide-react";
 import { FormDialog, type FormField } from "@/components/shared/form/FormDialog";
 import { fetchClasses } from "@/features/classes/api";
 import { blankAsNull } from "@/features/classes/classFields";
+import { useMinute } from "@/hooks/useTick";
 import { ApiError } from "@/lib/api/errors";
+import { fromDateTimeInput, useDisplayTimeZone } from "@/lib/i18n/datetime";
 import { formatClock, minutesOf } from "@/lib/i18n/schedule";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { notify } from "@/lib/toast";
@@ -26,6 +28,8 @@ import {
   validateNewSession,
   type NewSessionValues,
 } from "../newSession";
+import { over } from "../session";
+import { tellFields, toldBody, type Telling } from "../tellClass";
 import { addDays } from "../week";
 
 function failure(cause: unknown, t: TFunction): string {
@@ -44,7 +48,8 @@ function failure(cause: unknown, t: TFunction): string {
  * and Repeat every week (on), whose hint names the end of the term that
  * holds the date, from `terms`. Add session toasts "Session added · {class},
  * {time}", makes every calendar week stale and hands the new session to
- * `onCreated`.
+ * `onCreated`. The class is told of it, with a note if one is written, unless
+ * the teacher says not to or the session is already over (T-V11.4).
  *
  * `terms` are the calendar's, which hold every term ending on or after
  * `termsFrom`; when that is after today the dialog reads the terms from today
@@ -69,6 +74,7 @@ export function NewSessionDialog({
 }>) {
   const { t } = useTranslation();
   const locale = useLocale();
+  const zone = useDisplayTimeZone();
   const client = useQueryClient();
   const classes = useQuery({
     queryKey: PICKER_KEY,
@@ -87,6 +93,19 @@ export function NewSessionDialog({
     );
   }, [terms, ahead.data]);
 
+  const now = useMinute(open) * 60_000;
+  const telling = useMemo(
+    (): Telling<NewSessionValues> => ({
+      students: ({ cls }) => items.find((klass) => klass.id === cls)?.studentCount,
+      matters: ({ date, time, dur, rep }) =>
+        rep ||
+        date === "" ||
+        time === "" ||
+        !over(fromDateTimeInput(`${date}T${time}`, zone), Number(dur), now),
+    }),
+    [items, now, zone],
+  );
+
   const create = useMutation({
     mutationFn: (values: NewSessionValues) =>
       createClassSession(values.cls, {
@@ -95,6 +114,7 @@ export function NewSessionDialog({
         durationMinutes: Number(values.dur),
         room: blankAsNull(values.room),
         repeatWeekly: values.rep,
+        ...toldBody(values, telling),
       }),
     onSuccess: async (session, values) => {
       onOpenChange(false);
@@ -158,8 +178,9 @@ export function NewSessionDialog({
         text: t("calendar.new.repeat"),
         hint: (values) => repeatHint(values, known, t, locale),
       },
+      ...tellFields(t, telling),
     ],
-    [items, known, t, locale],
+    [items, known, t, locale, telling],
   );
 
   const derive = useMemo(() => followClass(items), [items]);

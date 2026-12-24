@@ -452,15 +452,19 @@
   },
   "notifications": {
     "settings": {
+      "opened": "New tests and changes",
+      "openedHint": "When a test opens, moves, opens again or is deleted, and when your class gets a course",
       "dueSoon": "Test due soon",
-      "dueSoonHint": "The day before and 1 hour before it closes",
+      "dueSoonHint": "The day before and 1 hour before it closes, and the next morning if you did not hand in",
       "resultReady": "Result ready",
-      "resultReadyHint": "When your teacher finishes grading",
+      "resultReadyHint": "When your teacher finishes grading or changes your mark",
+      "session": "Class sessions",
+      "sessionHint": "When a session is cancelled, moved or added. Turning this off stops the email only; the notice in the app stays",
       "messages": "Messages from teachers",
       "messagesHint": "Announcements and direct messages",
       "practice": "Daily practice reminder",
-      "practiceHint": "In the app, at 19:00, if you have words to review",
-      "bothChannels": "Each update that is on also reaches you by email at {{email}}, except the practice reminder.",
+      "practiceHint": "From 19:00, when you open the app, if you have words to review or a new unit opened",
+      "bothChannels": "Each update that is on also reaches you by email at {{email}}, except the practice reminder and new courses. You get at most 3 emails a day; the rest come together the next morning.",
       "loadFailed": "Couldn't load your notification settings.",
       "saveFailed": "Your change wasn't saved. Try again."
     }

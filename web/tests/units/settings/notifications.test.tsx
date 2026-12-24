@@ -16,9 +16,12 @@ const STORED = [
   { event: "attempt.submitted", inApp: true, email: false },
   { event: "attempt.flagged", inApp: true, email: true },
   { event: "assignment.closing", inApp: false, email: false },
+  { event: "assignment.opened", inApp: true, email: true },
   { event: "assignment.due_soon", inApp: false, email: false },
   { event: "result.ready", inApp: true, email: false },
   { event: "message.received", inApp: true, email: false },
+  { event: "session.changed", inApp: true, email: true },
+  { event: "content.shared", inApp: true, email: false },
   { event: "summary.weekly", inApp: false, email: true },
   { event: "practice.reminder", inApp: true, email: false },
 ] as const;
@@ -65,12 +68,16 @@ const ROWS = [
   ["Học viên nộp bài", "Gộp lại mỗi 15 phút"],
   ["Một lượt làm bài bị gắn cờ", "Rời khỏi bài quá số lần cho phép"],
   ["Tin nhắn mới", "Tin nhắn riêng từ học viên và đồng nghiệp"],
-  ["Bài giao sắp đóng", "Trước 1 giờ, kèm những ai chưa nộp"],
-  ["Tổng kết tuần", "Sáng thứ Hai, theo từng lớp"],
+  ["Bài giao sắp đóng", "Trước 1 giờ, kèm số học viên chưa nộp"],
+  [
+    "Làm việc với đồng nghiệp",
+    "Khi đồng nghiệp chia sẻ, phát hành đề soạn chung hoặc đổi lịch lớp của bạn, và khi bạn nhận lớp hay nội dung",
+  ],
+  ["Tổng kết tuần", "Sáng thứ Hai, tổng của các lớp bạn dạy"],
 ] as const;
 
 describe("the Notifications card", () => {
-  it("draws the deck's grid: Update, In app and Email, and its five rows in order", async () => {
+  it("draws the deck's grid: Update, In app and Email, and its six rows in order", async () => {
     renderSection();
 
     expect(screen.getByRole("heading", { name: "Thông báo" })).toBeVisible();
@@ -127,6 +134,7 @@ describe("the Notifications card", () => {
       ["Một lượt làm bài bị gắn cờ", "true", "true"],
       ["Tin nhắn mới", "true", "true"],
       ["Bài giao sắp đóng", "true", "false"],
+      ["Làm việc với đồng nghiệp", "true", "true"],
       ["Tổng kết tuần", "false", "true"],
     ]);
   });
@@ -145,9 +153,12 @@ describe("the Notifications card", () => {
           { event: "attempt.submitted", inApp: true, email: true },
           { event: "attempt.flagged", inApp: true, email: true },
           { event: "assignment.closing", inApp: false, email: false },
+          { event: "assignment.opened", inApp: true, email: true },
           { event: "assignment.due_soon", inApp: false, email: false },
           { event: "result.ready", inApp: true, email: false },
           { event: "message.received", inApp: false, email: false },
+          { event: "session.changed", inApp: true, email: true },
+          { event: "content.shared", inApp: true, email: false },
           { event: "summary.weekly", inApp: false, email: true },
           { event: "practice.reminder", inApp: true, email: false },
         ],
@@ -174,7 +185,7 @@ describe("the Notifications card", () => {
     expect(byEmail("Tổng kết tuần")).toHaveFocus();
   });
 
-  it("saves a switch turned off with the other six rows as they were read", async () => {
+  it("saves a switch turned off with every other row as it was read", async () => {
     const user = renderSection();
     await screen.findByText("Gộp lại mỗi 15 phút");
 
@@ -188,9 +199,12 @@ describe("the Notifications card", () => {
           { event: "attempt.submitted", inApp: true, email: false },
           { event: "attempt.flagged", inApp: false, email: true },
           { event: "assignment.closing", inApp: false, email: false },
+          { event: "assignment.opened", inApp: true, email: true },
           { event: "assignment.due_soon", inApp: false, email: false },
           { event: "result.ready", inApp: true, email: false },
           { event: "message.received", inApp: true, email: false },
+          { event: "session.changed", inApp: true, email: true },
+          { event: "content.shared", inApp: true, email: false },
           { event: "summary.weekly", inApp: false, email: true },
           { event: "practice.reminder", inApp: true, email: false },
         ],

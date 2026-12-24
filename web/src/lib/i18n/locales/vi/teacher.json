@@ -742,8 +742,6 @@
     "createCodeBody": "Mã dùng được 30 ngày, tối đa 40 lượt tham gia.",
     "codeRenewedWith": "Mã tham gia mới: {{code}}",
     "newCodeFailed": "Không tạo được mã tham gia mới.",
-    "codesReplaced": "Mã tham gia của các lớp đã được thay ngày {{date}}. Hãy gửi mã mới cho học viên.",
-    "codesReplacedOff": "Mã tham gia của các lớp đã được thay ngày {{date}}.",
     "joinCodesOff": "Trung tâm đang tắt tham gia bằng mã.",
     "joinCodesOffOpen": "Mở cài đặt đăng nhập",
     "joinCodesOffAsk": "Hãy hỏi quản trị viên.",
@@ -865,9 +863,11 @@
         "message": "Tin nhắn mới",
         "messageHint": "Tin nhắn riêng từ học viên và đồng nghiệp",
         "closing": "Bài giao sắp đóng",
-        "closingHint": "Trước 1 giờ, kèm những ai chưa nộp",
+        "closingHint": "Trước 1 giờ, kèm số học viên chưa nộp",
+        "colleagues": "Làm việc với đồng nghiệp",
+        "colleaguesHint": "Khi đồng nghiệp chia sẻ, phát hành đề soạn chung hoặc đổi lịch lớp của bạn, và khi bạn nhận lớp hay nội dung",
         "weekly": "Tổng kết tuần",
-        "weeklyHint": "Sáng thứ Hai, theo từng lớp"
+        "weeklyHint": "Sáng thứ Hai, tổng của các lớp bạn dạy"
       }
     },
     "defaults": {
@@ -3918,7 +3918,9 @@
         "assignedTo": "Giao cho",
         "noClasses": "Chưa giao cho lớp nào",
         "students_other": "{{count}} học viên",
-        "namedStudents_other": "Giữ nguyên {{count}} học viên được giao riêng."
+        "namedStudents_other": "Giữ nguyên {{count}} học viên được giao riêng.",
+        "tells": "Học viên chưa nộp sẽ được báo thời gian mới: trong ứng dụng ngay, và email sau 10 phút.",
+        "tellsCount_other": "{{count}} học viên chưa nộp sẽ được báo thời gian mới: trong ứng dụng ngay, và email sau 10 phút."
       },
       "integrity": {
         "title": "Tính toàn vẹn",
@@ -4332,6 +4334,11 @@
         "keep": "Giữ buổi này",
         "confirm": "Huỷ buổi"
       },
+      "restoreConfirm": {
+        "title": "Khôi phục buổi ngày {{date}}?",
+        "body": "Học viên sẽ thấy buổi này trở lại trong Tuần này.",
+        "confirm": "Khôi phục buổi"
+      },
       "series": {
         "title": "Sửa lịch lặp lại",
         "from": "Áp dụng từ",
@@ -4363,6 +4370,12 @@
         "stopped": "Lịch lặp lại kết thúc sau ngày {{date}}"
       },
       "failed": "Không lưu được thay đổi. Vui lòng thử lại."
+    },
+    "tell": {
+      "label": "Báo cho lớp",
+      "hint": "Học viên nhận thông báo trong ứng dụng ngay, và email sau 10 phút.",
+      "hintCount_other": "{{count}} học viên nhận thông báo trong ứng dụng ngay, và email sau 10 phút.",
+      "notePlaceholder": "Ví dụ: học bù vào thứ Bảy"
     }
   },
   "gradebook": {

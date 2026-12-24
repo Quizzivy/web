@@ -9,6 +9,18 @@ export type SettingsGroup =
   "timing" | "window" | "integrity" | "results" | "gradebook" | "note";
 
 /**
+ * windowMoved says whether a valid `draft` would save other dates than
+ * `a` has, which its students who have not handed in are then told
+ * (`assignment.rescheduled`).
+ */
+export function windowMoved(a: Assignment, draft: AssignmentDraft): boolean {
+  return (
+    windowMoment(draft.opensAt, a.window.opensAt) !== a.window.opensAt ||
+    windowMoment(draft.closesAt, a.window.closesAt) !== a.window.closesAt
+  );
+}
+
+/**
  * settingsBody is the PATCH body that saves `group` from `draft` and keeps
  * everything else as stored: the window is sent only by the Window group, and
  * an unchanged moment is sent as stored, to the second, so a save never moves

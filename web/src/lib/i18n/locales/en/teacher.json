@@ -789,8 +789,6 @@
     "createCodeBody": "The code works for 30 days and 40 joins.",
     "codeRenewedWith": "New join code: {{code}}",
     "newCodeFailed": "Could not make a new join code.",
-    "codesReplaced": "Your classes' join codes were replaced on {{date}}. Share the new ones with your students.",
-    "codesReplacedOff": "Your classes' join codes were replaced on {{date}}.",
     "joinCodesOff": "Your centre has turned off joining with a code.",
     "joinCodesOffOpen": "Open sign-in settings",
     "joinCodesOffAsk": "Ask your admin.",
@@ -912,9 +910,11 @@
         "message": "New message",
         "messageHint": "Direct messages from students and colleagues",
         "closing": "An assignment is about to close",
-        "closingHint": "1 hour before, with who has not submitted",
+        "closingHint": "1 hour before, with how many have not submitted",
+        "colleagues": "Work with colleagues",
+        "colleaguesHint": "When a colleague shares, publishes a test you edit together or changes your class's sessions, and when you are given a class or content",
         "weekly": "Weekly summary",
-        "weeklyHint": "Monday morning, per class"
+        "weeklyHint": "Monday morning, totals for the classes you teach"
       }
     },
     "defaults": {
@@ -4128,7 +4128,10 @@
         "students_one": "{{count}} student",
         "students_other": "{{count}} students",
         "namedStudents_one": "The {{count}} student assigned by name stays assigned.",
-        "namedStudents_other": "The {{count}} students assigned by name stay assigned."
+        "namedStudents_other": "The {{count}} students assigned by name stay assigned.",
+        "tells": "Students who have not handed in are told the new dates: in the app now, and by email after 10 minutes.",
+        "tellsCount_one": "{{count}} student who has not handed in is told the new dates: in the app now, and by email after 10 minutes.",
+        "tellsCount_other": "{{count}} students who have not handed in are told the new dates: in the app now, and by email after 10 minutes."
       },
       "integrity": {
         "title": "Integrity",
@@ -4563,6 +4566,11 @@
         "keep": "Keep the session",
         "confirm": "Cancel the session"
       },
+      "restoreConfirm": {
+        "title": "Restore the session on {{date}}?",
+        "body": "Students see it back in This week.",
+        "confirm": "Restore the session"
+      },
       "series": {
         "title": "Edit repeating session",
         "from": "From",
@@ -4595,6 +4603,13 @@
         "stopped": "The repeating session ends after {{date}}"
       },
       "failed": "Could not save the change. Please try again."
+    },
+    "tell": {
+      "label": "Tell the class",
+      "hint": "Students get a notice in the app now and an email after 10 minutes.",
+      "hintCount_one": "{{count}} student gets a notice in the app now and an email after 10 minutes.",
+      "hintCount_other": "{{count}} students get a notice in the app now and an email after 10 minutes.",
+      "notePlaceholder": "For example: we make it up on Saturday"
     }
   },
   "gradebook": {

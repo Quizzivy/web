@@ -444,6 +444,7 @@ describe("Calendar: adding a session", () => {
         durationMinutes: 90,
         room: "Phòng 2",
         repeatWeekly: true,
+        notify: true,
       },
     });
     expect(

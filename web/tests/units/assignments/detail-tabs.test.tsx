@@ -32,6 +32,17 @@ function card(name: string) {
   return screen.getByRole("region", { name });
 }
 
+/** moveClose steps the close by an hour in its picker, with the step named `step`. */
+async function moveClose(
+  user: ReturnType<typeof renderDetail>,
+  dialog: HTMLElement,
+  step: string,
+) {
+  await user.click(within(dialog).getByRole("button", { name: /^Đóng .*:00/ }));
+  await user.click(await screen.findByRole("button", { name: step }));
+  await user.click(screen.getByRole("button", { name: "Xong" }));
+}
+
 describe("the Settings tab", () => {
   it("locks Test & timing while live, with the reason as its tooltip, and leaves the rest editable", async () => {
     serveDetail(detailAssignment());
@@ -235,6 +246,32 @@ describe("the Settings tab", () => {
     const dialog = await screen.findByRole("dialog", { name: "Sửa Thời gian mở" });
     expect(within(dialog).getByRole("button", { name: "Lưu thay đổi" })).toBeEnabled();
     expect(within(dialog).getByRole("group", { name: "Giao cho" })).toBeInTheDocument();
+  });
+
+  it("says how many students hear of new dates before they are saved (T-V11.14)", async () => {
+    serveDetail(detailAssignment());
+    const user = renderDetail("settings");
+    await user.click(await screen.findByRole("button", { name: "Sửa Thời gian mở" }));
+    const dialog = await screen.findByRole("dialog", { name: "Sửa Thời gian mở" });
+    const told = /chưa nộp sẽ được báo thời gian mới/;
+    expect(within(dialog).queryByText(told)).toBeNull();
+    await moveClose(user, dialog, "Tăng giờ");
+    // Eighteen students, one of whom handed in.
+    expect(within(dialog).getByText(told)).toHaveTextContent(
+      /^17 học viên chưa nộp sẽ được báo thời gian mới: trong ứng dụng ngay, và email sau 10 phút\.$/,
+    );
+    // Putting the dates back tells nobody.
+    await moveClose(user, dialog, "Giảm giờ");
+    expect(within(dialog).queryByText(told)).toBeNull();
+  });
+
+  it("says nothing of telling anyone once every student has handed in", async () => {
+    serveDetail(detailAssignment({ submittedCount: 18 }));
+    const user = renderDetail("settings");
+    await user.click(await screen.findByRole("button", { name: "Sửa Thời gian mở" }));
+    const dialog = await screen.findByRole("dialog", { name: "Sửa Thời gian mở" });
+    await moveClose(user, dialog, "Tăng giờ");
+    expect(within(dialog).queryByText(/sẽ được báo/)).toBeNull();
   });
 });
 

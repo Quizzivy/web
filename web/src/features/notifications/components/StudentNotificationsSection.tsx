@@ -10,6 +10,10 @@ import { withPreference } from "../preferences";
 import { useNotificationPreferences } from "../useNotificationPreferences";
 
 const COPY: Record<(typeof STUDENT_EVENTS)[number], { title: string; hint: string }> = {
+  "assignment.opened": {
+    title: "notifications.settings.opened",
+    hint: "notifications.settings.openedHint",
+  },
   "assignment.due_soon": {
     title: "notifications.settings.dueSoon",
     hint: "notifications.settings.dueSoonHint",
@@ -17,6 +21,10 @@ const COPY: Record<(typeof STUDENT_EVENTS)[number], { title: string; hint: strin
   "result.ready": {
     title: "notifications.settings.resultReady",
     hint: "notifications.settings.resultReadyHint",
+  },
+  "session.changed": {
+    title: "notifications.settings.session",
+    hint: "notifications.settings.sessionHint",
   },
   "message.received": {
     title: "notifications.settings.messages",
@@ -30,11 +38,12 @@ const COPY: Record<(typeof STUDENT_EVENTS)[number], { title: string; hint: strin
 
 /**
  * StudentNotificationsSection is the Notifications card of the student's
- * Settings: "Test due soon", "Result ready", "Messages from teachers" and
- * "Daily practice reminder", each switch turning its event on or off in the
- * app and by email at once (DG-82), which the sentence under the card says,
- * with the student's address. Nothing is ever emailed for the reminder: its
- * hint and that sentence both say so. A switch saves as it moves and shows the new value while the
+ * Settings: "New tests and changes", "Test due soon", "Result ready", "Class
+ * sessions", "Messages from teachers" and "Daily practice reminder", each
+ * switch turning its event on or off in the app and by email at once (DG-82),
+ * which the sentence under the card says, with the student's address and the
+ * three emails a day they may get. Nothing is ever emailed for the reminder,
+ * and Class sessions stops the email alone: their hints say so. A switch saves as it moves and shows the new value while the
  * save is out, keeping focus and taking no other change until it answers; a
  * failed save puts the saved value back and says so.
  */

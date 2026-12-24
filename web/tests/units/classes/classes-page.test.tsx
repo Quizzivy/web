@@ -524,52 +524,6 @@ describe("the classes list", () => {
     );
   });
 
-  it("says when the codes were replaced while that notice is unread, and marks it read when dismissed", async () => {
-    const marks: unknown[] = [];
-    const audiences: (string | null)[] = [];
-    server.use(
-      http.get(`${BASE}/me/notifications`, ({ request }) => {
-        audiences.push(new URL(request.url).searchParams.get("audience"));
-        return contractJson("/me/notifications", "get", 200, {
-          items: [
-            {
-              id: "018f0000-0000-7000-8000-0000000000e1",
-              kind: "join_codes.rotated",
-              params: {
-                count: 2,
-                classNames: ["IELTS 6.5 Evening", "Kids Starters B"],
-              },
-              target: { route: "classes" },
-              createdAt: "2026-10-05T03:00:00Z",
-              readAt: null,
-            },
-          ],
-          nextBefore: null,
-        });
-      }),
-      http.post(`${BASE}/me/notifications/read`, async ({ request }) => {
-        marks.push(await request.json());
-        return new HttpResponse(null, { status: 204 });
-      }),
-    );
-    const { user } = renderPage();
-    const notice = await screen.findByText(
-      "Mã tham gia của các lớp đã được thay ngày 05/10/2026. Hãy gửi mã mới cho học viên.",
-    );
-    await user.click(
-      within(notice.closest("div")!.parentElement!).getByRole("button", {
-        name: /Đóng|Ẩn/,
-      }),
-    );
-    await waitFor(() =>
-      expect(marks).toEqual([
-        { audience: "teacher", ids: ["018f0000-0000-7000-8000-0000000000e1"] },
-      ]),
-    );
-    expect(audiences).toContain("teacher");
-    expect(screen.queryByText(/đã được thay ngày/)).toBeNull();
-  });
-
   it("offers New class when there is nothing yet", async () => {
     serveList([], []);
     renderPage();
@@ -730,32 +684,6 @@ describe("the classes list while the centre has turned joining by code off (D-02
         name: /Hiện mã QR của IELTS 6.5 Evening/,
       }),
     ).toHaveAttribute("title", reason);
-  });
-
-  it("drops 'send the new code' from the replaced-codes notice while joining is off (QC-U-21)", async () => {
-    serveJoinCodes(false);
-    server.use(
-      http.get(`${BASE}/me/notifications`, () =>
-        contractJson("/me/notifications", "get", 200, {
-          items: [
-            {
-              id: "018f0000-0000-7000-8000-0000000000e1",
-              kind: "join_codes.rotated",
-              params: { count: 2, classNames: ["IELTS 6.5 Evening"] },
-              target: { route: "classes" },
-              createdAt: "2026-10-05T03:00:00Z",
-              readAt: null,
-            },
-          ],
-          nextBefore: null,
-        }),
-      ),
-    );
-    renderPage();
-    expect(
-      await screen.findByText("Mã tham gia của các lớp đã được thay ngày 05/10/2026."),
-    ).toBeVisible();
-    expect(screen.queryByText(/Hãy gửi mã mới/)).toBeNull();
   });
 
   it("names both words for a code that has also run out", async () => {

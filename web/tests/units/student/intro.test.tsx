@@ -15,6 +15,7 @@ import AssignmentIntroPage from "@/features/assignments/pages/AssignmentIntroPag
 import i18n from "@/lib/i18n";
 import { server } from "@tests/support/server";
 import { contractJson } from "@tests/support/contractResponse";
+import { notificationDefaults } from "@tests/support/fixtures";
 import { viewport } from "@tests/support/viewport";
 import { clearHeldSessions } from "@/features/take-test/heldSession";
 import { useAuthStore } from "@/stores/auth";
@@ -544,26 +545,15 @@ describe("the cover under the action", () => {
 
 describe("what a paper that has not opened promises", () => {
   const PREFERENCES = `${BASE}/me/notification-preferences`;
-  const EVENTS = [
-    "attempt.submitted",
-    "attempt.flagged",
-    "assignment.closing",
-    "assignment.due_soon",
-    "result.ready",
-    "message.received",
-    "summary.weekly",
-    "practice.reminder",
-  ] as const;
-
-  function switches(dueSoon: boolean) {
-    return EVENTS.map((event) => ({
-      event,
-      inApp: event === "assignment.due_soon" ? dueSoon : true,
-      email: event === "assignment.due_soon" ? dueSoon : true,
-    }));
+  function switches(opened: boolean) {
+    return notificationDefaults.map((row) =>
+      row.event === "assignment.opened"
+        ? { ...row, inApp: opened, email: opened }
+        : row,
+    );
   }
 
-  function counting(dueSoon = true) {
+  function counting(opened = true) {
     const count = { read: 0 };
     server.use(
       http.get(PREFERENCES, () => {
@@ -572,7 +562,7 @@ describe("what a paper that has not opened promises", () => {
           "/me/notification-preferences",
           "get",
           200,
-          switches(dueSoon),
+          switches(opened),
         );
       }),
     );
@@ -588,7 +578,7 @@ describe("what a paper that has not opened promises", () => {
     return screen.findByRole("heading", { level: 1 });
   }
 
-  it("says it will notify a student whose 'Test due soon' switch is on", async () => {
+  it("says it will notify a student whose 'New tests and changes' switch is on", async () => {
     await waiting();
     expect(
       await screen.findByText("Chúng tôi sẽ báo cho bạn khi bài mở."),
@@ -596,7 +586,7 @@ describe("what a paper that has not opened promises", () => {
     expect(screen.queryByText("Bạn có thể bắt đầu khi bài mở.")).toBeNull();
   });
 
-  it("keeps the plain line for a student who switched 'Test due soon' off", async () => {
+  it("keeps the plain line for a student who switched 'New tests and changes' off", async () => {
     const count = counting(false);
     await waiting();
     await waitFor(() => expect(count.read).toBe(1));

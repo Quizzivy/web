@@ -34,7 +34,7 @@ import {
   exitFullscreen,
   fullscreenSupported,
 } from "@/features/integrity/fullscreen";
-import { useDueSoonOn } from "@/features/notifications/useDueSoonOn";
+import { useOpenedOn } from "@/features/notifications/useOpenedOn";
 import { lessonPath } from "@/features/learn/paths";
 import { startOrResumeAttempt } from "@/features/take-test/api";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
@@ -372,7 +372,7 @@ function IntroSkeleton() {
 
 function OpensHint() {
   const { t } = useTranslation();
-  const tellsWhenOpen = useDueSoonOn();
+  const tellsWhenOpen = useOpenedOn();
   return (
     <span className={HINT}>
       {t(tellsWhenOpen ? "student.intro.opensNotify" : "student.intro.opensHint")}

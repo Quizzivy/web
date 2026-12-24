@@ -5,7 +5,7 @@ import {
   Clock,
   FileCheck,
   Flag,
-  RotateCw,
+  FolderInput,
   SquarePen,
   UserPlus,
 } from "lucide-react";
@@ -55,9 +55,9 @@ const expected = [
     "neutral",
   ],
   [
-    "Mã tham gia của 7 lớp đã được đổi mới: IELTS Foundation A, IELTS 6.5 Evening, IELTS 7.0 Morning, Reading A, Listening B…",
-    "The join codes of 7 classes were replaced: IELTS Foundation A, IELTS 6.5 Evening, IELTS 7.0 Morning, Reading A, Listening B…",
-    RotateCw,
+    "Nội dung của Nguyễn Thị Lan đã được chuyển cho bạn: 7 mục",
+    "Nguyễn Thị Lan's content is now yours: 7 items",
+    FolderInput,
     "info",
   ],
   [
@@ -130,9 +130,9 @@ const pluralCases = [
   {
     index: 4,
     field: "count",
-    enOne: "The join code of 1 class was replaced: Lớp A",
-    enOther: "The join codes of 2 classes were replaced: Lớp A…",
-    vi: "Mã tham gia của {{n}} lớp đã được đổi mới: Lớp A",
+    enOne: "Nguyễn Thị Lan's content is now yours: 1 item",
+    enOther: "Nguyễn Thị Lan's content is now yours: 2 items",
+    vi: "Nội dung của Nguyễn Thị Lan đã được chuyển cho bạn: {{n}} mục",
   },
 ] as const;
 
@@ -149,11 +149,14 @@ describe("notification kinds and sentences", () => {
       "attempt.flagged",
       "message.received",
       "assignment.closing",
+      "content.shared",
       "summary.weekly",
     ]);
     expect(STUDENT_EVENTS).toEqual([
+      "assignment.opened",
       "assignment.due_soon",
       "result.ready",
+      "session.changed",
       "message.received",
       "practice.reminder",
     ]);
@@ -184,14 +187,12 @@ describe("notification kinds and sentences", () => {
         const notice = notices[entry.index]!;
         const params = { ...notice.params, [entry.field]: count };
         if (entry.index === 0 && entry.field === "count") params.toGrade = 0;
-        if (entry.index === 4) params.classNames = ["Lớp A"];
         const n = { ...notice, params };
         expect(describeNotification(n, i18n.getFixedT("en"), "en")?.text).toBe(
           count === 1 ? entry.enOne : entry.enOther,
         );
-        const ellipsis = entry.index === 4 && count === 2 ? "…" : "";
         expect(describeNotification(n, i18n.getFixedT("vi"), "vi")?.text).toBe(
-          entry.vi.replace("{{n}}", String(count)) + ellipsis,
+          entry.vi.replace("{{n}}", String(count)),
         );
       }
     },
@@ -217,21 +218,11 @@ describe("notification kinds and sentences", () => {
       ).not.toBeNull();
     expect(
       describeNotification(
-        { ...notices[4]!, params: { count: 0, classNames: [] } },
+        { ...notices[4]!, params: { teacherName: "Lan", count: 0 } },
         i18n.getFixedT("en"),
         "en",
       )?.text,
-    ).toBe("The join codes of 0 classes were replaced: ");
-  });
-  it("adds an ellipsis only when there are more classes than supplied names", () => {
-    const n = { ...notices[4]!, params: { count: 3, classNames: ["A", "B", "C"] } };
-    expect(describeNotification(n, i18n.getFixedT("en"), "en")?.text).toBe(
-      "The join codes of 3 classes were replaced: A, B, C",
-    );
-    n.params.count = 7;
-    expect(describeNotification(n, i18n.getFixedT("en"), "en")?.text).toMatch(
-      /A, B, C…$/,
-    );
+    ).toBe("Lan's content is now yours: 0 items");
   });
   it("leaves names containing markup as plain text and dates in the app zone", () => {
     const n = { ...notices[3]!, params: { studentName: "<b>Nam</b>", className: "A" } };
@@ -247,7 +238,7 @@ describe("notification kinds and sentences", () => {
     [1, "studentName"],
     [2, "notSubmitted"],
     [3, "className"],
-    [4, "classNames"],
+    [4, "teacherName"],
     [5, "closesAt"],
     [6, "title"],
     [7, "closesAt"],

@@ -53,9 +53,12 @@ function adminChildren(): RouteObject[] {
     if (route.path === "admin") return [route];
     return (route.children ?? []).flatMap(find);
   })[0];
-  const layout = tree?.children?.[0]?.children?.[0];
-  if (!layout?.children) throw new Error("no admin tree with a layout in the router");
-  return layout.children;
+  const pages = [tree ?? {}].flatMap(function find(route: RouteObject): RouteObject[] {
+    const children = route.children ?? [];
+    return children.some((child) => child.index) ? children : children.flatMap(find);
+  });
+  if (pages.length === 0) throw new Error("no admin tree with a layout in the router");
+  return pages;
 }
 
 function routeFor(address: string): RouteObject | undefined {

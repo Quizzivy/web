@@ -87,7 +87,7 @@ beforeEach(() => {
   useAppState.setState({ overlay: { kind: "none" }, updateReady: false });
   useAuthStore.setState({ user: studentUser });
   reload.mockReset();
-  vi.stubGlobal("location", Object.assign(Object.create(window.location), { reload }));
+  vi.stubGlobal("location", { ...window.location, reload });
 });
 afterEach(() => {
   useAuthStore.setState({ user: null });

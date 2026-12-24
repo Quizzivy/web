@@ -12,9 +12,16 @@ import { viewport } from "@tests/support/viewport";
 const ID = "018f0000-0000-7000-8000-0000000000ff";
 const NAV = "Điều hướng chính";
 
-/** Every read of the API answers that the thing is not there. */
+/** Every read of the API answers that the thing is not there; this deployment still imports. */
 function nothingThere() {
   server.use(
+    http.get("http://localhost:8080/teacher/imports/capabilities", () =>
+      HttpResponse.json({
+        intakeEnabled: true,
+        processingEnabled: true,
+        retention: { afterCommitDays: 30, afterCancelDays: 7, idleDays: 60 },
+      }),
+    ),
     http.all("http://localhost:8080/*", () =>
       HttpResponse.json(
         { error: { code: "NOT_FOUND", message: "Không tìm thấy.", requestId: "r" } },
@@ -104,6 +111,7 @@ describe("an address of something that is not there", () => {
     const main = within(screen.getByRole("main"));
     expect(main.getByRole("link", { name: back })).toHaveAttribute("href", to);
     expect(main.queryByRole("button", { name: "Thử lại" })).toBeNull();
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(screen.getByRole("navigation", { name: NAV })).toBeVisible();
   });
 
@@ -120,6 +128,7 @@ describe("an address of something that is not there", () => {
     const main = within(screen.getByRole("main"));
     expect(main.getByRole("link", { name: back })).toHaveAttribute("href", to);
     expect(main.queryByRole("button", { name: "Thử lại" })).toBeNull();
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(screen.getByRole("navigation", { name: NAV })).toBeVisible();
   });
 

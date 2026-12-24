@@ -96,7 +96,7 @@ export function Unreached({
       role="alert"
       className="in-[.student-surface]:mx-auto in-[.student-surface]:max-w-205"
     >
-      <EmptyState icon={WifiOff} hint={body} action={retry}>
+      <EmptyState icon={WifiOff} level={1} hint={body} action={retry}>
         {title}
       </EmptyState>
     </div>

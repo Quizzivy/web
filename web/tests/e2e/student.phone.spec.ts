@@ -198,7 +198,7 @@ test("the way Home from a paper that is not there keeps the 44px floor", async (
   await page.goto("/assignments/assignment-9");
   const home = page
     .getByRole("main")
-    .getByRole("link", { name: "Trang chủ", exact: true });
+    .getByRole("link", { name: "Về trang chủ", exact: true });
   await expect(home).toBeVisible();
   expect((await home.boundingBox())!.height).toBeGreaterThanOrEqual(44);
 });

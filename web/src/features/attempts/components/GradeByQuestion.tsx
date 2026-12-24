@@ -31,6 +31,7 @@ import {
   markOf,
   markSignature,
   type EssayMark,
+  type GradeMarks,
 } from "../essayMark";
 import { useConfirmMove, useUnsavedSection } from "@/features/settings/unsavedSection";
 import { useLocale } from "@/lib/i18n/useLocale";

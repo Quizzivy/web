@@ -25,6 +25,7 @@ import {
   UsersRound,
   type LucideIcon,
 } from "lucide-react";
+import { ADMIN_PATHS } from "@/app/adminPaths";
 import { isoWeekOf } from "@/features/calendar/week";
 import { FLAGGED } from "@/features/integrity/tones";
 import { coursePath, sessionPath } from "@/features/learn/paths";
@@ -190,7 +191,7 @@ export function notificationPath(target: NotificationTarget | null): string | nu
     case "aiUsage":
       return "/teacher/settings/ai";
     case "aiCredits":
-      return "/admin/ai";
+      return ADMIN_PATHS.ai;
     case "messages":
       return messagesPath(target);
     case "studentMessages":

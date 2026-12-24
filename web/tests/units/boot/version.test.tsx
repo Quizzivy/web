@@ -92,12 +92,33 @@ describe("watching for a newer deploy", () => {
     expect(useAppState.getState().overlay.kind).toBe("none");
   });
 
-  it("offers it at once when a route's code fails to load, even on a focus route", async () => {
+  it("asks for a newer build when code fails to load, and covers nothing meanwhile", async () => {
+    published("a-newer-build");
     const router = watched();
     await act(() => router.navigate("/attempts/a1"));
     act(() => {
       window.dispatchEvent(new Event("vite:preloadError"));
     });
-    expect(useAppState.getState().overlay.kind).toBe("update");
+    await waitFor(() => expect(useAppState.getState().updateReady).toBe(true));
+    expect(useAppState.getState().overlay.kind).toBe("none");
+  });
+
+  it("takes a lost connection for what it is, not for a newer build", async () => {
+    let asked = 0;
+    server.use(
+      http.get("*/version.json", () => {
+        asked += 1;
+        return HttpResponse.error();
+      }),
+    );
+    const router = watched();
+    act(() => {
+      window.dispatchEvent(new Event("vite:preloadError"));
+    });
+    await waitFor(() => expect(asked).toBe(1));
+    await act(() => router.navigate("/classes"));
+
+    expect(useAppState.getState().updateReady).toBe(false);
+    expect(useAppState.getState().overlay.kind).toBe("none");
   });
 });

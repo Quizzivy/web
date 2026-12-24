@@ -24,7 +24,7 @@ import { dashboardKeys } from "@/features/dashboard/keys";
 import { notificationKeys } from "@/features/notifications/api";
 import { PageHead } from "@/layouts/shell/PageHead";
 import { useContentWidthAtLeast } from "@/layouts/shell/contentWidth";
-import { ApiError } from "@/lib/api/errors";
+import { ApiError, isGone } from "@/lib/api/errors";
 import { useDisplayTimeZone } from "@/lib/i18n/datetime";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { notify } from "@/lib/toast";
@@ -197,6 +197,10 @@ function stateOf(
   if (read.isError && read.data === undefined) return "error" as const;
   return "ready" as const;
 }
+
+/** threadState is stateOf, with a thread that is not there told from one that failed to load. */
+const threadState = (read: Parameters<typeof stateOf>[0] & { error: unknown }) =>
+  stateOf(read) === "error" && isGone(read.error) ? "gone" : stateOf(read);
 
 /** listRow words one row of the list; `active` is the open thread when the list stands beside it. */
 function listRow(
@@ -697,7 +701,7 @@ function StaffThreadPane({
             />
           )
         }
-        state={stateOf(thread)}
+        state={threadState(thread)}
         onRetry={() => void thread.refetch()}
         count={entries.length}
         oldestKey={entries.find((entry) => entry.kind !== "day")?.key ?? null}

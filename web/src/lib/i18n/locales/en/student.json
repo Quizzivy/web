@@ -305,6 +305,24 @@
       },
       "largerText": "Larger text in tests",
       "largerTextHint": "Reading passages and questions at 18px"
+    },
+    "gone": {
+      "course": {
+        "title": "This course was not found",
+        "hint": "It may have been deleted, or is not open to you."
+      },
+      "lesson": {
+        "title": "This lesson was not found",
+        "hint": "It may have been deleted, or is not open to you."
+      },
+      "test": {
+        "title": "This test was not found",
+        "hint": "It may have been deleted, or was not assigned to you."
+      },
+      "result": {
+        "title": "This result was not found",
+        "hint": "It may have been deleted, or it is not yours."
+      }
     }
   },
   "join": {
@@ -442,7 +460,6 @@
   "result": {
     "title": "Result",
     "notReady": "The result isn't ready yet.",
-    "notFound": "This result was not found, or it is not yours.",
     "loadFailed": "Couldn't load the result",
     "loadFailedBody": "Your paper was submitted and is safe. Check your connection and try again.",
     "meta": {

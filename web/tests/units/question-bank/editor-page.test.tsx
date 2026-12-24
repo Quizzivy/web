@@ -257,7 +257,7 @@ describe("the Question editor's frame", () => {
     missing = true;
     renderPage();
     expect(
-      await screen.findByText("Không tìm thấy câu hỏi này. Có thể nó đã bị xoá."),
+      await screen.findByText("Không tìm thấy câu hỏi này"),
     ).toBeVisible();
     expect(screen.getByRole("link", { name: "Về ngân hàng câu hỏi" })).toHaveAttribute(
       "href",
@@ -282,7 +282,7 @@ describe("the Question editor's frame", () => {
     );
     renderPage("/teacher/question-bank/khong-phai-uuid");
     expect(
-      await screen.findByText("Không tìm thấy câu hỏi này. Có thể nó đã bị xoá."),
+      await screen.findByText("Không tìm thấy câu hỏi này"),
     ).toBeVisible();
     expect(screen.queryByRole("button", { name: "Thử lại" })).toBeNull();
   });

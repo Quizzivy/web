@@ -2,8 +2,9 @@ import { createBrowserRouter, redirect, type RouteObject } from "react-router";
 import { ADMIN_PATHS } from "@/app/adminPaths";
 import { modules } from "@/app/modules";
 import { hostKind, type HostKind } from "@/app/host";
-import { loadSurface, type Surface } from "@/lib/i18n";
 import { ErrorBoundary } from "@/app/ErrorBoundary";
+import { PageBoundary } from "@/app/PageBoundary";
+import { lazyPage, lazyScreen } from "@/app/lazyPage";
 import NotFoundPage from "@/app/pages/NotFoundPage";
 import ForbiddenPage from "@/app/pages/ForbiddenPage";
 import { RequireSession } from "@/app/guards/RequireSession";
@@ -29,20 +30,13 @@ import {
  */
 
 /**
- * `lazy` for a module whose default export is the route component. A tree's
- * first route names the surfaces whose strings it renders (T-R11.12a), and
- * nothing in the tree renders before they are loaded; the router resolves
- * every matched route's `lazy` before it renders any of them.
+ * A console's pages, under a boundary of their own: a page that fails to open,
+ * or whose subject is gone, says so inside the console, whose bar and
+ * destinations stay (T-R11.16, T-R11.18).
  */
-const page =
-  (load: () => Promise<{ default: React.ComponentType }>, ...surfaces: Surface[]) =>
-  async () => {
-    const [module] = await Promise.all([
-      load(),
-      Promise.all(surfaces.map(loadSurface)),
-    ]);
-    return { Component: module.default };
-  };
+const inConsole = (children: RouteObject[]): RouteObject[] => [
+  { ErrorBoundary: PageBoundary, children },
+];
 
 /**
  * The signed-out screens every host has. Each owns the whole viewport and
@@ -51,19 +45,19 @@ const page =
 const authRoutes: RouteObject[] = [
   {
     path: "login",
-    lazy: page(() => import("@/features/auth/pages/LoginPage"), "auth"),
+    lazy: lazyScreen(() => import("@/features/auth/pages/LoginPage"), "auth"),
   },
   {
     path: "forgot-password",
-    lazy: page(() => import("@/features/auth/pages/ForgotPasswordPage"), "auth"),
+    lazy: lazyScreen(() => import("@/features/auth/pages/ForgotPasswordPage"), "auth"),
   },
   {
     path: "set-password",
-    lazy: page(() => import("@/features/auth/pages/SetPasswordPage"), "auth"),
+    lazy: lazyScreen(() => import("@/features/auth/pages/SetPasswordPage"), "auth"),
   },
   {
     path: "auth/google/callback",
-    lazy: page(() => import("@/features/auth/pages/GoogleCallbackPage"), "auth"),
+    lazy: lazyScreen(() => import("@/features/auth/pages/GoogleCallbackPage"), "auth"),
   },
 ];
 
@@ -71,11 +65,11 @@ const authRoutes: RouteObject[] = [
 const joinRoutes: RouteObject[] = [
   {
     path: "join",
-    lazy: page(() => import("@/features/join/pages/JoinPage"), "student"),
+    lazy: lazyScreen(() => import("@/features/join/pages/JoinPage"), "student"),
   },
   {
     path: "join/:code",
-    lazy: page(() => import("@/features/join/pages/JoinPage"), "student"),
+    lazy: lazyScreen(() => import("@/features/join/pages/JoinPage"), "student"),
   },
   {
     path: "join/:code/confirm",
@@ -89,19 +83,19 @@ const teacherTree: RouteObject = {
   element: <TeacherWorkspace />,
   children: [
     {
-      lazy: page(() => import("@/layouts/TeacherLayout"), "teacher"),
-      children: [
+      lazy: lazyScreen(() => import("@/layouts/TeacherLayout"), "teacher"),
+      children: inConsole([
         {
           index: true,
           handle: { crumb: [{ key: "teacherShell.nav.dashboard" }] },
-          lazy: page(
+          lazy: lazyPage(
             () => import("@/features/dashboard/pages/teacher/TeacherDashboardPage"),
           ),
         },
         {
           path: "tests",
           handle: { crumb: [{ key: "teacherShell.nav.tests" }] },
-          lazy: page(() => import("@/features/tests/pages/teacher/TestsListPage")),
+          lazy: lazyPage(() => import("@/features/tests/pages/teacher/TestsListPage")),
         },
         {
           path: "tests/:id",
@@ -111,7 +105,7 @@ const teacherTree: RouteObject = {
               { key: "tests.detail.crumb" },
             ],
           },
-          lazy: page(() => import("@/features/tests/pages/teacher/TestDetailPage")),
+          lazy: lazyPage(() => import("@/features/tests/pages/teacher/TestDetailPage")),
         },
 
         {
@@ -122,49 +116,55 @@ const teacherTree: RouteObject = {
               { key: "builder.titleLabel" },
             ],
           },
-          lazy: page(() => import("@/features/tests/pages/teacher/TestBuilderPage")),
+          lazy: lazyPage(
+            () => import("@/features/tests/pages/teacher/TestBuilderPage"),
+          ),
         },
         {
           path: "calendar",
           handle: { crumb: [{ key: "teacherShell.nav.calendar" }] },
-          lazy: page(() => import("@/features/calendar/pages/teacher/CalendarPage")),
+          lazy: lazyPage(
+            () => import("@/features/calendar/pages/teacher/CalendarPage"),
+          ),
         },
         {
           path: "messages",
           handle: { crumb: [{ key: "messages.title" }] },
-          lazy: page(
+          lazy: lazyPage(
             () => import("@/features/messages/pages/teacher/TeacherMessagesPage"),
           ),
         },
         {
           path: "messages/class/:classId",
           handle: { crumb: [{ key: "messages.title" }] },
-          lazy: page(
+          lazy: lazyPage(
             () => import("@/features/messages/pages/teacher/TeacherMessagesPage"),
           ),
         },
         {
           path: "messages/student/:studentId",
           handle: { crumb: [{ key: "messages.title" }] },
-          lazy: page(
+          lazy: lazyPage(
             () => import("@/features/messages/pages/teacher/TeacherMessagesPage"),
           ),
         },
         {
           path: "messages/colleagues/:colleagueId",
           handle: { crumb: [{ key: "messages.title" }] },
-          lazy: page(
+          lazy: lazyPage(
             () => import("@/features/messages/pages/teacher/TeacherMessagesPage"),
           ),
         },
         {
           path: "shared-with-me",
           handle: { crumb: [{ key: "teacherShell.nav.sharedWithMe" }] },
-          lazy: page(() => import("@/features/sharing/pages/teacher/SharedWithMePage")),
+          lazy: lazyPage(
+            () => import("@/features/sharing/pages/teacher/SharedWithMePage"),
+          ),
         },
         {
           path: "imports",
-          lazy: page(() => import("@/features/imports/pages/teacher/ImportsGate")),
+          lazy: lazyPage(() => import("@/features/imports/pages/teacher/ImportsGate")),
           children: [
             {
               index: true,
@@ -174,7 +174,7 @@ const teacherTree: RouteObject = {
                   { key: "imports.historyTitle" },
                 ],
               },
-              lazy: page(
+              lazy: lazyPage(
                 () => import("@/features/imports/pages/teacher/ImportsListPage"),
               ),
             },
@@ -187,7 +187,7 @@ const teacherTree: RouteObject = {
                   { key: "imports.newCrumb" },
                 ],
               },
-              lazy: page(
+              lazy: lazyPage(
                 () => import("@/features/imports/pages/teacher/ImportWorkspacePage"),
               ),
             },
@@ -200,7 +200,7 @@ const teacherTree: RouteObject = {
                   { key: "imports.detail.pageTitle" },
                 ],
               },
-              lazy: page(
+              lazy: lazyPage(
                 () => import("@/features/imports/pages/teacher/ImportWorkspacePage"),
               ),
             },
@@ -215,7 +215,7 @@ const teacherTree: RouteObject = {
                 width: "full",
                 sidebar: "collapsed",
               },
-              lazy: page(
+              lazy: lazyPage(
                 () => import("@/features/imports/pages/teacher/ImportReviewPage"),
               ),
             },
@@ -228,7 +228,7 @@ const teacherTree: RouteObject = {
                   { key: "imports.confirm.crumb" },
                 ],
               },
-              lazy: page(
+              lazy: lazyPage(
                 () => import("@/features/imports/pages/teacher/ImportConfirmPage"),
               ),
             },
@@ -237,7 +237,7 @@ const teacherTree: RouteObject = {
         {
           path: "question-bank",
           handle: { crumb: [{ key: "teacherShell.nav.questionBank" }] },
-          lazy: page(
+          lazy: lazyPage(
             () => import("@/features/question-bank/pages/teacher/QuestionBankPage"),
           ),
         },
@@ -249,7 +249,7 @@ const teacherTree: RouteObject = {
               { key: "groups.bankTitle" },
             ],
           },
-          lazy: page(
+          lazy: lazyPage(
             () => import("@/features/question-groups/pages/teacher/GroupsListPage"),
           ),
         },
@@ -262,7 +262,7 @@ const teacherTree: RouteObject = {
               { key: "groups.one" },
             ],
           },
-          lazy: page(
+          lazy: lazyPage(
             () => import("@/features/question-groups/pages/teacher/GroupEditorPage"),
           ),
         },
@@ -274,7 +274,7 @@ const teacherTree: RouteObject = {
               { key: "bank.sets.title" },
             ],
           },
-          lazy: page(
+          lazy: lazyPage(
             () => import("@/features/question-bank/pages/teacher/QuestionSetPage"),
           ),
         },
@@ -286,7 +286,7 @@ const teacherTree: RouteObject = {
               { key: "questionEditor.newTitle" },
             ],
           },
-          lazy: page(
+          lazy: lazyPage(
             () => import("@/features/question-bank/pages/teacher/QuestionEditorPage"),
           ),
         },
@@ -298,19 +298,19 @@ const teacherTree: RouteObject = {
               { key: "questionEditor.editTitle" },
             ],
           },
-          lazy: page(
+          lazy: lazyPage(
             () => import("@/features/question-bank/pages/teacher/QuestionEditorPage"),
           ),
         },
         {
           path: "media",
           handle: { crumb: [{ key: "media.title" }] },
-          lazy: page(() => import("@/features/media/pages/teacher/MediaPage")),
+          lazy: lazyPage(() => import("@/features/media/pages/teacher/MediaPage")),
         },
         {
           path: "courses",
           handle: { crumb: [{ key: "teacherShell.nav.courses" }] },
-          lazy: page(() => import("@/features/courses/pages/teacher/CoursesPage")),
+          lazy: lazyPage(() => import("@/features/courses/pages/teacher/CoursesPage")),
         },
         {
           path: "courses/:id",
@@ -320,7 +320,9 @@ const teacherTree: RouteObject = {
               { key: "courses.course.crumb" },
             ],
           },
-          lazy: page(() => import("@/features/courses/pages/teacher/CourseDetailPage")),
+          lazy: lazyPage(
+            () => import("@/features/courses/pages/teacher/CourseDetailPage"),
+          ),
         },
         {
           path: "courses/:id/lessons/:lessonId",
@@ -331,12 +333,14 @@ const teacherTree: RouteObject = {
               { key: "courses.editor.crumb" },
             ],
           },
-          lazy: page(() => import("@/features/courses/pages/teacher/LessonEditorPage")),
+          lazy: lazyPage(
+            () => import("@/features/courses/pages/teacher/LessonEditorPage"),
+          ),
         },
         {
           path: "vocabulary",
           handle: { crumb: [{ key: "teacherShell.nav.vocabulary" }] },
-          lazy: page(
+          lazy: lazyPage(
             () => import("@/features/vocabulary/pages/teacher/VocabularyPage"),
           ),
         },
@@ -348,12 +352,14 @@ const teacherTree: RouteObject = {
               { key: "vocabulary.list.crumb" },
             ],
           },
-          lazy: page(() => import("@/features/vocabulary/pages/teacher/WordListPage")),
+          lazy: lazyPage(
+            () => import("@/features/vocabulary/pages/teacher/WordListPage"),
+          ),
         },
         {
           path: "assignments",
           handle: { crumb: [{ key: "teacherShell.nav.assignments" }] },
-          lazy: page(
+          lazy: lazyPage(
             () => import("@/features/assignments/pages/teacher/AssignmentsListPage"),
           ),
         },
@@ -365,7 +371,7 @@ const teacherTree: RouteObject = {
               { key: "assignments.new" },
             ],
           },
-          lazy: page(
+          lazy: lazyPage(
             () => import("@/features/assignments/pages/teacher/AssignmentWizardPage"),
           ),
         },
@@ -377,7 +383,7 @@ const teacherTree: RouteObject = {
               { key: "assignmentDetail.title" },
             ],
           },
-          lazy: page(
+          lazy: lazyPage(
             () => import("@/features/assignments/pages/teacher/AssignmentDetailPage"),
           ),
         },
@@ -389,7 +395,7 @@ const teacherTree: RouteObject = {
               { key: "assignments.edit" },
             ],
           },
-          lazy: page(
+          lazy: lazyPage(
             () => import("@/features/assignments/pages/teacher/AssignmentWizardPage"),
           ),
         },
@@ -406,41 +412,45 @@ const teacherTree: RouteObject = {
               { key: "review.title" },
             ],
           },
-          lazy: page(
+          lazy: lazyPage(
             () => import("@/features/attempts/pages/teacher/AttemptReviewPage"),
           ),
         },
         {
           path: "grading",
           handle: { crumb: [{ key: "teacherShell.nav.grading" }] },
-          lazy: page(() => import("@/features/attempts/pages/teacher/GradingPage")),
+          lazy: lazyPage(() => import("@/features/attempts/pages/teacher/GradingPage")),
         },
         {
           path: "students",
           handle: { crumb: [{ key: "teacherShell.nav.students" }] },
-          lazy: page(() => import("@/features/students/pages/teacher/StudentsPage")),
+          lazy: lazyPage(
+            () => import("@/features/students/pages/teacher/StudentsPage"),
+          ),
         },
         {
           path: "attendance",
           handle: { crumb: [{ key: "teacherShell.nav.attendance" }] },
-          lazy: page(
+          lazy: lazyPage(
             () => import("@/features/attendance/pages/teacher/AttendancePage"),
           ),
         },
         {
           path: "gradebook",
           handle: { crumb: [{ key: "teacherShell.nav.gradebook" }] },
-          lazy: page(() => import("@/features/gradebook/pages/teacher/GradebookPage")),
+          lazy: lazyPage(
+            () => import("@/features/gradebook/pages/teacher/GradebookPage"),
+          ),
         },
         {
           path: "reports",
           handle: { crumb: [{ key: "teacherShell.nav.reports" }] },
-          lazy: page(() => import("@/features/reports/pages/teacher/ReportsPage")),
+          lazy: lazyPage(() => import("@/features/reports/pages/teacher/ReportsPage")),
         },
         {
           path: "classes",
           handle: { crumb: [{ key: "teacherShell.nav.classes" }] },
-          lazy: page(() => import("@/features/classes/pages/teacher/ClassesPage")),
+          lazy: lazyPage(() => import("@/features/classes/pages/teacher/ClassesPage")),
         },
         {
           path: "classes/:id",
@@ -450,16 +460,18 @@ const teacherTree: RouteObject = {
               { key: "classDetail.crumb" },
             ],
           },
-          lazy: page(() => import("@/features/classes/pages/teacher/ClassDetailPage")),
+          lazy: lazyPage(
+            () => import("@/features/classes/pages/teacher/ClassDetailPage"),
+          ),
         },
         {
           path: "settings/:section?",
           handle: { crumb: [{ key: "nav.settings" }] },
-          lazy: page(
+          lazy: lazyPage(
             () => import("@/features/settings/pages/teacher/TeacherSettingsPage"),
           ),
         },
-      ],
+      ]),
     },
   ],
 };
@@ -481,15 +493,15 @@ const adminTree: RouteObject = {
       element: <RequirePermission />,
       children: [
         {
-          lazy: page(() => import("@/layouts/AdminLayout"), "teacher", "admin"),
-          children: [
+          lazy: lazyScreen(() => import("@/layouts/AdminLayout"), "teacher", "admin"),
+          children: inConsole([
             {
               index: true,
               handle: {
                 crumb: [ADMIN_CRUMB, { key: "adminShell.nav.overview" }],
                 permission: "workspace.admin",
               },
-              lazy: page(
+              lazy: lazyPage(
                 () => import("@/features/admin-overview/pages/admin/OverviewPage"),
               ),
             },
@@ -499,7 +511,7 @@ const adminTree: RouteObject = {
                 crumb: [ADMIN_CRUMB, { key: "adminShell.nav.users" }],
                 permission: "people.users.manage",
               },
-              lazy: page(() => import("@/features/users/pages/admin/UsersPage")),
+              lazy: lazyPage(() => import("@/features/users/pages/admin/UsersPage")),
             },
             {
               path: "roles",
@@ -507,7 +519,7 @@ const adminTree: RouteObject = {
                 crumb: [ADMIN_CRUMB, { key: "adminShell.nav.roles" }],
                 permission: "people.roles.manage",
               },
-              lazy: page(() => import("@/features/roles/pages/admin/RolesPage")),
+              lazy: lazyPage(() => import("@/features/roles/pages/admin/RolesPage")),
             },
             {
               path: "leads/:id?",
@@ -515,7 +527,7 @@ const adminTree: RouteObject = {
                 crumb: [ADMIN_CRUMB, { key: "adminShell.nav.leads" }],
                 permission: "system.leads",
               },
-              lazy: page(() => import("@/features/leads/pages/admin/LeadsPage")),
+              lazy: lazyPage(() => import("@/features/leads/pages/admin/LeadsPage")),
             },
             {
               path: "classes",
@@ -523,7 +535,7 @@ const adminTree: RouteObject = {
                 crumb: [ADMIN_CRUMB, { key: "adminShell.nav.classes" }],
                 permission: "scope.all",
               },
-              lazy: page(
+              lazy: lazyPage(
                 () => import("@/features/classes/pages/admin/AdminClassesPage"),
               ),
             },
@@ -533,7 +545,7 @@ const adminTree: RouteObject = {
                 crumb: [ADMIN_CRUMB, { key: "adminShell.nav.ai" }],
                 permission: "ai.credits.manage",
               },
-              lazy: page(
+              lazy: lazyPage(
                 () => import("@/features/ai-credits/pages/admin/AiCreditsPage"),
               ),
             },
@@ -543,7 +555,7 @@ const adminTree: RouteObject = {
                 crumb: [ADMIN_CRUMB, { key: "adminShell.nav.audit" }],
                 permission: "system.audit.read",
               },
-              lazy: page(() => import("@/features/audit/pages/admin/AuditLogPage")),
+              lazy: lazyPage(() => import("@/features/audit/pages/admin/AuditLogPage")),
             },
             {
               path: "api",
@@ -551,7 +563,7 @@ const adminTree: RouteObject = {
                 crumb: [ADMIN_CRUMB, { key: "adminShell.nav.api" }],
                 permission: "system.api_reference",
               },
-              lazy: page(
+              lazy: lazyPage(
                 () => import("@/features/api-reference/pages/admin/ApiReferencePage"),
               ),
             },
@@ -561,7 +573,7 @@ const adminTree: RouteObject = {
                 crumb: [ADMIN_CRUMB, { key: "adminShell.nav.settings" }],
                 permission: "system.settings.write",
               },
-              lazy: page(
+              lazy: lazyPage(
                 () => import("@/features/organization/pages/admin/SystemSettingsPage"),
               ),
             },
@@ -575,9 +587,11 @@ const adminTree: RouteObject = {
                 ],
                 permission: "system.data_export",
               },
-              lazy: page(() => import("@/features/exports/pages/admin/DataExportPage")),
+              lazy: lazyPage(
+                () => import("@/features/exports/pages/admin/DataExportPage"),
+              ),
             },
-          ],
+          ]),
         },
       ],
     },
@@ -594,22 +608,24 @@ const studentTree: RouteObject = {
   element: <StudentArea />,
   children: [
     {
-      lazy: page(() => import("@/layouts/StudentLayout"), "student"),
-      children: [
+      lazy: lazyScreen(() => import("@/layouts/StudentLayout"), "student"),
+      children: inConsole([
         {
           index: true,
-          lazy: page(() => import("@/features/assignments/pages/StudentHomePage")),
+          lazy: lazyPage(() => import("@/features/assignments/pages/StudentHomePage")),
         },
         {
           path: "classes",
-          lazy: page(() => import("@/features/classes/pages/StudentClassesPage")),
+          lazy: lazyPage(() => import("@/features/classes/pages/StudentClassesPage")),
         },
         // This week is a detail route whose back arrow goes to Classes, where
         // its button is (DG-81, T-R8.15).
         {
           path: "week",
           handle: { detail: { titleKey: "student.week.title", back: "/classes" } },
-          lazy: page(() => import("@/features/calendar/pages/student/ThisWeekPage")),
+          lazy: lazyPage(
+            () => import("@/features/calendar/pages/student/ThisWeekPage"),
+          ),
         },
         // Grades is a destination of its own, with no way back (T-R9.9, DG-81),
         // and no page at all until its module ships.
@@ -617,7 +633,7 @@ const studentTree: RouteObject = {
           ? [
               {
                 path: "grades",
-                lazy: page(
+                lazy: lazyPage(
                   () => import("@/features/gradebook/pages/student/GradesPage"),
                 ),
               },
@@ -628,70 +644,72 @@ const studentTree: RouteObject = {
           ? [
               {
                 path: "learn",
-                lazy: page(() => import("@/features/learn/pages/LearnPage")),
+                lazy: lazyPage(() => import("@/features/learn/pages/LearnPage")),
               },
               {
                 path: "learn/courses/:courseId",
                 handle: {
                   detail: { titleKey: "student.course.title", back: "/learn" },
                 },
-                lazy: page(() => import("@/features/learn/pages/CoursePage")),
+                lazy: lazyPage(() => import("@/features/learn/pages/CoursePage")),
               },
               {
                 path: "learn/lessons/:lessonId",
                 handle: {
                   detail: { titleKey: "student.lesson.title", back: "/learn" },
                 },
-                lazy: page(() => import("@/features/learn/pages/LessonPage")),
+                lazy: lazyPage(() => import("@/features/learn/pages/LessonPage")),
               },
               {
                 path: "learn/flashcards",
                 handle: {
                   detail: { titleKey: "student.flashcards.title", back: "/learn" },
                 },
-                lazy: page(() => import("@/features/learn/pages/FlashcardsPage")),
+                lazy: lazyPage(() => import("@/features/learn/pages/FlashcardsPage")),
               },
             ]
           : []),
         {
           path: "assignments/:id",
           handle: { detail: { titleKey: "student.shell.test", back: "/" } },
-          lazy: page(() => import("@/features/assignments/pages/AssignmentIntroPage")),
+          lazy: lazyPage(
+            () => import("@/features/assignments/pages/AssignmentIntroPage"),
+          ),
         },
         {
           path: "settings/:section?",
           handle: { detail: { titleKey: "nav.settings", back: "/" } },
-          lazy: page(() => import("@/features/auth/pages/StudentSettingsPage")),
+          lazy: lazyPage(() => import("@/features/auth/pages/StudentSettingsPage")),
         },
         {
           path: "attempts/:attemptId/result",
           handle: { detail: { titleKey: "result.title", back: "/" } },
-          lazy: page(() => import("@/features/results/pages/ResultPage")),
+          lazy: lazyPage(() => import("@/features/results/pages/ResultPage")),
         },
         // Messages is a detail route whose back arrow goes home (DG-81); the
         // open thread is in the address, as on the staff side (T-R7.21).
         {
           path: "messages",
           handle: { detail: { titleKey: "messages.title", back: "/" } },
-          lazy: page(
+          lazy: lazyPage(
             () => import("@/features/messages/pages/student/StudentMessagesPage"),
           ),
         },
         {
           path: "messages/class/:classId",
           handle: { detail: { titleKey: "messages.title", back: "/" } },
-          lazy: page(
+          lazy: lazyPage(
             () => import("@/features/messages/pages/student/StudentMessagesPage"),
           ),
         },
         {
           path: "messages/teacher/:teacherId",
           handle: { detail: { titleKey: "messages.title", back: "/" } },
-          lazy: page(
+          lazy: lazyPage(
             () => import("@/features/messages/pages/student/StudentMessagesPage"),
           ),
         },
-      ],
+      ]),
     },
   ],
 };
@@ -703,11 +721,11 @@ const studentTree: RouteObject = {
 const takeTestTree: RouteObject = {
   path: "attempts/:attemptId",
   handle: { focus: true },
-  lazy: page(() => import("@/layouts/FocusLayout"), "student"),
+  lazy: lazyScreen(() => import("@/layouts/FocusLayout"), "student"),
   children: [
     {
       index: true,
-      lazy: page(() => import("@/features/take-test/pages/TakeTestPage")),
+      lazy: lazyPage(() => import("@/features/take-test/pages/TakeTestPage")),
     },
   ],
 };
@@ -739,7 +757,7 @@ export function routesFor(kind: HostKind): RouteObject[] {
           children: [
             {
               path: "change-password",
-              lazy: page(
+              lazy: lazyScreen(
                 () => import("@/features/auth/pages/ChangePasswordPage"),
                 "auth",
               ),

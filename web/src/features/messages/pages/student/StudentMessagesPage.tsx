@@ -7,7 +7,7 @@ import { Ban, Megaphone, MessageSquare } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getMySummary, notificationKeys } from "@/features/notifications/api";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
-import { ApiError } from "@/lib/api/errors";
+import { ApiError, isGone } from "@/lib/api/errors";
 import { useDisplayTimeZone } from "@/lib/i18n/datetime";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { notify } from "@/lib/toast";
@@ -95,6 +95,10 @@ function stateOf(
   if (read.isError && read.data === undefined) return "error" as const;
   return "ready" as const;
 }
+
+/** threadState is stateOf, with a thread that is not there told from one that failed to load. */
+const threadState = (read: Parameters<typeof stateOf>[0] & { error: unknown }) =>
+  stateOf(read) === "error" && isGone(read.error) ? "gone" : stateOf(read);
 
 function sourceFor(ref: StudentRef): ThreadSource<StudentMessage, Head> {
   return {
@@ -387,7 +391,7 @@ function StudentThreadPane({
         title={view.title}
         sub={view.sub}
         onBack={single ? onBack : undefined}
-        state={stateOf(thread)}
+        state={threadState(thread)}
         onRetry={() => void thread.refetch()}
         count={entries.length}
         oldestKey={entries.find((entry) => entry.kind !== "day")?.key ?? null}

@@ -4,6 +4,8 @@
   },
   "common": {
     "loading": "Đang tải…",
+    "opening": "Đang mở trang…",
+    "openingPage": "Đang mở {{page}}",
     "retry": "Thử lại",
     "cancel": "Huỷ",
     "close": "Đóng",
@@ -45,6 +47,16 @@
     "action": "Về trang chủ",
     "back": "Quay lại",
     "footnote": "Bạn đến đây từ đường dẫn của giáo viên? Hãy nhờ giáo viên gửi lại."
+  },
+  "unreached": {
+    "title": "Chưa mở được trang này",
+    "body": "Kiểm tra kết nối mạng rồi thử lại.",
+    "offlineTitle": "Mất kết nối",
+    "offlineBody": "Trang sẽ tự mở khi có mạng trở lại."
+  },
+  "gone": {
+    "title": "Không tìm thấy nội dung này",
+    "hint": "Nội dung có thể đã bị xoá, hoặc không mở cho bạn."
   },
   "forbidden": {
     "title": "Bạn không có quyền mở trang này",
@@ -555,7 +567,8 @@
     "thread": {
       "empty": "Chưa có tin nhắn.",
       "channelEmpty": "Chưa có thông báo nào.",
-      "error": "Không tải được cuộc trò chuyện này."
+      "error": "Không tải được cuộc trò chuyện này.",
+      "gone": "Không tìm thấy cuộc trò chuyện này, hoặc nó không mở cho bạn."
     },
     "chip": {
       "download": "Tải xuống {{name}}",

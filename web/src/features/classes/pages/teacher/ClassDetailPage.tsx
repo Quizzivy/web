@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { ClipboardList, UserPlus } from "lucide-react";
+import { Gone } from "@/components/shared/Gone";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -24,7 +25,7 @@ import { JoinCodePanel } from "@/features/classes/components/JoinCodePanel";
 import { JoinCodesOffCallout } from "@/features/classes/components/JoinCodesOffCallout";
 import { PageHead } from "@/layouts/shell/PageHead";
 import { useContentWidthAtLeast } from "@/layouts/shell/contentWidth";
-import { ApiError } from "@/lib/api/errors";
+import { isGone } from "@/lib/api/errors";
 import { useDisplayTimeZone } from "@/lib/i18n/datetime";
 import { cn } from "@/lib/utils";
 
@@ -63,20 +64,25 @@ export default function ClassDetailPage() {
 
   if (klass.isPending) return <DetailSkeleton />;
   if (klass.isError) {
-    const missing = klass.error instanceof ApiError && klass.error.status === 404;
+    if (isGone(klass.error))
+      return (
+        <Gone
+          title={t("gone.class.title")}
+          hint={t("gone.class.hint")}
+          to="/teacher/classes"
+        >
+          {t("gone.class.back")}
+        </Gone>
+      );
     return (
       <div className="flex w-full min-w-0 flex-col gap-4">
         <PageHead
-          title={t(missing ? "classDetail.notFoundTitle" : "classDetail.crumb")}
+          title={t("classDetail.crumb")}
           back={{ to: "/teacher/classes", label: t("teacherShell.nav.classes") }}
         />
-        {missing ? (
-          <p className="text-muted-fg text-sm">{t("classDetail.notFound")}</p>
-        ) : (
-          <LoadError error={klass.error} onRetry={() => void klass.refetch()}>
-            {t("classDetail.loadFailed")}
-          </LoadError>
-        )}
+        <LoadError error={klass.error} onRetry={() => void klass.refetch()}>
+          {t("classDetail.loadFailed")}
+        </LoadError>
       </div>
     );
   }

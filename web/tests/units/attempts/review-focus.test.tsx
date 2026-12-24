@@ -129,7 +129,7 @@ describe("an attempt the teacher cannot open (VER-47 obs 2)", () => {
       ),
     );
     renderReview();
-    expect(await screen.findByText("Không tìm thấy bài làm này.")).toBeInTheDocument();
+    expect(await screen.findByText("Không tìm thấy bài làm này")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Thử lại" })).toBeNull();
     expect(screen.queryByText("Điểm và nhận xét đã lưu vẫn còn nguyên.")).toBeNull();
   });

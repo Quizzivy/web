@@ -4,6 +4,8 @@
   },
   "common": {
     "loading": "Loading…",
+    "opening": "Opening the page…",
+    "openingPage": "Opening {{page}}",
     "retry": "Retry",
     "cancel": "Cancel",
     "close": "Close",
@@ -45,6 +47,16 @@
     "action": "Go to home",
     "back": "Go back",
     "footnote": "Got here from a teacher’s link? Ask them to send it again."
+  },
+  "unreached": {
+    "title": "This page didn’t open",
+    "body": "Check your connection, then try again.",
+    "offlineTitle": "No connection",
+    "offlineBody": "The page opens by itself when you are back online."
+  },
+  "gone": {
+    "title": "This isn’t here",
+    "hint": "It may have been deleted, or is not open to you."
   },
   "forbidden": {
     "title": "You don’t have access to this page",
@@ -580,7 +592,8 @@
     "thread": {
       "empty": "No messages yet.",
       "channelEmpty": "No announcements yet.",
-      "error": "This conversation could not be loaded."
+      "error": "This conversation could not be loaded.",
+      "gone": "This conversation was not found, or is not open to you."
     },
     "chip": {
       "download": "Download {{name}}",

@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useLocation } from "react-router";
+import { Link } from "react-router";
 import { GraduationCap } from "lucide-react";
 import { registerSkeleton } from "@/app/boot/handoff";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import { activeAdminNavId, adminNavFor } from "@/layouts/adminNav";
 import { ConsoleShell } from "@/layouts/shell/ConsoleShell";
 import { ConsoleSkeleton } from "@/layouts/TeacherSkeleton";
 import { useAdminNavCounts } from "@/layouts/useAdminNavCounts";
+import { useNextPath } from "@/layouts/useNextPath";
 import { useAuthStore } from "@/stores/auth";
 
 registerSkeleton("admin", () => <ConsoleSkeleton workspace="admin" />);
@@ -39,7 +40,7 @@ function TeacherView() {
  */
 export default function AdminLayout() {
   const user = useAuthStore((s) => s.user);
-  const { pathname } = useLocation();
+  const path = useNextPath();
   const counts = useAdminNavCounts();
   const teacher = useWorkspace("teacher");
   const groups = useMemo(() => adminNavFor(user), [user]);
@@ -48,7 +49,7 @@ export default function AdminLayout() {
     <ConsoleShell
       workspace="admin"
       groups={groups}
-      activeId={activeAdminNavId(pathname)}
+      activeId={activeAdminNavId(path)}
       counts={counts}
       end={teacher ? <TeacherView /> : null}
     />

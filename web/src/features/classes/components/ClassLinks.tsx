@@ -95,7 +95,7 @@ export function ClassLinks({ classId }: Readonly<{ classId: string }>) {
           <li key={id} className={cn("flex", !across && "last:odd:col-span-2")}>
             <Link
               to={to}
-              className="bg-card hover:bg-muted focus-visible:ring-ring flex min-w-0 flex-1 items-center gap-2.75 px-3 py-2.75 outline-none focus-visible:ring-2 focus-visible:ring-inset sm:px-4 sm:py-3.25"
+              className="bg-card hover:bg-muted flex min-w-0 flex-1 items-center gap-2.75 px-3 py-2.75 -outline-offset-2! sm:px-4 sm:py-3.25"
             >
               <Icon aria-hidden="true" className="text-muted-fg size-4.25 flex-none" />
               <span className="min-w-0 flex-1 leading-[1.4]">

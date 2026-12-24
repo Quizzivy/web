@@ -477,7 +477,7 @@ export default function AssignmentsListPage() {
           label={t("assignments.list.table")}
           columns={columns}
           rows={data.items}
-          rowSize={{ minHeight: 60 }}
+          rowSize={{ minHeight: 60, padY: 10 }}
           rowHref={(assignment) => `/teacher/assignments/${assignment.id}`}
           {...selectionProps}
           menu={(assignment, { triggerRef }) => (

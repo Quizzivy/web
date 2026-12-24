@@ -86,7 +86,7 @@ import {
   type ProgressGroup,
 } from "./assignmentDetail";
 import { assignmentDetailLocation } from "./assignmentDetailUrl";
-import { moment } from "./assignmentWindow";
+import { courseLessonOf, moment } from "./assignmentWindow";
 import { DuplicateAssignmentDialog } from "./DuplicateAssignmentDialog";
 import { ExtendAssignmentsDialog } from "./ExtendAssignmentsDialog";
 
@@ -428,6 +428,7 @@ function AssignmentMeta({
   const { t } = useTranslation();
   const locale = useLocale();
   const parts = [
+    courseLessonOf(a, t) ?? "",
     a.targets.classes.map((value) => value.name).join(", "),
     formatMoment(
       status === "scheduled"

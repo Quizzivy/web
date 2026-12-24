@@ -23,6 +23,7 @@ beforeEach(() => {
         awaitingGrading: 7,
         flaggedAttempts: 0,
         newestFlaggedAttempt: null,
+        waitingStudents: 0,
         takingNow: { students: 0, assignments: 0, assignmentId: null },
         submissions: {
           days: Array.from({ length: 14 }, (_, i) => ({
@@ -99,6 +100,13 @@ describe("the dashboard's work queue", () => {
     expect(screen.queryByRole("button", { name: "Xem" })).toBeNull();
     expect(screen.queryByRole("link", { name: "Xem" })).toBeNull();
     expect(screen.queryByRole("link", { name: /Đóng trong 24 giờ/ })).toBeNull();
+  });
+
+  it("says nobody waits and nothing is scored, in place of a count with no age and no average", async () => {
+    renderDashboard();
+
+    expect(await screen.findByText("Không có học viên nào chờ")).toBeInTheDocument();
+    expect(screen.getByText("0 trong 14 ngày qua · chưa có điểm")).toBeInTheDocument();
   });
 
   it("creates a draft from Đề thi mới and opens the builder", async () => {

@@ -273,6 +273,24 @@ describe("the assignments list", () => {
     expect(rows.getByText("Đang mở")).toBeInTheDocument();
   });
 
+  it("names the course and the lesson of a course's test, where the version stands", async () => {
+    items = [
+      assignment({
+        courseLesson: {
+          courseId: "018f0000-0000-7000-8000-00000000c001",
+          courseTitle: "Reading Foundations",
+          lessonNo: 3,
+        },
+      }),
+    ];
+    renderList();
+    const rows = await table();
+    expect(
+      rows.getByText("Reading Foundations · bài 3 · 40 câu hỏi"),
+    ).toBeInTheDocument();
+    expect(rows.queryByText(/Đề v3/)).toBeNull();
+  });
+
   it("names the window column for the tab and keeps the tab in the URL", async () => {
     const { user, router } = renderList();
     await table();

@@ -1,8 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router";
-import { GradingAnswerCard } from "@/features/attempts/pages/teacher/GradingAnswerCard";
+import { GradingAnswerCard } from "@/features/attempts/components/GradingAnswerCard";
 import { AnswerReview } from "@/features/attempts/components/AnswerReview";
 import type { GradingQueueItem } from "@/features/attempts/api";
 import { setLocale } from "@/lib/i18n";
@@ -27,23 +26,23 @@ const item: GradingQueueItem = {
 
 function mountCard(answer = item.answer, onComment = vi.fn()) {
   return render(
-    <MemoryRouter>
-      <GradingAnswerCard
-        item={{ ...item, answer }}
-        draft={undefined}
-        busy={false}
-        finishReady={false}
-        position={1}
-        total={3}
-        onScore={vi.fn()}
-        onBand={vi.fn()}
-        onComment={onComment}
-        onPrevious={vi.fn()}
-        onNext={vi.fn()}
-        onRetryMaterial={vi.fn()}
-        onReview={vi.fn()}
-      />
-    </MemoryRouter>,
+    <GradingAnswerCard
+      head={item.studentName}
+      question={item}
+      answer={{ answer, manualScore: null }}
+      points={null}
+      mark={{ band: null, criteria: {} }}
+      comment=""
+      busy={false}
+      fieldError={null}
+      position="1/3"
+      first
+      onScore={vi.fn()}
+      onBand={vi.fn()}
+      onComment={onComment}
+      onMove={vi.fn()}
+      onNext={vi.fn()}
+    />,
   );
 }
 

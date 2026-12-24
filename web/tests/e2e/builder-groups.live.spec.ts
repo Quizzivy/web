@@ -31,10 +31,9 @@ test("mixed builder saves new sections, moves complete groups, copies context an
     .fill(`Đề nhóm ${Date.now()}`);
   await page.getByRole("textbox", { name: "Tên đề thi", exact: true }).press("Enter");
   const sections = page.locator("[data-outline-section]");
-  await page.getByRole("button", { name: "Thêm phần", exact: true }).click();
   await saved(page);
   const sectionCount = await sections.count();
-  expect(sectionCount).toBeGreaterThan(0);
+  expect(sectionCount).toBe(1);
   await page.getByRole("button", { name: /^Tên đề thi/, exact: true }).click();
   await page.getByRole("textbox", { name: "Tên đề thi", exact: true }).press("End");
   await page
@@ -179,8 +178,6 @@ test("a recording chosen in the pane, a text under it and a gap made from a word
   await page.goto("/teacher/tests");
   await page.getByRole("button", { name: "Đề thi mới", exact: true }).click();
   await expect(page).toHaveURL(/\/teacher\/tests\/[0-9a-f-]+\/edit$/);
-  await page.getByRole("button", { name: "Thêm phần", exact: true }).click();
-  await saved(page);
 
   let stored: Json | undefined;
   page.on("response", (response) => {
@@ -297,8 +294,6 @@ test("dragging a bank question into a group copies it under a new id, bumps the 
   };
   await expect(page).toHaveURL(/\/teacher\/tests\/[0-9a-f-]+\/edit$/);
   const testId = new URL(page.url()).pathname.split("/").at(-2)!;
-  await page.getByRole("button", { name: "Thêm phần", exact: true }).click();
-  await saved(page);
 
   const token = `E1M${Date.now()}`;
   const bankPrompt = `Câu độc lập ${token}`;
@@ -510,8 +505,6 @@ async function startWithABankQuestionBesideAGroup(page: Page): Promise<Setup> {
     (await page.request.get(`${api}${path}`, { headers })).status();
   await expect(page).toHaveURL(/\/teacher\/tests\/[0-9a-f-]+\/edit$/);
   const testId = new URL(page.url()).pathname.split("/").at(-2)!;
-  await page.getByRole("button", { name: "Thêm phần", exact: true }).click();
-  await saved(page);
 
   const token = `E1R${Date.now()}`;
   const bankPrompt = `Câu độc lập ${token}`;
@@ -708,8 +701,6 @@ test("a passage's pane takes questions from the bank: the section add, then the 
   await page.goto("/teacher/tests");
   await page.getByRole("button", { name: "Đề thi mới", exact: true }).click();
   await expect(page).toHaveURL(/\/teacher\/tests\/[0-9a-f-]+\/edit$/);
-  await page.getByRole("button", { name: "Thêm phần", exact: true }).click();
-  await saved(page);
   await startGroup(page, "Bài đọc và câu hỏi");
   const title = `Bài đọc lấy từ ngân hàng ${Date.now()}`;
   await paneTitle(page).fill(title);

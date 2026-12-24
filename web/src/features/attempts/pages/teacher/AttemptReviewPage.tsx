@@ -1,7 +1,7 @@
 import { ReviewGroup } from "@/features/media";
 import { PromptMedia } from "@/features/take-test/components/PromptMedia";
 import { QuestionProse } from "@/components/shared/content/QuestionProse";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
 import {
@@ -11,7 +11,7 @@ import {
   type QueryClient,
 } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
-import { Eye, Flag, FlagOff, Headphones, Rows3 } from "lucide-react";
+import { Flag, FlagOff, Headphones, Rows3 } from "lucide-react";
 import { Callout } from "@/components/shared/Callout";
 import { Gone } from "@/components/shared/Gone";
 import { EmptyState, LoadError } from "@/components/shared/ListState";
@@ -25,7 +25,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Timeline } from "@/features/integrity/components/Timeline";
 import { clockSpan } from "@/features/integrity/timeline";
 import { FLAGGED } from "@/features/integrity/tones";
-import { scoreText } from "@/features/assignments/studentTime";
+import { givenName, scoreText } from "@/features/assignments/studentTime";
 import { PageHead } from "@/layouts/shell/PageHead";
 import { useCrumbs } from "@/layouts/shell/crumbs";
 import { failureMessage, isGone } from "@/lib/api/errors";
@@ -46,13 +46,13 @@ import {
 import { monitorKey, reviewKey } from "../../keys";
 import { AnswerReview } from "../../components/AnswerReview";
 import { GradeByQuestion } from "../../components/GradeByQuestion";
-import { GradingCard } from "../../components/GradingCard";
 import { gradeFieldMessage } from "../../gradeErrors";
 import { handMarked } from "../../essayMark";
 import { paperScoreText } from "../../paperScore";
 import { DOT, type Verdict } from "../../components/answerStyles";
 import { UnsavedChangesGuard } from "@/features/settings/UnsavedChangesGuard";
 import { useConfirmMove } from "@/features/settings/unsavedSection";
+import { PaperAnswerCard } from "./PaperAnswerCard";
 import "../../gradingMessages";
 
 type Tab = "paper" | "integrity";
@@ -62,8 +62,8 @@ type Tab = "paper" | "integrity";
  * with a rail of questions and the grading card, Finish grading, the flag, and
  * an Integrity tab with the full timeline and the private note. Marks given
  * here or in G-04 and not saved yet ask before a navigation leaves the paper,
- * and before the rail, Skip, the tabs, a group's links or Grade by question
- * drop them. The paper is read again when the window regains focus, since
+ * and before the rail, Previous, K or J, the tabs, a group's links or Grade by
+ * question drop them. The paper is read again when the window regains focus, since
  * another tab or teacher may grade it meanwhile.
  */
 export default function AttemptReviewPage() {
@@ -93,7 +93,7 @@ function ReviewPage({ id }: Readonly<{ id: string }>) {
   const [tab, setTab] = useState<Tab>("paper");
   const [byQuestion, setByQuestion] = useState(false);
   const [picked, setCurrent] = useState<number | null>(null);
-  const [pointsFor, setPointsFor] = useState<string | null>(null);
+  const [arrived, setArrived] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const [fieldFailure, setFieldFailure] = useState<{
     questionId: string;
@@ -169,22 +169,7 @@ function ReviewPage({ id }: Readonly<{ id: string }>) {
   const live = attempt.status === "in_progress";
   const gradable = !live && attempt.status !== "voided";
   const verdicts = questions.map((q) => verdictOf(q, data.answers[q.id]));
-  const { question, answer } = at(questions, data.answers, current);
-  const group = data.sharedContext?.groups.find((item) =>
-    item.questionIds.includes(question?.id ?? ""),
-  );
-  const numbers = new Map(questions.map((item, index) => [item.id, index + 1]));
-
-  const next = () => {
-    if (current === null) return;
-    const to = nextIndex(current, pendingIndexes, questions.length);
-    setCurrent(to);
-    setPointsFor(questions[to]?.id ?? null);
-  };
-  const pick = (index: number) => {
-    setCurrent(index);
-    setPointsFor(null);
-  };
+  const { question } = at(questions, data.answers, current);
 
   const manualIds = questions.filter((q) => handMarked(q.type)).map((q) => q.id);
   if (byQuestion && manualIds.length > 0) {
@@ -199,6 +184,10 @@ function ReviewPage({ id }: Readonly<{ id: string }>) {
     );
   }
 
+  const pick = (index: number, moved = false) => {
+    setCurrent(index);
+    setArrived(moved);
+  };
   const flagged = attempt.integrity?.flagged === true;
   return (
     <div className="flex min-w-0 flex-col gap-4">
@@ -359,113 +348,23 @@ function ReviewPage({ id }: Readonly<{ id: string }>) {
               </Callout>
             )}
 
-            {question === null ? (
+            {current === null || question === null ? (
               <EmptyState>{t("review.noQuestions")}</EmptyState>
             ) : (
-              <>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-muted-fg text-xs">
-                    {t("review.questionMeta", {
-                      n: (current ?? 0) + 1,
-                      type: t(`questionEditor.type.${question.type}`, {
-                        defaultValue: question.type,
-                      }),
-                      count: question.points,
-                      points: trim(question.points, locale),
-                    })}
-                  </span>
-                  <VerdictBadge verdict={verdicts[current ?? 0] ?? "unanswered"} />
-                </div>
-
-                {group && data.sharedContext && (
-                  <ReviewGroup
-                    key={group.id}
-                    group={group}
-                    numbers={numbers}
-                    transcripts={data.sharedContext.transcripts}
-                    plays={data.sharedContext.audioPlays}
-                    onRetry={() => void review.refetch()}
-                    onQuestion={(questionId) => {
-                      const number = numbers.get(questionId);
-                      if (number === undefined) return;
-                      confirmMove(() => {
-                        pick(number - 1);
-                        document.getElementById("review-answer")?.focus();
-                      });
-                    }}
-                  />
-                )}
-                <Card id="review-answer" tabIndex={-1}>
-                  <CardContent className="space-y-4">
-                    <AnswerReview
-                      question={question}
-                      answer={answer}
-                      marks={!cardShown(question, answer, gradable)}
-                    />
-                    {handMarked(question.type) && question.sampleAnswer != null && (
-                      <details open className="bg-muted rounded-lg border p-4">
-                        <summary className="text-muted-fg flex w-fit cursor-pointer items-center gap-1.5 rounded-sm text-xs">
-                          <Eye className="size-3.5" aria-hidden="true" />
-                          {t("review.sampleAnswer")}
-                        </summary>
-                        <p className="mt-2.5 text-sm leading-relaxed [overflow-wrap:anywhere] whitespace-pre-wrap">
-                          {question.sampleAnswer}
-                        </p>
-                        {question.explanation != null && (
-                          <PromptMedia
-                            assets={question.contentAssets}
-                            onRetry={() => void review.refetch()}
-                          >
-                            <QuestionProse
-                              className="text-muted-fg mt-2 text-xs"
-                              text={question.explanation}
-                              content={question.explanationContent}
-                              field="explanation"
-                            />
-                          </PromptMedia>
-                        )}
-                      </details>
-                    )}
-                    {question.audio && (
-                      <AudioNote
-                        question={question}
-                        plays={data.audioPlays[question.id] ?? 0}
-                      />
-                    )}
-                  </CardContent>
-                </Card>
-
-                {handMarked(question.type) && answer?.answerRemoved === true && (
-                  <RecordedGrade answer={answer} max={question.points} />
-                )}
-                {cardShown(question, answer, gradable) && (
-                  <GradingCard
-                    key={question.id}
-                    question={question}
-                    answer={answer}
-                    pending={grade.isPending}
-                    error={
-                      fieldFailure?.questionId === question.id
-                        ? fieldFailure.message
-                        : null
-                    }
-                    focusPoints={pointsFor === question.id}
-                    onPointsFocused={() => setPointsFor(null)}
-                    onSave={(marks, comment) =>
-                      grade.mutate(
-                        { questionId: question.id, ...marks, comment },
-                        { onSuccess: next },
-                      )
-                    }
-                    onSkip={() => confirmMove(next)}
-                  />
-                )}
-                {handMarked(question.type) && !gradable && (
-                  <p className="text-muted-fg text-sm">
-                    {t(live ? "review.notYetSubmitted" : "review.voided")}
-                  </p>
-                )}
-              </>
+              <PaperAnswer
+                data={data}
+                current={current}
+                verdict={verdicts[current] ?? "unanswered"}
+                gradable={gradable}
+                busy={grade.isPending}
+                error={
+                  fieldFailure?.questionId === question.id ? fieldFailure.message : null
+                }
+                opened={arrived}
+                onPick={pick}
+                onSave={(item, saved) => grade.mutate(item, { onSuccess: saved })}
+                onRetry={() => void review.refetch()}
+              />
             )}
           </div>
         </TabsContent>
@@ -594,8 +493,7 @@ function RailStats({ data }: Readonly<{ data: AttemptReview }>) {
 
 /**
  * cardShown says the paper shows a grading card for this answer: hand-marked,
- * gradable and still held. The answer above it then leaves out the marks the
- * card shows while they can change.
+ * gradable and still held.
  */
 function cardShown(
   question: AdminQuestion,
@@ -627,6 +525,204 @@ function Line({ label, value }: Readonly<{ label: string; value: string }>) {
       <span className="text-muted-fg">{label}</span>
       <span className="tabular-nums">{value}</span>
     </div>
+  );
+}
+
+/**
+ * PaperAnswer is the open question of the paper: on the grading card while the
+ * teacher can mark it, else as it stands. Previous, K and J walk the answers
+ * that have a card, and Save & next goes to the next one still to mark.
+ */
+function PaperAnswer({
+  data,
+  current,
+  verdict,
+  gradable,
+  busy,
+  error,
+  opened,
+  onPick,
+  onSave,
+  onRetry,
+}: Readonly<{
+  data: AttemptReview;
+  current: number;
+  verdict: Verdict;
+  gradable: boolean;
+  busy: boolean;
+  error: string | null;
+  opened: boolean;
+  onPick: (index: number, moved?: boolean) => void;
+  onSave: (item: GradeItem, saved: () => void) => void;
+  onRetry: () => void;
+}>) {
+  const { t } = useTranslation();
+  const confirmMove = useConfirmMove();
+  const { questions, answers, sharedContext } = data;
+  const question = questions[current]!;
+  const answer = answers[question.id];
+  const cards = questions.flatMap((q, i) =>
+    cardShown(q, answers[q.id], gradable) ? [i] : [],
+  );
+  const place = cards.indexOf(current);
+  const numbers = new Map(questions.map((item, index) => [item.id, index + 1]));
+  const group = sharedContext?.groups.find((item) =>
+    item.questionIds.includes(question.id),
+  );
+  const next = () =>
+    onPick(
+      nextIndex(current, pendingIndexesOf(questions, answers), questions.length),
+      true,
+    );
+  const move = (delta: -1 | 1) => {
+    const to = cards[place + delta];
+    if (to !== undefined) confirmMove(() => onPick(to, true));
+  };
+  const openQuestion = (questionId: string) => {
+    const number = numbers.get(questionId);
+    if (number === undefined) return;
+    confirmMove(() => {
+      onPick(number - 1);
+      document.getElementById("review-answer")?.focus();
+    });
+  };
+  const shown = {
+    number: current + 1,
+    question,
+    answer,
+    shared: group && sharedContext && (
+      <ReviewGroup
+        key={group.id}
+        group={group}
+        numbers={numbers}
+        transcripts={sharedContext.transcripts}
+        plays={sharedContext.audioPlays}
+        onRetry={onRetry}
+        onQuestion={openQuestion}
+      />
+    ),
+    notes: (
+      <AnswerNotes
+        question={question}
+        plays={data.audioPlays[question.id] ?? 0}
+        onRetry={onRetry}
+      />
+    ),
+  };
+  return (
+    <div id="review-answer" tabIndex={-1} className="space-y-4 outline-none">
+      {place >= 0 ? (
+        <PaperAnswerCard
+          key={question.id}
+          {...shown}
+          status={<VerdictBadge verdict={verdict} />}
+          busy={busy}
+          error={error}
+          position={t("grading.position", {
+            i: place + 1,
+            n: cards.length,
+            name: givenName(data.student.fullName),
+          })}
+          first={place === 0}
+          opened={opened}
+          onSave={(marks, comment) =>
+            onSave({ questionId: question.id, ...marks, comment }, next)
+          }
+          onMove={move}
+          onNext={next}
+        />
+      ) : (
+        <ReadAnswer {...shown} verdict={verdict} />
+      )}
+      {handMarked(question.type) && !gradable && (
+        <p className="text-muted-fg text-sm">
+          {t(
+            data.attempt.status === "in_progress"
+              ? "review.notYetSubmitted"
+              : "review.voided",
+          )}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** ReadAnswer is an answer the paper only shows: marked by the system, not gradable now, or no longer held. */
+function ReadAnswer({
+  number,
+  verdict,
+  shared,
+  notes,
+  question,
+  answer,
+}: Readonly<{
+  number: number;
+  verdict: Verdict;
+  shared: ReactNode;
+  notes: ReactNode;
+  question: AdminQuestion;
+  answer: ReviewAnswer | undefined;
+}>) {
+  const { t } = useTranslation();
+  const locale = useLocale();
+  const byHand = handMarked(question.type);
+  return (
+    <>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-muted-fg text-xs">
+          {t("review.questionMeta", {
+            n: number,
+            type: t(`questionEditor.type.${question.type}`, {
+              defaultValue: question.type,
+            }),
+            count: question.points,
+            points: trim(question.points, locale),
+          })}
+        </span>
+        <VerdictBadge verdict={verdict} />
+      </div>
+      {shared}
+      <Card>
+        <CardContent className="space-y-4">
+          <AnswerReview question={question} answer={answer} />
+          {byHand && question.sampleAnswer != null && (
+            <div className="bg-info-soft text-info-ink rounded-lg p-3">
+              <h3 className="text-xs font-medium">{t("review.sampleAnswer")}</h3>
+              <p className="mt-1 text-sm [overflow-wrap:anywhere] whitespace-pre-wrap">
+                {question.sampleAnswer}
+              </p>
+            </div>
+          )}
+          {notes}
+        </CardContent>
+      </Card>
+      {byHand && answer?.answerRemoved === true && (
+        <RecordedGrade answer={answer} max={question.points} />
+      )}
+    </>
+  );
+}
+
+/** AnswerNotes is what the paper knows beside the answer: a hand-marked question's explanation, and how often its recording was played. */
+function AnswerNotes({
+  question,
+  plays,
+  onRetry,
+}: Readonly<{ question: AdminQuestion; plays: number; onRetry: () => void }>) {
+  return (
+    <>
+      {handMarked(question.type) && question.explanation != null && (
+        <PromptMedia assets={question.contentAssets} onRetry={onRetry}>
+          <QuestionProse
+            className="text-muted-fg text-xs"
+            text={question.explanation}
+            content={question.explanationContent}
+            field="explanation"
+          />
+        </PromptMedia>
+      )}
+      {question.audio && <AudioNote question={question} plays={plays} />}
+    </>
   );
 }
 
@@ -689,11 +785,7 @@ function RecordedGrade({
 function VerdictBadge({ verdict }: Readonly<{ verdict: Verdict }>) {
   const { t } = useTranslation();
   const variant = VERDICT_VARIANT[verdict] ?? "outline";
-  return (
-    <Badge variant={variant} className="ml-auto">
-      {t(`review.verdict.${verdict}`)}
-    </Badge>
-  );
+  return <Badge variant={variant}>{t(`review.verdict.${verdict}`)}</Badge>;
 }
 
 function isPending(answer: ReviewAnswer | undefined): boolean {

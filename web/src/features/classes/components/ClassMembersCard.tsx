@@ -346,17 +346,12 @@ function memberColumns(t: Translate, locale: Locale): readonly DataColumn<Member
   ];
 }
 
+/** JoinedVia says in plain text how a student came into the class: the scores beside it matter more. */
 function JoinedVia({ member }: Readonly<{ member: Member }>) {
   const { t } = useTranslation();
-  const byTeacher = member.joinedVia === "admin";
   return (
-    <span
-      className={cn(
-        "inline-flex h-5.5 items-center rounded-sm px-2 text-xs font-medium whitespace-nowrap",
-        byTeacher ? "bg-primary text-primary-fg" : "bg-muted font-mono",
-      )}
-    >
-      {byTeacher
+    <span className="text-muted-fg text-meta whitespace-nowrap">
+      {member.joinedVia === "admin"
         ? t("classDetail.viaAdmin")
         : t("classDetail.viaCode", { hint: member.joinCodeHint ?? "" })}
     </span>

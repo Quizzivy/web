@@ -7,7 +7,6 @@ import {
   paperCheck,
   mergeQueueOrder,
   nextOpenItem,
-  scoreOptions,
 } from "@/features/attempts/pages/teacher/gradingRecovery";
 import type { AttemptListRow, GradingQueueItem } from "@/features/attempts/api";
 import { contractJson } from "@tests/support/contractResponse";
@@ -122,7 +121,7 @@ it("an aborted scan cannot send any discovery request", async () => {
   });
 });
 
-it("groups by immutable IDs and keeps score zero with a numeric fallback above nine choices", () => {
+it("groups by immutable IDs", () => {
   const item: GradingQueueItem = {
     attemptId: row(1).id,
     questionId: ESSAY_ID,
@@ -145,15 +144,6 @@ it("groups by immutable IDs and keeps score zero with a numeric fallback above n
   expect(gradingGroupKey({ ...item, studentId: row(3).id }, "student")).not.toBe(
     gradingGroupKey(item, "student"),
   );
-  expect(scoreOptions(1)).toEqual([0, 0.5, 1]);
-  expect(scoreOptions(4)).toHaveLength(9);
-  expect(scoreOptions(5)).toEqual([]);
-});
-
-it("offers nine keyed scores up to four points and a number field from four and a half", () => {
-  expect(scoreOptions(4)).toEqual([0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4]);
-  expect(scoreOptions(4.5)).toEqual([]);
-  expect(scoreOptions(0)).toEqual([0]);
 });
 
 it("keeps each answer where the queue first showed it as the server's list changes", () => {

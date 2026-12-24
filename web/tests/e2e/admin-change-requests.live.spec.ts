@@ -51,7 +51,6 @@ test("admin edits persist through selection, empty-group drops and immutable ver
   await page.getByRole("button", { name: /^Tên đề thi/, exact: true }).click();
   await page.getByRole("textbox", { name: "Tên đề thi", exact: true }).fill(title);
   await page.getByRole("textbox", { name: "Tên đề thi", exact: true }).press("Enter");
-  await page.getByRole("button", { name: "Thêm phần", exact: true }).click();
   await addQuestion(page, "First saved prompt");
   await page.getByText("Tuỳ chọn khác", { exact: true }).click();
   await page.getByLabel("Thẻ", { exact: true }).fill("Ngữ pháp CR");

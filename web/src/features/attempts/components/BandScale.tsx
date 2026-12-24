@@ -6,7 +6,7 @@ import { BANDS, formatBand } from "@/lib/bands";
 import type { components } from "@/lib/api/schema";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { cn } from "@/lib/utils";
-import { bandKeyEvent, focusAfter } from "../bandKeys";
+import { bandKeyEvent, focusAfter } from "../gradingKeys";
 import { markBand, type EssayMark } from "../essayMark";
 import "../gradingMessages";
 
@@ -81,7 +81,7 @@ export function BandScale({
  * button's `data-score` beside the new mark. `error` is the refused
  * save's field message, scrolled into view when it appears so a long rubric
  * does not hide it; if the refusal left focus on the page, it goes back to the
- * pressed band. `owner` is the id of what names the whole mark, such as a
+ * pressed band, or to the scales while none is pressed. `owner` is the id of what names the whole mark, such as a
  * paper's row, read before each scale's own name; `keysHint` false leaves the
  * band keys' hint to the caller, which shows it once for several marks. `onActive` reports the criterion whose scale took
  * focus, so the page's band keys can follow it.
@@ -115,7 +115,7 @@ export function EssayBands({
     if (active === null || active === document.body)
       (
         root.current?.querySelector<HTMLElement>('[data-score][aria-pressed="true"]') ??
-        root.current?.querySelector<HTMLElement>("[data-score]")
+        root.current
       )?.focus();
   }, [error]);
   const named = (id: string) => (owner === undefined ? id : `${owner} ${id}`);
@@ -128,7 +128,7 @@ export function EssayBands({
     if (byKey) focusAfter(root.current, rubric, criterionId);
   };
   return (
-    <div ref={root} className="space-y-3">
+    <div ref={root} tabIndex={-1} className="space-y-3 outline-none">
       {rubric.length === 0 ? (
         <div className="space-y-2">
           <p

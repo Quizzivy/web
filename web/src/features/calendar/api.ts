@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { api } from "@/lib/api/client";
+import { addDays } from "./week";
 import type { components } from "@/lib/api/schema";
 
 export type Calendar = components["schemas"]["Calendar"];
@@ -17,9 +18,17 @@ export type SessionSeries = components["schemas"]["SessionSeries"];
  */
 export const CALENDAR_KEY = ["teacher-calendar"] as const;
 
-/** getCalendar reads the caller's sessions and assignment events from `from` up to `to`, which it leaves out. */
-export function getCalendar(from: string, to: string, signal?: AbortSignal) {
-  const query = { from, to };
+/**
+ * getCalendar reads the caller's sessions and assignment events from `from` up
+ * to `to`, which it leaves out; with `classId`, those of that class alone.
+ */
+export function getCalendar(
+  from: string,
+  to: string,
+  signal?: AbortSignal,
+  classId?: string,
+) {
+  const query = classId === undefined ? { from, to } : { from, to, classId };
   return api("get", "/teacher/calendar", signal ? { query, signal } : { query });
 }
 
@@ -32,6 +41,39 @@ export function calendarQuery(from: string, to: string) {
   return queryOptions({
     queryKey: [...CALENDAR_KEY, from, to],
     queryFn: ({ signal }) => getCalendar(from, to, signal),
+    refetchOnWindowFocus: true,
+  });
+}
+
+/** AHEAD_DAYS is the longest range one calendar read takes; AHEAD_READS is how many of them the next session is looked for in. */
+const AHEAD_DAYS = 42;
+const AHEAD_READS = 2;
+
+/**
+ * nextSessionQuery is a class's next session that is not cancelled, or null
+ * when it has none in the twelve weeks from `today` (a LocalDate). It reads
+ * the second six weeks only when the first hold none.
+ */
+export function nextSessionQuery(classId: string, today: string) {
+  return queryOptions({
+    queryKey: [...CALENDAR_KEY, "next", classId, today],
+    queryFn: async ({ signal }): Promise<ClassSession | null> => {
+      for (let read = 0; read < AHEAD_READS; read += 1) {
+        const from = addDays(today, read * AHEAD_DAYS);
+        const { sessions } = await getCalendar(
+          from,
+          addDays(from, AHEAD_DAYS),
+          signal,
+          classId,
+        );
+        const now = Date.now();
+        const next = sessions.find(
+          (session) => !session.cancelled && Date.parse(session.startsAt) > now,
+        );
+        if (next !== undefined) return next;
+      }
+      return null;
+    },
     refetchOnWindowFocus: true,
   });
 }

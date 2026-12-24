@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createMemoryRouter, RouterProvider } from "react-router";
@@ -83,8 +83,8 @@ describe("attempt review and grading", () => {
     expect(finish).toHaveAttribute("aria-disabled", "true");
     expect(screen.getByText("còn 1 câu chờ chấm")).toBeInTheDocument();
 
-    await user.clear(screen.getByLabelText("Điểm"));
-    await user.type(screen.getByLabelText("Điểm"), "4");
+    await user.clear(screen.getByLabelText("Điểm (0–5)"));
+    await user.type(screen.getByLabelText("Điểm (0–5)"), "4");
     await user.type(screen.getByLabelText(/^Nhận xét/), "Ý tốt.");
     await user.click(screen.getByRole("button", { name: "Lưu & câu tiếp theo" }));
 
@@ -103,7 +103,7 @@ describe("attempt review and grading", () => {
 
   it("reads a comma as the decimal mark, as a Vietnamese keypad types it", async () => {
     const user = renderReview();
-    const points = await screen.findByLabelText("Điểm");
+    const points = await screen.findByLabelText("Điểm (0–5)");
     await user.clear(points);
     await user.type(points, "3,5");
     expect(points).toHaveAttribute("aria-invalid", "false");
@@ -117,15 +117,13 @@ describe("attempt review and grading", () => {
 
   it("refuses a mark above the ceiling before asking the server", async () => {
     const user = renderReview();
-    const points = await screen.findByLabelText("Điểm");
+    const points = await screen.findByLabelText("Điểm (0–5)");
     await user.clear(points);
     await user.type(points, "7");
-    expect(screen.getByRole("button", { name: "Lưu & câu tiếp theo" })).toBeDisabled();
-    expect(
-      within(
-        screen.getByRole("button", { name: "Lưu & câu tiếp theo" }).closest("form") ??
-          document.body,
-      ).getByLabelText("Điểm"),
-    ).toHaveAttribute("aria-invalid", "true");
+    expect(points).toHaveAttribute("aria-invalid", "true");
+    expect(points).toHaveAccessibleDescription("Nhập điểm từ 0 đến 5.");
+    await user.click(screen.getByRole("button", { name: "Lưu & câu tiếp theo" }));
+    expect(points).toHaveFocus();
+    expect(graded).toEqual([]);
   });
 });

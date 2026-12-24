@@ -406,7 +406,8 @@
       "live_other": "{{count}} bài giao đang mở",
       "toGrade_other": "{{count}} câu trả lời chờ chấm",
       "unreadMessages_other": "{{count}} tin nhắn chưa đọc",
-      "shared_other": "{{count}} mục được chia sẻ với bạn"
+      "shared_other": "{{count}} mục được chia sẻ với bạn",
+      "missedRegisters_other": "{{count}} buổi chưa điểm danh"
     },
     "sidebar": {
       "collapse": "Thu gọn thanh bên",
@@ -636,7 +637,17 @@
     "noClass": "Chưa vào lớp nào",
     "addCount_other": "Thêm {{count}}",
     "expiresIn_other": "· còn {{count}} ngày",
-    "codeInactive": "Không hoạt động"
+    "codeInactive": "Không hoạt động",
+    "links": {
+      "label": "Công việc của lớp",
+      "next": "Buổi tới",
+      "noNext": "Chưa có lịch",
+      "gradebookHint": "Điểm từng bài",
+      "announcements": "Thông báo lớp",
+      "announcementsHint": "Nhắn cả lớp",
+      "announcementsRead": "Xem thông báo đã gửi",
+      "reportsHint": "Kết quả của lớp"
+    }
   },
   "classes": {
     "loadFailed": "Không tải được danh sách lớp.",
@@ -1350,6 +1361,16 @@
     "titleLabel": "Tên đề thi",
     "noSelection": "Chọn một câu hỏi ở cột bên trái để bắt đầu sửa.",
     "empty": "Đề thi này chưa có câu hỏi nào.",
+    "start": {
+      "title": "Bắt đầu đề này",
+      "lead": "Chọn một cách. Bạn vẫn thêm được các cách khác sau đó.",
+      "question": "Viết câu hỏi mới",
+      "questionHint": "Trắc nghiệm, đúng/sai, điền từ, nối, trả lời ngắn hoặc viết luận.",
+      "sharedHint": "Một bài đọc hoặc bài nghe chung cho nhiều câu hỏi.",
+      "bankHint": "Dùng lại câu hỏi bạn đã soạn.",
+      "import": "Nhập từ Word, PDF hoặc dán đề",
+      "importHint": "Quizzivy tách câu hỏi, bạn rà soát trước khi tạo đề."
+    },
     "addQuestion": "Thêm câu hỏi",
     "addSection": "Thêm phần",
     "searchBank": "Tìm trong ngân hàng câu hỏi",
@@ -2471,17 +2492,9 @@
     "points": "Điểm",
     "decrease": "Giảm",
     "increase": "Tăng",
-    "keyPoints": "nhập điểm",
-    "keyNext": "câu tiếp theo",
     "comment": "Nhận xét",
-    "commentHint": "— học viên đọc được",
-    "saveNext": "Lưu & câu tiếp theo",
-    "skip": "Bỏ qua",
     "notYetSubmitted": "Học viên đang làm bài. Chấm được sau khi nộp.",
     "voided": "Lượt làm này đã bị huỷ nên không chấm.",
-    "keyTo": "–",
-    "keySep": "·",
-    "keyEnter": "Enter",
     "wordCount_other": "{{count}} từ",
     "overLimit": "Vượt giới hạn từ ({{words}}/{{max}} từ)",
     "notMatched": "Chưa nối",

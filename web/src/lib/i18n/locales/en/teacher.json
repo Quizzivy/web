@@ -437,7 +437,9 @@
       "unreadMessages_one": "{{count}} unread message",
       "unreadMessages_other": "{{count}} unread messages",
       "shared_one": "{{count}} item shared with you",
-      "shared_other": "{{count}} items shared with you"
+      "shared_other": "{{count}} items shared with you",
+      "missedRegisters_one": "{{count}} session needs a register",
+      "missedRegisters_other": "{{count}} sessions need a register"
     },
     "sidebar": {
       "collapse": "Collapse sidebar",
@@ -679,7 +681,17 @@
     "addCount_other": "Add {{count}}",
     "expiresIn_one": "· in {{count}} day",
     "expiresIn_other": "· in {{count}} days",
-    "codeInactive": "Inactive"
+    "codeInactive": "Inactive",
+    "links": {
+      "label": "The class's work",
+      "next": "Next class",
+      "noNext": "Nothing scheduled",
+      "gradebookHint": "Every score",
+      "announcements": "Announcements",
+      "announcementsHint": "Write to everyone",
+      "announcementsRead": "See what was sent",
+      "reportsHint": "The class’s results"
+    }
   },
   "classes": {
     "loadFailed": "Could not load classes.",
@@ -1413,6 +1425,16 @@
     "titleLabel": "Test title",
     "noSelection": "Choose a question on the left to start editing.",
     "empty": "This test has no questions yet.",
+    "start": {
+      "title": "Start this test",
+      "lead": "Pick one way. You can add the others later.",
+      "question": "Write a question",
+      "questionHint": "Choice, true or false, gaps, matching, short answer or essay.",
+      "sharedHint": "One passage or recording shared by several questions.",
+      "bankHint": "Use questions you already have.",
+      "import": "Import from Word or PDF, or paste a test",
+      "importHint": "Quizzivy finds the questions; you review them before the test is made."
+    },
     "addQuestion": "Add question",
     "addSection": "Add section",
     "searchBank": "Search the question bank",
@@ -2608,17 +2630,9 @@
     "points": "Points",
     "decrease": "Decrease",
     "increase": "Increase",
-    "keyPoints": "enter points",
-    "keyNext": "next question",
     "comment": "Comment",
-    "commentHint": "— the student can read this",
-    "saveNext": "Save & next",
-    "skip": "Skip",
     "notYetSubmitted": "The student is still working. Grade after they submit.",
     "voided": "This attempt was voided, so it isn't graded.",
-    "keyTo": "–",
-    "keySep": "·",
-    "keyEnter": "Enter",
     "wordCount_one": "{{count}} word",
     "wordCount_other": "{{count}} words",
     "overLimit": "Over the word limit ({{words}} of {{max}})",

@@ -19,6 +19,7 @@ import { useCan } from "@/features/auth/permissions";
 import { fetchClass } from "@/features/classes/api";
 import { AddMemberDialog } from "@/features/classes/components/AddMemberDialog";
 import { ClassAssignmentsCard } from "@/features/classes/components/ClassAssignmentsCard";
+import { ClassLinks } from "@/features/classes/components/ClassLinks";
 import { ClassMembersCard } from "@/features/classes/components/ClassMembersCard";
 import { ClassSettingsCard } from "@/features/classes/components/ClassSettingsCard";
 import { JoinCodePanel } from "@/features/classes/components/JoinCodePanel";
@@ -34,7 +35,7 @@ const TWO_COLUMNS = 1000;
 /**
  * ClassDetailPage is one class, as the deck's Class detail draws it: back to
  * Classes, the name with its student count, Add student and Assign to class;
- * then, side by side from 1000px of content (two thirds and one third), the
+ * then the links to the class's work elsewhere (T-R11.22) and, side by side from 1000px of content (two thirds and one third), the
  * members and the class's assignments, and the join code and the class's own
  * words, which stick as the page scrolls. Writing anything needs `teaching.classes.write`; without it the
  * page reads. A class that is missing, or another teacher's, is not found;
@@ -91,6 +92,7 @@ export default function ClassDetailPage() {
   const overview = (
     <>
       <JoinCodesOffCallout />
+      <ClassLinks classId={data.id} />
 
       <div
         className={cn(

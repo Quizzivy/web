@@ -129,7 +129,7 @@ describe("an answer the retention policy removed, in the teacher's review", () =
     ).toBeInTheDocument();
     expect(screen.getByText(NOTICE)).toBeInTheDocument();
     expect(screen.queryByText(ESSAY_TEXT)).toBeNull();
-    expect(screen.queryByLabelText("Điểm")).toBeNull();
+    expect(screen.queryByLabelText(/^Điểm \(/)).toBeNull();
     expect(screen.queryByRole("button", { name: "Lưu & câu tiếp theo" })).toBeNull();
     const kept = screen.getByText("Ý tốt.").closest<HTMLElement>("[data-slot='card']")!;
     expect(within(kept).getByText("3 / 5")).toBeInTheDocument();
@@ -146,26 +146,26 @@ describe("an answer the retention policy removed, in the teacher's review", () =
     ).toBeInTheDocument();
     expect(screen.queryByText("còn 1 câu chờ chấm")).toBeNull();
     expect(screen.getByRole("button", { name: "Hoàn tất chấm" })).toBeEnabled();
-    expect(screen.queryByLabelText("Điểm")).toBeNull();
+    expect(screen.queryByLabelText(/^Điểm \(/)).toBeNull();
   });
 
   it("leaves an answer that was kept as it was", async () => {
     renderReview();
     expect(await screen.findByText(ESSAY_TEXT)).toBeInTheDocument();
     expect(screen.queryByText(NOTICE)).toBeNull();
-    expect(screen.getByLabelText("Điểm")).toBeInTheDocument();
+    expect(screen.getByLabelText(/^Điểm \(/)).toBeInTheDocument();
   });
 
   it("shows the server's refusal and reloads the paper when a save names a removed answer", async () => {
     refuse = true;
     const user = renderReview();
-    const points = await screen.findByLabelText("Điểm");
+    const points = await screen.findByLabelText(/^Điểm \(/);
     await user.type(points, "4");
     await user.click(screen.getByRole("button", { name: "Lưu & câu tiếp theo" }));
 
     expect(await screen.findByText(REFUSAL)).toBeInTheDocument();
     await waitFor(() => expect(screen.getByText(NOTICE)).toBeInTheDocument());
-    expect(screen.queryByLabelText("Điểm")).toBeNull();
+    expect(screen.queryByLabelText(/^Điểm \(/)).toBeNull();
     expect(screen.queryByText(ESSAY_TEXT)).toBeNull();
     expect(grades).toBe(1);
   });

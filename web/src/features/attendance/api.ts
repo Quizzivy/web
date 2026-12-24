@@ -6,6 +6,7 @@ import {
 } from "@tanstack/react-query";
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
+import { startOfDay } from "./dates";
 
 /** AttendanceSessionRow is a started session as the Attendance lists show it. */
 export type AttendanceSessionRow = components["schemas"]["AttendanceSessionRow"];
@@ -74,6 +75,42 @@ export function latestSessionQuery(classId: string) {
     queryFn: ({ signal }) => listSessions({ classId, limit: 1 }, signal),
   });
 }
+
+/** MissedRegisters are the sessions of the days before today that no student is marked on, newest first, and how many they are. */
+export type MissedRegisters = Readonly<{
+  sessions: readonly AttendanceSessionRow[];
+  count: number;
+}>;
+
+/**
+ * missedRegistersQuery reads what the Attendance page's "Cần điểm danh" lists,
+ * for the teacher's Home and the sidebar's count: one page of it, and the
+ * count. Past one page the count is the server's own, which also has today's
+ * started sessions in it.
+ */
+export function missedRegistersQuery(zone: string) {
+  return queryOptions({
+    queryKey: [...SESSIONS_KEY, "missed", zone],
+    queryFn: async ({ signal }): Promise<MissedRegisters> => {
+      const page = await listSessions(
+        {
+          before: startOfDay(new Date(), zone).toISOString(),
+          marked: false,
+          limit: PAGE,
+        },
+        signal,
+      );
+      return {
+        sessions: page.items,
+        count: page.nextBefore === null ? page.items.length : page.notMarked,
+      };
+    },
+    staleTime: MISSED_MS,
+  });
+}
+
+/** MISSED_MS is how often the sidebar asks for the missed registers again. */
+export const MISSED_MS = 60_000;
 
 /**
  * useSessionPages pages through a sessions list twenty at a time, with a

@@ -20,6 +20,22 @@ export const handlers = [
   http.get(`${BASE}/teacher/messages/colleagues`, () =>
     contractJson("/teacher/messages/colleagues", "get", 200, { threads: [] }),
   ),
+  // T-R11.21: the sidebar counts the sessions with no register; none by default.
+  http.get(`${BASE}/teacher/attendance/sessions`, () =>
+    contractJson("/teacher/attendance/sessions", "get", 200, {
+      items: [],
+      nextBefore: null,
+      notMarked: 0,
+    }),
+  ),
+  // T-R11.22: a class's next session; nothing scheduled by default.
+  http.get(`${BASE}/teacher/calendar`, () =>
+    contractJson("/teacher/calendar", "get", 200, {
+      sessions: [],
+      assignmentEvents: [],
+      terms: [],
+    }),
+  ),
   http.get(`${BASE}/teacher/questions`, () =>
     contractJson("/teacher/questions", "get", 200, {
       items: [],

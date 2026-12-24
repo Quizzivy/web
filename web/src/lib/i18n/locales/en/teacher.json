@@ -2109,6 +2109,7 @@
       "modeLockedAttempts": "Students have started, so the mode can no longer change.",
       "timeLimit": "Time limit",
       "timeLimitHint": "Starts when the student presses Start, not when the window opens",
+      "listeningOverrun": "The test's recordings run {{listening}} in total, more than the time limit of {{limit}}. Students will run out of time before hearing them all.",
       "minutes_one": "{{count}} min",
       "minutes_other": "{{count}} min",
       "custom": "Custom",

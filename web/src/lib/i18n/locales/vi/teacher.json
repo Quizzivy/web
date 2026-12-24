@@ -2005,6 +2005,7 @@
       "modeLockedAttempts": "Đã có học viên làm bài, nên không đổi được kiểu làm bài.",
       "timeLimit": "Thời gian làm bài",
       "timeLimitHint": "Tính từ lúc học viên bấm Bắt đầu, không phải lúc bài mở",
+      "listeningOverrun": "Các bản ghi âm của đề dài tổng cộng {{listening}}, nhiều hơn {{limit}} làm bài. Học viên sẽ hết giờ trước khi nghe xong.",
       "minutes_other": "{{count}} phút",
       "custom": "Tuỳ chỉnh",
       "customRange": "1 – 600 phút",

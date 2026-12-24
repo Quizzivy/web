@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Eye, SquarePen } from "lucide-react";
 import { StickyAside } from "@/components/shared/StickyAside";
+import { ListeningOverrun } from "@/features/assignments/components/wizard/ListeningOverrun";
 import type { AssignmentDraft } from "@/features/assignments/draft";
 import { gradebookLine } from "@/features/assignments/gradebook";
 import { previewRules } from "@/features/assignments/studentRules";
@@ -14,13 +15,16 @@ import type { Locale } from "@/lib/i18n";
  * will read on the Test intro (the same sentences, from
  * `previewRules`), and how much grading by hand the assignment will make.
  * `students` is the roster's count, or null while it is being counted.
+ * Recordings that outlast the time limit are said here too, except under
+ * `timing`, the step whose time limit says it itself.
  * Beside the step from 794px of the wizard's container, it sticks as the
  * page scrolls.
  */
 export function WizardAside({
   draft,
   students,
-}: Readonly<{ draft: AssignmentDraft; students: number | null }>) {
+  timing = false,
+}: Readonly<{ draft: AssignmentDraft; students: number | null; timing?: boolean }>) {
   const { t, i18n } = useTranslation();
   const manual = draft.picked?.version.manualCount ?? 0;
   const rules = previewRules(draft, t, i18n.language as Locale, new Date());
@@ -76,6 +80,7 @@ export function WizardAside({
           ))}
         </ul>
       </div>
+      {!timing && <ListeningOverrun draft={draft} />}
       {draft.picked !== null && (
         <p className="bg-warning-soft text-warning-ink m-0 flex gap-2.5 rounded-xl px-4 py-3.5 text-sm leading-normal">
           <SquarePen aria-hidden="true" className="mt-px size-4 flex-none" />

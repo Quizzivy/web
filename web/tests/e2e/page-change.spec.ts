@@ -83,7 +83,9 @@ test("the destination is lit and the line runs while the page's code is on its w
   await grades(page).click();
 
   await expect(grades(page)).toHaveAttribute("aria-current", "page");
-  await expect(page.getByRole("progressbar", { name: "Đang mở Điểm số" })).toBeVisible();
+  await expect(
+    page.getByRole("progressbar", { name: "Đang mở Điểm số" }),
+  ).toBeVisible();
   await expect(page.getByText("Bài luyện tập 1")).toBeVisible();
   arrive();
   await expect(gradesPage(page)).toBeVisible();
@@ -150,7 +152,7 @@ test("Back returns to the place in a long list, and a page opens at its top", as
   ).toBeVisible();
   await expect(page.getByRole("button", { name: "Thử lại" })).toHaveCount(0);
   await expect(
-    page.getByRole("navigation").getByRole("link", { name: "Đề thi" }),
+    page.getByRole("navigation", { name: "Đường dẫn" }).getByRole("link"),
   ).toBeVisible();
   expect(await top()).toBe(0);
 

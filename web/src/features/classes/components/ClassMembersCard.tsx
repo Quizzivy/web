@@ -179,7 +179,7 @@ export function ClassMembersCard({
           {t("classDetail.membersHeading", { count: klass.studentCount })}
         </h2>
         <SearchInput
-          className="[&_input]:bg-bg [&_input]:border-border max-w-60 min-w-0 flex-[0_1_240px] [&_input]:h-8.5 [&_input]:pl-8.25 [&_input]:text-[0.8125rem] [&_svg]:top-[9.5px] [&_svg]:size-3.75"
+          className="[&_input]:bg-bg [&_input]:border-border w-auto min-w-0 flex-[0_1_240px] max-[767px]:flex-[1_1_100%] [&_input]:h-8.5 [&_input]:pl-8.25 [&_input]:text-[0.8125rem] [&_svg]:top-[9.5px] [&_svg]:size-3.75"
           value={typed}
           onChange={setTyped}
           placeholder={t("classDetail.searchMembers")}

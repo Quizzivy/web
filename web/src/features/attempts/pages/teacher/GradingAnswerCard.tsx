@@ -232,7 +232,12 @@ export function GradingAnswerCard({
           />
         ) : (
           <fieldset disabled={busy} className="space-y-2">
-            <legend className="text-muted-foreground mb-2 text-xs leading-[18px] font-medium">
+            <legend
+              className={cn(
+                "text-muted-foreground mb-2 text-xs leading-[18px] font-medium",
+                choices.length === 0 && "sr-only",
+              )}
+            >
               {t("grading.scoreLabel")}
             </legend>
             {choices.length > 0 ? (
@@ -262,8 +267,10 @@ export function GradingAnswerCard({
                 ))}
               </div>
             ) : (
-              <label className="block space-y-2 text-sm">
-                <span>{t("grading.numberScore", { max: item.points })}</span>
+              <label className="flex flex-col gap-2">
+                <span className="text-muted-foreground text-xs leading-[18px] font-medium">
+                  {t("grading.numberScore", { max: item.points })}
+                </span>
                 <Input
                   ref={numeric}
                   className="max-w-(--field-max)"

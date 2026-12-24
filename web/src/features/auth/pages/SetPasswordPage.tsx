@@ -36,6 +36,7 @@ import {
   setPasswordSchema,
 } from "@/features/auth/setPasswordSchema";
 import { usePasswordSignIn, type PasswordSignIn } from "@/features/organization/api";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { TransitionPendingError, transitionStatus } from "@/lib/api/authTransition";
 import { ApiError } from "@/lib/api/errors";
 import { cn } from "@/lib/utils";
@@ -121,6 +122,8 @@ function useSettledPasswordSignIn(): PasswordSignIn {
  * their own state, and the heading takes focus in each, the first included.
  */
 export default function SetPasswordPage() {
+  const { t } = useTranslation();
+  useDocumentTitle(t("setPassword.page"));
   const token = useRef<string | null>(null);
   const check = useRef<Promise<SetPasswordLinkInfo> | null>(null);
   const [phase, setPhase] = useState<Phase>(firstPhase);

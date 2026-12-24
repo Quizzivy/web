@@ -177,7 +177,11 @@ export default function AssignmentIntroPage() {
     return (
       <div className={COLUMN}>
         {back}
-        {detail.isPending && <IntroSkeleton />}
+        {detail.isPending ? (
+          <IntroSkeleton />
+        ) : (
+          <h1 className="sr-only">{t("student.shell.test")}</h1>
+        )}
         {!detail.isPending && missing && (
           <EmptyState
             action={

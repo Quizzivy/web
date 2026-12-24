@@ -1,5 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Link, NavLink, Outlet, useMatches } from "react-router";
+import { Link, NavLink, Outlet, useLocation, useMatches } from "react-router";
 import {
   ArrowLeft,
   BookOpen,
@@ -19,6 +19,7 @@ import { AccountMenu } from "@/features/auth/AccountMenu";
 import { NotificationBell } from "@/features/notifications/components/NotificationBell";
 import { useNotificationSummary } from "@/features/notifications/useNotificationSummary";
 import { useDueSoonCount } from "@/features/assignments/dueSoon";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { cn } from "@/lib/utils";
 import type { DetailShell } from "@/layouts/detailShell";
@@ -52,7 +53,8 @@ interface Destination {
  * `<main>` is the scroller and the containing block of everything positioned
  * in the page, so nothing in it extends the document. When the route changes
  * it returns to the top and takes focus, so the keyboard scrolls the new
- * page; it does neither when a page moves between its own sections.
+ * page; it does neither when a page moves between its own sections. The
+ * browser tab is named after the page, as the phone header is.
  * A destination is lit on its own pages too, as Learn is on a course, a
  * lesson and the flashcards; Home is lit only on itself.
  * A destination whose module has not shipped is absent (`app/modules`), and
@@ -63,6 +65,7 @@ export default function StudentLayout() {
   const { t } = useTranslation();
   const wide = useMediaQuery("(min-width: 768px)");
   const matches = useMatches();
+  const { pathname } = useLocation();
   const route = matches.at(-1)?.id;
   const detail = detailOf(matches);
   const dueSoon = useDueSoonCount();
@@ -98,6 +101,11 @@ export default function StudentLayout() {
     { to: "/settings", label: t("student.shell.me"), icon: CircleUser },
   ];
   const phoneDetail = !wide && detail !== null;
+  useDocumentTitle(
+    detail === null
+      ? destinations.find(({ to }) => to === pathname)?.label
+      : (own ?? t(detail.titleKey)),
+  );
 
   return (
     <div className="bg-bg text-fg @container/student flex h-svh flex-col overflow-hidden">

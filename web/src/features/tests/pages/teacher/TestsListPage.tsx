@@ -26,7 +26,7 @@ import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { DeleteItemDialog } from "@/components/shared/DeleteItemButton";
 import { EmptyState, LoadError, QueryStates } from "@/components/shared/ListState";
 import { Pager } from "@/components/shared/data/Pager";
-import { SearchInput } from "@/components/shared/SearchInput";
+import { SearchInput, TOOLBAR_SEARCH } from "@/components/shared/SearchInput";
 import { useBulkSelection } from "@/hooks/useBulkSelection";
 import { trimmed, useDebouncedInput } from "@/hooks/useDebouncedInput";
 import { useListFilters } from "@/hooks/useListFilters";
@@ -46,6 +46,7 @@ import {
   type Test,
 } from "@/features/tests/api";
 import { TestCard } from "@/features/tests/pages/teacher/TestCard";
+import { cn } from "@/lib/utils";
 
 const PAGE_SIZES = [24, 48] as const;
 const TABS = ["all", "published", "draft"] as const;
@@ -56,8 +57,7 @@ const TAB_LABELS = {
   draft: "tests.draftsTab",
 } as const;
 
-const SEARCH =
-  "[&_input]:bg-card [&_input]:border-border max-w-[280px] flex-[0_1_280px] [&_input]:h-8.5 [&_input]:pl-8.25 [&_input]:text-sm [&_svg]:top-[9.5px] [&_svg]:size-3.75";
+const SEARCH = cn(TOOLBAR_SEARCH, "flex-[0_1_280px]");
 
 const GHOST = "text-muted-fg hover:bg-muted hover:text-fg dark:hover:bg-muted px-3";
 

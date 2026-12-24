@@ -782,7 +782,7 @@
       },
       "signInPlain": "Đã đăng nhập",
       "submitted": "Đã nộp {{title}}",
-      "submittedRemoved": "Đã nộp một bài kiểm tra đã bị xoá",
+      "submittedRemoved": "Đã nộp bài của một đề thi đã bị xoá",
       "joined": "Đã vào lớp {{name}}",
       "joinedRemoved": "Đã vào một lớp đã bị xoá",
       "audit": "Một thao tác đã được ghi vào nhật ký"
@@ -1370,7 +1370,7 @@
         "blurb": "Đăng nhập, Google, phiên làm mới, đổi mật khẩu và các phiên của chính bạn."
       },
       "teacher-tests": {
-        "name": "Bài kiểm tra",
+        "name": "Đề thi",
         "blurb": "Bản nháp, nhóm dùng chung, phát hành, phiên bản và xem trước."
       },
       "teacher-questions": {

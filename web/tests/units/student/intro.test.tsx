@@ -907,7 +907,9 @@ describe("loading, failing and missing", () => {
       ),
     ).toBeInTheDocument();
     expect(screen.queryByRole("button")).toBeNull();
-    expect(screen.queryByRole("heading")).toBeNull();
+    expect(screen.getAllByRole("heading").map((h) => h.textContent)).toEqual([
+      "Bài kiểm tra",
+    ]);
   });
 
   it("says so after a start refused for a paper no longer the student's", async () => {

@@ -130,6 +130,19 @@ describe("rowBox", () => {
     expect(rowBox({ minHeight: 60 }, true)).toEqual({ minHeight: 44 });
   });
 
+  it("pads a minimum height that asks for it, half as much when dense", () => {
+    expect(rowBox({ minHeight: 60, padY: 10 }, false)).toEqual({
+      minHeight: 60,
+      paddingTop: 10,
+      paddingBottom: 10,
+    });
+    expect(rowBox({ minHeight: 60, padY: 10 }, true)).toEqual({
+      minHeight: 44,
+      paddingTop: 5,
+      paddingBottom: 5,
+    });
+  });
+
   it("pads a padded row above and below and halves the padding when dense", () => {
     expect(rowBox({ padY: 10 }, false)).toEqual({ paddingTop: 10, paddingBottom: 10 });
     expect(rowBox({ padY: 10 }, true)).toEqual({ paddingTop: 5, paddingBottom: 5 });

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { SystemFrame } from "@/app/pages/SystemFrame";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
 /**
  * The shape the failure screens share: the system frame with the drawing in
@@ -21,6 +22,7 @@ export function ErrorScreen({
   /** Evidence and actions: what this particular failure can offer. */
   children?: ReactNode;
 }>) {
+  useDocumentTitle(title);
   return (
     <SystemFrame art={art}>
       <h1 className="text-h1 text-balance">{title}</h1>

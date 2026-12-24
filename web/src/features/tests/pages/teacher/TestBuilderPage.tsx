@@ -1888,6 +1888,7 @@ function BuilderHeading({
         access.mine && "flex-[1_1_320px]",
       )}
     >
+      <h1 className="sr-only">{title.trim() || t("tests.untitled")}</h1>
       <Button
         variant="ghost"
         size="icon"

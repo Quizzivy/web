@@ -1,4 +1,5 @@
 import { useRef, type ReactNode } from "react";
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -23,6 +24,7 @@ import { useIdlePolling, useRefetchOnResume } from "@/hooks/useIdlePolling";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useMinute } from "@/hooks/useTick";
 import { useAuthStore } from "@/stores/auth";
+import type { Locale } from "@/lib/i18n";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { useDisplayTimeZone, formatRelative } from "@/lib/i18n/datetime";
 import { cn } from "@/lib/utils";
@@ -174,6 +176,7 @@ export default function TeacherDashboardPage() {
             query={home}
             skeleton={<ListSkeleton rows={3} />}
             failed={t("dashboard.home.loadFailed")}
+            className="mt-3"
           >
             {(data) => <Submissions data={data} range={range} />}
           </QueryStates>
@@ -198,6 +201,7 @@ export default function TeacherDashboardPage() {
             query={home}
             skeleton={<ListSkeleton rows={3} />}
             failed={t("dashboard.home.loadFailed")}
+            className="mt-3"
           >
             {(data) => <Today data={data} now={now} />}
           </QueryStates>
@@ -246,6 +250,7 @@ export default function TeacherDashboardPage() {
             query={home}
             skeleton={<ListSkeleton rows={3} />}
             failed={t("dashboard.home.loadFailed")}
+            className="mt-3"
           >
             {(data) => <RecentActivity data={data} />}
           </QueryStates>
@@ -279,21 +284,23 @@ function Kpi({
   return <KpiTile {...figure} {...(to === null ? {} : { to, action })} />;
 }
 
+/** waitingLine is what the To grade tile says under its number: who waits and since when, or that nobody does. */
+function waitingLine(data: Dashboard, locale: Locale, t: TFunction): string {
+  if (data.waitingStudents === undefined) return "—";
+  if (data.waitingStudents === 0) return t("dashboard.home.waitingNone");
+  return t("dashboard.home.waitingHint", {
+    count: data.waitingStudents,
+    age: data.oldestWaitingAt ? formatRelative(data.oldestWaitingAt, locale) : "—",
+  });
+}
+
 function DashboardKpis({ data }: Readonly<{ data: Dashboard }>) {
   const { t } = useTranslation();
   const locale = useLocale();
   const grade = useCan("teaching.grading");
   const intervene = useCan("teaching.attempts.intervene");
   const to = dashboardDestinations(data, grade, grade || intervene);
-  const waiting =
-    data.waitingStudents === undefined
-      ? "—"
-      : t("dashboard.home.waitingHint", {
-          count: data.waitingStudents,
-          age: data.oldestWaitingAt
-            ? formatRelative(data.oldestWaitingAt, locale)
-            : "—",
-        });
+  const waiting = waitingLine(data, locale, t);
   const closing = data.nextClosing
     ? t("dashboard.home.closingHint", {
         title: data.nextClosing.title,
@@ -360,18 +367,20 @@ function Submissions({
   const locale = useLocale();
   const wide = useMediaQuery("(min-width: 768px)");
   const n = new Intl.NumberFormat(locale);
-  const average =
-    data.submissions.averagePercent === null
-      ? t("dashboard.home.noAverage")
-      : `${n.format(data.submissions.averagePercent)}%`;
+  const { averagePercent } = data.submissions;
   return (
     <>
       <p className="text-muted-fg mt-0.5 text-sm" data-slot="submission-summary">
-        {t("dashboard.home.submissionSummary", {
-          total: n.format(data.submissions.total),
-          days: Number.parseInt(range),
-          average,
-        })}
+        {t(
+          averagePercent === null
+            ? "dashboard.home.submissionSummaryUngraded"
+            : "dashboard.home.submissionSummary",
+          {
+            total: n.format(data.submissions.total),
+            days: Number.parseInt(range),
+            average: averagePercent === null ? "" : `${n.format(averagePercent)}%`,
+          },
+        )}
       </p>
       <BarChart
         className="mt-4.5"
@@ -398,7 +407,11 @@ function Today({ data, now }: Readonly<{ data: Dashboard; now: Date }>) {
   const zone = useDisplayTimeZone();
   const attends = useCan("teaching.attendance");
   if (data.today.length === 0)
-    return <EmptyState>{t("dashboard.home.noToday")}</EmptyState>;
+    return (
+      <div className="mt-3">
+        <EmptyState>{t("dashboard.home.noToday")}</EmptyState>
+      </div>
+    );
   const clock = new Intl.DateTimeFormat(locale, {
     timeZone: zone,
     hour: "2-digit",
@@ -573,7 +586,11 @@ function RecentActivity({ data }: Readonly<{ data: Dashboard }>) {
   const { t } = useTranslation();
   const locale = useLocale();
   if (data.recentActivity.length === 0)
-    return <EmptyState>{t("dashboard.home.noActivity")}</EmptyState>;
+    return (
+      <div className="mt-3">
+        <EmptyState>{t("dashboard.home.noActivity")}</EmptyState>
+      </div>
+    );
   return (
     <ul>
       {dashboardActivities(data.recentActivity).map((event) => (

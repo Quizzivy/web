@@ -101,6 +101,20 @@ describe("attempt review and grading", () => {
     expect(screen.queryByText("còn 1 câu chờ chấm")).not.toBeInTheDocument();
   });
 
+  it("reads a comma as the decimal mark, as a Vietnamese keypad types it", async () => {
+    const user = renderReview();
+    const points = await screen.findByLabelText("Điểm");
+    await user.clear(points);
+    await user.type(points, "3,5");
+    expect(points).toHaveAttribute("aria-invalid", "false");
+    await user.click(screen.getByRole("button", { name: "Lưu & câu tiếp theo" }));
+    await waitFor(() =>
+      expect(graded).toEqual([
+        { items: [expect.objectContaining({ questionId: ESSAY_ID, points: 3.5 })] },
+      ]),
+    );
+  });
+
   it("refuses a mark above the ceiling before asking the server", async () => {
     const user = renderReview();
     const points = await screen.findByLabelText("Điểm");

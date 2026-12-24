@@ -24,6 +24,7 @@ import { ClassPreviewCard } from "@/features/join/components/ClassPreviewCard";
 import { JoinCodeField } from "@/features/join/components/JoinCodeField";
 import { JoinedState } from "@/features/join/components/JoinedState";
 import { toneFor, useJoinLookup } from "@/features/join/useJoinLookup";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { failureMessage } from "@/lib/api/errors";
 import { useOrganization } from "@/lib/organization";
 import { useAuthStore } from "@/stores/auth";
@@ -39,6 +40,8 @@ const ERROR_ID = "join-code-error";
  * turned joining with a code off, the page says so in place of the form.
  */
 export default function JoinPage() {
+  const { t } = useTranslation();
+  useDocumentTitle(t("join.title"));
   const location = useLocation();
   const { code = "" } = useParams();
   const { joinCodes } = useOrganization();

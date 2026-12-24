@@ -83,7 +83,8 @@ export default function StudentSettingsPage() {
         onChange={(id) => {
           if (id !== active) void navigate(pathOf(id as SectionId));
         }}
-        className="max-w-full self-start overflow-x-auto [&>button]:outline-offset-1!"
+        scroll
+        className="self-start"
       />
       <div hidden={active !== "profile"}>
         <StudentProfileSection />

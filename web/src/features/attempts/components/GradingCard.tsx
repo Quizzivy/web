@@ -16,7 +16,7 @@ import {
   markSignature,
   type EssayMark,
 } from "../essayMark";
-import { pointsSignature, useFocusWithin, useSavedSync } from "../savedSync";
+import { pointsOf, pointsSignature, useFocusWithin, useSavedSync } from "../savedSync";
 import { EssayBands, GradedElsewhere } from "./BandScale";
 
 /** GradeMarks is a grade item's marks: `points`, or an essay's `band` or `criteria`. */
@@ -102,9 +102,8 @@ export function GradingCard({
     if (lost) pointsInput.current?.focus();
   }, [error, essay]);
 
-  const value = Number(points);
-  const valid =
-    points.trim() !== "" && Number.isFinite(value) && value >= 0 && value <= max;
+  const value = pointsOf(points);
+  const valid = Number.isFinite(value) && value >= 0 && value <= max;
   const step = (delta: number) => {
     const next = Math.min(
       max,

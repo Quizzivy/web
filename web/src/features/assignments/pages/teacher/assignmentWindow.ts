@@ -10,9 +10,10 @@ const DAY = 24 * 60 * 60 * 1000;
 
 /**
  * moment is a window time as the deck writes it: "Today, 21:00", "Tomorrow,
- * 08:00", else "08:00 · 26/09". `inline` lowercases the day for a moment set
- * inside a sentence ("closes today, 21:00"); a moment that starts a line or a
- * label keeps its capital (F-60).
+ * 08:00", else "08:00 · 26/09", with the year for a day far into the next.
+ * `inline` lowercases the day for a moment set inside a sentence ("closes
+ * today, 21:00"); a moment that starts a line or a label keeps its capital
+ * (F-60).
  */
 export function moment(utc: string, now: Date, t: TFunction, inline = false): string {
   const time = formatTime(utc);
@@ -24,7 +25,7 @@ export function moment(utc: string, now: Date, t: TFunction, inline = false): st
     return inline
       ? t("assignments.list.tomorrowInline", { time })
       : t("assignments.list.tomorrow", { time });
-  return compactMoment(utc);
+  return compactMoment(utc, undefined, now);
 }
 
 /**
@@ -51,6 +52,22 @@ export function targetsOf(assignment: Assignment, t: TFunction): string {
   if (students.length > 0)
     parts.push(t("assignments.list.students", { count: students.length }));
   return parts.length === 0 ? t("assignments.list.notAssigned") : parts.join(", ");
+}
+
+/**
+ * courseLessonOf names the course and the lesson an assignment delivers,
+ * "{course} · lesson {n}", or null for one a teacher made.
+ */
+export function courseLessonOf(
+  { courseLesson }: Pick<Assignment, "courseLesson">,
+  t: TFunction,
+): string | null {
+  return courseLesson === undefined
+    ? null
+    : t("assignments.list.courseLesson", {
+        course: courseLesson.courseTitle,
+        number: courseLesson.lessonNo,
+      });
 }
 
 /**

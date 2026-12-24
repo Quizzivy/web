@@ -104,17 +104,23 @@ describe("§11.1's upload limits agree across the layers", () => {
     });
   });
 
-  it("MAX_VIDEO_BYTES matches MediaAsset.bytes.maximum", () => {
-    expect(properties["bytes"]?.["maximum"]).toBe(MAX_VIDEO_BYTES);
+  it("the larger of audio and video is MediaAsset.bytes.maximum", () => {
+    expect(properties["bytes"]?.["maximum"]).toBe(
+      Math.max(MAX_AUDIO_BYTES, MAX_VIDEO_BYTES),
+    );
   });
 
-  it("MAX_VIDEO_DURATION_MS matches MediaAsset.durationMs.maximum", () => {
-    expect(properties["durationMs"]?.["maximum"]).toBe(MAX_VIDEO_DURATION_MS);
+  it("the longer of audio and video is MediaAsset.durationMs.maximum", () => {
+    expect(properties["durationMs"]?.["maximum"]).toBe(
+      Math.max(MAX_DURATION_MS, MAX_VIDEO_DURATION_MS),
+    );
   });
 
-  it("the transport lets through the largest video and its multipart framing", () => {
+  it("the transport lets through the largest file and its multipart framing", () => {
     const upload = ops.find((o) => o.op["operationId"] === "uploadMedia");
-    expect(upload?.op["x-max-body-bytes"]).toBe(MAX_VIDEO_BYTES + 128 * 1024);
+    expect(upload?.op["x-max-body-bytes"]).toBe(
+      Math.max(MAX_AUDIO_BYTES, MAX_VIDEO_BYTES) + 128 * 1024,
+    );
   });
 });
 

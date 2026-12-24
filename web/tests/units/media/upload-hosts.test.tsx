@@ -133,19 +133,19 @@ for (const [host, mount] of Object.entries(hosts)) {
       expect(screen.queryByRole("alert")).toBeNull();
     });
 
-    it("refuses a file over five minutes without sending it", async () => {
-      stubDuration(6 * 60);
+    it("refuses a file over 45 minutes without sending it", async () => {
+      stubDuration(46 * 60);
       const user = userEvent.setup();
       mount(vi.fn());
       await user.upload(screen.getByLabelText("Chọn tệp từ máy"), audio("dai.mp3"));
 
       if (host.startsWith("the question")) {
         expect(await screen.findByRole("alert")).toHaveTextContent(
-          "Âm thanh dài tối đa 5 phút",
+          "Âm thanh dài tối đa 45 phút",
         );
-        expect(screen.getByText(/dai\.mp3.*5 phút/)).toBeInTheDocument();
+        expect(screen.getByText(/dai\.mp3.*45 phút/)).toBeInTheDocument();
       } else {
-        expect(await screen.findByRole("alert")).toHaveTextContent(/dai\.mp3.*5 phút/);
+        expect(await screen.findByRole("alert")).toHaveTextContent(/dai\.mp3.*45 phút/);
       }
       expect(uploads).toBe(0);
     });

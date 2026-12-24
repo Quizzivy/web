@@ -166,7 +166,7 @@
     "accountZoneUnsupported": "This browser does not support your account time zone. Times are temporarily shown in Vietnam time."
   },
   "media": {
-    "dropHint": "mp3 and m4a only, up to 50 MB and 5 minutes",
+    "dropHint": "mp3 and m4a only, up to 95 MB and 45 minutes",
     "play": "Play",
     "pause": "Pause",
     "resume": "Resume",

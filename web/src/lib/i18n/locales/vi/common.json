@@ -164,7 +164,7 @@
     "accountZoneUnsupported": "Trình duyệt này chưa hỗ trợ múi giờ của tài khoản. Thời gian tạm hiển thị theo giờ Việt Nam."
   },
   "media": {
-    "dropHint": "Chỉ nhận mp3 và m4a, tối đa 50 MB và 5 phút",
+    "dropHint": "Chỉ nhận mp3 và m4a, tối đa 95 MB và 45 phút",
     "play": "Phát",
     "pause": "Tạm dừng",
     "resume": "Nghe tiếp",

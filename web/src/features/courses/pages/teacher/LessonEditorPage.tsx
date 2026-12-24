@@ -9,7 +9,6 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  Link,
   Navigate,
   useBeforeUnload,
   useBlocker,
@@ -18,20 +17,18 @@ import {
 } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  ArrowLeft,
   Check,
   CircleDot,
   CircleOff,
   Ellipsis,
   Eye,
   RotateCw,
-  SearchX,
   Trash2,
 } from "lucide-react";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
+import { Gone } from "@/components/shared/Gone";
 import { Refusal } from "@/components/shared/form/DialogForm";
 import { EditableTitle } from "@/components/shared/form/EditableTitle";
-import { EmptyState } from "@/components/shared/ListState";
 import { StickyAside } from "@/components/shared/StickyAside";
 import { Button } from "@/components/ui/button";
 import {
@@ -50,7 +47,7 @@ import { useFileDrop } from "@/hooks/useFileDrop";
 import { useContentWidthAtLeast } from "@/layouts/shell/contentWidth";
 import { useCrumbs } from "@/layouts/shell/crumbs";
 import { PageHead } from "@/layouts/shell/PageHead";
-import { ApiError } from "@/lib/api/errors";
+import { ApiError, isGone } from "@/lib/api/errors";
 import { notify } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import {
@@ -101,10 +98,6 @@ type Problem = Readonly<{ on: "field" | "page"; text: string }>;
 
 type Save = Readonly<{ sent: LessonDraft | null; status?: LearnStatus }>;
 
-function notFound(cause: unknown): boolean {
-  return cause instanceof ApiError && (cause.status === 404 || cause.status === 400);
-}
-
 function courseAddress(id: string): string {
   return `/teacher/courses/${id}`;
 }
@@ -143,8 +136,8 @@ export default function LessonEditorPage() {
         />
       );
   }
-  if (notFound(lesson.error) || notFound(course.error))
-    return <Gone courseId={course.data === undefined ? null : id} />;
+  if (isGone(lesson.error) || isGone(course.error))
+    return <GoneLesson courseId={course.data?.id} />;
   if ((lesson.isError && !lesson.isFetching) || (course.isError && !course.isFetching))
     return (
       <EmptyCard
@@ -169,25 +162,18 @@ export default function LessonEditorPage() {
   return <LessonEditorSkeleton />;
 }
 
-function Gone({ courseId }: Readonly<{ courseId: string | null }>) {
+/** GoneLesson leads back to the lesson's course when that is still there, and to Courses otherwise. */
+function GoneLesson({ courseId }: Readonly<{ courseId: string | undefined }>) {
   const { t } = useTranslation();
+  const inCourse = courseId !== undefined;
   return (
-    <EmptyState
-      icon={SearchX}
+    <Gone
+      title={t("courses.editor.goneTitle")}
       hint={t("courses.editor.goneBody")}
-      action={
-        <Button asChild variant="outline" className={HEAD_BUTTON}>
-          <Link to={courseId === null ? "/teacher/courses" : courseAddress(courseId)}>
-            <ArrowLeft aria-hidden="true" />
-            {t(
-              courseId === null ? "courses.course.back" : "courses.editor.backToCourse",
-            )}
-          </Link>
-        </Button>
-      }
+      to={inCourse ? courseAddress(courseId) : "/teacher/courses"}
     >
-      {t("courses.editor.goneTitle")}
-    </EmptyState>
+      {t(inCourse ? "courses.editor.backToCourse" : "courses.course.back")}
+    </Gone>
   );
 }
 

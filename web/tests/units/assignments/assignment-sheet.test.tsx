@@ -295,7 +295,7 @@ describe("actual assignment detail permission and identity gates", () => {
       ),
     );
     mount(`${PATH}?attempt=${ATTEMPT_ID}`);
-    expect(await screen.findByText("Không tìm thấy bài giao.")).toBeInTheDocument();
+    expect(await screen.findByText("Không tìm thấy bài giao này")).toBeInTheDocument();
     expect(requests.monitor).toBe(0);
     expect(requests.reviews).toEqual([]);
     expect(requests.events).toEqual([]);

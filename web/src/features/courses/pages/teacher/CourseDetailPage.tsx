@@ -8,10 +8,9 @@ import {
   type RefObject,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router";
+import { useNavigate, useParams, useSearchParams } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  ArrowLeft,
   CircleAlert,
   CircleCheck,
   Copy,
@@ -19,13 +18,12 @@ import {
   Eye,
   Pencil,
   RotateCw,
-  SearchX,
   Trash2,
   UserPlus,
   Users,
 } from "lucide-react";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
-import { EmptyState } from "@/components/shared/ListState";
+import { Gone } from "@/components/shared/Gone";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -44,7 +42,7 @@ import { refusalOf } from "@/features/learning/refusals";
 import { ShareDialog, useCanShare } from "@/features/sharing";
 import { useCrumbs } from "@/layouts/shell/crumbs";
 import { useContentWidthAtLeast } from "@/layouts/shell/contentWidth";
-import { ApiError } from "@/lib/api/errors";
+import { isGone } from "@/lib/api/errors";
 import { useDisplayTimeZone } from "@/lib/i18n/datetime";
 import { wallClock } from "@/lib/i18n/schedule";
 import { useLocale } from "@/lib/i18n/useLocale";
@@ -87,10 +85,6 @@ const TAB = "h-10.5 gap-2 pb-0 text-base";
 type Dialog =
   "publish" | "assign" | "preview" | "share" | "details" | "delete" | "copy" | null;
 
-function notFound(cause: unknown): boolean {
-  return cause instanceof ApiError && (cause.status === 404 || cause.status === 400);
-}
-
 /**
  * CourseDetailPage is one course at /teacher/courses/:id: its heading, its
  * units with their lessons beside how it is going, and on a second tab
@@ -108,22 +102,15 @@ export default function CourseDetailPage() {
   const course = useQuery(courseQuery(id));
   if (course.data !== undefined) return <CourseView key={id} course={course.data} />;
   if (course.isPending) return <CourseSkeleton />;
-  if (notFound(course.error))
+  if (isGone(course.error))
     return (
-      <EmptyState
-        icon={SearchX}
+      <Gone
+        title={t("courses.course.goneTitle")}
         hint={t("courses.course.goneBody")}
-        action={
-          <Button asChild variant="outline" className={HEAD_BUTTON}>
-            <Link to={COURSES}>
-              <ArrowLeft aria-hidden="true" />
-              {t("courses.course.back")}
-            </Link>
-          </Button>
-        }
+        to={COURSES}
       >
-        {t("courses.course.goneTitle")}
-      </EmptyState>
+        {t("courses.course.back")}
+      </Gone>
     );
   return (
     <EmptyCard

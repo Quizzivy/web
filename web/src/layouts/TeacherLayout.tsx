@@ -1,5 +1,4 @@
 import { useMemo } from "react";
-import { useLocation } from "react-router";
 import { registerSkeleton } from "@/app/boot/handoff";
 import { modules } from "@/app/modules";
 import { NotificationBell } from "@/features/notifications/components/NotificationBell";
@@ -9,6 +8,7 @@ import { ConsoleShell } from "@/layouts/shell/ConsoleShell";
 import { useNavCounts } from "@/layouts/shell/useNavCounts";
 import { activeNavId, navFor, reaches } from "@/layouts/teacherNav";
 import { TeacherSkeleton } from "@/layouts/TeacherSkeleton";
+import { useNextPath } from "@/layouts/useNextPath";
 import { useAuthStore } from "@/stores/auth";
 
 registerSkeleton("teacher", () => <TeacherSkeleton />);
@@ -16,11 +16,12 @@ registerSkeleton("teacher", () => <TeacherSkeleton />);
 /**
  * TeacherLayout is the teacher console: the shared shell (`ConsoleShell`)
  * with the teacher's destinations, their badges, the command palette's search
- * button and the notification bell.
+ * button and the notification bell. A destination is lit as soon as it is
+ * pressed, before its page is there.
  */
 export default function TeacherLayout() {
   const user = useAuthStore((s) => s.user);
-  const { pathname } = useLocation();
+  const path = useNextPath();
   const counts = useNavCounts();
   const palette = useCommandPalette();
   const groups = useMemo(() => navFor(user), [user]);
@@ -30,7 +31,7 @@ export default function TeacherLayout() {
       <ConsoleShell
         workspace="teacher"
         groups={groups}
-        activeId={activeNavId(pathname)}
+        activeId={activeNavId(path)}
         counts={counts}
         onSearch={() => palette.setOpen(true)}
         end={

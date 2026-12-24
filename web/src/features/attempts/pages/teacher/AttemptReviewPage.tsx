@@ -13,6 +13,7 @@ import {
 import type { TFunction } from "i18next";
 import { Eye, Flag, FlagOff, Headphones, Rows3 } from "lucide-react";
 import { Callout } from "@/components/shared/Callout";
+import { Gone } from "@/components/shared/Gone";
 import { EmptyState, LoadError } from "@/components/shared/ListState";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -27,7 +28,7 @@ import { FLAGGED } from "@/features/integrity/tones";
 import { scoreText } from "@/features/assignments/studentTime";
 import { PageHead } from "@/layouts/shell/PageHead";
 import { useCrumbs } from "@/layouts/shell/crumbs";
-import { ApiError, failureMessage } from "@/lib/api/errors";
+import { failureMessage, isGone } from "@/lib/api/errors";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { formatTime, useDisplayTimeZone } from "@/lib/i18n/datetime";
 import { cn } from "@/lib/utils";
@@ -478,6 +479,16 @@ function ReviewUnavailable({
   onRetry,
 }: Readonly<{ error: Error | null; onRetry: () => void }>) {
   const { t } = useTranslation();
+  if (isGone(error))
+    return (
+      <Gone
+        title={t("gone.attempt.title")}
+        hint={t("gone.attempt.hint")}
+        to="/teacher/assignments"
+      >
+        {t("gone.assignment.back")}
+      </Gone>
+    );
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <PageHead
@@ -487,16 +498,12 @@ function ReviewUnavailable({
           label: t("teacherShell.nav.assignments"),
         }}
       />
-      {error instanceof ApiError && error.status === 404 ? (
-        <EmptyState>{t("review.notFound")}</EmptyState>
-      ) : (
-        <div className="space-y-1">
-          <LoadError error={error} onRetry={onRetry}>
-            {t("review.loadFailed")}
-          </LoadError>
-          <p className="text-muted-fg text-xs">{t("review.loadFailedHint")}</p>
-        </div>
-      )}
+      <div className="space-y-1">
+        <LoadError error={error} onRetry={onRetry}>
+          {t("review.loadFailed")}
+        </LoadError>
+        <p className="text-muted-fg text-xs">{t("review.loadFailedHint")}</p>
+      </div>
     </div>
   );
 }

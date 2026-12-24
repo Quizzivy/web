@@ -1408,7 +1408,7 @@ describe("before and instead of a result", () => {
       renderResult();
       expect(
         await screen.findByText(
-          "Không tìm thấy kết quả này, hoặc đây không phải bài của bạn.",
+          "Kết quả có thể đã bị xoá, hoặc đây không phải bài của bạn.",
         ),
       ).toBeVisible();
       expect(screen.queryByText("Không có quyền.")).toBeNull();

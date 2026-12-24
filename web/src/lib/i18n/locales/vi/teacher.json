@@ -603,8 +603,6 @@
     "removeSelected": "Xoá khỏi lớp",
     "removeSelectedBody": "Bài đã nộp và điểm của học viên vẫn được giữ.",
     "crumb": "Lớp",
-    "notFoundTitle": "Không tìm thấy lớp",
-    "notFound": "Lớp này không có hoặc bạn không dạy lớp này.",
     "membersHeading": "Học viên · {{count}}",
     "memberNoun_other": "học viên",
     "removedNamed": "Đã xoá {{name}} khỏi lớp",
@@ -1239,7 +1237,6 @@
     "delete": "Xoá câu hỏi",
     "deleteTitle": "Xoá câu hỏi này?",
     "deleteUnused": "Chưa đề nào dùng câu hỏi này. Các đề đã phát hành vẫn giữ bản sao riêng.",
-    "notFound": "Không tìm thấy câu hỏi này. Có thể nó đã bị xoá.",
     "backToBank": "Về ngân hàng câu hỏi",
     "leaveTitle": "Rời đi mà không lưu?",
     "leaveBody": "Những thay đổi của câu hỏi này chưa được lưu.",
@@ -1833,7 +1830,6 @@
     "updateFailed": "Không lưu được thay đổi. Vui lòng thử lại.",
     "detail": {
       "loadFailed": "Không tải được bài giao.",
-      "notFound": "Không tìm thấy bài giao.",
       "savedToday": "Lưu lúc {{time}} hôm nay",
       "savedOn": "Lưu lúc {{time}} · {{date}}",
       "opensAt": "Mở lúc {{when}}",
@@ -1841,7 +1837,6 @@
       "edit": "Chỉnh sửa",
       "publish": "Giao bài",
       "closeEarly": "Đóng sớm",
-      "backToList": "Về danh sách bài giao",
       "andMore": "và {{count}} nữa",
       "notSubmittedNames": "Chưa nộp: {{names}}",
       "openTable": "Mở bảng học viên",
@@ -2425,7 +2420,6 @@
     "tabsLabel": "Các phần của bài làm",
     "loadFailed": "Không tải được bài làm này.",
     "loadFailedHint": "Điểm và nhận xét đã lưu vẫn còn nguyên.",
-    "notFound": "Không tìm thấy bài làm này.",
     "tabs": {
       "paper": "Bài làm",
       "integrity": "Tính toàn vẹn"
@@ -2964,7 +2958,6 @@
     "clearFilters": "Xoá bộ lọc",
     "noSources": "Chưa có tệp",
     "pendingUploads_other": "{{count}} tệp đang tải lên dở",
-    "notFound": "Không tìm thấy lần nhập này.",
     "detailFailed": "Không tải được lần nhập này.",
     "newTitle": "Nhập đề từ Word/PDF",
     "newHeading": "Tệp",
@@ -4532,7 +4525,7 @@
       "inUseOthers_other": "Chưa xoá được: danh sách đang được dùng ở {{count}} lớp hoặc bài học của giáo viên khác.",
       "inUse": "Chưa xoá được: danh sách đang được một lớp hoặc bài học sử dụng.",
       "goneTitle": "Không tìm thấy danh sách này",
-      "goneBody": "Danh sách đã bị xoá, hoặc không còn được chia sẻ với bạn.",
+      "goneBody": "Danh sách có thể đã bị xoá, hoặc không được chia sẻ với bạn.",
       "back": "Về Từ vựng",
       "useLead": "Bạn xem được danh sách này nhưng không sửa được.",
       "useRest": "Giao thẻ từ cho lớp của bạn, hoặc tạo bản sao để sửa.",
@@ -4770,7 +4763,7 @@
       "assignedAlso_other": "Khoá học còn được giao cho {{count}} lớp của giáo viên khác.",
       "assignedSomewhere": "Chưa xoá được: khoá học đang được giao cho một lớp.",
       "goneTitle": "Không tìm thấy khoá học này",
-      "goneBody": "Khoá học đã bị xoá, hoặc không còn được chia sẻ với bạn.",
+      "goneBody": "Khoá học có thể đã bị xoá, hoặc không được chia sẻ với bạn.",
       "back": "Về Khoá học",
       "failed": "Không tải được khoá học.",
       "useLead": "Bạn xem được khoá học này nhưng không sửa được.",
@@ -5018,9 +5011,42 @@
       "leave": "Rời trang",
       "loadFailed": "Không tải được bài học.",
       "goneTitle": "Không tìm thấy bài học này",
-      "goneBody": "Bài học đã bị xoá, hoặc khoá học không còn được chia sẻ với bạn.",
+      "goneBody": "Bài học có thể đã bị xoá, hoặc khoá học không được chia sẻ với bạn.",
       "backToCourse": "Về khoá học",
       "previewNote": "Đây là những gì đang có trên màn hình, kể cả phần chưa lưu."
+    }
+  },
+  "gone": {
+    "class": {
+      "title": "Không tìm thấy lớp này",
+      "hint": "Lớp có thể đã bị xoá, hoặc bạn không dạy lớp này.",
+      "back": "Về Lớp học"
+    },
+    "test": {
+      "title": "Không tìm thấy đề thi này",
+      "hint": "Đề thi có thể đã bị xoá, hoặc không được chia sẻ với bạn.",
+      "back": "Về danh sách đề thi"
+    },
+    "assignment": {
+      "title": "Không tìm thấy bài giao này",
+      "hint": "Bài giao có thể đã bị xoá, hoặc thuộc lớp bạn không dạy.",
+      "back": "Về danh sách bài giao"
+    },
+    "attempt": {
+      "title": "Không tìm thấy bài làm này",
+      "hint": "Bài làm có thể đã bị xoá, hoặc thuộc lớp bạn không dạy."
+    },
+    "group": {
+      "title": "Không tìm thấy bài này",
+      "hint": "Bài có thể đã bị xoá, hoặc không được chia sẻ với bạn."
+    },
+    "question": {
+      "title": "Không tìm thấy câu hỏi này",
+      "hint": "Câu hỏi có thể đã bị xoá, hoặc không được chia sẻ với bạn."
+    },
+    "import": {
+      "title": "Không tìm thấy lần nhập này",
+      "hint": "Lần nhập có thể đã bị xoá, hoặc là của người khác."
     }
   }
 }

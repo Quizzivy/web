@@ -513,11 +513,17 @@ describe("a lesson's other states", () => {
     expect(await title()).toBeVisible();
   });
 
-  it("is the page that does not exist when it is not the student's", async () => {
+  it("says it was not found when it is not the student's", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     serve(() => refuse(404, "NOT_FOUND"));
     open();
-    expect(await title("Trang này không tồn tại")).toBeVisible();
+    expect(
+      await screen.findByRole("heading", { name: "Không tìm thấy bài học này" }),
+    ).toBeVisible();
+    expect(screen.getByRole("link", { name: "Về Học tập" })).toHaveAttribute(
+      "href",
+      "/learn",
+    );
   });
 
   it("reads the same in English", async () => {

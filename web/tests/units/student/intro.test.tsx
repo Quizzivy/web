@@ -881,13 +881,11 @@ describe("loading, failing and missing", () => {
       viewport("phone");
       const router = renderAt(`/assignments/${ASSIGNMENT}`, ROUTES);
       expect(
-        await screen.findByText(
-          "Không tìm thấy bài này, hoặc bài không được giao cho bạn.",
-        ),
+        await screen.findByText("Bài có thể đã bị xoá, hoặc không được giao cho bạn."),
       ).toBeInTheDocument();
       expect(screen.queryByRole("alert")).toBeNull();
       expect(screen.queryByRole("button", { name: "Thử lại" })).toBeNull();
-      await user.click(screen.getByRole("link", { name: "Trang chủ" }));
+      await user.click(screen.getByRole("link", { name: "Về trang chủ" }));
       expect(router.state.location.pathname).toBe("/");
     },
   );
@@ -902,13 +900,12 @@ describe("loading, failing and missing", () => {
     takeAway();
     await act(() => vi.advanceTimersByTimeAsync(61_000));
     expect(
-      await screen.findByText(
-        "Không tìm thấy bài này, hoặc bài không được giao cho bạn.",
-      ),
+      await screen.findByText("Bài có thể đã bị xoá, hoặc không được giao cho bạn."),
     ).toBeInTheDocument();
     expect(screen.queryByRole("button")).toBeNull();
     expect(screen.getAllByRole("heading").map((h) => h.textContent)).toEqual([
       "Bài kiểm tra",
+      "Không tìm thấy bài này",
     ]);
   });
 
@@ -920,9 +917,7 @@ describe("loading, failing and missing", () => {
     takeAway();
     await user.click(confirm(dialog));
     expect(
-      await screen.findByText(
-        "Không tìm thấy bài này, hoặc bài không được giao cho bạn.",
-      ),
+      await screen.findByText("Bài có thể đã bị xoá, hoặc không được giao cho bạn."),
     ).toBeInTheDocument();
     expect(screen.queryByRole("button")).toBeNull();
     expect(screen.queryByText("Bạn không có quyền làm bài này.")).toBeNull();

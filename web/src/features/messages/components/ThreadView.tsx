@@ -8,7 +8,14 @@ import {
   type ReactNode,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, ArrowUp, CloudOff, RotateCw, type LucideIcon } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowUp,
+  CloudOff,
+  RotateCw,
+  SearchX,
+  type LucideIcon,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { IconTile } from "@/components/shared/IconTile";
@@ -17,8 +24,11 @@ import { cn } from "@/lib/utils";
 /** NEAR_BOTTOM_PX is how close to the end a reader must be for a new message to scroll into view. */
 const NEAR_BOTTOM_PX = 48;
 
-/** ThreadState is what the thread pane shows: the stream, or its first read loading or failed. */
-export type ThreadState = "loading" | "error" | "ready";
+/**
+ * ThreadState is what the thread pane shows: the stream, its first read loading
+ * or failed, or a thread that is not there, which no retry can find.
+ */
+export type ThreadState = "loading" | "error" | "gone" | "ready";
 
 /**
  * ThreadView is the thread pane of Messages: the header (the back arrow when
@@ -211,6 +221,16 @@ export function ThreadView({
               <RotateCw />
               {t("common.retry")}
             </Button>
+          </Centre>
+        )}
+        {state === "gone" && (
+          <Centre icon={SearchX} text={t("messages.thread.gone")}>
+            {onBack !== undefined && (
+              <Button variant="outline" onClick={onBack} className="max-[767px]:h-11">
+                <ArrowLeft />
+                {t("messages.back")}
+              </Button>
+            )}
           </Centre>
         )}
         {state === "ready" && count === 0 && (

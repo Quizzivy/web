@@ -10,6 +10,7 @@ import {
   type RefObject,
 } from "react";
 import { useTranslation } from "react-i18next";
+import { Gone } from "@/components/shared/Gone";
 import { useLocale } from "@/lib/i18n/useLocale";
 import {
   Link,
@@ -63,7 +64,7 @@ import { listVersions } from "@/features/tests/api";
 import { useIdlePolling, useRefetchOnResume } from "@/hooks/useIdlePolling";
 import { PageHead } from "@/layouts/shell/PageHead";
 import { useCrumbs } from "@/layouts/shell/crumbs";
-import { ApiError } from "@/lib/api/errors";
+import { ApiError, isGone } from "@/lib/api/errors";
 import { formatMoment, useDisplayTimeZone } from "@/lib/i18n/datetime";
 import { useAuthStore } from "@/stores/auth";
 import { getAssignment, updateAssignment, type Assignment } from "../../api";
@@ -89,6 +90,29 @@ import { assignmentDetailLocation } from "./assignmentDetailUrl";
 import { courseLessonOf, moment } from "./assignmentWindow";
 import { DuplicateAssignmentDialog } from "./DuplicateAssignmentDialog";
 import { ExtendAssignmentsDialog } from "./ExtendAssignmentsDialog";
+
+/** Unread is what stands in for an assignment that is not there, or could not be read. */
+function Unread({
+  error,
+  onRetry,
+}: Readonly<{ error: Error | null; onRetry: () => void }>) {
+  const { t } = useTranslation();
+  if (error === null || isGone(error))
+    return (
+      <Gone
+        title={t("gone.assignment.title")}
+        hint={t("gone.assignment.hint")}
+        to="/teacher/assignments"
+      >
+        {t("gone.assignment.back")}
+      </Gone>
+    );
+  return (
+    <LoadError error={error} onRetry={onRetry}>
+      {t("assignments.detail.loadFailed")}
+    </LoadError>
+  );
+}
 
 /** AssignmentDetailPage owns the assignment monitor and preserves authorized actions and note drafts across its URL-controlled tabs and sheet. */
 export default function AssignmentDetailPage() {
@@ -202,30 +226,11 @@ export default function AssignmentDetailPage() {
         <ListSkeleton rows={8} />
       </>
     );
-  if (assignment.isError)
+  if (assignment.isError || a === undefined || status === null)
     return (
       <>
         {recoveryPanel}
-        <LoadError error={assignment.error} onRetry={() => void assignment.refetch()}>
-          {t("assignments.detail.loadFailed")}
-        </LoadError>
-      </>
-    );
-  if (a === undefined || status === null)
-    return (
-      <>
-        {recoveryPanel}
-        <EmptyState
-          action={
-            <Button variant="outline" asChild>
-              <Link to="/teacher/assignments">
-                {t("assignments.detail.backToList")}
-              </Link>
-            </Button>
-          }
-        >
-          {t("assignments.detail.notFound")}
-        </EmptyState>
+        <Unread error={assignment.error} onRetry={() => void assignment.refetch()} />
       </>
     );
   const eligible =

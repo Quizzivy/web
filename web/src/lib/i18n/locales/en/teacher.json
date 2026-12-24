@@ -642,8 +642,6 @@
     "removeSelected": "Remove selected",
     "removeSelectedBody": "Their submitted work and scores are kept.",
     "crumb": "Class",
-    "notFoundTitle": "Class not found",
-    "notFound": "This class does not exist, or you do not teach it.",
     "membersHeading": "Members · {{count}}",
     "memberNoun_one": "member",
     "memberNoun_other": "members",
@@ -1299,7 +1297,6 @@
     "delete": "Delete question",
     "deleteTitle": "Delete this question?",
     "deleteUnused": "No test uses it. Published tests keep their own copy.",
-    "notFound": "This question was not found. It may have been deleted.",
     "backToBank": "Back to the question bank",
     "leaveTitle": "Leave without saving?",
     "leaveBody": "Your changes to this question are not saved.",
@@ -1927,7 +1924,6 @@
     "updateFailed": "Could not save the changes. Please try again.",
     "detail": {
       "loadFailed": "Could not load the assignment.",
-      "notFound": "Assignment not found.",
       "savedToday": "Saved at {{time}} today",
       "savedOn": "Saved at {{time}} · {{date}}",
       "opensAt": "Opens {{when}}",
@@ -1935,7 +1931,6 @@
       "edit": "Edit",
       "publish": "Assign",
       "closeEarly": "Close early",
-      "backToList": "Back to assignments",
       "andMore": "and {{count}} more",
       "notSubmittedNames": "Not submitted: {{names}}",
       "openTable": "Open the student table",
@@ -2559,7 +2554,6 @@
     "tabsLabel": "Paper sections",
     "loadFailed": "Couldn't load this paper.",
     "loadFailedHint": "Marks and comments already saved are intact.",
-    "notFound": "This attempt was not found.",
     "tabs": {
       "paper": "Paper",
       "integrity": "Integrity"
@@ -3124,7 +3118,6 @@
     "noSources": "No files yet",
     "pendingUploads_one": "{{count}} upload not finished",
     "pendingUploads_other": "{{count}} uploads not finished",
-    "notFound": "This import could not be found.",
     "detailFailed": "Couldn't load this import.",
     "newTitle": "Import from Word/PDF",
     "newHeading": "Files",
@@ -4778,7 +4771,7 @@
       "inUseOthers_other": "Not deleted: {{count}} classes or lessons of other teachers use the list.",
       "inUse": "Not deleted: a class or a lesson still uses the list.",
       "goneTitle": "This list is not here",
-      "goneBody": "It was deleted, or is no longer shared with you.",
+      "goneBody": "It may have been deleted, or is not shared with you.",
       "back": "Back to Vocabulary",
       "useLead": "You can open this list but not change it.",
       "useRest": "Assign it to your classes, or make a copy to edit.",
@@ -5048,7 +5041,7 @@
       "assignedAlso_other": "{{count}} classes of other teachers have it too.",
       "assignedSomewhere": "Not deleted: the course is assigned to a class.",
       "goneTitle": "This course was not found",
-      "goneBody": "It was deleted, or is no longer shared with you.",
+      "goneBody": "It may have been deleted, or is not shared with you.",
       "back": "Back to Courses",
       "failed": "Could not load the course.",
       "useLead": "You can open this course but not change it.",
@@ -5310,9 +5303,42 @@
       "leave": "Leave",
       "loadFailed": "Could not load the lesson.",
       "goneTitle": "This lesson could not be found",
-      "goneBody": "The lesson was deleted, or its course is no longer shared with you.",
+      "goneBody": "The lesson may have been deleted, or its course is not shared with you.",
       "backToCourse": "Back to the course",
       "previewNote": "This is what is on the screen, with what is not saved yet."
+    }
+  },
+  "gone": {
+    "class": {
+      "title": "This class was not found",
+      "hint": "It may have been deleted, or you do not teach it.",
+      "back": "Back to classes"
+    },
+    "test": {
+      "title": "This test was not found",
+      "hint": "It may have been deleted, or is not shared with you.",
+      "back": "Back to tests"
+    },
+    "assignment": {
+      "title": "This assignment was not found",
+      "hint": "It may have been deleted, or belongs to a class you do not teach.",
+      "back": "Back to assignments"
+    },
+    "attempt": {
+      "title": "This attempt was not found",
+      "hint": "It may have been deleted, or belongs to a class you do not teach."
+    },
+    "group": {
+      "title": "This passage was not found",
+      "hint": "It may have been deleted, or is not shared with you."
+    },
+    "question": {
+      "title": "This question was not found",
+      "hint": "It may have been deleted, or is not shared with you."
+    },
+    "import": {
+      "title": "This import was not found",
+      "hint": "It may have been deleted, or belongs to someone else."
     }
   }
 }

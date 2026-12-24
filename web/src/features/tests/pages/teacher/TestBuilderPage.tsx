@@ -24,6 +24,7 @@ import {
   Layers,
 } from "lucide-react";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
+import { Gone } from "@/components/shared/Gone";
 import { ListSkeleton, LoadError } from "@/components/shared/ListState";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
@@ -141,7 +142,7 @@ import {
   withUnits,
   type QuestionMove,
 } from "../../outlineUnits";
-import { ApiError, failureMessage } from "@/lib/api/errors";
+import { ApiError, failureMessage, isGone } from "@/lib/api/errors";
 import { notify } from "@/lib/toast";
 import { FormDialog } from "@/components/shared/form/FormDialog";
 
@@ -167,6 +168,14 @@ export default function TestBuilderPage() {
 
   if (test.isPending) {
     return <ListSkeleton rows={8} />;
+  }
+
+  if (isGone(test.error)) {
+    return (
+      <Gone title={t("gone.test.title")} hint={t("gone.test.hint")} to="/teacher/tests">
+        {t("gone.test.back")}
+      </Gone>
+    );
   }
 
   if (test.isError) {

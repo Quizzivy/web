@@ -282,6 +282,24 @@
       },
       "largerText": "Chữ lớn hơn khi làm bài",
       "largerTextHint": "Bài đọc và câu hỏi hiện ở cỡ chữ 18px"
+    },
+    "gone": {
+      "course": {
+        "title": "Không tìm thấy khoá học này",
+        "hint": "Khoá học có thể đã bị xoá, hoặc không mở cho bạn."
+      },
+      "lesson": {
+        "title": "Không tìm thấy bài học này",
+        "hint": "Bài học có thể đã bị xoá, hoặc không mở cho bạn."
+      },
+      "test": {
+        "title": "Không tìm thấy bài này",
+        "hint": "Bài có thể đã bị xoá, hoặc không được giao cho bạn."
+      },
+      "result": {
+        "title": "Không tìm thấy kết quả này",
+        "hint": "Kết quả có thể đã bị xoá, hoặc đây không phải bài của bạn."
+      }
     }
   },
   "join": {
@@ -413,7 +431,6 @@
   "result": {
     "title": "Kết quả",
     "notReady": "Kết quả chưa sẵn sàng.",
-    "notFound": "Không tìm thấy kết quả này, hoặc đây không phải bài của bạn.",
     "loadFailed": "Không tải được kết quả",
     "loadFailedBody": "Bài làm của bạn đã nộp và vẫn được lưu. Kiểm tra kết nối rồi thử lại.",
     "meta": {

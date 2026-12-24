@@ -20,10 +20,17 @@ type BuildOutput = { output: (OutputAsset | OutputChunk)[] };
  * The landing site is a build of its own (vite.landing.config.ts), so that a
  * stranger opening quizzivy.com on a phone downloads the site and nothing of
  * the app. Built into the app's bundle it took 326 KiB of JavaScript, gzip,
- * to open the Landing; R11's plan caps it at 200 KB.
+ * to open the Landing; R11's plan caps it at 200 KB, whatever its line in
+ * `bundle-budgets.json` (T-R11.12b) says.
  */
 const ROOT = resolve(import.meta.dirname, "../..");
-const LIMIT = 200 * 1000;
+const CAP = 200 * 1000;
+const BUDGET = (
+  JSON.parse(readFileSync(resolve(ROOT, "bundle-budgets.json"), "utf8")) as Record<
+    string,
+    number
+  >
+)["quizzivy.com"]!;
 const SITE = "https://quizzivy.com";
 
 /** The centre's name this build is given, with a character HTML has to escape. */
@@ -77,14 +84,17 @@ const modules = (list: readonly OutputChunk[]) =>
   list.flatMap((chunk) => chunk.moduleIds.map((id) => id.replace(/\\/g, "/")));
 
 describe("the landing site's build", () => {
-  it("opens the Landing within the plan's 200 KB of JavaScript, gzip", () => {
+  it("opens the Landing within its budget, and the budget within the plan's 200 KB", () => {
     const first = reached(entry(), false);
     const bytes = first.reduce(
       (total, chunk) => total + gzipSync(chunk.code).byteLength,
       0,
     );
     expect(first.length).toBeGreaterThan(0);
-    expect(bytes).toBeLessThan(LIMIT);
+    expect(bytes, `the Landing asks for ${bytes} bytes, gzip`).toBeLessThanOrEqual(
+      BUDGET,
+    );
+    expect(BUDGET).toBeLessThanOrEqual(CAP);
   });
 
   it("holds the Landing with the entry, and the notice, the status page and English behind it", () => {
@@ -122,6 +132,13 @@ describe("the landing site's build", () => {
     ).toEqual([]);
   });
 
+  it("preloads two font files at most: a phone waits for each of them", () => {
+    const fonts = [...text("landing.html").matchAll(/<link[^>]*rel="preload"[^>]*>/g)]
+      .map((match) => match[0])
+      .filter((link) => /as="font"|\.woff2/.test(link));
+    expect(fonts.length).toBeLessThanOrEqual(2);
+  });
+
   it("writes a version.json beside the page, as the app's build does", () => {
     const files = output.map((item) => item.fileName);
     expect(files).toContain("version.json");
@@ -149,6 +166,26 @@ describe("the landing site's build", () => {
     expect(text("landing.html")).toContain(
       `<meta property="og:url" content="${SITE}/">`,
     );
+  });
+
+  it("shows its picture where the link is shared, at a whole address and at its true size", () => {
+    const page = text("landing.html");
+    for (const tag of [
+      `<meta property="og:image" content="${SITE}/share.png">`,
+      '<meta property="og:image:width" content="1200">',
+      '<meta property="og:image:height" content="630">',
+      '<meta name="twitter:card" content="summary_large_image">',
+    ]) {
+      expect(page).toContain(tag);
+    }
+    const picture = output.find(
+      (item): item is OutputAsset =>
+        item.type === "asset" && item.fileName === "share.png",
+    );
+    const bytes = Buffer.from(picture!.source as Uint8Array);
+    expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([1200, 630]);
+    // Zalo and Messenger fetch it while the message is being written.
+    expect(bytes.byteLength).toBeLessThan(300 * 1000);
   });
 
   const descriptions = (page: string) =>
@@ -208,6 +245,19 @@ describe("the landing site's build", () => {
       "  X-Robots-Tag: noindex",
       "https://:version.:project.pages.dev/*",
       "  X-Robots-Tag: noindex",
+    ]);
+  });
+
+  it("keeps the app's hosts out of search results, and never quizzivy.com", () => {
+    const lines = readFileSync(resolve(ROOT, "public/_headers"), "utf8").split("\n");
+    const kept = lines.flatMap((line, at) =>
+      line.trim() === "X-Robots-Tag: noindex" ? [lines[at - 1]] : [],
+    );
+    expect(kept).toEqual([
+      "https://my.quizzivy.com/*",
+      "https://portal.quizzivy.com/*",
+      "https://quizzivy-web.pages.dev/*",
+      "https://:version.quizzivy-web.pages.dev/*",
     ]);
   });
 });

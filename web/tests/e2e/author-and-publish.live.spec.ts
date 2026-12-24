@@ -68,13 +68,9 @@ test("E2E 1: an admin authors a test with every question type, publishes and ass
   await expect(page).toHaveURL(/\/teacher\/tests\/[0-9a-f-]+\/edit$/);
 
   const title = `E2E 1a — ${Date.now()}`;
-  await page.getByRole("button", { name: "Tên đề thi", exact: true }).click();
+  await page.getByRole("button", { name: /^Tên đề thi/, exact: true }).click();
   await page.getByRole("textbox", { name: "Tên đề thi", exact: true }).fill(title);
   await page.getByRole("textbox", { name: "Tên đề thi", exact: true }).press("Enter");
-  await page.getByRole("button", { name: "Thêm phần" }).click();
-  const sectionName = page.getByRole("textbox", { name: "Tên phần", exact: true });
-  await expect(sectionName).toBeFocused();
-  await sectionName.press("Enter");
   await expect(
     page.getByRole("button", { name: /^Phần 1 \d+ · [\d.,]+đ$/ }),
   ).toBeVisible();
@@ -255,7 +251,7 @@ test("E2E 1: an admin authors a test with every question type, publishes and ass
   await expect(paper.getByText(/^Câu 10 trên 10 · /)).toBeVisible();
   await expect(paper.getByText("Người phụ nữ đề nghị làm gì?")).toBeVisible();
   await expect(
-    paper.getByRole("group", { name: "Đoạn ghi âm của câu hỏi" }),
+    paper.getByRole("group", { name: "Bài nghe của câu hỏi" }),
   ).toBeVisible();
   await expect(
     paper.getByRole("button", { name: "Hoàn tất", exact: true }),

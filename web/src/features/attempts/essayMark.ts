@@ -1,5 +1,6 @@
 import { bandOfCriteria, pointsOfBand } from "@/lib/bands";
 import type { components } from "@/lib/api/schema";
+import type { GradeItem } from "./api";
 
 type Criterion = components["schemas"]["RubricCriterion"];
 type CriterionBand = components["schemas"]["CriterionBand"];
@@ -13,6 +14,9 @@ export interface EssayMark {
   band: number | null;
   criteria: Readonly<Record<string, number>>;
 }
+
+/** GradeMarks is a grade item's marks: `points`, or an essay's `band` or `criteria`. */
+export type GradeMarks = Omit<GradeItem, "questionId" | "comment">;
 
 export const NO_MARK: EssayMark = { band: null, criteria: {} };
 

@@ -23,7 +23,8 @@ import {
   DeckDialogActions,
   DeckDialogCancel,
 } from "@/components/shared/DeckDialog";
-import { EmptyState, LoadError } from "@/components/shared/ListState";
+import { Gone } from "@/components/shared/Gone";
+import { LoadError } from "@/components/shared/ListState";
 import { stickyAction } from "@/components/shared/stickyAction";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -177,17 +178,20 @@ export default function AssignmentIntroPage() {
     return (
       <div className={COLUMN}>
         {back}
-        {detail.isPending && <IntroSkeleton />}
+        {detail.isPending ? (
+          <IntroSkeleton />
+        ) : (
+          <h1 className="sr-only">{t("student.shell.test")}</h1>
+        )}
         {!detail.isPending && missing && (
-          <EmptyState
-            action={
-              <Button asChild>
-                <Link to="/">{t("student.shell.home")}</Link>
-              </Button>
-            }
+          <Gone
+            title={t("student.gone.test.title")}
+            hint={t("student.gone.test.hint")}
+            to="/"
+            level={2}
           >
-            {t("student.intro.notFound")}
-          </EmptyState>
+            {t("notFound.action")}
+          </Gone>
         )}
         {!detail.isPending && !missing && (
           <LoadError error={detail.error} onRetry={() => void detail.refetch()}>

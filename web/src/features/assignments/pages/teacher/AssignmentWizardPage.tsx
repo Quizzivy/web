@@ -10,6 +10,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowRight } from "lucide-react";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
+import { Gone } from "@/components/shared/Gone";
 import { ListSkeleton, LoadError } from "@/components/shared/ListState";
 import { Button } from "@/components/ui/button";
 import {
@@ -48,7 +49,7 @@ import {
 import { listVersions } from "@/features/tests/api";
 import { PageHead } from "@/layouts/shell/PageHead";
 import type { Locale } from "@/lib/i18n";
-import { failureMessage } from "@/lib/api/errors";
+import { failureMessage, isGone } from "@/lib/api/errors";
 import { notify } from "@/lib/toast";
 import { useAuthStore } from "@/stores/auth";
 
@@ -110,6 +111,16 @@ function EditAssignment({ id }: Readonly<{ id: string }>) {
       <div>
         <ListSkeleton rows={8} />
       </div>
+    );
+  if (isGone(existing.error))
+    return (
+      <Gone
+        title={t("gone.assignment.title")}
+        hint={t("gone.assignment.hint")}
+        to="/teacher/assignments"
+      >
+        {t("gone.assignment.back")}
+      </Gone>
     );
   return (
     <div>

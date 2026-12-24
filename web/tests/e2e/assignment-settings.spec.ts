@@ -156,7 +156,7 @@ test("at 1280 the six cards stand in two columns that start and end together, va
     }
   }
 
-  await expect(card("Thời gian mở").getByText("Đã khóa")).toBeVisible();
+  await expect(card("Thời gian mở").getByText("Đã khoá")).toBeVisible();
   await card("Lời nhắn cho học viên")
     .getByRole("button", { name: "Sửa Lời nhắn cho học viên" })
     .click();

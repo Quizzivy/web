@@ -1,0 +1,11 @@
+{
+  "quizzivy.com": 168000,
+  "/login": 269000,
+  "/join/:code": 259000,
+  "student home": 342000,
+  "/attempts/:attemptId": 375000,
+  "/learn/flashcards": 334000,
+  "/teacher": 411000,
+  "/teacher/tests/:id/edit": 832000,
+  "/admin": 439000
+}

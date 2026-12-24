@@ -357,7 +357,7 @@ describe("one class's own settings", () => {
   it("change for that class alone", async () => {
     const { user } = openCourses(CLASSES);
     const dialog = await act(user, "TOEIC 750", "Sửa");
-    expect(dialog.getByText(/Chương học viên đã mở vẫn mở/)).toBeVisible();
+    expect(dialog.getByText(/Chương nào học viên đã mở thì vẫn mở/)).toBeVisible();
 
     await user.click(dialog.getByRole("button", { name: "Mỗi tuần một chương" }));
     await user.click(dialog.getByRole("button", { name: "Lưu thay đổi" }));

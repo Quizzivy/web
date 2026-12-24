@@ -21,6 +21,7 @@ import {
   UserPlus,
 } from "lucide-react";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
+import { Gone } from "@/components/shared/Gone";
 import { LoadError } from "@/components/shared/ListState";
 import { Sheet } from "@/components/shared/Sheet";
 import { StatusBadge } from "@/components/shared/StatusBadge";
@@ -63,7 +64,7 @@ import { assignedLabel } from "@/features/tests/testFacts";
 import { diffSummary } from "@/features/tests/versionDiff";
 import { useContentWidthAtLeast } from "@/layouts/shell/contentWidth";
 import { PageHead } from "@/layouts/shell/PageHead";
-import { ApiError } from "@/lib/api/errors";
+import { ApiError, isGone } from "@/lib/api/errors";
 import { useDisplayTimeZone } from "@/lib/i18n/datetime";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { nfc } from "@/lib/nfc";
@@ -171,6 +172,12 @@ export default function TestDetailPage() {
     queryFn: ({ signal }) => getTest(id, signal),
   });
   if (test.isPending) return <DetailSkeleton />;
+  if (isGone(test.error))
+    return (
+      <Gone title={t("gone.test.title")} hint={t("gone.test.hint")} to="/teacher/tests">
+        {t("gone.test.back")}
+      </Gone>
+    );
   if (test.isError)
     return (
       <LoadError error={test.error} onRetry={() => void test.refetch()}>

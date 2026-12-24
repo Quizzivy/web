@@ -285,15 +285,20 @@ describe("a student's course", () => {
     expect(await heading("Skimming and scanning")).toBeVisible();
   });
 
-  it("is the page that does not exist when the course is not the student's", async () => {
+  it("says it was not found when the course is not the student's", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     server.use(
       http.get(`${BASE}/app/courses/${COURSE}`, () => refuse(404, "NOT_FOUND")),
     );
     open();
     expect(
-      await screen.findByRole("heading", { name: "Trang này không tồn tại" }),
+      await screen.findByRole("heading", { name: "Không tìm thấy khoá học này" }),
     ).toBeVisible();
+    expect(screen.getByRole("link", { name: "Về Học tập" })).toHaveAttribute(
+      "href",
+      "/learn",
+    );
+    expect(screen.queryByRole("button", { name: "Thử lại" })).toBeNull();
   });
 
   it("reads the same in English", async () => {

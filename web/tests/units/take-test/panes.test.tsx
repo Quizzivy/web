@@ -395,7 +395,7 @@ describe("the panes from 768", () => {
     expect(within(head).getByText("Phần 1 · Nghe")).toHaveClass("uppercase");
     expect(head).toHaveTextContent("Mỗi đoạn nghe được hai lần.");
     const card = within(sheet()).getByRole("group", {
-      name: "Đoạn ghi âm của câu hỏi",
+      name: "Bài nghe của câu hỏi",
     });
     const play = within(card).getByRole("button", { name: "Phát" });
     expect(play).toBeVisible();

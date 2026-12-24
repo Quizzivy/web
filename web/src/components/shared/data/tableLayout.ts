@@ -28,11 +28,12 @@ export interface DataColumn<T> {
 
 /**
  * RowSize is a table's body row as the deck draws it: a fixed height, a
- * minimum height, or rows padded above and below by `padY`.
+ * minimum height, or rows padded above and below by `padY`. A minimum height
+ * with `padY` keeps the text of a row that outgrows it off the rules.
  */
 export type RowSize =
   | { readonly height: number }
-  | { readonly minHeight: number }
+  | { readonly minHeight: number; readonly padY?: number }
   | { readonly padY: number };
 
 /** RowBox is the inline style a RowSize resolves to. */
@@ -116,8 +117,15 @@ export function rowBox(size: RowSize, dense: boolean): RowBox {
     return { height: dense ? size.height - DENSE_CUT : size.height };
   }
   if ("minHeight" in size) {
-    return { minHeight: dense ? size.minHeight - DENSE_CUT : size.minHeight };
+    return {
+      minHeight: dense ? size.minHeight - DENSE_CUT : size.minHeight,
+      ...(size.padY === undefined ? {} : padBox(size.padY, dense)),
+    };
   }
-  const pad = dense ? size.padY / 2 : size.padY;
+  return padBox(size.padY, dense);
+}
+
+function padBox(padY: number, dense: boolean): RowBox {
+  const pad = dense ? padY / 2 : padY;
   return { paddingTop: pad, paddingBottom: pad };
 }

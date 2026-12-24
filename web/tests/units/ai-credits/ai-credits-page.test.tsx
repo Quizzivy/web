@@ -470,7 +470,7 @@ describe("the teachers", () => {
       "bao.dinh@quizzivy.com",
     );
     expect(within(bao).getByText("30.100")).toBeVisible();
-    expect(within(bao).getByText("trên 80.000 · tùy chỉnh")).toBeVisible();
+    expect(within(bao).getByText("trên 80.000 · tuỳ chỉnh")).toBeVisible();
     expect(
       within(bao).getByRole("progressbar", {
         name: "Đinh Quốc Bảo: đã dùng 30.100 trên 80.000 tín dụng",

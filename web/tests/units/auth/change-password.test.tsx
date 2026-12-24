@@ -85,7 +85,7 @@ describe("the forced password change", () => {
   it("asks only for the new password, twice", () => {
     renderPage();
     expect(
-      screen.getByRole("heading", { level: 1, name: "Chọn mật khẩu của bạn" }),
+      screen.getByRole("heading", { level: 1, name: "Đặt mật khẩu của riêng bạn" }),
     ).toBeVisible();
     expect(newField()).toHaveAttribute("autocomplete", "new-password");
     expect(againField()).toHaveAttribute("autocomplete", "new-password");
@@ -326,7 +326,7 @@ describe("the change a user opens by choice", () => {
       screen.getByRole("heading", { level: 1, name: "Đổi mật khẩu" }),
     ).toBeVisible();
     expect(submit()).toBeVisible();
-    expect(screen.queryByText("Chọn mật khẩu của bạn")).toBeNull();
+    expect(screen.queryByText("Đặt mật khẩu của riêng bạn")).toBeNull();
     expect(screen.queryByRole("button", { name: "Lưu và tiếp tục" })).toBeNull();
   });
 
@@ -403,7 +403,7 @@ describe("the change a user opens by choice", () => {
     expect(screen.queryByLabelText("Mật khẩu hiện tại")).toBeNull();
     expect(screen.queryByRole("link", { name: "Quay lại" })).toBeNull();
     expect(
-      screen.getByRole("heading", { level: 1, name: "Chọn mật khẩu của bạn" }),
+      screen.getByRole("heading", { level: 1, name: "Đặt mật khẩu của riêng bạn" }),
     ).toBeVisible();
     expect(save()).toBeVisible();
   });

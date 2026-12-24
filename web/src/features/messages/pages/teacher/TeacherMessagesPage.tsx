@@ -24,7 +24,7 @@ import { dashboardKeys } from "@/features/dashboard/keys";
 import { notificationKeys } from "@/features/notifications/api";
 import { PageHead } from "@/layouts/shell/PageHead";
 import { useContentWidthAtLeast } from "@/layouts/shell/contentWidth";
-import { ApiError } from "@/lib/api/errors";
+import { ApiError, isGone } from "@/lib/api/errors";
 import { useDisplayTimeZone } from "@/lib/i18n/datetime";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { notify } from "@/lib/toast";
@@ -197,6 +197,10 @@ function stateOf(
   if (read.isError && read.data === undefined) return "error" as const;
   return "ready" as const;
 }
+
+/** threadState is stateOf, with a thread that is not there told from one that failed to load. */
+const threadState = (read: Parameters<typeof stateOf>[0] & { error: unknown }) =>
+  stateOf(read) === "error" && isGone(read.error) ? "gone" : stateOf(read);
 
 /** listRow words one row of the list; `active` is the open thread when the list stands beside it. */
 function listRow(
@@ -697,7 +701,7 @@ function StaffThreadPane({
             />
           )
         }
-        state={stateOf(thread)}
+        state={threadState(thread)}
         onRetry={() => void thread.refetch()}
         count={entries.length}
         oldestKey={entries.find((entry) => entry.kind !== "day")?.key ?? null}
@@ -785,31 +789,51 @@ function paneView(
     };
   }
   const row = listed?.source === "staff" ? listed.row : undefined;
-  if (ref.kind === "class") {
-    const room = head?.kind === "class" ? head.room : null;
-    const count = room?.studentCount ?? row?.studentCount ?? 0;
-    return {
-      ref,
-      title: room?.name ?? row?.title ?? "",
-      sub: t("messages.thread.classSub", { count }),
-      avatarUrl: null,
-      former: false,
-      count,
-      classes: [],
-      otherClassNames: [],
-      taught: false,
-      canPost: true,
-      archived: room?.archived === true,
-    };
-  }
+  return ref.kind === "class"
+    ? classView(ref, head, row, t)
+    : directView(ref, head, row, t);
+}
+
+/** classView is a class thread's pane; its size is left out until the thread or its row gives it. */
+function classView(
+  ref: ThreadRef,
+  head: Head | undefined,
+  row: StaffThread | undefined,
+  t: TFunction,
+): PaneView {
+  const room = head?.kind === "class" ? head.room : null;
+  const count = room?.studentCount ?? row?.studentCount;
+  return {
+    ref,
+    title: room?.name ?? row?.title ?? "",
+    sub: count === undefined ? "" : t("messages.thread.classSub", { count }),
+    avatarUrl: null,
+    former: false,
+    count: count ?? 0,
+    classes: [],
+    otherClassNames: [],
+    taught: false,
+    canPost: true,
+    archived: room?.archived === true,
+  };
+}
+
+/** directView is a student thread's pane; the line under the name is left out until the thread or its row gives it. */
+function directView(
+  ref: ThreadRef,
+  head: Head | undefined,
+  row: StaffThread | undefined,
+  t: TFunction,
+): PaneView {
   const student = head?.kind === "direct" ? head.student : null;
   const former = student?.former ?? row?.former ?? false;
+  const known = student !== null || row !== undefined;
   const classNames = student?.classes.map((c) => c.name) ?? row?.classNames ?? [];
   const otherClassNames = student?.otherClassNames ?? row?.otherClassNames ?? [];
   return {
     ref,
     title: student?.name ?? row?.title ?? "",
-    sub: studentLine(former, classNames, otherClassNames, t),
+    sub: known ? studentLine(former, classNames, otherClassNames, t) : "",
     avatarUrl: student?.avatarUrl ?? row?.avatarUrl ?? null,
     former,
     count: 0,

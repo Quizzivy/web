@@ -77,7 +77,7 @@ describe("the teacher's word lists", () => {
     const travel = await card("Travel · Unit 4");
     expect(
       travel.getByRole("button", {
-        name: "Đã chia sẻ với 2 giáo viên. Quản lý chia sẻ",
+        name: "Đã chia sẻ · 2 giáo viên. Quản lý chia sẻ",
       }),
     ).toHaveTextContent("Đã chia sẻ · 2");
   });

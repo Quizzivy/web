@@ -604,7 +604,9 @@ export async function gradeAttempt(
   await page.goto(`/teacher/attempts/${attemptId}`);
   const save = page.getByRole("button", { name: "Lưu & câu tiếp theo" });
   await page.getByRole("button", { name: /^Câu 7, / }).click();
-  await page.getByRole("button", { name: shortAnswer, exact: true }).click();
+  await page
+    .getByRole("button", { name: `Chấm ${shortAnswer} điểm`, exact: true })
+    .click();
   // Save & next lands on the essay once the mark is written; moving by hand
   // before then would ask whether to drop an unsaved mark.
   await save.click();
@@ -622,7 +624,7 @@ export async function gradeAttempt(
       .click();
   }
   await page
-    .getByRole("textbox", { name: "Nhận xét — học viên đọc được" })
+    .getByRole("textbox", { name: "Nhận xét (không bắt buộc, học viên sẽ thấy)" })
     .fill(comment);
   await save.click();
 

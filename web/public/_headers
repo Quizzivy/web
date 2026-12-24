@@ -11,3 +11,15 @@
 
 /version.json
   Cache-Control: no-store
+
+https://my.quizzivy.com/*
+  X-Robots-Tag: noindex
+
+https://portal.quizzivy.com/*
+  X-Robots-Tag: noindex
+
+https://quizzivy-web.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:version.quizzivy-web.pages.dev/*
+  X-Robots-Tag: noindex

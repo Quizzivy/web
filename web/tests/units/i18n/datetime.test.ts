@@ -4,6 +4,7 @@ import {
   appHour,
   audioLength,
   clockTime,
+  compactMoment,
   countdown,
   dayDate,
   dayMonth,
@@ -30,6 +31,26 @@ describe("the one set of formatters", () => {
     expect(formatMoment(instant)).toBe("08:00 · Thứ hai, 07/09");
     expect(sameAppDay(instant, "2026-09-06T17:30:00Z")).toBe(true);
     expect(sameAppDay(instant, "2026-09-06T16:30:00Z")).toBe(false);
+  });
+
+  it("adds the year to a day far into the next one, which alone reads as past", () => {
+    const christmasEve = new Date("2026-12-24T01:00:00Z");
+    const at = (utc: string) => [
+      compactMoment(utc, undefined, christmasEve),
+      formatMoment(utc, "vi", undefined, christmasEve),
+    ];
+    expect(at("2027-11-25T10:00:00Z")).toEqual([
+      "17:00 · 25/11/2027",
+      "17:00 · Thứ năm, 25/11/2027",
+    ]);
+    expect(at("2027-01-02T10:00:00Z")).toEqual([
+      "17:00 · 02/01",
+      "17:00 · Thứ bảy, 02/01",
+    ]);
+    expect(at("2026-11-25T10:00:00Z")).toEqual([
+      "17:00 · 25/11",
+      "17:00 · Thứ tư, 25/11",
+    ]);
   });
 
   it("counts down the same way on the paper and in the teacher's monitor", () => {

@@ -84,7 +84,7 @@ describe("coming back from sign-in to join", () => {
     expect(joins).toBe(1);
     expect(readJoinContext()).toBeNull();
 
-    await user.click(screen.getByRole("link", { name: "Đến lớp của tôi" }));
+    await user.click(screen.getByRole("link", { name: "Xem lớp của tôi" }));
     expect(router.state.location.pathname).toBe("/classes");
   });
 
@@ -119,8 +119,47 @@ describe("coming back from sign-in to join", () => {
       }),
     ).toBeVisible();
     expect(screen.getByRole("alert")).toHaveTextContent("Mã lớp này đã dùng hết lượt.");
-    expect(screen.getByRole("link", { name: "Đến lớp của tôi" })).toBeVisible();
+    expect(screen.getByRole("link", { name: "Xem lớp của tôi" })).toBeVisible();
     expect(readJoinContext()).toBeNull();
+  });
+
+  it("tries again where the join may now go through (T-R11.23)", async () => {
+    joinAnswers(503, {
+      error: {
+        code: "INTERNAL",
+        message: "Đã có lỗi xảy ra. Vui lòng thử lại.",
+        requestId: REQUEST_ID,
+      },
+    });
+    useAuthStore.getState().setSession("token", studentUser);
+    const user = userEvent.setup();
+    renderReturn();
+    const again = await screen.findByRole("link", { name: "Thử lại" });
+    expect(joins).toBe(1);
+
+    joinAnswers(200, { ...sampleClass, name: CLASS_NAME });
+    await user.click(again);
+    expect(
+      await screen.findByRole("heading", { name: `Bạn đã vào lớp ${CLASS_NAME}` }),
+    ).toBeVisible();
+    expect(joins).toBe(2);
+    expect(readJoinContext()).toBeNull();
+  });
+
+  it("goes back to the code where the server refused it (T-R11.23)", async () => {
+    joinAnswers(404, {
+      error: {
+        code: "JOIN_CODE_EXHAUSTED",
+        message: "Mã lớp này đã dùng hết lượt.",
+        requestId: REQUEST_ID,
+      },
+    });
+    useAuthStore.getState().setSession("token", studentUser);
+    const user = userEvent.setup();
+    renderReturn();
+    await user.click(await screen.findByRole("link", { name: "Thử lại" }));
+    expect(await screen.findByLabelText("Mã lớp")).toHaveValue("K7QM-2PXA");
+    expect(joins).toBe(1);
   });
 
   it("waits for the session before it joins, and joins once", async () => {

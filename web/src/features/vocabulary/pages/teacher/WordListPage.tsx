@@ -1,21 +1,19 @@
 import { useRef, useState, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router";
+import { useNavigate, useParams, useSearchParams } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  ArrowLeft,
   Copy,
   Ellipsis,
   Pencil,
   Plus,
   RotateCw,
-  SearchX,
   Trash2,
   UserPlus,
   Users,
 } from "lucide-react";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
-import { EmptyState } from "@/components/shared/ListState";
+import { Gone } from "@/components/shared/Gone";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -30,7 +28,7 @@ import { useCan } from "@/features/auth/permissions";
 import { AssignDialog } from "@/features/learning/components/AssignDialog";
 import { ShareDialog, useCanShare } from "@/features/sharing";
 import { useCrumbs } from "@/layouts/shell/crumbs";
-import { ApiError } from "@/lib/api/errors";
+import { ApiError, isGone } from "@/lib/api/errors";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { notify } from "@/lib/toast";
 import {
@@ -67,10 +65,6 @@ const TAB = "h-10.5 gap-2 pb-0 text-base";
 type Dialog =
   "add" | "assign" | "share" | "details" | "delete" | "copy" | "generate" | null;
 
-function notFound(cause: unknown): boolean {
-  return cause instanceof ApiError && (cause.status === 404 || cause.status === 400);
-}
-
 /**
  * WordListPage is one word list at /teacher/vocabulary/:id: its words, and
  * on a second tab (`?tab=classes`) the reader's classes that have it with
@@ -87,22 +81,15 @@ export default function WordListPage() {
   const list = useQuery(wordListQuery(id));
   if (list.data !== undefined) return <ListView key={id} list={list.data} />;
   if (list.isPending) return <ListSkeleton />;
-  if (notFound(list.error))
+  if (isGone(list.error))
     return (
-      <EmptyState
-        icon={SearchX}
+      <Gone
+        title={t("vocabulary.list.goneTitle")}
         hint={t("vocabulary.list.goneBody")}
-        action={
-          <Button asChild variant="outline" className={HEAD_BUTTON}>
-            <Link to={VOCABULARY}>
-              <ArrowLeft aria-hidden="true" />
-              {t("vocabulary.list.back")}
-            </Link>
-          </Button>
-        }
+        to={VOCABULARY}
       >
-        {t("vocabulary.list.goneTitle")}
-      </EmptyState>
+        {t("vocabulary.list.back")}
+      </Gone>
     );
   return (
     <EmptyCard

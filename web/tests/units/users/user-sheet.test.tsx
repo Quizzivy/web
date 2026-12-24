@@ -176,7 +176,7 @@ describe("Users: the user sheet (T-R5.22b)", () => {
     });
     expect(
       within(confirm).getByText(
-        "Quản trị viên có thể thay đổi mọi cài đặt và xem nhật ký kiểm tra.",
+        "Quản trị viên có thể thay đổi mọi cài đặt và xem nhật ký hoạt động.",
       ),
     ).toBeVisible();
     await actor.click(within(confirm).getByRole("button", { name: "Đổi vai trò" }));

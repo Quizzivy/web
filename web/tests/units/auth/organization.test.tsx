@@ -483,22 +483,21 @@ describe("the front desk on Forgot password", () => {
   const phone = "028 3812 4567";
   const hours = "T2–T7, 8:00–20:00";
 
+  /** The front desk's line, once the centre's number is in it. */
+  const frontDesk = async () =>
+    (await screen.findByRole("link", { name: phone })).closest("li");
+
   it("shows the centre's phone and hours", async () => {
     answers({ frontDeskPhone: phone, frontDeskHours: hours });
     renderPage(<ForgotPasswordPage />);
-    expect(
-      await screen.findByText(`${phone} · ${hours}`, { exact: false }),
-    ).toBeVisible();
-    expect(screen.getByText("Quầy lễ tân")).toBeInTheDocument();
+    expect(await frontDesk()).toHaveTextContent(`Quầy lễ tân · ${phone} · ${hours}`);
   });
 
   it("takes the line the centre left empty from the build values", async () => {
     build.frontDesk = { phone: "028 0000 0000", hours: "build hours" };
     answers({ frontDeskPhone: phone });
     renderPage(<ForgotPasswordPage />);
-    expect(
-      await screen.findByText(`${phone} · build hours`, { exact: false }),
-    ).toBeVisible();
+    expect(await frontDesk()).toHaveTextContent(`Quầy lễ tân · ${phone} · build hours`);
   });
 
   it("shows the build values before the answer and with the API down", async () => {
@@ -686,7 +685,7 @@ describe("the sign-in page", () => {
 
 describe("the join page", () => {
   const heading = () =>
-    screen.queryByRole("heading", { name: "Tham gia bằng mã đang tắt" });
+    screen.queryByRole("heading", { name: "Hiện không vào lớp bằng mã được" });
 
   it("shows the code form while joining with a code is on", async () => {
     answers({ joinCodes: true });
@@ -712,7 +711,7 @@ describe("the join page", () => {
     answers({ joinCodes: false });
     renderPage(<JoinPage />, { path: "/join/ABCD2345" });
     expect(
-      await screen.findByRole("heading", { name: "Tham gia bằng mã đang tắt" }),
+      await screen.findByRole("heading", { name: "Hiện không vào lớp bằng mã được" }),
     ).toBeVisible();
     expect(screen.queryByLabelText("Mã lớp")).toBeNull();
     expect(screen.getByRole("link", { name: "Quay lại đăng nhập" })).toHaveAttribute(
@@ -729,7 +728,7 @@ describe("the join page", () => {
     });
     answers({ joinCodes: false });
     const signedOut = renderPage(<JoinPage />, { path: "/join/ABCD2345" });
-    await screen.findByRole("heading", { name: "Tham gia bằng mã đang tắt" });
+    await screen.findByRole("heading", { name: "Hiện không vào lớp bằng mã được" });
     expect(readJoinContext()).toBeNull();
     signedOut.unmount();
 

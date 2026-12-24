@@ -9,11 +9,18 @@ export type JoinContext = {
 
 /**
  * JoinOutcome is what `/join/:code` shows once an enrolment has been tried. It
- * travels in the router's location state, never in the URL.
+ * travels in the router's location state, never in the URL. A failure that the
+ * same request may get past names what to join again; one the server refused
+ * does not.
  */
 export type JoinOutcome =
   | { kind: "joined"; className: string; teacherName: string }
-  | { kind: "failed"; className: string; message: string };
+  | {
+      kind: "failed";
+      className: string;
+      message: string;
+      again: JoinContext | null;
+    };
 
 const STORAGE_KEY = "quizzivy.join";
 const LIFETIME_MS = 30 * 60 * 1000;
@@ -78,18 +85,29 @@ export function readJoinOutcome(state: unknown): JoinOutcome | null {
     return { kind: "joined", className: o["className"], teacherName: o["teacherName"] };
   }
   if (o["kind"] === "failed" && typeof o["message"] === "string") {
-    return { kind: "failed", className: o["className"], message: o["message"] };
+    const again = o["again"];
+    return {
+      kind: "failed",
+      className: o["className"],
+      message: o["message"],
+      again: isContext(again) ? again : null,
+    };
   }
   return null;
 }
 
-function isStored(value: unknown): value is JoinContext & { savedAt: number } {
+function isContext(value: unknown): value is JoinContext {
   if (typeof value !== "object" || value === null) return false;
   const v = value as Record<string, unknown>;
   return (
     typeof v["code"] === "string" &&
     typeof v["className"] === "string" &&
-    typeof v["teacherName"] === "string" &&
-    typeof v["savedAt"] === "number"
+    typeof v["teacherName"] === "string"
+  );
+}
+
+function isStored(value: unknown): value is JoinContext & { savedAt: number } {
+  return (
+    isContext(value) && typeof (value as { savedAt?: unknown }).savedAt === "number"
   );
 }

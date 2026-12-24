@@ -1,3 +1,4 @@
+import type { WeekItem } from "@/features/calendar/studentWeek";
 import { appDaysUntil, appHour } from "@/lib/i18n/datetime";
 import type { StudentAssignmentCard } from "./api";
 
@@ -59,20 +60,22 @@ export interface ResultRow {
 
 /**
  * HomeSub is the sentence under the greeting: about the live attempt, else
- * the papers closing today, open or still to open, else the next paper, else
- * that nothing is due. `none` is a Home with nothing to draw, which gets the
- * empty state instead.
+ * today's classes and how many papers close today, else those papers alone,
+ * open or still to open, else the next paper, else that nothing is due. `none`
+ * is a Home with nothing to draw, which gets the empty state instead.
  */
 export type HomeSub =
   | { readonly kind: "live"; readonly closes: string }
+  | { readonly kind: "classes"; readonly classes: number; readonly tests: number }
   | { readonly kind: "dueToday"; readonly count: number }
   | { readonly kind: "next"; readonly title: string; readonly moment: string }
   | { readonly kind: "nothing" }
   | { readonly kind: "none" };
 
-/** HomeView is everything Home draws, derived from the three lists. */
+/** HomeView is everything Home draws, from the three lists and the week's items for today. */
 export interface HomeView {
   readonly resume: StudentAssignmentCard | null;
+  readonly today: readonly WeekItem[];
   readonly rows: readonly ComingUpRow[];
   readonly results: readonly ResultRow[];
   readonly sub: HomeSub;
@@ -122,12 +125,14 @@ function closesToday(row: ComingUpRow, now: Date): boolean {
 function sub(
   resume: StudentAssignmentCard | null,
   rows: readonly ComingUpRow[],
+  classes: number,
   empty: boolean,
   now: Date,
 ): HomeSub {
   if (resume !== null) return { kind: "live", closes: liveCloses(resume) };
-  const today = rows.filter((r) => closesToday(r, now)).length;
-  if (today > 0) return { kind: "dueToday", count: today };
+  const tests = rows.filter((r) => closesToday(r, now)).length;
+  if (classes > 0) return { kind: "classes", classes, tests };
+  if (tests > 0) return { kind: "dueToday", count: tests };
   const next = rows[0];
   if (next !== undefined)
     return { kind: "next", title: next.card.testTitle, moment: next.moment };
@@ -144,8 +149,18 @@ function sub(
  * the server lists them, so a result shows while a retake remains; the page
  * decides how many to draw. An attempt that ran out of time and that the
  * server has not closed yet comes first: opening its result is what closes it.
+ *
+ * `today` is what the week holds for this day (none when it did not load). A
+ * paper it lists as closing is drawn there and not again in Coming up, and the
+ * paper on the resume card is drawn only on that. A paper that has closed since
+ * and was not being taken is gone from it, as it is from Coming up. A cancelled
+ * class is listed and not counted.
  */
-export function homeView(lists: Lists, now: Date): HomeView {
+export function homeView(
+  lists: Lists,
+  now: Date,
+  today: readonly WeekItem[] = [],
+): HomeView {
   const live = lists.dueNow
     .filter((card) => card.hasLiveAttempt === true)
     .sort(byMoment(liveCloses, (card) => card.id));
@@ -163,8 +178,26 @@ export function homeView(lists: Lists, now: Date): HomeView {
     .filter((card) => card.hasLiveAttempt !== true && card.lastAttemptId != null)
     .sort((a, b) => submitted(b) - submitted(a) || a.id.localeCompare(b.id))
     .map((card) => ({ card, outcome: outcome(card) }));
-  const empty = resume === null && rows.length === 0 && results.length === 0;
-  return { resume, rows, results, sub: sub(resume, rows, empty, now) };
+  const items = today.filter(
+    (item) =>
+      item.kind === "session" ||
+      (item.assignmentId !== resume?.id &&
+        (item.state === "in_progress" || Date.parse(item.closesAt) > now.getTime())),
+  );
+  const closing = new Set(
+    items.flatMap((item) => (item.kind === "due" ? [item.assignmentId] : [])),
+  );
+  const classes = items.filter(
+    (item) => item.kind === "session" && !item.cancelled,
+  ).length;
+  const empty = [items, rows, results].every((drawn) => drawn.length === 0);
+  return {
+    resume,
+    today: items,
+    rows: rows.filter((r) => !closing.has(r.card.id)),
+    results,
+    sub: sub(resume, rows, classes, empty, now),
+  };
 }
 
 function classesOf(card: StudentAssignmentCard): readonly string[] {

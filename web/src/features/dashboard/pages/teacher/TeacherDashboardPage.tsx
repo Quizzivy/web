@@ -1,4 +1,5 @@
 import { useRef, type ReactNode } from "react";
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -15,14 +16,19 @@ import {
   LoadError,
   QueryStates,
 } from "@/components/shared/ListState";
+import { missedRegistersQuery, registerHref } from "@/features/attendance/api";
+import { sessionLabel } from "@/features/attendance/dates";
 import { useCan, useWorkspace } from "@/features/auth/permissions";
 import { givenName } from "@/features/assignments/studentTime";
 import { FLAGGED } from "@/features/integrity/tones";
 import { createTest } from "@/features/tests/api";
+import { newTestState } from "@/features/tests/useNewTest";
 import { useIdlePolling, useRefetchOnResume } from "@/hooks/useIdlePolling";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { useWidthAtLeast } from "@/hooks/useWidthAtLeast";
 import { useMinute } from "@/hooks/useTick";
 import { useAuthStore } from "@/stores/auth";
+import type { Locale } from "@/lib/i18n";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { useDisplayTimeZone, formatRelative } from "@/lib/i18n/datetime";
 import { cn } from "@/lib/utils";
@@ -51,6 +57,8 @@ import {
 
 const RANGES: readonly DashboardRange[] = ["7d", "14d", "30d"];
 const FRAME = "bg-card shadow-card min-w-0 rounded-xl border";
+/** The width from which the chart (520px) and today (300px) stand beside each other. */
+const TWO_COLUMNS = 832;
 
 /** TeacherDashboardPage presents the caller's current teaching work with permission-aware real destinations. */
 export default function TeacherDashboardPage() {
@@ -66,6 +74,7 @@ export default function TeacherDashboardPage() {
   const name = useAuthStore((state) =>
     givenName(state.user?.displayName ?? state.user?.fullName ?? ""),
   );
+  const [columns, beside] = useWidthAtLeast<HTMLDivElement>(TWO_COLUMNS);
   const minute = useMinute(workspace);
   const now = new Date(minute * 60_000);
   const range = dashboardRange(location.search);
@@ -93,7 +102,8 @@ export default function TeacherDashboardPage() {
     mutationFn: () => createTest(t("tests.untitled")),
     onSuccess: async (test) => {
       await client.invalidateQueries({ queryKey: ["teacher-tests"] });
-      if (workspace && writeTests) void navigate(`/teacher/tests/${test.id}/edit`);
+      if (workspace && writeTests)
+        void navigate(`/teacher/tests/${test.id}/edit`, { state: newTestState(test) });
     },
     onSettled: () => {
       creating.current = false;
@@ -105,6 +115,77 @@ export default function TeacherDashboardPage() {
     create.mutate();
   };
   if (!workspace) return null;
+  // In one column, what today holds comes before the past days' chart.
+  const submissions = (
+    <section
+      key="submissions"
+      className={`${FRAME} flex-[2_1_520px] px-4.5 pt-4.5 pb-3.5`}
+      aria-labelledby="dashboard-submissions"
+    >
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <h2 id="dashboard-submissions" className="text-md font-semibold">
+          {t("dashboard.home.submissions")}
+        </h2>
+        <div
+          role="group"
+          aria-label={t("dashboard.home.rangeLabel")}
+          className="bg-muted flex gap-0.5 rounded-lg p-0.75"
+        >
+          {RANGES.map((value) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={value === range}
+              onClick={() => {
+                if (value !== range)
+                  void navigate(dashboardRangeLocation(location, value));
+              }}
+              className={`rounded-seg text-meta h-6.5 px-2.5 font-medium ${value === range ? "bg-card text-fg shadow-card" : "text-muted-fg"}`}
+            >
+              {t("dashboard.home.range", { count: Number.parseInt(value) })}
+            </button>
+          ))}
+        </div>
+      </div>
+      <QueryStates
+        query={home}
+        skeleton={<ListSkeleton rows={3} />}
+        failed={t("dashboard.home.loadFailed")}
+        className="mt-3"
+      >
+        {(data) => <Submissions data={data} range={range} />}
+      </QueryStates>
+    </section>
+  );
+  const today = (
+    <section
+      key="today"
+      className={`${FRAME} flex-[1_1_300px] p-4.5`}
+      aria-labelledby="dashboard-today"
+    >
+      <div className="flex items-center justify-between gap-2">
+        <h2 id="dashboard-today" className="text-md font-semibold">
+          {t("dashboard.home.today")}
+        </h2>
+        <time className="text-muted-fg text-meta">
+          {new Intl.DateTimeFormat(locale, {
+            timeZone: zone,
+            weekday: "short",
+            day: "numeric",
+          }).format(now)}
+        </time>
+      </div>
+      <QueryStates
+        query={home}
+        skeleton={<ListSkeleton rows={3} />}
+        failed={t("dashboard.home.loadFailed")}
+        className="mt-3"
+      >
+        {(data) => <Today data={data} now={now} />}
+      </QueryStates>
+      <MissedRegisters />
+    </section>
+  );
   return (
     <div className="flex min-w-0 flex-col gap-5" data-slot="teacher-dashboard">
       <header className="flex flex-wrap items-end justify-between gap-3">
@@ -140,68 +221,8 @@ export default function TeacherDashboardPage() {
       >
         {(data) => <DashboardKpis data={data} />}
       </QueryStates>
-      <div className="flex flex-wrap gap-3">
-        <section
-          className={`${FRAME} flex-[2_1_520px] px-4.5 pt-4.5 pb-3.5`}
-          aria-labelledby="dashboard-submissions"
-        >
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <h2 id="dashboard-submissions" className="text-md font-semibold">
-              {t("dashboard.home.submissions")}
-            </h2>
-            <div
-              role="group"
-              aria-label={t("dashboard.home.rangeLabel")}
-              className="bg-muted flex gap-0.5 rounded-lg p-0.75"
-            >
-              {RANGES.map((value) => (
-                <button
-                  key={value}
-                  type="button"
-                  aria-pressed={value === range}
-                  onClick={() => {
-                    if (value !== range)
-                      void navigate(dashboardRangeLocation(location, value));
-                  }}
-                  className={`rounded-seg text-meta h-6.5 px-2.5 font-medium ${value === range ? "bg-card text-fg shadow-card" : "text-muted-fg"}`}
-                >
-                  {t("dashboard.home.range", { count: Number.parseInt(value) })}
-                </button>
-              ))}
-            </div>
-          </div>
-          <QueryStates
-            query={home}
-            skeleton={<ListSkeleton rows={3} />}
-            failed={t("dashboard.home.loadFailed")}
-          >
-            {(data) => <Submissions data={data} range={range} />}
-          </QueryStates>
-        </section>
-        <section
-          className={`${FRAME} flex-[1_1_300px] p-4.5`}
-          aria-labelledby="dashboard-today"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <h2 id="dashboard-today" className="text-md font-semibold">
-              {t("dashboard.home.today")}
-            </h2>
-            <time className="text-muted-fg text-meta">
-              {new Intl.DateTimeFormat(locale, {
-                timeZone: zone,
-                weekday: "short",
-                day: "numeric",
-              }).format(now)}
-            </time>
-          </div>
-          <QueryStates
-            query={home}
-            skeleton={<ListSkeleton rows={3} />}
-            failed={t("dashboard.home.loadFailed")}
-          >
-            {(data) => <Today data={data} now={now} />}
-          </QueryStates>
-        </section>
+      <div ref={columns} className="flex flex-wrap gap-3">
+        {beside ? [submissions, today] : [today, submissions]}
       </div>
       <div className="flex flex-wrap gap-3">
         <section
@@ -246,6 +267,7 @@ export default function TeacherDashboardPage() {
             query={home}
             skeleton={<ListSkeleton rows={3} />}
             failed={t("dashboard.home.loadFailed")}
+            className="mt-3"
           >
             {(data) => <RecentActivity data={data} />}
           </QueryStates>
@@ -276,7 +298,17 @@ function Kpi({
   to: string | null;
   action: string;
 }>) {
-  return <KpiTile {...figure} {...(to === null ? {} : { to, action })} />;
+  return <KpiTile paired {...figure} {...(to === null ? {} : { to, action })} />;
+}
+
+/** waitingLine is what the To grade tile says under its number: who waits and since when, or that nobody does. */
+function waitingLine(data: Dashboard, locale: Locale, t: TFunction): string {
+  if (data.waitingStudents === undefined) return "—";
+  if (data.waitingStudents === 0) return t("dashboard.home.waitingNone");
+  return t("dashboard.home.waitingHint", {
+    count: data.waitingStudents,
+    age: data.oldestWaitingAt ? formatRelative(data.oldestWaitingAt, locale) : "—",
+  });
 }
 
 function DashboardKpis({ data }: Readonly<{ data: Dashboard }>) {
@@ -285,15 +317,7 @@ function DashboardKpis({ data }: Readonly<{ data: Dashboard }>) {
   const grade = useCan("teaching.grading");
   const intervene = useCan("teaching.attempts.intervene");
   const to = dashboardDestinations(data, grade, grade || intervene);
-  const waiting =
-    data.waitingStudents === undefined
-      ? "—"
-      : t("dashboard.home.waitingHint", {
-          count: data.waitingStudents,
-          age: data.oldestWaitingAt
-            ? formatRelative(data.oldestWaitingAt, locale)
-            : "—",
-        });
+  const waiting = waitingLine(data, locale, t);
   const closing = data.nextClosing
     ? t("dashboard.home.closingHint", {
         title: data.nextClosing.title,
@@ -302,7 +326,7 @@ function DashboardKpis({ data }: Readonly<{ data: Dashboard }>) {
       })
     : "—";
   return (
-    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(210px,100%),1fr))] gap-3">
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(210px,100%),1fr))] gap-3 max-md:grid-cols-2 max-md:gap-2.5">
       <Kpi
         figure={{
           label: t("dashboard.home.toGrade"),
@@ -360,18 +384,20 @@ function Submissions({
   const locale = useLocale();
   const wide = useMediaQuery("(min-width: 768px)");
   const n = new Intl.NumberFormat(locale);
-  const average =
-    data.submissions.averagePercent === null
-      ? t("dashboard.home.noAverage")
-      : `${n.format(data.submissions.averagePercent)}%`;
+  const { averagePercent } = data.submissions;
   return (
     <>
       <p className="text-muted-fg mt-0.5 text-sm" data-slot="submission-summary">
-        {t("dashboard.home.submissionSummary", {
-          total: n.format(data.submissions.total),
-          days: Number.parseInt(range),
-          average,
-        })}
+        {t(
+          averagePercent === null
+            ? "dashboard.home.submissionSummaryUngraded"
+            : "dashboard.home.submissionSummary",
+          {
+            total: n.format(data.submissions.total),
+            days: Number.parseInt(range),
+            average: averagePercent === null ? "" : `${n.format(averagePercent)}%`,
+          },
+        )}
       </p>
       <BarChart
         className="mt-4.5"
@@ -398,7 +424,11 @@ function Today({ data, now }: Readonly<{ data: Dashboard; now: Date }>) {
   const zone = useDisplayTimeZone();
   const attends = useCan("teaching.attendance");
   if (data.today.length === 0)
-    return <EmptyState>{t("dashboard.home.noToday")}</EmptyState>;
+    return (
+      <div className="mt-3">
+        <EmptyState>{t("dashboard.home.noToday")}</EmptyState>
+      </div>
+    );
   const clock = new Intl.DateTimeFormat(locale, {
     timeZone: zone,
     hour: "2-digit",
@@ -435,6 +465,70 @@ function Today({ data, now }: Readonly<{ data: Dashboard; now: Date }>) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/** MISSED_SHOWN is how many missed registers the card lists, so that it keeps its height. */
+const MISSED_SHOWN = 3;
+
+/**
+ * MissedRegisters lists the newest sessions of the days before today that no
+ * student is marked on, each with the button that opens its register, and
+ * leads to Attendance for the rest (T-R11.21). It is absent when there is
+ * none, while they load, when they cannot be read, and for a teacher who
+ * takes no attendance.
+ */
+function MissedRegisters() {
+  const { t } = useTranslation();
+  const locale = useLocale();
+  const zone = useDisplayTimeZone();
+  const attends = useCan("teaching.attendance");
+  const { data } = useQuery({ ...missedRegistersQuery(zone), enabled: attends });
+  if (!attends || data === undefined || data.count === 0) return null;
+  return (
+    <section aria-labelledby="dashboard-missed" className="mt-3 border-t pt-3">
+      <div className="flex items-center gap-2">
+        <h3 id="dashboard-missed" className="text-sm font-semibold">
+          {t("attendance.owedTitle")}
+        </h3>
+        <Badge variant="count-brand">{data.count}</Badge>
+        {data.count > MISSED_SHOWN ? (
+          <Link
+            to="/teacher/attendance"
+            className="text-muted-fg hover:text-fg ml-auto flex shrink-0 items-center gap-1 text-sm"
+          >
+            {t("dashboard.home.viewAll")}
+            <ArrowRight aria-hidden="true" className="size-3.5" />
+          </Link>
+        ) : null}
+      </div>
+      <ul className="mt-1">
+        {data.sessions.slice(0, MISSED_SHOWN).map((session) => {
+          const when = sessionLabel(session.startsAt, locale, zone);
+          return (
+            <li key={session.id} className="flex items-center gap-2.5 py-1.75">
+              <span className="min-w-0 flex-1 leading-[1.35]">
+                <span className="text-ui block truncate font-medium">
+                  {session.className}
+                </span>
+                <span className="text-muted-fg text-meta block">{when}</span>
+              </span>
+              <Button asChild variant="outline" size="sm" className="max-[767px]:h-10">
+                <Link
+                  to={registerHref(session.classId, session.id)}
+                  aria-label={t("attendance.takeFor", {
+                    name: session.className,
+                    time: when,
+                  })}
+                >
+                  {t("attendance.take")}
+                </Link>
+              </Button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 
@@ -573,7 +667,11 @@ function RecentActivity({ data }: Readonly<{ data: Dashboard }>) {
   const { t } = useTranslation();
   const locale = useLocale();
   if (data.recentActivity.length === 0)
-    return <EmptyState>{t("dashboard.home.noActivity")}</EmptyState>;
+    return (
+      <div className="mt-3">
+        <EmptyState>{t("dashboard.home.noActivity")}</EmptyState>
+      </div>
+    );
   return (
     <ul>
       {dashboardActivities(data.recentActivity).map((event) => (

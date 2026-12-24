@@ -104,7 +104,7 @@ test("E2E 11: a paper of every type goes from the student's answers to a graded 
   const teacher = await browser.newPage();
   await signInAsAdmin(teacher);
   await gradeAttempt(teacher, attemptId, {
-    shortAnswer: "0.5",
+    shortAnswer: "0,5",
     bands: ["6,0", "6,5", "7,0", "6,0"],
     comment: "Clear view; give an example for each side.",
   });

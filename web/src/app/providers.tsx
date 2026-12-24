@@ -9,7 +9,7 @@ import {
   setPasswordChangeHandler,
   setSessionLostHandler,
 } from "@/lib/api/client";
-import { useBootstrapSession } from "@/features/auth/useSession";
+import { useBootstrapSession, useSignOutElsewhere } from "@/features/auth/useSession";
 import { useAppState } from "@/stores/appState";
 import { useAuthStore } from "@/stores/auth";
 import { useResolvedTheme } from "@/lib/theme";
@@ -20,11 +20,13 @@ import { AppFrame } from "./AppFrame";
  * "change the temporary password" signals into the app state: a signed-in user
  * whose session is refused gets the "sign in again" overlay, a 503
  * `MAINTENANCE` the maintenance one, and a 403 `PASSWORD_CHANGE_REQUIRED` marks
- * the user so the session guard sends them to Change password.
+ * the user so the session guard sends them to Change password. A sign-out in
+ * another tab of the browser signs this one out too.
  * The app frame renders beside the router.
  */
 export function AppProviders() {
   useBootstrapSession();
+  useSignOutElsewhere(queryClient);
   useResolvedTheme();
 
   useEffect(() => {

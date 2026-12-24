@@ -95,7 +95,7 @@ describe("the allowance dialog", () => {
     expect(
       within(dialog).getByRole("button", { name: "Mặc định · 50.000" }),
     ).toHaveAttribute("aria-pressed", "true");
-    expect(within(dialog).getByRole("button", { name: "Tùy chỉnh" })).toHaveAttribute(
+    expect(within(dialog).getByRole("button", { name: "Tuỳ chỉnh" })).toHaveAttribute(
       "aria-pressed",
       "false",
     );
@@ -114,7 +114,7 @@ describe("the allowance dialog", () => {
     serveCredits(view);
     const { user } = renderCreditsPage();
     const dialog = await openAllowance(user, bao.name);
-    expect(within(dialog).getByRole("button", { name: "Tùy chỉnh" })).toHaveAttribute(
+    expect(within(dialog).getByRole("button", { name: "Tuỳ chỉnh" })).toHaveAttribute(
       "aria-pressed",
       "true",
     );
@@ -128,7 +128,7 @@ describe("the allowance dialog", () => {
     const sent = serveAllowance(seen);
     const { user } = renderCreditsPage();
     const dialog = await openAllowance(user, giau.name);
-    await user.click(within(dialog).getByRole("button", { name: "Tùy chỉnh" }));
+    await user.click(within(dialog).getByRole("button", { name: "Tuỳ chỉnh" }));
     const field = within(dialog).getByRole("spinbutton", {
       name: "Số tín dụng mỗi tháng",
     });
@@ -141,7 +141,7 @@ describe("the allowance dialog", () => {
       { userId: giau.userId, body: { custom: true, credits: 75000 } },
     ]);
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    expect(await screen.findByText("trên 75.000 · tùy chỉnh")).toBeVisible();
+    expect(await screen.findByText("trên 75.000 · tuỳ chỉnh")).toBeVisible();
     expect(
       screen.getByRole("button", { name: "Sửa hạn mức của Giàu Bùi" }),
     ).toHaveFocus();
@@ -170,7 +170,7 @@ describe("the allowance dialog", () => {
     await screen.findByText("Đã lưu hạn mức của Đinh Quốc Bảo");
     expect(sent).toEqual([{ userId: bao.userId, body: { custom: false } }]);
     expect(await screen.findAllByText("trên 50.000")).not.toHaveLength(0);
-    expect(screen.queryByText("trên 80.000 · tùy chỉnh")).toBeNull();
+    expect(screen.queryByText("trên 80.000 · tuỳ chỉnh")).toBeNull();
   });
 
   it("sends nothing when nothing changed, and closes", async () => {
@@ -242,7 +242,7 @@ describe("the allowance dialog", () => {
     const sent = serveAllowance(seen);
     const { user } = renderCreditsPage();
     const dialog = await openAllowance(user, giau.name);
-    await user.click(within(dialog).getByRole("button", { name: "Tùy chỉnh" }));
+    await user.click(within(dialog).getByRole("button", { name: "Tuỳ chỉnh" }));
     const field = within(dialog).getByRole("spinbutton", {
       name: "Số tín dụng mỗi tháng",
     });
@@ -261,7 +261,7 @@ describe("the allowance dialog", () => {
     const sent = serveAllowance(seen);
     const { user } = renderCreditsPage();
     const dialog = await openAllowance(user, giau.name);
-    await user.click(within(dialog).getByRole("button", { name: "Tùy chỉnh" }));
+    await user.click(within(dialog).getByRole("button", { name: "Tuỳ chỉnh" }));
     const field = within(dialog).getByRole("spinbutton", {
       name: "Số tín dụng mỗi tháng",
     });
@@ -301,7 +301,7 @@ describe("the allowance dialog", () => {
     );
     const { user } = renderCreditsPage();
     const dialog = await openAllowance(user, giau.name);
-    await user.click(within(dialog).getByRole("button", { name: "Tùy chỉnh" }));
+    await user.click(within(dialog).getByRole("button", { name: "Tuỳ chỉnh" }));
     const field = within(dialog).getByRole("spinbutton", {
       name: "Số tín dụng mỗi tháng",
     });

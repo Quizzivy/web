@@ -24,7 +24,8 @@ import { ClassPreviewCard } from "@/features/join/components/ClassPreviewCard";
 import { JoinCodeField } from "@/features/join/components/JoinCodeField";
 import { JoinedState } from "@/features/join/components/JoinedState";
 import { toneFor, useJoinLookup } from "@/features/join/useJoinLookup";
-import { failureMessage } from "@/lib/api/errors";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+import { ApiError, failureMessage } from "@/lib/api/errors";
 import { useOrganization } from "@/lib/organization";
 import { useAuthStore } from "@/stores/auth";
 
@@ -35,10 +36,13 @@ const ERROR_ID = "join-code-error";
  * or a QR code with the code filled in. A valid code shows its class before
  * anything authenticates; joining sends a signed-out visitor to sign in with
  * the class remembered, and the sign-in comes back here to finish. The outcome
- * arrives in the location state and replaces the form. When the centre has
+ * arrives in the location state and replaces the form, which a failed one
+ * leads back to. When the centre has
  * turned joining with a code off, the page says so in place of the form.
  */
 export default function JoinPage() {
+  const { t } = useTranslation();
+  useDocumentTitle(t("join.title"));
   const location = useLocation();
   const { code = "" } = useParams();
   const { joinCodes } = useOrganization();
@@ -46,7 +50,7 @@ export default function JoinPage() {
   if (outcome) {
     return (
       <AuthLayout panel={false}>
-        <JoinedState outcome={outcome} />
+        <JoinedState outcome={outcome} code={code} />
       </AuthLayout>
     );
   }
@@ -279,6 +283,7 @@ function useEnrol() {
         kind: "failed",
         className: context.className,
         message: failureMessage(cause, t("join.failed")),
+        again: cause instanceof ApiError && !cause.isRetryable ? null : context,
       }),
   });
 }

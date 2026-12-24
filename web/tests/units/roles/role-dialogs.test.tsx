@@ -326,7 +326,7 @@ describe("New role", () => {
     await waitFor(() => expect(seen.reads).toBe(2));
     expect(
       await within(dialog).findByText(
-        "Vai trò này không còn để sao chép nữa. Hãy chọn lại.",
+        "Không sao chép được từ vai trò này nữa. Hãy chọn lại.",
       ),
     ).toBeInTheDocument();
     expect(within(dialog).queryByRole("button", { name: "Giáo viên" })).toBeNull();
@@ -339,7 +339,7 @@ describe("New role", () => {
     await user.click(within(dialog).getByRole("button", { name: "Không sao chép" }));
     expect(
       within(dialog).queryByText(
-        "Vai trò này không còn để sao chép nữa. Hãy chọn lại.",
+        "Không sao chép được từ vai trò này nữa. Hãy chọn lại.",
       ),
     ).toBeNull();
   });
@@ -393,7 +393,7 @@ describe("Edit role", () => {
     );
     const colours = within(dialog).getByRole("radiogroup", { name: "Màu thẻ" });
     expect(within(colours).getAllByRole("radio")).toHaveLength(7);
-    expect(within(colours).getByRole("radio", { name: "Chanh" })).toBeChecked();
+    expect(within(colours).getByRole("radio", { name: "Xanh chanh" })).toBeChecked();
     expect(within(dialog).getByRole("button", { name: "Lưu vai trò" })).toBeVisible();
   });
 

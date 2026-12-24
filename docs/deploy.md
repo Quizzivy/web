@@ -118,12 +118,24 @@ against the 200 KB the plan allows; on its own it takes 146 KiB, and
   `sitemap.xml` naming it. The Pages project also answers on its `pages.dev`
   host and on a host per deployment, with the same pages: `landing.headers`,
   which the build appends to the app's `_headers`, sends
-  `X-Robots-Tag: noindex` on both.
+  `X-Robots-Tag: noindex` on both. The app's `_headers` says the same for its
+  own hosts, `my.` and `portal.`, by name: only quizzivy.com is for a search
+  engine.
+- **The picture with a shared link.** `og:image` names
+  `https://quizzivy.com/share.png`, which the build copies from
+  `src/features/landing/assets/share.png`. It is drawn from
+  `docs/design/landing/share.html`; run `node ../docs/design/landing/share.mjs`
+  from `web/` after a change. Zalo and Facebook keep the picture they fetched
+  first: ask them to read the page again (Facebook's Sharing Debugger, Zalo's
+  "Debug Sharing") when it changes.
 - **Deploying it.** The same `Web → Cloudflare Pages` job builds both outputs
   from one commit and checks both before it deploys either: the app first,
   then the landing site, to the project the repository variable
   `LANDING_PAGES_PROJECT` names, with the same account and token. While that
   variable is unset the site is not built or deployed, and the run says so.
+  The job then reads every host back ("Read the sites back"): the build each
+  serves, `noindex` on the app's hosts and not on this one, the page and its
+  picture. A failure there means the sites are out and wrong, not held back.
 
 Adding or renaming a host is three changes that go together: the two origins in
 `deploy.yml`, the custom domain on the Pages project, and the API's settings

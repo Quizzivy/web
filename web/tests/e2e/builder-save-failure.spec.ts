@@ -113,7 +113,7 @@ for (const width of [1440, 1280, 768, 390, 360]) {
     ).toBeLessThanOrEqual(width);
     if (width >= 768) {
       const title = await page
-        .getByRole("button", { name: "Tên đề thi" })
+        .getByRole("button", { name: /^Tên đề thi/ })
         .boundingBox();
       expect(title!.width).toBeGreaterThanOrEqual(200);
     }

@@ -1,5 +1,5 @@
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Link, NavLink, Outlet, useMatches } from "react-router";
+import { useMemo, useRef, useState } from "react";
+import { Link, NavLink, Outlet, useLocation, useMatches } from "react-router";
 import {
   ArrowLeft,
   BookOpen,
@@ -19,10 +19,14 @@ import { AccountMenu } from "@/features/auth/AccountMenu";
 import { NotificationBell } from "@/features/notifications/components/NotificationBell";
 import { useNotificationSummary } from "@/features/notifications/useNotificationSummary";
 import { useDueSoonCount } from "@/features/assignments/dueSoon";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { cn } from "@/lib/utils";
 import type { DetailShell } from "@/layouts/detailShell";
+import { NavigationLine } from "@/layouts/NavigationLine";
+import { useNextPath } from "@/layouts/useNextPath";
 import { StudentSkeleton } from "@/layouts/StudentSkeleton";
+import { usePageScroll } from "@/layouts/usePageScroll";
 
 registerSkeleton("student", () => <StudentSkeleton />);
 
@@ -50,11 +54,14 @@ interface Destination {
  * swaps the logo for a back arrow and its title and hides the tab bar. One
  * outlet serves both, so a page keeps its state when the width crosses 768.
  * `<main>` is the scroller and the containing block of everything positioned
- * in the page, so nothing in it extends the document. When the route changes
- * it returns to the top and takes focus, so the keyboard scrolls the new
- * page; it does neither when a page moves between its own sections.
+ * in the page, so nothing in it extends the document. A page that is opened
+ * starts at the top, and one that Back returns to where it was left
+ * (`usePageScroll`). The browser tab is named after the page, as the phone
+ * header is.
  * A destination is lit on its own pages too, as Learn is on a course, a
- * lesson and the flashcards; Home is lit only on itself.
+ * lesson and the flashcards; Home is lit only on itself. It is lit as soon as
+ * it is pressed, and a thin line runs under the bar while the page's code is
+ * on its way (`NavigationLine`).
  * A destination whose module has not shipped is absent (`app/modules`), and
  * so are the bell while notifications are off and the Messages button while
  * messages are; both read `/me/summary`, which is polled while either is on.
@@ -63,6 +70,8 @@ export default function StudentLayout() {
   const { t } = useTranslation();
   const wide = useMediaQuery("(min-width: 768px)");
   const matches = useMatches();
+  const { pathname } = useLocation();
+  const next = useNextPath();
   const route = matches.at(-1)?.id;
   const detail = detailOf(matches);
   const dueSoon = useDueSoonCount();
@@ -75,13 +84,7 @@ export default function StudentLayout() {
   const context = useMemo(() => ({ setTitle, setBack }) satisfies DetailShell, []);
   const main = useRef<HTMLElement>(null);
 
-  useLayoutEffect(() => {
-    const element = main.current;
-    if (!element) return;
-    element.scrollTop = 0;
-    if (!element.contains(document.activeElement))
-      element.focus({ preventScroll: true });
-  }, [route]);
+  usePageScroll(main, route);
 
   const destinations: Destination[] = [
     { to: "/", label: t("student.shell.home"), icon: House, count: dueSoon },
@@ -98,6 +101,11 @@ export default function StudentLayout() {
     { to: "/settings", label: t("student.shell.me"), icon: CircleUser },
   ];
   const phoneDetail = !wide && detail !== null;
+  useDocumentTitle(
+    detail === null
+      ? destinations.find(({ to }) => to === pathname)?.label
+      : (own ?? t(detail.titleKey)),
+  );
 
   return (
     <div className="bg-bg text-fg @container/student flex h-svh flex-col overflow-hidden">
@@ -131,21 +139,16 @@ export default function StudentLayout() {
             className="ml-3.5 flex items-center gap-0.5"
           >
             {destinations.map((destination) => (
-              <NavLink
+              <Link
                 key={destination.to}
                 to={destination.to}
-                end={destination.to === "/"}
-                className={({ isActive }) =>
-                  cn(
-                    "hover:bg-hover hover:text-fg flex h-9 items-center gap-[0.4375rem] rounded-md px-3 text-base whitespace-nowrap",
-                    isActive ? "bg-hover text-fg font-medium" : "text-muted-fg",
-                  )
-                }
+                aria-current={isAt(next, destination.to) ? "page" : undefined}
+                className="hover:bg-hover hover:text-fg text-muted-fg aria-[current=page]:bg-hover aria-[current=page]:text-fg flex h-9 items-center gap-[0.4375rem] rounded-md px-3 text-base whitespace-nowrap aria-[current=page]:font-medium"
               >
                 <destination.icon className="size-4" aria-hidden="true" />
                 {destination.label}
                 <DueSoon count={destination.count} placement="nav" />
-              </NavLink>
+              </Link>
             ))}
           </nav>
         )}
@@ -157,6 +160,7 @@ export default function StudentLayout() {
           <AccountMenu settingsTo="/settings" />
         </div>
       </header>
+      <NavigationLine page={tabs.find(({ to }) => to === next)?.label} />
       <main
         ref={main}
         tabIndex={-1}
@@ -175,28 +179,28 @@ export default function StudentLayout() {
           style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}
         >
           {tabs.map((tab) => (
-            <NavLink
+            <Link
               key={tab.to}
               to={tab.to}
-              end={tab.to === "/"}
-              className={({ isActive }) =>
-                cn(
-                  "group text-2xs flex h-13 flex-col items-center justify-center gap-0.5",
-                  isActive ? "text-fg font-semibold" : "text-muted-fg font-medium",
-                )
-              }
+              aria-current={isAt(next, tab.to) ? "page" : undefined}
+              className="group text-2xs text-muted-fg aria-[current=page]:text-fg flex h-13 flex-col items-center justify-center gap-0.5 font-medium aria-[current=page]:font-semibold"
             >
               <span className="group-aria-[current=page]:bg-brand-soft relative grid h-7 w-12 place-items-center rounded-full">
                 <tab.icon className="size-[1.1875rem]" aria-hidden="true" />
                 <DueSoon count={tab.count} placement="tab" />
               </span>
               {tab.label}
-            </NavLink>
+            </Link>
           ))}
         </nav>
       )}
     </div>
   );
+}
+
+/** isAt says whether `path` is the destination `to` or a page beneath it. */
+function isAt(path: string, to: string): boolean {
+  return path === to || (to !== "/" && path.startsWith(`${to}/`));
 }
 
 /**

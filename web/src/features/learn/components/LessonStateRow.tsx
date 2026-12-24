@@ -64,7 +64,7 @@ export function LessonStateRow({
           {kindLine(lesson, t)}
           {locked && waits && (
             <span>
-              <span aria-hidden="true" className="max-[767px]:hidden">
+              <span aria-hidden="true" className="-ml-0.75 max-[767px]:hidden">
                 ·{" "}
               </span>
               {t("student.course.lessonAfter")}

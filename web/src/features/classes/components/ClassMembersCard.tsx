@@ -179,7 +179,7 @@ export function ClassMembersCard({
           {t("classDetail.membersHeading", { count: klass.studentCount })}
         </h2>
         <SearchInput
-          className="[&_input]:bg-bg [&_input]:border-border max-w-60 min-w-0 flex-[0_1_240px] [&_input]:h-8.5 [&_input]:pl-8.25 [&_input]:text-[0.8125rem] [&_svg]:top-[9.5px] [&_svg]:size-3.75"
+          className="[&_input]:bg-bg [&_input]:border-border w-auto min-w-0 flex-[0_1_240px] max-[767px]:flex-[1_1_100%] [&_input]:h-8.5 [&_input]:pl-8.25 [&_input]:text-[0.8125rem] [&_svg]:top-[9.5px] [&_svg]:size-3.75"
           value={typed}
           onChange={setTyped}
           placeholder={t("classDetail.searchMembers")}
@@ -346,17 +346,12 @@ function memberColumns(t: Translate, locale: Locale): readonly DataColumn<Member
   ];
 }
 
+/** JoinedVia says in plain text how a student came into the class: the scores beside it matter more. */
 function JoinedVia({ member }: Readonly<{ member: Member }>) {
   const { t } = useTranslation();
-  const byTeacher = member.joinedVia === "admin";
   return (
-    <span
-      className={cn(
-        "inline-flex h-5.5 items-center rounded-sm px-2 text-xs font-medium whitespace-nowrap",
-        byTeacher ? "bg-primary text-primary-fg" : "bg-muted font-mono",
-      )}
-    >
-      {byTeacher
+    <span className="text-muted-fg text-meta whitespace-nowrap">
+      {member.joinedVia === "admin"
         ? t("classDetail.viaAdmin")
         : t("classDetail.viaCode", { hint: member.joinCodeHint ?? "" })}
     </span>

@@ -67,6 +67,15 @@
   vertical-align: top;
   min-width: 4rem;
 }
+@media (max-width: 767px) {
+  .semantic-content table {
+    table-layout: auto;
+  }
+  .semantic-content th,
+  .semantic-content td {
+    overflow-wrap: break-word;
+  }
+}
 .semantic-content th {
   background: var(--muted);
   font-weight: 600;

@@ -3,10 +3,10 @@ import { useTranslation } from "react-i18next";
 import { CircleAlert, LoaderCircle } from "lucide-react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 
+import { PasswordInput } from "@/components/shared/PasswordInput";
 import { PasswordRules } from "@/components/shared/PasswordRules";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "@/components/ui/sonner";
 import { AuthLayout } from "@/features/auth/AuthLayout";
@@ -18,6 +18,7 @@ import { passwordRules } from "@/lib/password";
 import { cn } from "@/lib/utils";
 import { authStore, useAuthStore } from "@/stores/auth";
 import { runAccountMutation } from "@/features/auth/accountPreferences";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
 function firstInvalid(forced: boolean, current: string, valid: boolean) {
   if (!forced && current === "") return "current";
@@ -35,6 +36,7 @@ function firstInvalid(forced: boolean, current: string, valid: boolean) {
  */
 export default function ChangePasswordPage() {
   const { t } = useTranslation();
+  useDocumentTitle(t("changePassword.titleVoluntary"));
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const mounted = useRef(true);
@@ -122,10 +124,9 @@ export default function ChangePasswordPage() {
         {!forced && (
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="current-password">{t("changePassword.current")}</Label>
-            <Input
+            <PasswordInput
               ref={currentRef}
               id="current-password"
-              type="password"
               size="xl"
               autoComplete="current-password"
               value={current}
@@ -142,10 +143,9 @@ export default function ChangePasswordPage() {
         )}
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="new-password">{t("changePassword.new")}</Label>
-          <Input
+          <PasswordInput
             ref={passwordRef}
             id="new-password"
-            type="password"
             size="xl"
             autoComplete="new-password"
             value={password}
@@ -168,10 +168,9 @@ export default function ChangePasswordPage() {
 
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="new-password-again">{t("changePassword.again")}</Label>
-          <Input
+          <PasswordInput
             ref={againRef}
             id="new-password-again"
-            type="password"
             size="xl"
             autoComplete="new-password"
             value={again}

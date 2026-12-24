@@ -1,7 +1,6 @@
 import {
   useCallback,
   useEffect,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -17,6 +16,9 @@ import type { NavFigures, NavGroup, StaffWorkspace } from "@/layouts/shell/nav";
 import { Sidebar, SidebarDrawer } from "@/layouts/shell/Sidebar";
 import { useSidebarState, writeSidebarState } from "@/layouts/shell/sidebarState";
 import { TopBar } from "@/layouts/shell/TopBar";
+import { NavigationLine } from "@/layouts/NavigationLine";
+import { useNextPath } from "@/layouts/useNextPath";
+import { usePageScroll } from "@/layouts/usePageScroll";
 import { cn } from "@/lib/utils";
 
 const NO_CRUMB: readonly TeacherCrumb[] = [];
@@ -42,8 +44,9 @@ type Drawer = { at: string } | "left" | null;
  * width by. It sets the page's gutters (`--page-gutter`) and the one page
  * frame every route renders in: the full width up to `--page-max`, centred
  * beyond it, in both consoles, or the full width when the handle's `width`
- * says `"full"` (DG-205). It returns to the top and takes
- * focus when the route changes, and does neither when only a parameter does.
+ * says `"full"` (DG-205). A page that is opened starts at the top, and one that
+ * Back returns to where it was left (`usePageScroll`). While the next page's
+ * code is on its way a thin line runs under the bar (`NavigationLine`).
  * One outlet serves every width, so a page keeps its state across 768.
  * `onSearch` adds the search button to the top bar, and `end` follows its
  * theme switch.
@@ -103,13 +106,9 @@ export function ConsoleShell({
     };
   }, []);
 
-  useLayoutEffect(() => {
-    const element = main.current;
-    if (element === null) return;
-    element.scrollTop = 0;
-    if (!element.contains(document.activeElement))
-      element.focus({ preventScroll: true });
-  }, [route]);
+  usePageScroll(main, route);
+  const next = useNextPath();
+  const opened = groups.flatMap(({ items }) => items).find(({ to }) => to === next);
 
   useEffect(() => {
     const before = document.title;
@@ -176,6 +175,7 @@ export function ConsoleShell({
           {...(onSearch ? { onSearch } : {})}
           end={end}
         />
+        <NavigationLine page={opened && t(opened.label)} />
         <main
           ref={registerMain}
           tabIndex={-1}

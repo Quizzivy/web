@@ -258,7 +258,7 @@ describe("the Generate panel", () => {
     );
     expect(
       await screen.findByText(
-        "Đã thêm 1 câu hỏi vào Phần 1. Hãy kiểm tra từng câu trước khi xuất bản.",
+        "Đã thêm 1 câu hỏi vào Phần 1. Hãy kiểm tra từng câu trước khi phát hành.",
       ),
     ).toBeVisible();
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
@@ -285,7 +285,7 @@ describe("the Generate panel", () => {
     );
     expect(
       await screen.findByText(
-        "Đã thêm 2 câu hỏi vào “Reading club”. Hãy kiểm tra từng câu trước khi xuất bản.",
+        "Đã thêm 2 câu hỏi vào “Reading club”. Hãy kiểm tra từng câu trước khi phát hành.",
       ),
     ).toBeVisible();
   });

@@ -233,7 +233,7 @@ it("by question, a graded answer keeps its place, so Save & next reaches the nex
   const user = mount("/teacher/grading?mode=question");
   expect(await screen.findByText("Bài của Trần Văn Nam")).toBeVisible();
   expect(screen.getByText("Câu trả lời 1/2 của Nam")).toBeVisible();
-  const field = screen.getByRole("spinbutton");
+  const field = screen.getByRole("textbox", { name: "Điểm (0–9)" });
   await user.type(field, "7");
   await user.tab();
   await waitFor(() =>
@@ -244,12 +244,12 @@ it("by question, a graded answer keeps its place, so Save & next reaches the nex
   expect(screen.getByText("Câu trả lời 2/2 của Lan")).toBeVisible();
 });
 
-it("grades from the keyboard alone after each save: 2, then j, then 1", async () => {
+it("grades from the keyboard alone after each save: Shift+0, then j, then 0", async () => {
   serve(byStudent());
   const user = mount("/teacher/grading");
   const first = await screen.findByRole("button", { name: "Chấm 0 điểm" });
   first.focus();
-  await user.keyboard("2");
+  await user.keyboard("{Shift>}[Digit0]{/Shift}");
   await waitFor(() =>
     expect(grades).toEqual([{ attemptId: NAM_PAPER, questionId: Q1, points: 0.5 }]),
   );
@@ -261,7 +261,7 @@ it("grades from the keyboard alone after each save: 2, then j, then 1", async ()
   await waitFor(() =>
     expect(screen.getByRole("button", { name: "Chấm 0 điểm" })).toBeEnabled(),
   );
-  await user.keyboard("1");
+  await user.keyboard("[Digit0]");
   await waitFor(() =>
     expect(grades).toEqual([
       { attemptId: NAM_PAPER, questionId: Q1, points: 0.5 },
@@ -275,7 +275,7 @@ it("takes a key with focus on the page and then puts focus on the pressed score"
   const user = mount("/teacher/grading");
   expect(await screen.findByRole("button", { name: "Chấm 0 điểm" })).toBeEnabled();
   expect(document.body).toHaveFocus();
-  await user.keyboard("2");
+  await user.keyboard("{Shift>}[Digit0]{/Shift}");
   await waitFor(() =>
     expect(grades).toEqual([{ attemptId: NAM_PAPER, questionId: Q1, points: 0.5 }]),
   );
@@ -291,43 +291,39 @@ it("keys typed into the comment and the number field neither score nor move", as
   await user.click(screen.getByLabelText(/^Nhận xét/));
   await user.keyboard("jk12");
   expect(screen.getByLabelText(/^Nhận xét/)).toHaveValue("jk12");
-  await user.click(screen.getByRole("spinbutton"));
+  await user.click(screen.getByRole("textbox", { name: "Điểm (0–9)" }));
   await user.keyboard("jk");
   expect(grades).toEqual([]);
   expect(screen.getByText("Bài của Trần Văn Nam")).toBeVisible();
   expect(screen.getByText("Câu trả lời 1/2 của Nam")).toBeVisible();
 });
 
-it("offers nine keyed buttons for a four-point answer and a number field above four", async () => {
+it("offers halves up to four points, each with its key, and no box", async () => {
   serve([answer(NAM_PAPER, NAM, "Trần Văn Nam", Q2, 2, 4)]);
   mount("/teacher/grading?mode=question");
   expect(await screen.findByText("Bài của Trần Văn Nam")).toBeVisible();
   const buttons = screen.getAllByRole("button", { name: /^Chấm [\d,]+ điểm$/ });
   expect(buttons).toHaveLength(9);
-  expect(buttons.map((button) => button.querySelector("kbd")?.textContent)).toEqual([
-    "1",
-    "2",
-    "3",
-    "4",
-    "5",
-    "6",
-    "7",
-    "8",
-    "9",
-  ]);
-  expect(screen.queryByRole("spinbutton")).not.toBeInTheDocument();
+  // The arrow of Shift is an icon beside the digit.
+  expect(
+    buttons.map((button) => {
+      const key = button.querySelector("kbd");
+      return `${key?.querySelector("svg") ? "Shift+" : ""}${key?.textContent}`;
+    }),
+  ).toEqual(["0", "Shift+0", "1", "Shift+1", "2", "Shift+2", "3", "Shift+3", "4"]);
+  expect(screen.queryByRole("textbox", { name: /^Điểm/ })).not.toBeInTheDocument();
 });
 
 it("by question, Finish on a student's last answer goes on to the next ungraded answer, not a graded one", async () => {
   serve([...byQuestion(), answer(LAN_PAPER, LAN, "Lê Thị Lan", Q2, 2, 4)]);
   const user = mount("/teacher/grading?mode=question");
   expect(await screen.findByText("Bài của Trần Văn Nam")).toBeVisible();
-  await user.type(screen.getByRole("spinbutton"), "9");
+  await user.type(screen.getByRole("textbox", { name: "Điểm (0–9)" }), "9");
   await user.tab();
   await waitFor(() => expect(grades).toHaveLength(1));
   await saveAndNext(user);
   expect(await screen.findByText("Câu trả lời 2/2 của Lan")).toBeVisible();
-  await user.type(screen.getByRole("spinbutton"), "9");
+  await user.type(screen.getByRole("textbox", { name: "Điểm (0–9)" }), "9");
   await user.tab();
   await waitFor(() => expect(grades).toHaveLength(2));
   await saveAndNext(user);

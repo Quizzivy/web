@@ -129,13 +129,25 @@ export function dropDraft(attemptId: string, raw: string): void {
   }
 }
 
-/** clearAnswerDrafts removes student answers from a shared browser on sign-out. */
-export function clearAnswerDrafts(): void {
+/** clearAnswerDrafts removes student answers from a shared browser on sign-out: every student's, or only those of `studentId`. */
+export function clearAnswerDrafts(studentId?: string): void {
   try {
     for (const key of Object.keys(localStorage)) {
-      if (key.startsWith(prefix)) localStorage.removeItem(key);
+      if (!key.startsWith(prefix)) continue;
+      if (studentId === undefined || writer(key) === studentId)
+        localStorage.removeItem(key);
     }
   } catch {
     return;
+  }
+}
+
+/** writer is the student whose draft `key` holds, or null for one that does not parse. */
+function writer(key: string): string | null {
+  try {
+    const parsed = schema.safeParse(JSON.parse(localStorage.getItem(key) ?? "null"));
+    return parsed.success ? parsed.data.studentId : null;
+  } catch {
+    return null;
   }
 }

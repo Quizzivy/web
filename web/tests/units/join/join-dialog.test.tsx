@@ -383,7 +383,7 @@ describe("the lookup", () => {
     const { user } = await opened();
     await user.type(field(), "K7Q0-2PXA");
     expect(screen.getByRole("alert")).toHaveTextContent(
-      "Mã lớp không bao giờ có 0, O, 1 hoặc I.",
+      "Mã lớp không dùng các ký tự 0, O, 1 và I.",
     );
     expect(field()).toHaveAttribute("aria-invalid", "true");
     await rest();

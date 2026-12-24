@@ -8,9 +8,14 @@ import {
   TransitionPendingError,
   type AccountTransition,
 } from "@/lib/api/authTransition";
-import { beginAccountDeparture, checkAccountDeparture } from "./accountDeparture";
+import {
+  beginAccountDeparture,
+  checkAccountDeparture,
+  followSignOut,
+} from "./accountDeparture";
+import { announceSignOut, onSignOutElsewhere } from "./signOutChannel";
 import { useEffect } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router";
 import { fetchCurrentUser, logout as logoutRequest } from "./api";
 import { ApiError, maintenanceWindow } from "@/lib/api/errors";
@@ -94,6 +99,21 @@ function isUnanswered(cause: unknown): boolean {
   );
 }
 
+/**
+ * useSignOutElsewhere signs this tab out when its user signs out in another
+ * tab of the browser, and says so. The session guard then shows the sign-in
+ * page with no `next`, as it does after a sign-out here.
+ */
+export function useSignOutElsewhere(client: QueryClient) {
+  useEffect(
+    () =>
+      onSignOutElsewhere((userId) => {
+        if (followSignOut(userId, client)) toast(i18n.t("auth.signedOutElsewhere"));
+      }),
+    [client],
+  );
+}
+
 /** checkLogoutCleanup retries only a naturally failed cleanup under its original departure owner. */
 export function checkLogoutCleanup() {
   return checkAccountDeparture();
@@ -126,7 +146,12 @@ function reportTransition(
   });
 }
 
-/** useLogout invalidates local actor work before draining its cookie operation and global draft cleanup. */
+/**
+ * useLogout invalidates local actor work before draining its cookie operation
+ * and global draft cleanup. The browser's other tabs are told once the server
+ * has answered, whatever it said: with no answer the session is still alive,
+ * and a tab with a paper open may hold answers that wait for the connection.
+ */
 export function useLogout() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -139,6 +164,7 @@ export function useLogout() {
       reportTransition(error);
       return;
     }
+    const leaving = useAuthStore.getState().user?.id;
     const departure = beginAccountDeparture(
       ticket,
       queryClient,
@@ -149,7 +175,14 @@ export function useLogout() {
       },
     );
     const lease = departure.actor;
-    const raw = logoutRequest(ticket).catch(() => undefined);
+    const raw = logoutRequest(ticket)
+      .then(
+        () => true,
+        (cause: unknown) => cause instanceof ApiError && !isUnanswered(cause),
+      )
+      .then((answered) => {
+        if (answered && leaving !== undefined) announceSignOut(leaving);
+      });
     const completion = raw.then(() => departure.clean());
     void completion.catch((error: unknown) => {
       reportTransition(error, lease);

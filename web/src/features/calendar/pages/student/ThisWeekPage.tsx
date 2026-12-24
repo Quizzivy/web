@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
-import type { TFunction } from "i18next";
 import { ArrowLeft, FileText, RotateCw, Users, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -24,31 +23,16 @@ import {
   studentWeekQuery,
   weekStartParam,
   type StudentWeekDay,
-  type WeekDueItem,
   type WeekItem,
-  type WeekSessionItem,
 } from "../../studentWeek";
 import { addDays, mondayOf } from "../../week";
+import { dueMeta, sessionMeta } from "../../weekWords";
 
 const COLUMN = "mx-auto flex w-full max-w-205 flex-col gap-4.5";
 const ITEM = "flex items-center gap-3 rounded-xl border px-3.5 py-3 text-left";
 
 /** The skeleton's rows, as R8's states page draws them: four days, one with two items. */
 const SKELETON = [["58%"], ["46%"], ["66%", "52%"], ["54%"]] as const;
-
-function sessionMeta(item: WeekSessionItem, t: TFunction): string {
-  if (item.cancelled) return t("student.week.cancelled");
-  if (item.note !== null) return item.note;
-  const minutes = t("student.week.minutes", { minutes: item.durationMinutes });
-  return item.room === null ? minutes : `${item.room} · ${minutes}`;
-}
-
-function dueMeta(item: WeekDueItem, today: boolean, t: TFunction): string {
-  const when = today ? t("student.week.closesToday") : t("student.week.due");
-  if (item.state === "in_progress") return `${when} · ${t("student.week.inProgress")}`;
-  if (item.durationMinutes === null) return when;
-  return `${when} · ${t("student.week.testMinutes", { minutes: item.durationMinutes })}`;
-}
 
 function Row({
   item,

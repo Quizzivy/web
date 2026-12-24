@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { CircleAlert, RefreshCw } from "lucide-react";
+import { Gone } from "@/components/shared/Gone";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/sonner";
@@ -78,7 +79,15 @@ export function ResultFailure({
   if (error instanceof ApiError && error.status === 409)
     return <Away sentence={t("result.notReady")} detail={error.message} />;
   if (error instanceof ApiError && (error.status === 403 || error.status === 404))
-    return <Away sentence={t("result.notFound")} />;
+    return (
+      <Gone
+        title={t("student.gone.result.title")}
+        hint={t("student.gone.result.hint")}
+        to="/"
+      >
+        {t("notFound.action")}
+      </Gone>
+    );
   const requestId = error instanceof ApiError ? error.requestId : undefined;
   return (
     <div role="alert" className={`${CARD} flex items-start gap-2.5`}>

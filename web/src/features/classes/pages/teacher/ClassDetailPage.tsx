@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { ClipboardList, UserPlus } from "lucide-react";
+import { Gone } from "@/components/shared/Gone";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -18,13 +19,14 @@ import { useCan } from "@/features/auth/permissions";
 import { fetchClass } from "@/features/classes/api";
 import { AddMemberDialog } from "@/features/classes/components/AddMemberDialog";
 import { ClassAssignmentsCard } from "@/features/classes/components/ClassAssignmentsCard";
+import { ClassLinks } from "@/features/classes/components/ClassLinks";
 import { ClassMembersCard } from "@/features/classes/components/ClassMembersCard";
 import { ClassSettingsCard } from "@/features/classes/components/ClassSettingsCard";
 import { JoinCodePanel } from "@/features/classes/components/JoinCodePanel";
 import { JoinCodesOffCallout } from "@/features/classes/components/JoinCodesOffCallout";
 import { PageHead } from "@/layouts/shell/PageHead";
 import { useContentWidthAtLeast } from "@/layouts/shell/contentWidth";
-import { ApiError } from "@/lib/api/errors";
+import { isGone } from "@/lib/api/errors";
 import { useDisplayTimeZone } from "@/lib/i18n/datetime";
 import { cn } from "@/lib/utils";
 
@@ -33,7 +35,7 @@ const TWO_COLUMNS = 1000;
 /**
  * ClassDetailPage is one class, as the deck's Class detail draws it: back to
  * Classes, the name with its student count, Add student and Assign to class;
- * then, side by side from 1000px of content (two thirds and one third), the
+ * then the links to the class's work elsewhere (T-R11.22) and, side by side from 1000px of content (two thirds and one third), the
  * members and the class's assignments, and the join code and the class's own
  * words, which stick as the page scrolls. Writing anything needs `teaching.classes.write`; without it the
  * page reads. A class that is missing, or another teacher's, is not found;
@@ -63,20 +65,25 @@ export default function ClassDetailPage() {
 
   if (klass.isPending) return <DetailSkeleton />;
   if (klass.isError) {
-    const missing = klass.error instanceof ApiError && klass.error.status === 404;
+    if (isGone(klass.error))
+      return (
+        <Gone
+          title={t("gone.class.title")}
+          hint={t("gone.class.hint")}
+          to="/teacher/classes"
+        >
+          {t("gone.class.back")}
+        </Gone>
+      );
     return (
       <div className="flex w-full min-w-0 flex-col gap-4">
         <PageHead
-          title={t(missing ? "classDetail.notFoundTitle" : "classDetail.crumb")}
+          title={t("classDetail.crumb")}
           back={{ to: "/teacher/classes", label: t("teacherShell.nav.classes") }}
         />
-        {missing ? (
-          <p className="text-muted-fg text-sm">{t("classDetail.notFound")}</p>
-        ) : (
-          <LoadError error={klass.error} onRetry={() => void klass.refetch()}>
-            {t("classDetail.loadFailed")}
-          </LoadError>
-        )}
+        <LoadError error={klass.error} onRetry={() => void klass.refetch()}>
+          {t("classDetail.loadFailed")}
+        </LoadError>
       </div>
     );
   }
@@ -85,6 +92,7 @@ export default function ClassDetailPage() {
   const overview = (
     <>
       <JoinCodesOffCallout />
+      <ClassLinks classId={data.id} />
 
       <div
         className={cn(

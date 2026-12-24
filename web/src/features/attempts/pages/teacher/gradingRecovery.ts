@@ -106,17 +106,6 @@ export function nextOpenItem<T>(
   return null;
 }
 
-/** scoreOptions returns half-point choices only when all choices fit the nine keyboard slots. */
-export function scoreOptions(max: number) {
-  if (max > 4 || max < 0) return [];
-  const choices = Array.from(
-    { length: Math.floor(max * 2) + 1 },
-    (_, index) => index / 2,
-  );
-  if (choices.at(-1) !== max) choices.push(max);
-  return choices.length <= 9 ? choices : [];
-}
-
 /** ReadyGroup is one assignment's papers waiting for an explicit Finish. */
 export interface ReadyGroup {
   assignmentId: string;
@@ -198,19 +187,4 @@ export function paperCheck(review: AttemptReview): PaperCheck {
       score?.pendingManual === 0 &&
       (review.attempt.status === "submitted" || review.attempt.status === "timed_out"),
   };
-}
-
-/**
- * pageKey says a keydown belongs to the grading page's own keys: focus is not
- * in a field, a dialog, a menu or the ready card, and no text is being
- * composed. The page's score keys and the card's band keys both ask it.
- */
-export function pageKey(event: KeyboardEvent) {
-  if (event.isComposing) return false;
-  return !(
-    event.target instanceof Element &&
-    event.target.closest(
-      "input, textarea, select, [contenteditable]:not([contenteditable=false]), [role=textbox], [role=dialog], [role=menu], [role=listbox], [data-grading-ready]",
-    )
-  );
 }

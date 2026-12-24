@@ -103,7 +103,7 @@ describe("deleting a file a published test uses", () => {
     const dialog = await screen.findByRole("dialog");
     expect(
       within(dialog).getByText(
-        "Tệp đang được một phiên bản đã xuất bản sử dụng nên không xoá được",
+        "Tệp đang được một phiên bản đã phát hành sử dụng nên không xoá được",
       ),
     ).toBeInTheDocument();
     expect(within(dialog).queryByRole("button", { name: "Xoá" })).toBeNull();

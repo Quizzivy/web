@@ -37,7 +37,7 @@ function foot(sidebar: Form, user = teacherUser) {
 }
 
 const account = (name = "Trần Thị Bình") =>
-  screen.getByRole("button", { name: `Tài khoản của ${name}` });
+  screen.getByRole("button", { name: new RegExp(`^Tài khoản của ${name}(, |$)`) });
 const items = () =>
   within(screen.getByRole("menu"))
     .getAllByRole("menuitem")
@@ -137,7 +137,7 @@ describe("the account row at the foot of the teacher sidebar", () => {
 
   it("reads a built-in role in English while its stored name is the seeded one", async () => {
     foot("expanded", { ...adminUser, locale: "en" });
-    const row = await screen.findByRole("button", { name: "Thuong's account" });
+    const row = await screen.findByRole("button", { name: /^Thuong's account/ });
     expect(within(row).getByText("Admin")).toBeInTheDocument();
   });
 

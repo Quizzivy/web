@@ -3,14 +3,15 @@ import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router";
 import { ArrowRight, CircleCheck } from "lucide-react";
+import { Gone } from "@/components/shared/Gone";
 import { ProgressBar } from "@/components/shared/stats/ProgressBar";
 import { Button } from "@/components/ui/button";
+import { isGone } from "@/lib/api/errors";
 import { studentCourseQuery, type StudentCourse } from "../api";
 import { CourseSkeleton } from "../components/CourseSkeleton";
 import { LoadFailed } from "../components/LoadFailed";
 import { UnitCard } from "../components/UnitCard";
 import { WayBack } from "../components/WayBack";
-import { isMissing } from "../lockedLesson";
 import { LEARN_PATH, lessonPath } from "../paths";
 
 function upNext(course: StudentCourse) {
@@ -85,7 +86,16 @@ export default function CoursePage() {
   const course = useQuery(studentCourseQuery(courseId));
 
   let body: ReactNode;
-  if (isMissing(course.error)) throw course.error;
+  if (isGone(course.error))
+    body = (
+      <Gone
+        title={t("student.gone.course.title")}
+        hint={t("student.gone.course.hint")}
+        to="/learn"
+      >
+        {t("student.flashcards.backToLearn")}
+      </Gone>
+    );
   else if (course.data !== undefined)
     body = <Course key={course.data.id} course={course.data} />;
   else if (course.isError)

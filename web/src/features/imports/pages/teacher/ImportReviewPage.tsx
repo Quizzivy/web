@@ -2,11 +2,12 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Gone } from "@/components/shared/Gone";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState, LoadError } from "@/components/shared/ListState";
 import { useCrumbs } from "@/layouts/shell/crumbs";
-import { ApiError } from "@/lib/api/errors";
+import { ApiError, isGone } from "@/lib/api/errors";
 import { getWordImport, getWordImportReview } from "../../api";
 import { ReviewWorkspace } from "../../components/review/ReviewWorkspace";
 import { IMPORT_POLL_MS, isActiveStatus } from "../../status";
@@ -97,17 +98,15 @@ function ReviewRoute({ id, onReload }: Readonly<{ id: string; onReload: () => vo
       </EmptyState>
     );
   if (value.isError) {
-    if (value.error instanceof ApiError && value.error.status === 404)
+    if (isGone(value.error))
       return (
-        <EmptyState
-          action={
-            <Button asChild size="sm" variant="outline">
-              <Link to="/teacher/imports">{t("imports.backToHistory")}</Link>
-            </Button>
-          }
+        <Gone
+          title={t("gone.import.title")}
+          hint={t("gone.import.hint")}
+          to="/teacher/imports"
         >
-          {t("imports.notFound")}
-        </EmptyState>
+          {t("imports.backToHistory")}
+        </Gone>
       );
     return (
       <LoadError error={value.error} onRetry={() => void value.refetch()}>

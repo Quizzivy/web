@@ -8,7 +8,6 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import {
-  ArrowLeft,
   Copy,
   Ellipsis,
   FilePlus,
@@ -16,7 +15,6 @@ import {
   ListX,
   Pencil,
   RotateCw,
-  SearchX,
   Trash2,
   TriangleAlert,
   UserPlus,
@@ -35,6 +33,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { BulkActions, BulkBarButton } from "@/components/shared/BulkActions";
 import { Callout } from "@/components/shared/Callout";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
+import { Gone } from "@/components/shared/Gone";
 import { EmptyState } from "@/components/shared/ListState";
 import { SearchInput } from "@/components/shared/SearchInput";
 import { DataTable } from "@/components/shared/data/DataTable";
@@ -67,7 +66,7 @@ import { useListFilters } from "@/hooks/useListFilters";
 import { usePage, usePageSize } from "@/hooks/usePage";
 import { PageHead } from "@/layouts/shell/PageHead";
 import { useCrumbs } from "@/layouts/shell/crumbs";
-import { ApiError } from "@/lib/api/errors";
+import { ApiError, isGone } from "@/lib/api/errors";
 import { formatAgo, useDisplayTimeZone } from "@/lib/i18n/datetime";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { notify } from "@/lib/toast";
@@ -86,11 +85,6 @@ const HEAD_BUTTON = "shadow-card h-9 max-[1023px]:h-11";
 const SKELETON_ROWS = [72, 58, 80, 64, 76, 52, 68, 60];
 
 type Dialog = "share" | "rename" | "delete" | "copy" | "remove" | "addToTest" | null;
-
-/** notFound tells the answer of a set that is gone, or never was, for this reader. */
-function notFound(cause: unknown): boolean {
-  return cause instanceof ApiError && (cause.status === 404 || cause.status === 400);
-}
 
 /**
  * QuestionSetPage is a question set's own page at
@@ -130,22 +124,15 @@ export default function QuestionSetPage() {
 
   if (set.isPending) return <SetSkeleton />;
   if (set.isError) {
-    if (notFound(set.error))
+    if (isGone(set.error))
       return (
-        <EmptyState
-          icon={SearchX}
+        <Gone
+          title={t("sets.goneTitle")}
           hint={fromBank ? t("sets.goneBodyOwner") : t("sets.goneBody")}
-          action={
-            <Button asChild variant="outline" className={HEAD_BUTTON}>
-              <Link to={fromBank ? BANK : SHARED}>
-                <ArrowLeft aria-hidden="true" />
-                {fromBank ? t("sets.backToBank") : t("sets.backToShared")}
-              </Link>
-            </Button>
-          }
+          to={fromBank ? BANK : SHARED}
         >
-          {t("sets.goneTitle")}
-        </EmptyState>
+          {fromBank ? t("sets.backToBank") : t("sets.backToShared")}
+        </Gone>
       );
     return <RetryBlock onRetry={() => void set.refetch()} />;
   }

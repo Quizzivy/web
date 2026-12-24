@@ -537,6 +537,13 @@ describe("today's classes and closing papers", () => {
     expect(seen.sub.kind).toBe("live");
   });
 
+  it("drops a paper that has closed since, unless it is still being taken", () => {
+    const over = closing(paper(1, { closesAt: NOW.toISOString() }));
+    const taking = { ...over, state: "in_progress" as const };
+    expect(withToday({}, [lesson(), over]).today).toEqual([lesson()]);
+    expect(withToday({}, [lesson(), taking]).today).toEqual([lesson(), taking]);
+  });
+
   it("lists a cancelled class and does not count it", () => {
     const off = lesson({ cancelled: true });
     const seen = withToday({ dueNow: [paper(1)] }, [off]);

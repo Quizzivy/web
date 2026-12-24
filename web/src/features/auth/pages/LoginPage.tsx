@@ -172,32 +172,10 @@ export default function LoginPage() {
     return <Navigate to={arrival(user)} replace />;
 
   const shown = error ?? (showGoogle ? google.error : null);
-  const joinElsewhere = onStudentHost("/join");
 
   return (
     <AuthLayout
-      footer={
-        joinCodes ? (
-          <p>
-            {t("login.haveCode")}{" "}
-            {joinElsewhere === null ? (
-              <Link
-                to="/join"
-                className="text-fg font-medium underline underline-offset-[3px]"
-              >
-                {t("login.joinClass")}
-              </Link>
-            ) : (
-              <a
-                href={joinElsewhere}
-                className="text-fg font-medium underline underline-offset-[3px]"
-              >
-                {t("login.joinClass")}
-              </a>
-            )}
-          </p>
-        ) : undefined
-      }
+      footer={joinCodes ? <JoinLine otherClass={joining !== null} /> : undefined}
     >
       <div>
         <h1 className="text-h1">{t("login.title")}</h1>
@@ -368,5 +346,30 @@ export default function LoginPage() {
         </form>
       )}
     </AuthLayout>
+  );
+}
+
+/**
+ * JoinLine leads to where a class code is typed, which is the student host's
+ * (§5.8). `otherClass` says the visitor is already on the way to a class.
+ */
+function JoinLine({ otherClass }: Readonly<{ otherClass: boolean }>) {
+  const { t } = useTranslation();
+  const elsewhere = onStudentHost("/join");
+  const style = "text-fg font-medium underline underline-offset-[3px]";
+  const words = t(otherClass ? "login.otherCode" : "login.joinClass");
+  return (
+    <p>
+      {t(otherClass ? "login.otherClass" : "login.haveCode")}{" "}
+      {elsewhere === null ? (
+        <Link to="/join" className={style}>
+          {words}
+        </Link>
+      ) : (
+        <a href={elsewhere} className={style}>
+          {words}
+        </a>
+      )}
+    </p>
   );
 }

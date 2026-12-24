@@ -426,6 +426,12 @@ describe("/login", () => {
     expect(
       screen.getByRole("button", { name: "Tiếp tục với Google" }),
     ).toHaveAccessibleDescription("Chưa có tài khoản? Nút này tạo tài khoản cho bạn.");
+    expect(screen.getByText(/Không phải lớp này\?/)).toBeVisible();
+    expect(screen.getByRole("link", { name: "Nhập mã khác" })).toHaveAttribute(
+      "href",
+      "/join",
+    );
+    expect(screen.queryByText(/Bạn có mã lớp/)).toBeNull();
 
     await user.type(screen.getByLabelText("Email"), "thuong@example.com");
     await user.type(screen.getByLabelText("Mật khẩu"), "quizzivy-dev");

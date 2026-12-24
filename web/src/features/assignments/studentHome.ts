@@ -152,8 +152,9 @@ function sub(
  *
  * `today` is what the week holds for this day (none when it did not load). A
  * paper it lists as closing is drawn there and not again in Coming up, and the
- * paper on the resume card is drawn only on that. A cancelled class is listed
- * and not counted.
+ * paper on the resume card is drawn only on that. A paper that has closed since
+ * and was not being taken is gone from it, as it is from Coming up. A cancelled
+ * class is listed and not counted.
  */
 export function homeView(
   lists: Lists,
@@ -178,7 +179,10 @@ export function homeView(
     .sort((a, b) => submitted(b) - submitted(a) || a.id.localeCompare(b.id))
     .map((card) => ({ card, outcome: outcome(card) }));
   const items = today.filter(
-    (item) => item.kind === "session" || item.assignmentId !== resume?.id,
+    (item) =>
+      item.kind === "session" ||
+      (item.assignmentId !== resume?.id &&
+        (item.state === "in_progress" || Date.parse(item.closesAt) > now.getTime())),
   );
   const closing = new Set(
     items.flatMap((item) => (item.kind === "due" ? [item.assignmentId] : [])),

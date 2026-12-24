@@ -761,6 +761,12 @@ To view one, start the server above and open, for example,
   place (DG-237, as a demo to try), and four links from a class to its work (DG-179). The photographs are in
   `proposals/ux-review/`; the names in them are the seed data's. Web only, no contract change. Four
   questions for Thuong with the default drawn; none is decided. No exported page changes.
+- 2026-12-24 — A second pass for Quizzivy/web#291, after Thuong asked about the sign-in, join and error
+  screens. More than sixty screens and states were opened; three changes join the list on
+  `proposals/V1 UX Review.dc.html`, all web only: 15, no network is reported as a new version, a bug
+  (DG-238); 16, something removed is answered in several ways and sometimes drops the whole app (DG-239);
+  17, six gaps in signing in and joining a class (DG-40). They are listed and not drawn as frames: 15 and
+  16 use the card Khoá học and Từ vựng already show. None is approved.
 
 ## The brand
 

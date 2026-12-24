@@ -2,12 +2,14 @@ import { ArrowLeft, KeyRound, Phone } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate } from "react-router";
 
+import { hostKind } from "@/app/host";
 import { Button } from "@/components/ui/button";
 import { AuthLayout } from "@/features/auth/AuthLayout";
 import { GoogleMark } from "@/features/auth/components/GoogleMark";
 import { googleSignInAvailable } from "@/features/auth/google/useGoogleSignIn";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useOrganization } from "@/lib/organization";
+import { telHref } from "@/lib/tel";
 import { cn } from "@/lib/utils";
 
 /**
@@ -15,13 +17,15 @@ import { cn } from "@/lib/utils";
  * centre, never by the account holder: there is no self-service reset. It
  * sends nothing, offers Continue with Google only where sign-in has it, and
  * sends a visitor on to the sign-in page when the centre has turned password
- * sign-in off.
+ * sign-in off. At the staff host it speaks to staff, whose password an Admin
+ * resets. The front desk's number is a link a phone dials.
  */
 export default function ForgotPasswordPage() {
   const { t } = useTranslation();
   useDocumentTitle(t("forgot.title"));
   const { frontDesk: desk, signIn } = useOrganization();
-  const frontDesk = [desk.phone, desk.hours].filter(Boolean).join(" · ");
+  const frontDesk = desk.phone || desk.hours;
+  const staff = hostKind() === "staff";
   const showGoogle = signIn.google && googleSignInAvailable();
 
   if (!signIn.password) return <Navigate to="/login" replace />;
@@ -35,7 +39,7 @@ export default function ForgotPasswordPage() {
         <div>
           <h1 className="text-h1">{t("forgot.title")}</h1>
           <p className="text-muted-fg text-body mt-1.5 text-pretty">
-            {t("forgot.body")}
+            {t(staff ? "forgot.bodyStaff" : "forgot.body")}
           </p>
         </div>
         {(showGoogle || frontDesk) && (
@@ -44,7 +48,9 @@ export default function ForgotPasswordPage() {
               <li className="flex gap-3 px-3.5 py-3">
                 <GoogleMark className="mt-0.5 size-[17px] shrink-0" />
                 <span>
-                  <b className="font-semibold">{t("forgot.googleTitle")}</b>{" "}
+                  <b className="font-semibold">
+                    {t(staff ? "forgot.googleTitleStaff" : "forgot.googleTitle")}
+                  </b>{" "}
                   {t("forgot.googleBody")}
                 </span>
               </li>
@@ -53,7 +59,19 @@ export default function ForgotPasswordPage() {
               <li className={cn("flex gap-3 px-3.5 py-3", showGoogle && "border-t")}>
                 <Phone aria-hidden="true" className="mt-0.5 size-[17px] shrink-0" />
                 <span>
-                  <b className="font-semibold">{t("forgot.frontDesk")}</b> · {frontDesk}
+                  <b className="font-semibold">{t("forgot.frontDesk")}</b>
+                  {desk.phone && (
+                    <>
+                      {" · "}
+                      <a
+                        href={telHref(desk.phone)}
+                        className="-my-1 inline-block py-1 whitespace-nowrap underline underline-offset-[3px]"
+                      >
+                        {desk.phone}
+                      </a>
+                    </>
+                  )}
+                  {desk.hours && ` · ${desk.hours}`}
                 </span>
               </li>
             )}

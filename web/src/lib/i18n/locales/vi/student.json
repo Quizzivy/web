@@ -40,7 +40,13 @@
       "justNow": "Vừa xong",
       "band": "Band {{band}}",
       "practice": "Ôn từ",
-      "review": "Ôn ngay"
+      "review": "Ôn ngay",
+      "today": "Hôm nay",
+      "class": "Buổi học",
+      "subClasses": "Hôm nay bạn có {{classes}}, không có bài đến hạn.",
+      "subClassesDue": "Hôm nay bạn có {{classes}} và {{tests}}.",
+      "classesToday_other": "{{count}} buổi học",
+      "testsToday_other": "{{count}} bài đến hạn"
     },
     "classes": {
       "subtitle": "Giáo viên của bạn và bài tiếp theo ở từng lớp.",

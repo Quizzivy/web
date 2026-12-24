@@ -226,6 +226,7 @@ afterEach(async () => {
   });
   flags.grades = false;
   flags.learn = false;
+  flags.schedule = false;
   vi.useRealTimers();
   vi.unstubAllGlobals();
   focusManager.setFocused();
@@ -1248,5 +1249,115 @@ describe("in English", () => {
         "Nothing due today. Next up: Unit 5 — Present perfect on 5 Sep.",
       ),
     ).toBeInTheDocument();
+  });
+});
+
+/**
+ * What today holds (T-R11.21). Fails when Home says nothing of today's class,
+ * repeats a paper, draws an empty section, or waits on a week that fails.
+ */
+describe("today", () => {
+  const LESSON = {
+    kind: "session",
+    classId: SAMPLE_CLASS.id,
+    className: "IELTS Foundation",
+    startsAt: "2026-08-29T10:30:00Z",
+    durationMinutes: 90,
+    room: "Phòng 2",
+    note: null,
+    cancelled: false,
+  };
+  const CLOSES = "2026-08-29T12:00:00Z";
+  const CLOSING = {
+    kind: "due",
+    assignmentId: id(2),
+    title: "Listening practice 03",
+    closesAt: CLOSES,
+    state: "not_started",
+    durationMinutes: 30,
+  };
+
+  /** Monday 24 to Sunday 30 August; the clock stands on Saturday the 29th. */
+  function week(items: unknown[], status: 200 | 500 = 200) {
+    flags.schedule = true;
+    server.use(
+      http.get(`${BASE}/app/week`, () =>
+        status === 500
+          ? HttpResponse.json(
+              { error: { code: "INTERNAL", message: "boom", requestId: "req-1" } },
+              { status },
+            )
+          : contractJson("/app/week", "get", 200, {
+              start: "2026-08-24",
+              end: "2026-08-30",
+              days: Array.from({ length: 7 }, (_, i) => ({
+                date: `2026-08-${24 + i}`,
+                items: i === 5 ? items : i === 4 ? [LESSON] : [],
+              })),
+            }),
+      ),
+    );
+  }
+
+  function section() {
+    return screen.getByRole("region", { name: "Hôm nay" });
+  }
+
+  it("lists the class and the paper that closes, and the sentence counts both", async () => {
+    week([LESSON, CLOSING]);
+    home({
+      dueNow: [
+        card({ id: id(2), testTitle: "Listening practice 03", closesAt: CLOSES }),
+        card({ id: id(3), testTitle: "Later", closesAt: "2026-09-05T00:00:00Z" }),
+      ],
+    });
+    expect(
+      await screen.findByText("Hôm nay bạn có 1 buổi học và 1 bài đến hạn."),
+    ).toBeInTheDocument();
+
+    const lesson = within(section()).getByRole("link", { name: /IELTS Foundation/ });
+    expect(lesson).toHaveAttribute("href", "/classes");
+    expect(lesson).toHaveTextContent("17:30");
+    expect(lesson).toHaveTextContent("Buổi học · Phòng 2 · 90 phút");
+    expect(
+      within(section()).getByRole("link", { name: /Listening practice 03/ }),
+    ).toHaveAttribute("href", `/assignments/${id(2)}`);
+    expect(within(section()).getByRole("link", { name: "Tuần này" })).toHaveAttribute(
+      "href",
+      "/week",
+    );
+    expect(titles(/Listening practice 03|Later/).filter(Boolean)).toEqual([
+      "Listening practice 03",
+      "Later",
+    ]);
+  });
+
+  it("says there is a class when nothing is due", async () => {
+    week([LESSON]);
+    home({});
+    expect(
+      await screen.findByText("Hôm nay bạn có 1 buổi học, không có bài đến hạn."),
+    ).toBeInTheDocument();
+  });
+
+  it("keeps a cancelled class, struck through and with nowhere to go", async () => {
+    week([{ ...LESSON, cancelled: true }]);
+    home({});
+    const name = await screen.findByText("IELTS Foundation");
+    expect(name).toHaveClass("line-through");
+    expect(within(section()).queryByRole("link", { name: /IELTS/ })).toBeNull();
+    expect(screen.queryByText(/buổi học/)).toBeNull();
+  });
+
+  it.each([
+    ["holds neither", 200],
+    ["cannot be read", 500],
+  ] as const)("is absent when the day %s", async (_, status) => {
+    week([], status);
+    home({ dueNow: [card()] });
+    expect(
+      await screen.findByText("Bạn có 1 bài đến hạn hôm nay."),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Hôm nay" })).toBeNull();
   });
 });

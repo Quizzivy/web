@@ -4,16 +4,16 @@ import { useForm, type FieldErrors } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslation } from "react-i18next";
 import { CircleAlert, LoaderCircle } from "lucide-react";
-import { Link, useNavigate, useSearchParams } from "react-router";
+import { Link, Navigate, useNavigate, useSearchParams } from "react-router";
 
 import { PasswordInput } from "@/components/shared/PasswordInput";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { onStudentHost } from "@/app/host";
+import { hostKind, onStudentHost } from "@/app/host";
 import { AuthLayout } from "@/features/auth/AuthLayout";
-import { login } from "@/features/auth/api";
+import { login, type User } from "@/features/auth/api";
 import { GoogleMark } from "@/features/auth/components/GoogleMark";
 import {
   googleSignInAvailable,
@@ -26,7 +26,8 @@ import { loginSchema, type LoginValues } from "@/features/auth/loginSchema";
 import { readJoinContext } from "@/features/join/context";
 import { ApiError } from "@/lib/api/errors";
 import { useOrganization } from "@/lib/organization";
-import { authStore } from "@/stores/auth";
+import { MIN_PASSWORD_LENGTH } from "@/lib/password";
+import { authStore, useAuthStore } from "@/stores/auth";
 import { useAppState } from "@/stores/appState";
 import { signInAccount } from "@/features/auth/accountPreferences";
 import { TransitionPendingError, transitionStatus } from "@/lib/api/authTransition";
@@ -34,12 +35,26 @@ import { accountDepartureNeedsRetry } from "@/features/auth/accountDeparture";
 import { checkLogoutCleanup } from "@/features/auth/useSession";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
+const GOOGLE_NOTE = "login-google-note";
+
+const MAX_PASSWORD_LENGTH = 512;
+
+/**
+ * noPassword says a text cannot be anyone's password: the contract takes 8 to
+ * 512 characters, and refuses others before it looks at the account.
+ */
+function noPassword(text: string): boolean {
+  const length = [...text].length;
+  return length < MIN_PASSWORD_LENGTH || length > MAX_PASSWORD_LENGTH;
+}
+
 /**
  * LoginPage is §5.1's password sign-in and §5.3's Google entry point. When a
  * visitor arrives from joining a class, it names the class and hands the
  * signed-in user back to `/join/:code` to finish. Its link for a visitor who
  * holds a class code names the student host's join page from the staff host,
- * which has none (§5.8).
+ * which has none (§5.8). Someone already signed in, who followed "Đăng nhập" on
+ * quizzivy.com say, goes where a sign-in would take them (T-R11.23).
  */
 export default function LoginPage() {
   const { t } = useTranslation();
@@ -70,6 +85,9 @@ export default function LoginPage() {
     defaultValues: { email: "", password: "" },
   });
   const submitting = form.formState.isSubmitting;
+  const user = useAuthStore((s) => s.user);
+  const arrival = (who: User) =>
+    joining ? `/join/${joining.code}` : destinationAfterSignIn(next, who);
   const clear = { onChange: () => setError(null) };
 
   const onValid = async (values: LoginValues) => {
@@ -91,10 +109,7 @@ export default function LoginPage() {
       });
       if (!mounted.current || !authStore.isCurrent(result.actor)) return;
       useAppState.getState().setBootPhase("ready");
-      await navigate(
-        joining ? `/join/${joining.code}` : destinationAfterSignIn(next, result.user),
-        { replace: true },
-      );
+      await navigate(arrival(result.user), { replace: true });
     } catch (cause) {
       if (
         !mounted.current ||
@@ -106,7 +121,7 @@ export default function LoginPage() {
           transitionStatus().phase === "cleanup",
       );
       setElsewhere(isWrongHost(cause));
-      setError(messageFor(cause));
+      setError(messageFor(cause, values.password));
     }
   };
   const onInvalid = (errors: FieldErrors<LoginValues>) => {
@@ -115,7 +130,7 @@ export default function LoginPage() {
     setError(t(missing ? "login.missingFields" : "login.errors.emailInvalid"));
   };
 
-  function messageFor(cause: unknown) {
+  function messageFor(cause: unknown, password = "") {
     if (cause instanceof TransitionPendingError) {
       if (cause.phase === "cleanup" && accountDepartureNeedsRetry())
         return t("auth.transition.cleanupFailed");
@@ -128,10 +143,20 @@ export default function LoginPage() {
     if (transitionStatus().phase === "cleanup")
       return t("auth.transition.cleanupFailed");
     if (!(cause instanceof ApiError)) return t("login.failed");
-    return cause.code === "INVALID_CREDENTIALS"
-      ? t("login.invalidCredentials")
-      : cause.message;
+    if (
+      cause.code !== "INVALID_CREDENTIALS" &&
+      !(cause.status === 400 && noPassword(password))
+    )
+      return cause.message;
+    return t(
+      hostKind() === "staff"
+        ? "login.invalidCredentialsStaff"
+        : "login.invalidCredentials",
+    );
   }
+
+  // A sign-in from this page leaves by itself, once it has settled.
+  if (user !== null && !submitting) return <Navigate to={arrival(user)} replace />;
 
   const shown = error ?? (showGoogle ? google.error : null);
   const joinElsewhere = onStudentHost("/join");
@@ -178,6 +203,7 @@ export default function LoginPage() {
             size="xl"
             className="group/login-busy bg-card shadow-card hover:bg-muted text-body w-full gap-2.5 font-medium"
             aria-busy={google.pending || undefined}
+            aria-describedby={joining ? GOOGLE_NOTE : undefined}
             onClick={() => {
               if (!google.pending) void google.start({ next, joinCode: joining?.code });
             }}
@@ -192,6 +218,11 @@ export default function LoginPage() {
             )}
             {t("login.continueWithGoogle")}
           </Button>
+          {joining && (
+            <p id={GOOGLE_NOTE} className="text-muted-fg text-meta -mt-2 text-center">
+              {t("login.googleCreates")}
+            </p>
+          )}
           {signIn.password && (
             <div className="text-muted-fg text-meta flex items-center gap-3">
               <span aria-hidden="true" className="bg-border h-px flex-1" />

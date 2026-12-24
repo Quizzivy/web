@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { asHost } from "@tests/support/host";
 import "@/lib/i18n";
 
 afterEach(() => {
@@ -52,6 +53,28 @@ describe("/forgot-password", () => {
     vi.stubEnv("VITE_ORG_FRONT_DESK_HOURS", "T2–T7, 8:00–20:00");
     await renderForgot();
     expect(screen.getByText("Quầy lễ tân")).toBeInTheDocument();
-    expect(screen.getByText(/028 3812 4567 · T2–T7, 8:00–20:00/)).toBeInTheDocument();
+    expect(screen.getByText("Quầy lễ tân").closest("li")).toHaveTextContent(
+      "Quầy lễ tân · 028 3812 4567 · T2–T7, 8:00–20:00",
+    );
+  });
+
+  it("makes the front desk's number one a phone dials (T-R11.23)", async () => {
+    vi.stubEnv("VITE_ORG_FRONT_DESK_PHONE", "028 3812 4567");
+    await renderForgot();
+    expect(screen.getByRole("link", { name: "028 3812 4567" })).toHaveAttribute(
+      "href",
+      "tel:02838124567",
+    );
+  });
+
+  it("speaks to staff on the staff host, and not to students (T-R11.23)", async () => {
+    asHost("staff");
+    await renderForgot();
+    expect(
+      screen.getByText(/Quản trị viên của trung tâm có thể đặt lại mật khẩu/),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Bạn đăng nhập bằng Google?")).toBeInTheDocument();
+    expect(screen.queryByText(/Giáo viên/)).toBeNull();
+    expect(screen.queryByText(/đăng ký/)).toBeNull();
   });
 });

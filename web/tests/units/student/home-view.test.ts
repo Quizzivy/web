@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { StudentAssignmentCard } from "@/features/assignments/api";
+import type { WeekItem } from "@/features/calendar/studentWeek";
 import {
   greetingPeriod,
   homeView,
@@ -478,5 +479,85 @@ describe("the paper a class names as next", () => {
 
   it("still reads classId from a server that sends no classIds", () => {
     expect(next({ dueNow: [paper(1, { classId: A })] })).toEqual([[A, id(1), "open"]]);
+  });
+});
+
+/**
+ * What the week holds for today (T-R11.21), beside the papers of the lists.
+ * Fails when a paper is drawn twice, when a cancelled class is counted, or when
+ * the sentence leaves out the classes or the papers that close today.
+ */
+describe("today's classes and closing papers", () => {
+  const CLOSES = "2026-08-29T12:00:00Z";
+
+  function lesson(
+    over: Partial<Extract<WeekItem, { kind: "session" }>> = {},
+  ): WeekItem {
+    return {
+      kind: "session",
+      classId: id(700),
+      className: "IELTS Foundation",
+      startsAt: "2026-08-29T10:30:00Z",
+      durationMinutes: 90,
+      room: "Phòng 2",
+      note: null,
+      cancelled: false,
+      ...over,
+    };
+  }
+
+  function closing(card: StudentAssignmentCard): WeekItem {
+    return {
+      kind: "due",
+      assignmentId: card.id,
+      title: card.testTitle,
+      closesAt: card.closesAt,
+      state: "not_started",
+      durationMinutes: card.durationMinutes,
+    };
+  }
+
+  function withToday(
+    lists: Partial<
+      Record<"dueNow" | "upcoming" | "completed", StudentAssignmentCard[]>
+    >,
+    today: WeekItem[],
+  ) {
+    return homeView({ dueNow: [], upcoming: [], completed: [], ...lists }, NOW, today);
+  }
+
+  it("draws a paper that closes today there, and not again in Coming up", () => {
+    const today = paper(1, { closesAt: CLOSES });
+    const later = paper(2);
+    const items = [lesson(), closing(today)];
+    const seen = withToday({ dueNow: [today, later] }, items);
+    expect(seen.today).toEqual(items);
+    expect(seen.rows.map((r) => r.card.id)).toEqual([later.id]);
+    expect(seen.sub).toEqual({ kind: "classes", classes: 1, tests: 1 });
+  });
+
+  it("leaves the paper in progress to its own card", () => {
+    const now = live(1, { closesAt: CLOSES });
+    const seen = withToday({ dueNow: [now] }, [lesson(), closing(now)]);
+    expect(seen.today).toEqual([lesson()]);
+    expect(seen.resume?.id).toBe(now.id);
+    expect(seen.sub.kind).toBe("live");
+  });
+
+  it("lists a cancelled class and does not count it", () => {
+    const off = lesson({ cancelled: true });
+    const seen = withToday({ dueNow: [paper(1)] }, [off]);
+    expect(seen.today).toEqual([off]);
+    expect(seen.sub.kind).toBe("next");
+  });
+
+  it("is not an empty Home while a class is all there is, cancelled or not", () => {
+    expect(withToday({}, [lesson()]).sub).toEqual({
+      kind: "classes",
+      classes: 1,
+      tests: 0,
+    });
+    expect(withToday({}, [lesson({ cancelled: true })]).sub.kind).toBe("nothing");
+    expect(withToday({}, []).sub.kind).toBe("none");
   });
 });

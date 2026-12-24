@@ -2,6 +2,7 @@ import { useId, useState, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Check, ChevronsUpDown, Mail, MapPin, Phone } from "lucide-react";
 
+import { telHref } from "@/lib/tel";
 import { cn } from "@/lib/utils";
 import { submitLead, type LeadInput, type LeadOutcome } from "../api";
 import brush from "../assets/brush.svg";
@@ -15,7 +16,7 @@ import {
   type LeadField,
 } from "../input";
 import { useLocale } from "../i18n";
-import { contacts, PRIVACY_NOTICE, telHref } from "../site";
+import { contacts, PRIVACY_NOTICE } from "../site";
 import { Shape } from "./Shape";
 
 type Fields = {

@@ -490,7 +490,7 @@ describe("actual Teacher dashboard readings and actions", () => {
       ),
     );
     const { client } = board("?range=7d");
-    await screen.findByText(/Chưa có điểm/);
+    await screen.findByText(/0 trong 7 ngày qua · chưa có điểm/);
     expect(within(region("Bài nộp")).getAllByRole("row")).toHaveLength(8);
     data.submissions.averagePercent = 0;
     await act(() => client.invalidateQueries({ queryKey: ["teacher-dashboard"] }));

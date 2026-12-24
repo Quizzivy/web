@@ -183,7 +183,7 @@ for (const [place, path] of [
       await page.keyboard.press("Enter");
     }
     expect((await saved).postDataJSON()).toMatchObject({
-      grades: [{ questionId: ESSAY_ID, points: 1 }],
+      items: [{ questionId: ESSAY_ID, points: 1 }],
     });
     await expect.poll(counts.grades).toBe(1);
   });

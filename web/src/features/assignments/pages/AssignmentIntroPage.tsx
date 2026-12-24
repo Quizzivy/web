@@ -188,6 +188,7 @@ export default function AssignmentIntroPage() {
             title={t("student.gone.test.title")}
             hint={t("student.gone.test.hint")}
             to="/"
+            level={2}
           >
             {t("notFound.action")}
           </Gone>

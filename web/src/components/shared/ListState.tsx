@@ -38,7 +38,8 @@ export type EmptyStateTone = keyof typeof EMPTY_TONES;
  * EmptyState is the dashed card of an empty list: one sentence and at most one
  * action. With an `icon` it draws the deck's tile (44px, coloured by `tone`)
  * above a 16/600 title, which `titleRef` can take focus on; without one it is
- * the plain card every earlier caller draws.
+ * the plain card every earlier caller draws. `level` 1 is for a card that is
+ * all its page has to say.
  */
 export function EmptyState({
   children,
@@ -47,6 +48,7 @@ export function EmptyState({
   icon: Icon,
   tone = "muted",
   titleRef,
+  level = 2,
 }: Readonly<{
   children: string;
   hint?: string;
@@ -54,7 +56,9 @@ export function EmptyState({
   icon?: LucideIcon;
   tone?: EmptyStateTone;
   titleRef?: Ref<HTMLHeadingElement>;
+  level?: 1 | 2;
 }>) {
+  const Title = level === 1 ? "h1" : "h2";
   if (Icon !== undefined)
     return (
       <div className="bg-card flex flex-col items-center gap-2.5 rounded-xl border border-dashed px-4.5 py-7 text-center min-[768px]:px-6 min-[768px]:py-10">
@@ -63,13 +67,13 @@ export function EmptyState({
         >
           <Icon aria-hidden="true" className="size-5.5" />
         </span>
-        <h2
+        <Title
           ref={titleRef}
           tabIndex={-1}
           className="mt-1 text-[16px] font-semibold tracking-[-0.01em] outline-none"
         >
           {children}
-        </h2>
+        </Title>
         {hint === undefined ? null : (
           <p className="text-muted-fg max-w-[46ch] text-[14px] leading-normal text-pretty">
             {hint}

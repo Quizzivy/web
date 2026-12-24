@@ -517,7 +517,13 @@ describe("a lesson's other states", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     serve(() => refuse(404, "NOT_FOUND"));
     open();
-    expect(await title("Không tìm thấy bài học này")).toBeVisible();
+    expect(
+      await screen.findByRole("heading", { name: "Không tìm thấy bài học này" }),
+    ).toBeVisible();
+    expect(screen.getByRole("link", { name: "Về Học tập" })).toHaveAttribute(
+      "href",
+      "/learn",
+    );
   });
 
   it("reads the same in English", async () => {

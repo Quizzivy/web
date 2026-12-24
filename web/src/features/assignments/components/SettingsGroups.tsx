@@ -147,6 +147,7 @@ export function SettingsGroups({
         <SettingsEditDialog
           key={editing}
           a={a}
+          version={version}
           group={editing}
           status={status}
           started={started}
@@ -515,12 +516,14 @@ function useRows(
 
 function SettingsEditDialog({
   a,
+  version,
   group,
   status,
   started,
   onClose,
 }: Readonly<{
   a: Assignment;
+  version: TestVersion | undefined;
   group: SettingsGroup;
   status: Status;
   started: boolean;
@@ -528,7 +531,9 @@ function SettingsEditDialog({
 }>) {
   const { t } = useTranslation();
   const client = useQueryClient();
-  const [draft, setDraft] = useState<AssignmentDraft>(() => draftOf(a, []));
+  const [draft, setDraft] = useState<AssignmentDraft>(() =>
+    draftOf(a, version ? [version] : []),
+  );
   const [error, setError] = useState<string | null>(null);
   const title = t(`assignmentDetail.settings.${group}.title`);
   const save = useMutation({

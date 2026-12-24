@@ -349,7 +349,10 @@ test("E2E 9: a student's Classes and This week say when and where, with no count
   playwright,
 }) => {
   test.setTimeout(120_000);
+  // Home reads the class list too. Once its answer is in, the next is the page's own.
+  const home = apiRead(page, "/app/classes");
   await signIn(page, GIA_BAO, /\/$/);
+  await (await home).finished();
 
   const listed = apiRead(page, "/app/classes");
   await page.goto("/classes");

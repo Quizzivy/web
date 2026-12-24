@@ -3,10 +3,14 @@ import type { WeekDueItem, WeekSessionItem } from "./studentWeek";
 
 /**
  * sessionMeta is the line under a session's class, on This week and on Home:
- * that it is cancelled, else the date's note, else its room and length.
+ * that it is cancelled, with the note its teacher left, else the date's note,
+ * else its room and length.
  */
 export function sessionMeta(item: WeekSessionItem, t: TFunction): string {
-  if (item.cancelled) return t("student.week.cancelled");
+  if (item.cancelled) {
+    const cancelled = t("student.week.cancelled");
+    return item.note === null ? cancelled : `${cancelled} · ${item.note}`;
+  }
   if (item.note !== null) return item.note;
   const minutes = t("student.week.minutes", { minutes: item.durationMinutes });
   return item.room === null ? minutes : `${item.room} · ${minutes}`;

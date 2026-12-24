@@ -12,6 +12,16 @@ export function started(session: ClassSession, now: number): boolean {
   return Date.parse(session.startsAt) <= now;
 }
 
+/** over reports whether a session of `minutes` that starts at `startsAt` has ended at `now`. */
+export function over(startsAt: string | Date, minutes: number, now: number): boolean {
+  return new Date(startsAt).getTime() + minutes * 60_000 <= now;
+}
+
+/** sessionOver reports whether a session has ended at `now`: a change to it is told to nobody. */
+export function sessionOver(session: ClassSession, now: number): boolean {
+  return over(session.startsAt, session.durationMinutes, now);
+}
+
 /**
  * sessionActions are the popover's actions for `session` at `now`, each only
  * when it applies (T-R8.11, the Session Popover proposal):

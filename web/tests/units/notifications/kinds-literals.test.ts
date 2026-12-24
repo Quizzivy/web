@@ -55,10 +55,10 @@ describe.each(["vi", "en"] as const)("notification literal strings in %s", (loca
     expect(text(3, { studentName: value, className: value }, locale)).toBe(
       locale === "vi" ? `${value} đã vào lớp ${value}` : `${value} joined ${value}`,
     );
-    expect(text(4, { count: 3, classNames: [value, value] }, locale)).toBe(
+    expect(text(4, { count: 3, teacherName: value }, locale)).toBe(
       locale === "vi"
-        ? `Mã tham gia của 3 lớp đã được đổi mới: ${value}, ${value}…`
-        : `The join codes of 3 classes were replaced: ${value}, ${value}…`,
+        ? `Nội dung của ${value} đã được chuyển cho bạn: 3 mục`
+        : `${value}'s content is now yours: 3 items`,
     );
     expect(text(0, { title: value, count: 3, toGrade: 1 }, locale)).toBe(
       locale === "vi"
@@ -98,8 +98,8 @@ describe.each(["vi", "en"] as const)("notification literal strings in %s", (loca
   });
 });
 
-/** TEMPLATES counts each locale's notification templates: English has both forms of its eight counted kinds, Vietnamese the one form it reads; a message has a sentence for one and another for many in both. */
-const TEMPLATES = { vi: 28, en: 36 } as const;
+/** TEMPLATES counts each locale's notification templates: English has both forms of its nine counted sentences, Vietnamese the one form it reads; a message has a sentence for one and another for many in both. */
+const TEMPLATES = { vi: 42, en: 51 } as const;
 
 function expectCollisionFreeTemplates(locale: "vi" | "en") {
   const templates: unknown = i18n.getResource(

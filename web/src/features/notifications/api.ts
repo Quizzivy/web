@@ -3,7 +3,7 @@ import type { components, operations } from "@/lib/api/schema";
 
 /** Notification is one caller-owned notice from the contract. */
 export type Notification = components["schemas"]["Notification"];
-/** NotificationKind names the nine supported notification sentences. */
+/** NotificationKind names the supported notification sentences. */
 export type NotificationKind = components["schemas"]["NotificationKind"];
 /** NotificationEvent names one stored preference switch. */
 export type NotificationEvent = components["schemas"]["NotificationEvent"];
@@ -86,7 +86,7 @@ export function getNotificationPreferences(
   return api("get", "/me/notification-preferences", signal ? { signal } : {});
 }
 
-/** updateNotificationPreferences replaces all five switches and returns the server's canonical rows. */
+/** updateNotificationPreferences saves the switches it is given and returns the server's canonical rows, every one of them. */
 export function updateNotificationPreferences(
   all: readonly NotificationPreference[],
 ): Promise<NotificationPreference[]> {

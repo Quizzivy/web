@@ -3,7 +3,8 @@ import { useTranslation } from "react-i18next";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Pencil } from "lucide-react";
 import { FormDialog, type FormField } from "@/components/shared/form/FormDialog";
-import { useDisplayTimeZone } from "@/lib/i18n/datetime";
+import { useMinute } from "@/hooks/useTick";
+import { fromDateTimeInput, useDisplayTimeZone } from "@/lib/i18n/datetime";
 import { formatDayMonth } from "@/lib/i18n/schedule";
 import { useLocale } from "@/lib/i18n/useLocale";
 import {
@@ -15,22 +16,32 @@ import {
 import {
   editSessionDefaults,
   lengthOptions,
+  over,
+  sessionOver,
   sessionPatch,
   type EditSessionValues,
 } from "../session";
+import { NOTE_LIMIT, tellField, tells, type Telling } from "../tellClass";
+
+type EditValues = EditSessionValues & { tell: boolean };
 
 /**
  * EditSessionDialog is "Sửa buổi này" (T-R8.11): the date, start, length,
  * room and note of one session, in the deck's form dialog. On a date of a
  * weekly series its first line says only this date changes. It sends only
- * what changed, and closes without a request when nothing did.
+ * what changed, and closes without a request when nothing did. "Báo cho lớp"
+ * is on, and gone while the session is over both as it was and as it would be
+ * (T-V11.4): the notice carries the note above it.
  */
 export function EditSessionDialog({
   session,
+  students,
   onOpenChange,
   returnFocus,
 }: Readonly<{
   session: ClassSession | null;
+  /** How many students the class has, undefined while that is unread. */
+  students: number | undefined;
   onOpenChange: (open: boolean) => void;
   returnFocus?: RefObject<HTMLElement | null> | undefined;
 }>) {
@@ -38,9 +49,22 @@ export function EditSessionDialog({
   const locale = useLocale();
   const zone = useDisplayTimeZone();
   const client = useQueryClient();
+  const now = useMinute(session !== null) * 60_000;
   const initial = useMemo(
-    () => (session ? editSessionDefaults(session, zone) : null),
+    () => (session ? { ...editSessionDefaults(session, zone), tell: true } : null),
     [session, zone],
+  );
+  const telling = useMemo(
+    (): Telling<EditValues> => ({
+      students: () => students,
+      matters: ({ date, time, dur }) =>
+        session !== null &&
+        (!sessionOver(session, now) ||
+          (date !== "" &&
+            time !== "" &&
+            !over(fromDateTimeInput(`${date}T${time}`, zone), Number(dur), now))),
+    }),
+    [now, session, students, zone],
   );
   const save = useMutation({
     mutationFn: ({ id, patch }: { id: string; patch: SessionPatch }) =>
@@ -51,7 +75,7 @@ export function EditSessionDialog({
     },
   });
   const fields = useMemo(
-    (): readonly FormField<EditSessionValues>[] => [
+    (): readonly FormField<EditValues>[] => [
       {
         kind: "date",
         name: "date",
@@ -88,10 +112,11 @@ export function EditSessionDialog({
         name: "note",
         label: t("calendar.session.edit.note"),
         placeholder: t("calendar.session.edit.notePlaceholder"),
-        maxLength: 200,
+        maxLength: NOTE_LIMIT,
       },
+      tellField(t, telling),
     ],
-    [session, t],
+    [session, t, telling],
   );
   return (
     <FormDialog
@@ -121,16 +146,21 @@ export function EditSessionDialog({
         if (session === null || initial === null || save.isPending) return;
         const patch = sessionPatch(initial, values);
         if (patch === null) onOpenChange(false);
-        else save.mutate({ id: session.id, patch });
+        else
+          save.mutate({
+            id: session.id,
+            patch: tells(values, telling) ? { ...patch, notify: true } : patch,
+          });
       }}
     />
   );
 }
 
-const editBlank: EditSessionValues = {
+const editBlank: EditValues = {
   date: "",
   time: "",
   dur: "90",
   room: "",
   note: "",
+  tell: true,
 };

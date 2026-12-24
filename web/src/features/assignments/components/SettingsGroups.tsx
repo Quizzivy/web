@@ -36,7 +36,7 @@ import { cn } from "@/lib/utils";
 import { updateAssignment, type Assignment } from "../api";
 import { draftOf, type AssignmentDraft } from "../draft";
 import { categoryLabel } from "../gradebook";
-import { settingsBody, type SettingsGroup } from "../settingsBody";
+import { settingsBody, windowMoved, type SettingsGroup } from "../settingsBody";
 import type { statusAt } from "../status";
 import { windowIsValid, type RulesPatch } from "../wizardValues";
 import {
@@ -567,6 +567,9 @@ function SettingsEditDialog({
           onChange={patch}
           onDraft={setDraft}
         />
+        {group === "window" && status !== "draft" && !invalid && (
+          <TellsStudents a={a} draft={draft} />
+        )}
         {error !== null && (
           <Callout tone="danger" announce>
             {error}
@@ -596,6 +599,32 @@ function SettingsEditDialog({
         </Button>
       </DialogShellFooter>
     </DialogShell>
+  );
+}
+
+/**
+ * TellsStudents says, before a save that moves the window, how many students
+ * hear of it. The count is of the students the assignment has, so it is left
+ * out once the classes change with the dates.
+ */
+function TellsStudents({
+  a,
+  draft,
+}: Readonly<{ a: Assignment; draft: AssignmentDraft }>) {
+  const { t } = useTranslation();
+  const count = Math.max(0, (a.targetCount ?? 0) - (a.submittedCount ?? 0));
+  const classes = new Set(a.targets.classes.map((c) => c.id));
+  const sameClasses =
+    classes.size === draft.classes.length &&
+    draft.classes.every((c) => classes.has(c.id));
+  const told = windowMoved(a, draft) && !(sameClasses && count === 0);
+  return (
+    <p aria-live="polite" className="text-muted-fg text-meta empty:hidden">
+      {told &&
+        (sameClasses
+          ? t("assignmentDetail.settings.window.tellsCount", { count })
+          : t("assignmentDetail.settings.window.tells"))}
+    </p>
   );
 }
 

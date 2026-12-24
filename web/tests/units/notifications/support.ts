@@ -41,17 +41,8 @@ export const notices: Notification[] = [
     target: { route: "classes" },
   },
   {
-    kind: "join_codes.rotated",
-    params: {
-      count: 7,
-      classNames: [
-        "IELTS Foundation A",
-        "IELTS 6.5 Evening",
-        "IELTS 7.0 Morning",
-        "Reading A",
-        "Listening B",
-      ],
-    },
+    kind: "content.transferred",
+    params: { teacherName: "Nguyễn Thị Lan", count: 7 },
     target: { route: "classes" },
   },
   {

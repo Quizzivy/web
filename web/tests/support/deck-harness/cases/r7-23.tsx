@@ -59,9 +59,12 @@ const DEFAULTS: Schemas["NotificationPreference"][] = [
   { event: "attempt.submitted", inApp: true, email: false },
   { event: "attempt.flagged", inApp: true, email: true },
   { event: "assignment.closing", inApp: true, email: false },
+  { event: "assignment.opened", inApp: true, email: true },
   { event: "assignment.due_soon", inApp: true, email: true },
   { event: "result.ready", inApp: true, email: true },
   { event: "message.received", inApp: true, email: true },
+  { event: "session.changed", inApp: true, email: true },
+  { event: "content.shared", inApp: true, email: true },
   { event: "summary.weekly", inApp: false, email: true },
   { event: "practice.reminder", inApp: true, email: false },
 ];

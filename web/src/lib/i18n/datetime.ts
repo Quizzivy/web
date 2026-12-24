@@ -395,8 +395,8 @@ export function toDateTimeInput(utc: string | Date): string {
   return formatInTimeZone(utc, APP_TIME_ZONE, "yyyy-MM-dd'T'HH:mm");
 }
 
-export function fromDateTimeInput(value: string): Date {
-  return fromZonedTime(value, APP_TIME_ZONE);
+export function fromDateTimeInput(value: string, zone = APP_TIME_ZONE): Date {
+  return fromZonedTime(value, zone);
 }
 
 /** The same instant, expressed in the app's timezone. For date maths in the UI. */

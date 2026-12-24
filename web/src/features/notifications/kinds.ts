@@ -1,6 +1,10 @@
 import type { TFunction } from "i18next";
 import {
+  BookOpen,
+  CalendarClock,
+  CircleAlert,
   CircleCheck,
+  CircleX,
   ClipboardList,
   Clock,
   FileCheck,
@@ -11,15 +15,20 @@ import {
   Layers,
   LayoutDashboard,
   MessageSquare,
-  RotateCw,
+  RotateCcw,
   Sparkles,
   SquarePen,
+  Trash2,
+  UserMinus,
   UserPlus,
   UserRoundCog,
   UsersRound,
   type LucideIcon,
 } from "lucide-react";
+import { ADMIN_PATHS } from "@/app/adminPaths";
+import { isoWeekOf } from "@/features/calendar/week";
 import { FLAGGED } from "@/features/integrity/tones";
+import { coursePath, sessionPath } from "@/features/learn/paths";
 import { threadPath } from "@/features/messages/api";
 import { studentThreadPath } from "@/features/messages/studentApi";
 import { formatDateTime } from "@/lib/i18n/datetime";
@@ -31,6 +40,8 @@ import type {
   NotificationParams,
   NotificationTarget,
 } from "./api";
+import { hasCount, hasMoment, hasText, literalSentence } from "./sentence";
+import { sessionSentence } from "./sessionChanges";
 
 /** NotificationTone names the semantic soft and ink colours a reader draws. */
 export type NotificationTone = "neutral" | "info" | "success" | "warning" | "danger";
@@ -50,11 +61,23 @@ export const KIND_LOOK: Record<
   "attempt.flagged": { icon: Flag, tone: FLAGGED.tone },
   "assignment.closing": { icon: Clock, tone: "warning" },
   "class.joined": { icon: UserPlus, tone: "neutral" },
-  "join_codes.rotated": { icon: RotateCw, tone: "info" },
   "assignment.opened": { icon: ClipboardList, tone: "info" },
   "assignment.due_soon": { icon: Clock, tone: "warning" },
   "assignment.extended": { icon: Clock, tone: "info" },
+  "assignment.rescheduled": { icon: CalendarClock, tone: "info" },
+  "assignment.reopened": { icon: RotateCcw, tone: "info" },
+  "assignment.deleted": { icon: Trash2, tone: "neutral" },
+  "assignment.missed": { icon: CircleAlert, tone: "warning" },
+  "attempt.extended": { icon: Clock, tone: "info" },
+  "attempt.reset": { icon: RotateCcw, tone: "info" },
+  "attempt.voided": { icon: CircleX, tone: "warning" },
   "result.ready": { icon: CircleCheck, tone: "success" },
+  "result.changed": { icon: SquarePen, tone: "info" },
+  "course.assigned": { icon: BookOpen, tone: "info" },
+  "class.enrolled": { icon: UserPlus, tone: "neutral" },
+  "class.removed": { icon: UserMinus, tone: "neutral" },
+  "session.changed": { icon: CalendarClock, tone: "warning" },
+  "session.changed_by_colleague": { icon: CalendarClock, tone: "info" },
   "ai.allowance_warning": { icon: Sparkles, tone: "warning" },
   "ai.credit_request": { icon: Hand, tone: "warning" },
   "ai.credit_request.decided": { icon: Sparkles, tone: "info" },
@@ -70,24 +93,30 @@ export const KIND_LOOK: Record<
 /**
  * TEACHER_EVENTS lists the teacher's switches in the deck's order (Settings
  * › Notifications): A student submits, An attempt is flagged, New message,
- * An assignment is about to close, Weekly summary.
+ * An assignment is about to close, Weekly summary; and before the summary,
+ * Work with colleagues, which the deck does not draw (T-V11.5).
  */
 export const TEACHER_EVENTS = [
   "attempt.submitted",
   "attempt.flagged",
   "message.received",
   "assignment.closing",
+  "content.shared",
   "summary.weekly",
 ] as const satisfies readonly NotificationEvent[];
 /**
  * STUDENT_EVENTS lists the student's switches in the deck's order: Test due
- * soon, Result ready, Messages from teachers, Daily practice reminder.
+ * soon, Result ready, Messages from teachers, Daily practice reminder; and
+ * two the deck does not draw (T-V11.4, T-V11.5): New tests and changes, before
+ * the reminder of the same tests, and Class sessions, before the messages.
  * `message.received` is both lists' (the contract's "New message" for a
  * teacher, "Messages from teachers" for a student).
  */
 export const STUDENT_EVENTS = [
+  "assignment.opened",
   "assignment.due_soon",
   "result.ready",
+  "session.changed",
   "message.received",
   "practice.reminder",
 ] as const satisfies readonly NotificationEvent[];
@@ -97,7 +126,7 @@ const teacherKinds = new Set<NotificationKind>([
   "attempt.flagged",
   "assignment.closing",
   "class.joined",
-  "join_codes.rotated",
+  "session.changed_by_colleague",
   "ai.allowance_warning",
   "ai.credit_request",
   "ai.credit_request.decided",
@@ -111,6 +140,11 @@ const teacherKinds = new Set<NotificationKind>([
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function idPath(prefix: string, id: string | undefined, suffix = "") {
   return id && uuid.test(id) ? `${prefix}/${id}${suffix}` : null;
+}
+
+const localDate = /^\d{4}-\d{2}-\d{2}$/;
+function dayPath(date: string | undefined, path: (day: string) => string) {
+  return date !== undefined && localDate.test(date) ? path(date) : null;
 }
 
 /** audienceOf names the console that reads a supported kind. */
@@ -128,20 +162,36 @@ export function notificationPath(target: NotificationTarget | null): string | nu
       return idPath("/teacher/attempts", target.attemptId);
     case "grading":
       return "/teacher/grading";
+    case "class":
+      return idPath("/teacher/classes", target.classId);
     case "classes":
       return "/teacher/classes";
+    case "calendar":
+      return dayPath(target.date, (day) => `/teacher/calendar?week=${isoWeekOf(day)}`);
     case "result":
       return idPath("/attempts", target.attemptId, "/result");
     case "studentAssignment":
       return idPath("/assignments", target.assignmentId);
+    case "studentClasses":
+      return "/classes";
+    case "studentWeek":
+      return dayPath(target.date, (day) => `/week?start=${day}`);
     case "sharedWithMe":
       return "/teacher/shared-with-me";
     case "test":
       return idPath("/teacher/tests", target.testId);
     case "dashboard":
       return "/teacher";
+    case "course":
+      return target.courseId !== undefined && uuid.test(target.courseId)
+        ? coursePath(target.courseId)
+        : null;
     case "flashcards":
-      return "/learn/flashcards";
+      return sessionPath();
+    case "aiUsage":
+      return "/teacher/settings/ai";
+    case "aiCredits":
+      return ADMIN_PATHS.ai;
     case "messages":
       return messagesPath(target);
     case "studentMessages":
@@ -179,48 +229,29 @@ function studentMessagesPath(target: NotificationTarget) {
   return "/messages";
 }
 
-function hasText(value: unknown): value is string {
-  return typeof value === "string" && value.length > 0;
-}
-function hasCount(value: unknown): value is number {
-  return typeof value === "number" && Number.isInteger(value) && value >= 0;
-}
-function literalSentence(
-  key: string,
-  params: Readonly<Record<string, string | number>>,
-  t: TFunction,
-) {
-  const values: string[] = [];
-  const opaque: Record<string, string | number> = Object.fromEntries(
-    Object.entries(params).map(([name, value]) => {
-      if (typeof value !== "string") return [name, value];
-      const token = `\uE000quizzivy-notification:${values.length}\uE001`;
-      values.push(value);
-      return [name, token];
-    }),
-  );
-  return t(key, { ...opaque, returnObjects: false, returnDetails: false }).replace(
-    /\uE000quizzivy-notification:(\d+)\uE001/g,
-    (token, index: string) => values[Number(index)] ?? token,
-  );
-}
 function timedSentence(
   key: string,
   params: NotificationParams,
   t: TFunction,
   locale: Locale,
 ) {
-  if (
-    !hasText(params.title) ||
-    !hasText(params.closesAt) ||
-    !Number.isFinite(new Date(params.closesAt).getTime())
-  )
-    return null;
+  if (!hasText(params.title) || !hasMoment(params.closesAt)) return null;
   return literalSentence(
     key,
     { title: params.title, when: formatDateTime(params.closesAt, locale) },
     t,
   );
+}
+/** byTeacher words what a teacher did to a student's test: `teacherName`, `title` and, with `at`, when it closes. */
+function byTeacher(key: string, p: NotificationParams, t: TFunction, at?: Locale) {
+  if (!hasText(p.teacherName) || !hasText(p.title)) return null;
+  const named = { teacherName: p.teacherName, title: p.title };
+  if (at === undefined) return literalSentence(key, named, t);
+  if (!hasMoment(p.closesAt)) return null;
+  return literalSentence(key, { ...named, when: formatDateTime(p.closesAt, at) }, t);
+}
+function points(value: number, locale: Locale) {
+  return new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(value);
 }
 function credits(value: number, locale: Locale) {
   return new Intl.NumberFormat(locale).format(value);
@@ -239,10 +270,14 @@ function sharedKey(kind: NotificationParams["contentKind"]) {
       return null;
   }
 }
-const sentences: Record<
-  NotificationKind,
-  (params: NotificationParams, t: TFunction, locale: Locale) => string | null
-> = {
+/** Sentence words one kind; `writtenAt` is when the notice was written, for a time that may have passed by then. */
+type Sentence = (
+  params: NotificationParams,
+  t: TFunction,
+  locale: Locale,
+  writtenAt: string,
+) => string | null;
+const sentences: Record<NotificationKind, Sentence> = {
   "attempt.submitted": (p, t) => {
     if (!hasText(p.title) || !hasCount(p.toGrade)) return null;
     if (p.toGrade > 0)
@@ -291,30 +326,82 @@ const sentences: Record<
           t,
         )
       : null,
-  "join_codes.rotated": (p, t) => {
-    if (
-      !hasCount(p.count) ||
-      !Array.isArray(p.classNames) ||
-      !p.classNames.every(hasText)
-    )
-      return null;
-    const names = p.classNames.join(", ") + (p.count > p.classNames.length ? "…" : "");
-    return literalSentence(
-      "notifications.kind.codesRotated",
-      { count: p.count, names },
-      t,
-    );
-  },
   "assignment.opened": (p, t, locale) =>
     timedSentence("notifications.kind.opened", p, t, locale),
   "assignment.due_soon": (p, t, locale) =>
     timedSentence("notifications.kind.dueSoon", p, t, locale),
   "assignment.extended": (p, t, locale) =>
-    timedSentence("notifications.kind.extended", p, t, locale),
+    hasText(p.teacherName)
+      ? byTeacher("notifications.kind.extendedBy", p, t, locale)
+      : timedSentence("notifications.kind.extended", p, t, locale),
+  "assignment.rescheduled": (p, t, locale, writtenAt) => {
+    if (
+      !hasText(p.teacherName) ||
+      !hasText(p.title) ||
+      !hasMoment(p.opensAt) ||
+      !hasMoment(p.closesAt)
+    )
+      return null;
+    const named = {
+      teacherName: p.teacherName,
+      title: p.title,
+      when: formatDateTime(p.closesAt, locale),
+    };
+    return Date.parse(p.opensAt) > Date.parse(writtenAt)
+      ? literalSentence(
+          "notifications.kind.rescheduled",
+          { ...named, opens: formatDateTime(p.opensAt, locale) },
+          t,
+        )
+      : literalSentence("notifications.kind.rescheduledOpen", named, t);
+  },
+  "assignment.reopened": (p, t, locale) =>
+    byTeacher("notifications.kind.reopened", p, t, locale),
+  "assignment.deleted": (p, t) => byTeacher("notifications.kind.deleted", p, t),
+  "assignment.missed": (p, t) => byTeacher("notifications.kind.missed", p, t),
+  "attempt.extended": (p, t) =>
+    hasText(p.teacherName) && hasText(p.title) && hasCount(p.minutes)
+      ? literalSentence(
+          "notifications.kind.moreTime",
+          { teacherName: p.teacherName, title: p.title, count: p.minutes },
+          t,
+        )
+      : null,
+  "attempt.reset": (p, t) => byTeacher("notifications.kind.reset", p, t),
+  "attempt.voided": (p, t) => byTeacher("notifications.kind.voided", p, t),
   "result.ready": (p, t) =>
     hasText(p.title)
       ? literalSentence("notifications.kind.resultReady", { title: p.title }, t)
       : null,
+  "result.changed": (p, t, locale) =>
+    hasText(p.teacherName) &&
+    hasText(p.title) &&
+    typeof p.previousScore === "number" &&
+    typeof p.score === "number" &&
+    typeof p.maxScore === "number"
+      ? literalSentence(
+          "notifications.kind.resultChanged",
+          {
+            teacherName: p.teacherName,
+            title: p.title,
+            before: `${points(p.previousScore, locale)}/${points(p.maxScore, locale)}`,
+            after: `${points(p.score, locale)}/${points(p.maxScore, locale)}`,
+          },
+          t,
+        )
+      : null,
+  "course.assigned": (p, t) =>
+    hasText(p.teacherName) && hasText(p.name) && hasText(p.className)
+      ? literalSentence(
+          "notifications.kind.courseAssigned",
+          { teacherName: p.teacherName, name: p.name, className: p.className },
+          t,
+        )
+      : null,
+  "class.enrolled": (p, t) => inClass("notifications.kind.enrolled", p, t),
+  "class.removed": (p, t) => inClass("notifications.kind.removed", p, t),
+  "session.changed": sessionSentence,
+  "session.changed_by_colleague": sessionSentence,
   "ai.allowance_warning": (p, t, locale) =>
     hasCount(p.used) && hasCount(p.allowance)
       ? literalSentence(
@@ -392,11 +479,33 @@ const sentences: Record<
           t,
         )
       : null,
-  "practice.reminder": (p, t) =>
-    hasCount(p.count) && p.count > 0
-      ? literalSentence("notifications.kind.practice", { count: p.count }, t)
-      : null,
+  "practice.reminder": (p, t) => practiceSentence(p, t),
 };
+
+function inClass(key: string, p: NotificationParams, t: TFunction) {
+  return hasText(p.teacherName) && hasText(p.className)
+    ? literalSentence(key, { teacherName: p.teacherName, className: p.className }, t)
+    : null;
+}
+
+/** practiceSentence words the evening's reminder: the words due, the course units that opened that day, or both. */
+function practiceSentence(p: NotificationParams, t: TFunction) {
+  if (!hasCount(p.count)) return null;
+  const words =
+    p.count > 0
+      ? literalSentence("notifications.kind.practice", { count: p.count }, t)
+      : null;
+  if (!hasCount(p.unitCount) || p.unitCount === 0 || !hasText(p.unitName)) return words;
+  const units =
+    p.unitCount > 1
+      ? literalSentence(
+          "notifications.kind.unitsOpened",
+          { count: p.unitCount, unitName: p.unitName },
+          t,
+        )
+      : literalSentence("notifications.kind.unitOpened", { unitName: p.unitName }, t);
+  return words === null ? units : `${words} · ${units}`;
+}
 
 /**
  * messageSentence words a message item: the sender and the newest message's
@@ -438,7 +547,7 @@ export function describeNotification(
 ): NotificationView | null {
   const kind = notification.kind;
   if (!known(kind)) return null;
-  const text = sentences[kind](notification.params, t, locale);
+  const text = sentences[kind](notification.params, t, locale, notification.createdAt);
   if (text === null) return null;
   const submitted = notification.kind === "attempt.submitted";
   const waiting = submitted && (notification.params.toGrade ?? 0) > 0;

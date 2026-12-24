@@ -45,6 +45,7 @@ import {
   restoreTest,
   type Test,
 } from "@/features/tests/api";
+import { newTestState } from "@/features/tests/useNewTest";
 import { TestCard } from "@/features/tests/pages/teacher/TestCard";
 import { cn } from "@/lib/utils";
 
@@ -193,7 +194,7 @@ export default function TestsListPage() {
     mutationFn: () => createTest(t("tests.untitled")),
     onSuccess: async (test) => {
       await invalidate();
-      void navigate(`/teacher/tests/${test.id}/edit`);
+      void navigate(`/teacher/tests/${test.id}/edit`, { state: newTestState(test) });
     },
     onError: (cause) => toast(message(cause, t("tests.createFailed"))),
   });

@@ -270,7 +270,7 @@ test("a test shared as Can edit forks the question it shares, names the co-edito
 
     await lan.goto(`/teacher/attempts/${attemptId}`);
     await lan.getByRole("button", { name: /^Câu 1, / }).click();
-    await lan.getByRole("button", { name: "1", exact: true }).click();
+    await lan.getByRole("button", { name: "Chấm 1 điểm", exact: true }).click();
     await lan.getByRole("button", { name: "Lưu & câu tiếp theo" }).click();
     const finish = lan.getByRole("button", { name: "Hoàn tất chấm", exact: true });
     await expect(finish).not.toHaveAttribute("aria-disabled", "true", {

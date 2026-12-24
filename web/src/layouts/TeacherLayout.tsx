@@ -5,7 +5,7 @@ import { NotificationBell } from "@/features/notifications/components/Notificati
 import { CommandPalette } from "@/features/search/CommandPalette";
 import { useCommandPalette } from "@/features/search/useCommandPalette";
 import { ConsoleShell } from "@/layouts/shell/ConsoleShell";
-import { useNavCounts } from "@/layouts/shell/useNavCounts";
+import { useMissedRegisters, useNavCounts } from "@/layouts/shell/useNavCounts";
 import { activeNavId, navFor, reaches } from "@/layouts/teacherNav";
 import { TeacherSkeleton } from "@/layouts/TeacherSkeleton";
 import { useNextPath } from "@/layouts/useNextPath";
@@ -23,6 +23,7 @@ export default function TeacherLayout() {
   const user = useAuthStore((s) => s.user);
   const path = useNextPath();
   const counts = useNavCounts();
+  const missedRegisters = useMissedRegisters();
   const palette = useCommandPalette();
   const groups = useMemo(() => navFor(user), [user]);
 
@@ -32,7 +33,7 @@ export default function TeacherLayout() {
         workspace="teacher"
         groups={groups}
         activeId={activeNavId(path)}
-        counts={counts}
+        counts={{ ...counts, missedRegisters }}
         onSearch={() => palette.setOpen(true)}
         end={
           modules.notifications ? (

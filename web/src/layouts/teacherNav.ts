@@ -129,6 +129,11 @@ export const TEACHER_NAV: readonly TeacherNavGroup[] = [
         icon: CalendarCheck,
         operation: "listAttendanceSessions",
         requires: "teaching.attendance",
+        count: {
+          figure: "missedRegisters",
+          tone: "urgent",
+          sentence: "teacherShell.count.missedRegisters",
+        },
       },
     ],
   },

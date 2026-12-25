@@ -20,7 +20,7 @@ import { formatRelative } from "@/lib/i18n/datetime";
 import { credits } from "@/features/ai/credits";
 import type { Locale } from "@/lib/i18n";
 import { useLocale } from "@/lib/i18n/useLocale";
-import type { AdminAttention } from "../api";
+import type { AdminAttention, AdminUndelivered } from "../api";
 
 type Row = Readonly<{
   icon: LucideIcon;
@@ -52,7 +52,7 @@ function readings(attention: AdminAttention, t: TFunction): string {
 const EMAIL_KINDS = ["invite", "password_reset", "data_export", "lead"] as const;
 
 /** emailKind is the kind the copy names; one this page does not know reads as a notification, the kind of every other email. */
-function emailKind(kind: string | undefined) {
+function emailKind(kind: string) {
   return EMAIL_KINDS.find((known) => known === kind) ?? "notification";
 }
 
@@ -62,6 +62,31 @@ function undeliveredTo(userId: string | undefined): string {
     ? `${ADMIN_PATHS.settings}/organization`
     : `${ADMIN_PATHS.users}?user=${userId}`;
 }
+
+/** undeliveredRow is how the list draws the addresses mail does not reach. */
+function undeliveredRow(
+  { count, emailAddress, emailKind: kind, userId }: AdminUndelivered,
+  t: TFunction,
+): Row {
+  return {
+    icon: AtSign,
+    tone: "warning",
+    to: undeliveredTo(userId),
+    title: t("adminOverview.attention.emailUndelivered", { count }),
+    hint: t("adminOverview.attention.emailUndeliveredHint", {
+      kind: t(`adminOverview.attention.emailKind.${emailKind(kind)}`),
+      address: emailAddress,
+    }),
+  };
+}
+
+/** AFTER_PEOPLE are the kinds that come after what the accounts need, where the addresses mail does not reach stand. */
+const AFTER_PEOPLE: ReadonlySet<string> = new Set([
+  "disabled_teacher_classes",
+  "storage",
+  "email_held",
+  "email_expired",
+]);
 
 /** rowOf is how the list draws one item; `null` for a kind that a newer server sends and this page does not know. */
 function rowOf(item: AdminAttention, t: TFunction, locale: Locale): Row | null {
@@ -125,17 +150,6 @@ function rowOf(item: AdminAttention, t: TFunction, locale: Locale): Row | null {
         title: t("adminOverview.attention.emailExpired", { count }),
         hint: t("adminOverview.attention.emailExpiredHint"),
       };
-    case "email_undelivered":
-      return {
-        icon: AtSign,
-        tone: "warning",
-        to: undeliveredTo(detail?.userId),
-        title: t("adminOverview.attention.emailUndelivered", { count }),
-        hint: t("adminOverview.attention.emailUndeliveredHint", {
-          kind: t(`adminOverview.attention.emailKind.${emailKind(detail?.emailKind)}`),
-          address: detail?.emailAddress ?? "",
-        }),
-      };
     case "ai_credit_requests":
       return {
         icon: Sparkles,
@@ -153,20 +167,37 @@ function rowOf(item: AdminAttention, t: TFunction, locale: Locale): Row | null {
   }
 }
 
+type Shown = Row & Readonly<{ kind: string }>;
+
+/** withUndelivered puts the row for the addresses mail does not reach after what the accounts need. */
+function withUndelivered(rows: readonly Shown[], row: Row): Shown[] {
+  const found = rows.findIndex(({ kind }) => AFTER_PEOPLE.has(kind));
+  const at = found === -1 ? rows.length : found;
+  return [...rows.slice(0, at), { kind: "undelivered", ...row }, ...rows.slice(at)];
+}
+
 /**
  * AttentionList is the Overview's list of what needs doing, most urgent first
- * as the server sends it, each row a link to where it is dealt with. With no
- * rows it says so.
+ * as the server sends it, each row a link to where it is dealt with. The
+ * addresses mail does not reach come apart from the others, and not at all from
+ * a server older than this page. With no rows it says so.
  */
 export function AttentionList({
   items,
-}: Readonly<{ items: readonly AdminAttention[] }>) {
+  undelivered,
+}: Readonly<{
+  items: readonly AdminAttention[];
+  undelivered: AdminUndelivered | null | undefined;
+}>) {
   const { t } = useTranslation();
   const locale = useLocale();
-  const rows = items.flatMap((item) => {
+  const known: Shown[] = items.flatMap((item) => {
     const row = rowOf(item, t, locale);
     return row === null ? [] : [{ kind: item.kind, ...row }];
   });
+  const rows = undelivered
+    ? withUndelivered(known, undeliveredRow(undelivered, t))
+    : known;
   if (rows.length === 0) {
     return (
       <div className="p-4.5 pt-0">

@@ -23,6 +23,7 @@ import {
   settlePaperTime,
 } from "./activeTime";
 import { keepLate, type LateOutcome } from "./lateAnswers";
+import type { DraftFate } from "./strandedDraft";
 import { notReached, refusedDeadline, remainingMs, serverMoment } from "./timeLeft";
 import {
   getAttempt,
@@ -108,8 +109,8 @@ interface TakeTestState {
    */
   flush: (report?: boolean) => Promise<boolean>;
   submit: (reason?: SubmitReason) => Promise<void>;
-  /** Names questions whose answer an earlier tab left, now kept as late. */
-  noteLate: (questionIds: readonly string[]) => void;
+  /** Names questions whose answer an earlier tab left, and which does not count. */
+  noteFate: (fate: DraftFate) => void;
   lockNow: (reason: LockReason) => void;
   reset: (options?: { keepDraft?: boolean }) => void;
 }
@@ -242,7 +243,7 @@ export const useTakeTestStore = create<TakeTestState>((set, get) => ({
       get().submitReason === "auto_submit"
     )
       return;
-    if (remainingMs(get()) === 0) {
+    if (get().attemptId !== null && remainingMs(get()) === 0) {
       // A sleeping device wakes past its deadline with the timer still to come.
       armDeadline();
       return;
@@ -421,9 +422,12 @@ export const useTakeTestStore = create<TakeTestState>((set, get) => ({
     }
   },
 
-  noteLate: (questionIds) => {
-    if (questionIds.length > 0)
-      set((state) => ({ lateIds: [...new Set([...state.lateIds, ...questionIds])] }));
+  noteFate: ({ late, lost }) => {
+    if (late.length + lost.length > 0)
+      set((state) => ({
+        lateIds: [...new Set([...state.lateIds, ...late])],
+        lostIds: [...new Set([...state.lostIds, ...lost])],
+      }));
   },
 
   lockNow: (reason) => {
@@ -563,7 +567,7 @@ async function sendLate(): Promise<boolean> {
   } catch {
     if (generation !== epoch) return false;
     useTakeTestStore.setState((current) => ({ retryDelayMs: backedOff(current) }));
-    if (useTakeTestStore.getState().lock === "closed") scheduleLate();
+    if (sendsAlone(useTakeTestStore.getState())) scheduleLate();
     return false;
   }
   if (generation !== epoch) return false;
@@ -579,12 +583,23 @@ async function sendLate(): Promise<boolean> {
       useTakeTestStore.getState().lockNow("superseded");
       return false;
     case "kept":
-      settle(missed, { lateIds: outcome.questionIds });
+      settle(missed, { lateIds: outcome.questionIds, lostIds: outcome.lostIds });
       return true;
     case "refused":
       settle(missed, { lostIds: Object.keys(missed.answers) });
       return true;
   }
+}
+
+/**
+ * sendsAlone says whether late answers go on their own rather than with the
+ * hand-in that the deadline brings: the paper has ended, or the server ran out
+ * of time before this tab's own deadline, as when the assignment was closed early.
+ */
+function sendsAlone(state: TakeTestState): boolean {
+  return (
+    state.lock === "closed" || (state.lock === "deadline" && remainingMs(state) > 0)
+  );
 }
 
 /** settle takes answers off what is unsaved once the server has said what becomes of them. */
@@ -601,8 +616,7 @@ function settle(
 }
 
 /**
- * The next try at handing over late answers, for a paper that ended with some
- * still here. A hand-in that was under way goes on with them; one that ended
+ * The next try at handing over late answers with no hand-in to carry them. A hand-in that was under way goes on with them; one that ended
  * without this tab only leaves its answers.
  */
 let pendingLate: ReturnType<typeof setTimeout> | undefined;
@@ -630,9 +644,12 @@ function cancelScheduledLate() {
 export function reconnected(): void {
   const { attemptId, dirty, lock, submitState } = useTakeTestStore.getState();
   if (attemptId === null || submitState !== "idle") return;
+  if (lock === null) {
+    if (dirty.size > 0) scheduleFlush(0);
+    return;
+  }
   useTakeTestStore.setState({ retryDelayMs: RETRY_BASE_MS });
-  if (dirty.size > 0 && lock === null) scheduleFlush(0);
-  if (dirty.size > 0 && lock === "closed") scheduleLate(0);
+  if (dirty.size > 0 && sendsAlone(useTakeTestStore.getState())) scheduleLate(0);
   armDeadline();
 }
 
@@ -717,10 +734,9 @@ function onLock(state: TakeTestState): void {
   useGroupPlaybackStore.getState().lockNow(state.lock);
   if (state.lock === "closed" || state.lock === "superseded") cancelDeadline();
   if (state.attemptId === null) return;
-  if (state.lock === "closed") {
-    releaseSession(state.attemptId);
-    if (state.submitState === "idle" && state.dirty.size > 0) scheduleLate(0);
-  }
+  if (state.lock === "closed") releaseSession(state.attemptId);
+  if (state.submitState === "idle" && state.dirty.size > 0 && sendsAlone(state))
+    scheduleLate(0);
   if (state.lock === "superseded" && state.sessionId !== null)
     void abandonSession(state.attemptId, state.sessionId);
 }

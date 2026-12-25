@@ -9,6 +9,7 @@ import { pending as bufferedEvents } from "@/features/integrity/buffer";
 import {
   getAttempt,
   saveAnswers,
+  sendLateAnswers,
   submitAttempt,
   type AttemptSession,
   type IntegrityPolicy,
@@ -288,6 +289,60 @@ describe("the timer at zero", () => {
     expect(bar()?.querySelector("svg")).toHaveClass("lucide-timer-off");
     expect(bar()?.previousElementSibling).toBe(screen.getByRole("banner"));
     expect(header().getByRole("button", { name: SUBMIT })).toBeInTheDocument();
+  });
+});
+
+describe("the submitted screen of a paper that ran out of time offline", () => {
+  const OFFLINE = new TypeError("Failed to fetch");
+  const down = () => {
+    vi.mocked(saveAnswers).mockRejectedValue(OFFLINE);
+    vi.mocked(sendLateAnswers).mockReset().mockRejectedValue(OFFLINE);
+    vi.mocked(submitAttempt).mockRejectedValue(OFFLINE);
+  };
+
+  it("keeps the answers on the device and says so, then names the ones that do not count", async () => {
+    await open({}, 60_000);
+    down();
+    act(() => store().setAnswer(q(4), text("typed offline")));
+    act(() => store().setAnswer(q(5), text("typed offline too")));
+    await pass(90_000);
+    expect(bar()).toHaveTextContent(
+      "Đã hết giờ làm bài. 2 câu trả lời chưa gửi được đang giữ trên thiết bị này và sẽ được gửi khi có mạng. Đừng đăng xuất trước lúc đó.",
+    );
+
+    vi.mocked(sendLateAnswers).mockResolvedValue({
+      receivedAt: new Date().toISOString(),
+      late: [q(4)],
+      typedAfter: [q(5)],
+    });
+    vi.mocked(submitAttempt)
+      .mockReset()
+      .mockRejectedValue(
+        new ApiError({ status: 409, code: "ATTEMPT_CLOSED", message: "closed" }),
+      );
+    act(() => {
+      window.dispatchEvent(new Event("online"));
+    });
+    await pass(31_000);
+
+    const main = within(screen.getByRole("main"));
+    expect(
+      main.getByRole("heading", { name: "Đã hết giờ. Bài được nộp tự động." }),
+    ).toBeInTheDocument();
+    expect(
+      main.getByText("Bài nộp gồm các câu đã lưu trước khi bài kết thúc."),
+    ).toBeInTheDocument();
+    expect(main.getByText("Nộp lúc 12:01 · 22/09")).toBeInTheDocument();
+    expect(
+      main.getByText(
+        "Câu trả lời mới nhất của bạn ở câu 4 đến sau khi hết giờ nên chưa được tính điểm. Giáo viên vẫn đọc được và có thể tính điểm cho bạn.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      main.getByText(
+        "Câu trả lời mới nhất của bạn ở câu 5 chưa được lưu trước khi bài kết thúc nên không được tính điểm.",
+      ),
+    ).toBeInTheDocument();
   });
 });
 

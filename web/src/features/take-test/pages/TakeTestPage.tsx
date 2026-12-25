@@ -104,7 +104,7 @@ export default function TakeTestPage() {
   const submitReason = useTakeTestStore((s) => s.submitReason);
   const submittedAt = useTakeTestStore((s) => s.submittedAt);
   const hydrate = useTakeTestStore((s) => s.hydrate);
-  const noteLate = useTakeTestStore((s) => s.noteLate);
+  const noteFate = useTakeTestStore((s) => s.noteFate);
   const setAnswer = useTakeTestStore((s) => s.setAnswer);
   const toggleFlag = useTakeTestStore((s) => s.toggleFlag);
   const reset = useTakeTestStore((s) => s.reset);
@@ -148,10 +148,10 @@ export default function TakeTestPage() {
     if (attemptId === undefined) return;
     const abort = new AbortController();
     openAttempt(attemptId, abort.signal)
-      .then(({ session, late }) => {
+      .then(({ session, fate }) => {
         if (abort.signal.aborted) return;
         hydrate(session);
-        noteLate(late);
+        noteFate(fate);
         if (restoredFor.current !== attemptId) {
           restoredFor.current = attemptId;
           const stored = readOpenQuestion(attemptId);
@@ -168,7 +168,7 @@ export default function TakeTestPage() {
     return () => {
       abort.abort();
     };
-  }, [attemptId, reloads, hydrate, noteLate]);
+  }, [attemptId, reloads, hydrate, noteFate]);
   useEffect(() => {
     window.addEventListener("online", reconnected);
     return () => window.removeEventListener("online", reconnected);

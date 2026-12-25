@@ -25,6 +25,7 @@ const now = "2026-09-01T08:00:00.000Z";
 const deadline = "2026-09-01T09:00:00.000Z";
 const KEY = "quizzivy.answer-draft.att-1";
 const OTHER_KEY = "quizzivy.answer-draft.att-2";
+const ALL_WELL = { late: [], lost: [] };
 
 const V080_DRAFT =
   '{"studentId":"stu-1","sessionId":"ses-1","deadlineAt":1788253200000,"answers":{' +
@@ -59,7 +60,7 @@ beforeEach(() => {
   save
     .mockReset()
     .mockResolvedValue({ serverTime: now, savedAt: now, deadlineAt: deadline });
-  late.mockReset().mockResolvedValue({ receivedAt: now, late: ["q1"] });
+  late.mockReset().mockResolvedValue({ receivedAt: now, late: ["q1"], typedAfter: [] });
   signIn("stu-1");
 });
 
@@ -107,7 +108,7 @@ describe("answers a closed tab left", () => {
       localStorage.setItem(KEY, draft());
       save.mockReset().mockRejectedValue(new ApiError({ status, code, message: "x" }));
 
-      await expect(saveStrandedDraft("att-1")).resolves.toEqual([]);
+      await expect(saveStrandedDraft("att-1")).resolves.toEqual(ALL_WELL);
 
       expect(save).toHaveBeenCalledTimes(1);
       expect(late).not.toHaveBeenCalled();
@@ -236,7 +237,10 @@ describe("answers that missed the deadline", () => {
       localStorage.setItem(KEY, draft({ typedAt: { q1: typed }, offsetMs: 0 }));
       save.mockReset().mockRejectedValue(refusal(code));
 
-      await expect(saveStrandedDraft("att-1")).resolves.toEqual(["q1"]);
+      await expect(saveStrandedDraft("att-1")).resolves.toEqual({
+        late: ["q1"],
+        lost: [],
+      });
 
       expect(late.mock.calls).toStrictEqual([
         [
@@ -259,20 +263,27 @@ describe("answers that missed the deadline", () => {
   it("say no typing time for a draft an older tab wrote", async () => {
     localStorage.setItem(KEY, draft());
 
-    await expect(sendOverdueDraft("att-1", true)).resolves.toEqual(["q1"]);
+    await expect(sendOverdueDraft("att-1", true)).resolves.toEqual({
+      late: ["q1"],
+      lost: [],
+    });
 
     expect(late.mock.calls[0]?.[1].answers).toStrictEqual({
       q1: { answer: { type: "text", value: "typed offline" } },
     });
   });
 
-  it.each(["ATTEMPT_CLOSED", "ATTEMPT_VOIDED", "SESSION_SUPERSEDED"] as const)(
-    "are dropped when the paper takes them no more: %s",
-    async (code) => {
+  it.each([
+    ["ATTEMPT_CLOSED", ["q1"]],
+    ["ATTEMPT_VOIDED", ["q1"]],
+    ["SESSION_SUPERSEDED", []],
+  ] as const)(
+    "are dropped when the paper takes them no more: %s, naming %j as lost",
+    async (code, lost) => {
       localStorage.setItem(KEY, draft({ deadlineAt: 1 }));
       late.mockReset().mockRejectedValue(refusal(code));
 
-      await expect(sendOverdueDraft("att-1")).resolves.toEqual([]);
+      await expect(sendOverdueDraft("att-1")).resolves.toEqual({ late: [], lost });
 
       expect(localStorage.getItem(KEY)).toBeNull();
     },
@@ -285,7 +296,7 @@ describe("answers that missed the deadline", () => {
       .mockReset()
       .mockRejectedValue(refusal("DEADLINE_NOT_REACHED", { deadlineAt: deadline }));
 
-    await expect(sendOverdueDraft("att-1")).resolves.toEqual([]);
+    await expect(sendOverdueDraft("att-1")).resolves.toEqual(ALL_WELL);
 
     expect(localStorage.getItem(KEY)).toBe(stored);
   });
@@ -295,7 +306,7 @@ describe("answers that missed the deadline", () => {
     localStorage.setItem(KEY, stored);
     late.mockReset().mockRejectedValue(new TypeError("Failed to fetch"));
 
-    await expect(sendOverdueDraft("att-1")).resolves.toEqual([]);
+    await expect(sendOverdueDraft("att-1")).resolves.toEqual(ALL_WELL);
 
     expect(localStorage.getItem(KEY)).toBe(stored);
   });
@@ -304,24 +315,34 @@ describe("answers that missed the deadline", () => {
     const stored = draft({ deadlineAt: Date.now() + 60_000 });
     localStorage.setItem(KEY, stored);
 
-    await expect(sendOverdueDraft("att-1")).resolves.toEqual([]);
+    await expect(sendOverdueDraft("att-1")).resolves.toEqual(ALL_WELL);
 
     expect(late).not.toHaveBeenCalled();
     expect(localStorage.getItem(KEY)).toBe(stored);
   });
 
-  it("are all sent when the student's app opens, naming the attempts some were kept for", async () => {
+  it("are all sent when the student's app opens, naming the attempts with an answer that does not count", async () => {
     localStorage.setItem(KEY, draft({ deadlineAt: 1 }));
     localStorage.setItem(OTHER_KEY, draft({ deadlineAt: 1 }));
+    localStorage.setItem(OTHER_KEY.replace("att-2", "att-3"), draft({ deadlineAt: 1 }));
     late.mockImplementation((attemptId) =>
-      Promise.resolve({ receivedAt: now, late: attemptId === "att-2" ? ["q1"] : [] }),
+      Promise.resolve({
+        receivedAt: now,
+        late: attemptId === "att-2" ? ["q1"] : [],
+        typedAfter: attemptId === "att-3" ? ["q1"] : [],
+      }),
     );
 
-    await expect(sendOverdueDrafts()).resolves.toEqual([
-      { attemptId: "att-2", questionIds: ["q1"] },
-    ]);
+    const sent = await sendOverdueDrafts();
+    expect(sent).toHaveLength(2);
+    expect(sent).toEqual(
+      expect.arrayContaining([
+        { attemptId: "att-2", fate: { late: ["q1"], lost: [] } },
+        { attemptId: "att-3", fate: { late: [], lost: ["q1"] } },
+      ]),
+    );
 
-    expect(late).toHaveBeenCalledTimes(2);
+    expect(late).toHaveBeenCalledTimes(3);
     expect(localStorage.length).toBe(0);
   });
 });

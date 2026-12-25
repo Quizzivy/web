@@ -395,7 +395,8 @@
       "waiting_other": "{{count}} câu trả lời chưa gửi được đang giữ trên thiết bị này và sẽ được gửi khi có mạng. Đừng đăng xuất trước lúc đó.",
       "late_other": "Câu trả lời mới nhất của bạn ở câu {{questions}} đến sau khi hết giờ nên chưa được tính điểm. Giáo viên vẫn đọc được và có thể tính điểm cho bạn.",
       "lost_other": "Câu trả lời mới nhất của bạn ở câu {{questions}} chưa được lưu trước khi bài kết thúc nên không được tính điểm.",
-      "sent_other": "{{count}} câu trả lời còn trên thiết bị này vừa được gửi cho giáo viên. Các câu này đến sau khi hết giờ nên chưa được tính điểm."
+      "sent_other": "{{count}} câu trả lời còn trên thiết bị này vừa được gửi cho giáo viên. Các câu này đến sau khi hết giờ nên chưa được tính điểm.",
+      "unsaved_other": "{{count}} câu trả lời còn trên thiết bị này không kịp lưu trước khi bài kết thúc nên không được tính điểm."
     },
     "backHome": "Về trang chủ",
     "leaveUnsavedTitle": "Câu trả lời chưa được lưu",

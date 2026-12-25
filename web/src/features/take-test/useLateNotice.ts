@@ -3,24 +3,29 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { leaveToast, notify } from "@/lib/toast";
-import { sendOverdueDrafts } from "./strandedDraft";
+import { sendOverdueDrafts, type DraftFate } from "./strandedDraft";
 
 const READ_MS = 12_000;
 
 /**
  * useLateNotice returns the call that tells the student that answers this
- * browser kept have now reached their teacher, too late to count, with a way
- * to the paper, which names them. The student's lists are read again, since
- * handing them over closes the attempt.
+ * browser kept do not count: they have now reached their teacher, too late, or
+ * were not kept at all. It offers a way to the paper, and reads the student's
+ * lists again, since handing the answers over closes the attempt.
  */
-export function useLateNotice(): (attemptId: string, count: number) => void {
+export function useLateNotice(): (attemptId: string, fate: DraftFate) => void {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   return useCallback(
-    (attemptId, count) => {
-      if (count === 0) return;
-      notify.warning(t("takeTest.missed.sent", { count }), {
+    (attemptId, { late, lost }) => {
+      const lines: string[] = [];
+      if (late.length > 0)
+        lines.push(t("takeTest.missed.sent", { count: late.length }));
+      if (lost.length > 0)
+        lines.push(t("takeTest.missed.unsaved", { count: lost.length }));
+      if (lines.length === 0) return;
+      notify.warning(lines.join(" "), {
         id: `late-answers-${attemptId}`,
         duration: READ_MS,
         action: {
@@ -40,13 +45,12 @@ export function useLateNotice(): (attemptId: string, count: number) => void {
 /**
  * useOverdueDrafts hands over the answers this browser still holds of attempts
  * whose time is up, when the student's console opens and whenever the device is
- * back online, and tells the student about those that were kept.
+ * back online, and tells the student about those that do not count.
  */
 export function useOverdueDrafts(): void {
   const tell = useLateNotice();
   const send = useEffectEvent(async () => {
-    for (const { attemptId, questionIds } of await sendOverdueDrafts())
-      tell(attemptId, questionIds.length);
+    for (const { attemptId, fate } of await sendOverdueDrafts()) tell(attemptId, fate);
   });
   useEffect(() => {
     const run = () => void send();

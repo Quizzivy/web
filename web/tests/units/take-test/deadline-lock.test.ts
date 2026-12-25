@@ -5,6 +5,7 @@ import { ApiError } from "@/lib/api/errors";
 import {
   recordGroupAudioPlay,
   saveAnswers,
+  sendLateAnswers,
   submitAttempt,
 } from "@/features/take-test/api";
 import { previewGroup } from "@tests/support/groupPreview";
@@ -41,6 +42,13 @@ beforeEach(() => {
   vi.setSystemTime(serverNow);
   submitted.mockReset().mockResolvedValue(handedIn);
   saved.mockReset();
+  vi.mocked(sendLateAnswers)
+    .mockReset()
+    .mockResolvedValue({
+      receivedAt: "2026-09-01T08:30:01.000Z",
+      late: ["q1"],
+      typedAfter: [],
+    });
   counted.mockReset();
   store().reset();
   localStorage.clear();

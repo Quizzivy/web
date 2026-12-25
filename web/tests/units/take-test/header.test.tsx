@@ -5,6 +5,7 @@ import TakeTestPage from "@/features/take-test/pages/TakeTestPage";
 import {
   getAttempt,
   saveAnswers,
+  sendLateAnswers,
   submitAttempt,
   type AttemptSession,
   type StudentQuestion,
@@ -30,6 +31,8 @@ const SAVED = "Đã lưu tất cả câu trả lời";
 const SAVING = "Đang lưu…";
 const FAILED = "Chưa lưu được. Đang thử lại…";
 const OFFLINE = "Đang mất mạng. Sẽ lưu khi có mạng lại.";
+const LATE =
+  "Câu trả lời mới nhất của bạn ở câu 2 đến sau khi hết giờ nên chưa được tính điểm. Giáo viên vẫn đọc được và có thể tính điểm cho bạn.";
 
 const questions: StudentQuestion[] = [
   {
@@ -120,6 +123,7 @@ async function refuseLateSave() {
   );
   type();
   await pass(FLUSH_DEBOUNCE_MS);
+  await pass(1);
 }
 
 function connection(online: boolean) {
@@ -138,6 +142,13 @@ beforeEach(() => {
   vi.mocked(saveAnswers)
     .mockReset()
     .mockImplementation(async () => reply());
+  vi.mocked(sendLateAnswers)
+    .mockReset()
+    .mockImplementation(async () => ({
+      receivedAt: new Date().toISOString(),
+      late: ["q2"],
+      typedAfter: [],
+    }));
   vi.mocked(submitAttempt)
     .mockReset()
     .mockImplementation(
@@ -591,9 +602,10 @@ describe.each(["desktop", "phone"] as const)(
       );
       type();
       await pass(FLUSH_DEBOUNCE_MS);
+      await pass(1);
 
       expect(store().lock).toBe("closed");
-      expect(screen.getByText("Bài làm này đã kết thúc.")).toBeInTheDocument();
+      expect(screen.getByText(`Bài làm này đã kết thúc. ${LATE}`)).toBeInTheDocument();
       expect(screen.queryByRole("timer")).toBeNull();
 
       await pass(3_000);
@@ -633,7 +645,7 @@ describe.each(["desktop", "phone"] as const)(
       await refuseLateSave();
 
       expect(store().lock).toBe("deadline");
-      expect(screen.getByText("Đã hết giờ làm bài.")).toBeInTheDocument();
+      expect(screen.getByText(`Đã hết giờ làm bài. ${LATE}`)).toBeInTheDocument();
       expect(timer()).toHaveTextContent("00:00");
       expect(timer()).toHaveClass("bg-danger-soft", "text-danger-ink");
 

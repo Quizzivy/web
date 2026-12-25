@@ -20,8 +20,18 @@ const REFUSALS: ReadonlySet<string> = new Set<ApiErrorCode>([
   "VALIDATION_FAILED",
 ]);
 
-/** NONE_LATE is the answer when nothing was kept as late. */
-const NONE_LATE: readonly string[] = [];
+/**
+ * DraftFate names the questions of a draft whose answer does not count: the
+ * `late` ones, which the server kept for the teacher, and the `lost` ones,
+ * which it did not keep.
+ */
+export type DraftFate = Readonly<{
+  late: readonly string[];
+  lost: readonly string[];
+}>;
+
+/** ALL_WELL is a draft that lost nothing: saved, or older than what counts. */
+const ALL_WELL: DraftFate = { late: [], lost: [] };
 
 function draftOf(attemptId: string): StrandedDraft | null {
   const studentId = useAuthStore.getState().user?.id;
@@ -30,19 +40,21 @@ function draftOf(attemptId: string): StrandedDraft | null {
 
 /**
  * sendLateDraft hands over the draft of an attempt whose time is up, and
- * resolves to the questions whose answer the server kept as late. The draft is
- * removed once the server has kept or refused it; it stays when the deadline
+ * resolves to what became of it. The draft is removed once the server has kept or refused it; it stays when the deadline
  * turns out to have moved later. It rejects, leaving the draft, when the
  * server could not be asked.
  */
 async function sendLateDraft(
   attemptId: string,
   draft: StrandedDraft,
-): Promise<readonly string[]> {
+): Promise<DraftFate> {
   const outcome = await keepLate(attemptId, draft.sessionId, draft);
-  if (outcome.kind === "open") return NONE_LATE;
+  if (outcome.kind === "open") return ALL_WELL;
   dropDraft(attemptId, draft.raw);
-  return outcome.kind === "kept" ? outcome.questionIds : NONE_LATE;
+  if (outcome.kind === "kept")
+    return { late: outcome.questionIds, lost: outcome.lostIds };
+  if (outcome.kind === "refused") return { late: [], lost: Object.keys(draft.answers) };
+  return ALL_WELL;
 }
 
 /**
@@ -50,12 +62,12 @@ async function sendLateDraft(
  * the attempt, under the session that wrote them, and returns once the server
  * has saved them, kept them as late or refused them with one of the attempt's
  * own codes; the draft is then removed. It resolves to the questions whose
- * answer was kept as late, none when they were saved in time. It rejects,
+ * answer does not count, none when they were saved in time. It rejects,
  * leaving the draft, on any other failure.
  */
-export async function saveStrandedDraft(attemptId: string): Promise<readonly string[]> {
+export async function saveStrandedDraft(attemptId: string): Promise<DraftFate> {
   const draft = draftOf(attemptId);
-  if (draft === null) return NONE_LATE;
+  if (draft === null) return ALL_WELL;
   try {
     await saveAnswers(attemptId, {
       sessionId: draft.sessionId,
@@ -67,7 +79,7 @@ export async function saveStrandedDraft(attemptId: string): Promise<readonly str
     if (!REFUSALS.has(error.code)) throw error;
   }
   dropDraft(attemptId, draft.raw);
-  return NONE_LATE;
+  return ALL_WELL;
 }
 
 /**
@@ -79,34 +91,31 @@ export async function saveStrandedDraft(attemptId: string): Promise<readonly str
 export async function sendOverdueDraft(
   attemptId: string,
   ended = false,
-): Promise<readonly string[]> {
+): Promise<DraftFate> {
   const draft = draftOf(attemptId);
-  if (draft === null || !(ended || isOverdue(draft))) return NONE_LATE;
+  if (draft === null || !(ended || isOverdue(draft))) return ALL_WELL;
   try {
     return await sendLateDraft(attemptId, draft);
   } catch {
-    return NONE_LATE;
+    return ALL_WELL;
   }
 }
 
-/** LateDraft is an attempt and the questions of it whose answers were just kept as late. */
-export type LateDraft = Readonly<{
-  attemptId: string;
-  questionIds: readonly string[];
-}>;
+/** SentDraft is an attempt and what became of the draft of it that was just sent. */
+export type SentDraft = Readonly<{ attemptId: string; fate: DraftFate }>;
 
 /**
  * sendOverdueDrafts hands over every draft of the signed-in student whose time
- * is up, one attempt after another, and resolves to those some answers were
- * kept for.
+ * is up, one attempt after another, and resolves to those with an answer that
+ * does not count.
  */
-export async function sendOverdueDrafts(): Promise<LateDraft[]> {
+export async function sendOverdueDrafts(): Promise<SentDraft[]> {
   const studentId = useAuthStore.getState().user?.id;
   if (studentId === undefined) return [];
-  const sent: LateDraft[] = [];
+  const sent: SentDraft[] = [];
   for (const attemptId of overdueAttempts(studentId)) {
-    const questionIds = await sendOverdueDraft(attemptId);
-    if (questionIds.length > 0) sent.push({ attemptId, questionIds });
+    const fate = await sendOverdueDraft(attemptId);
+    if (fate.late.length + fate.lost.length > 0) sent.push({ attemptId, fate });
   }
   return sent;
 }

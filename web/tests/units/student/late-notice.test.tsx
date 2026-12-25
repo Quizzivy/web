@@ -1,0 +1,138 @@
+import { act, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { http } from "msw";
+import { toast } from "sonner";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { Toaster } from "@/components/ui/sonner";
+import StudentLayout from "@/layouts/StudentLayout";
+import { useAuthStore } from "@/stores/auth";
+import { server } from "@tests/support/server";
+import { contractJson } from "@tests/support/contractResponse";
+import { ATTEMPT, BASE, STUDENT, renderAt } from "./support";
+import "@/lib/i18n";
+
+const flags = vi.hoisted(() => ({
+  notifications: false,
+  messages: false,
+  schedule: false,
+  grades: false,
+  learn: false,
+}));
+vi.mock("@/app/modules", () => ({ modules: flags }));
+
+const KEY = `quizzivy.answer-draft.${ATTEMPT}`;
+const FIRST = "018f0000-0000-7000-8000-00000000b001";
+const SECOND = "018f0000-0000-7000-8000-00000000b002";
+const SENT =
+  "1 câu trả lời còn trên thiết bị này vừa được gửi cho giáo viên. Các câu này đến sau khi hết giờ nên chưa được tính điểm.";
+const UNSAVED =
+  "1 câu trả lời còn trên thiết bị này không kịp lưu trước khi bài kết thúc nên không được tính điểm.";
+
+let reply: { late: string[]; typedAfter: string[] } | null;
+let sent: unknown[];
+
+function keepDraft(deadlineAt = Date.now() - 60_000) {
+  localStorage.setItem(
+    KEY,
+    JSON.stringify({
+      studentId: STUDENT.id,
+      sessionId: "018f0000-0000-7000-8000-0000000000c9",
+      deadlineAt,
+      answers: {
+        [FIRST]: { type: "text", value: "typed offline" },
+        [SECOND]: { type: "text", value: "typed offline too" },
+      },
+      typedAt: { [FIRST]: deadlineAt - 60_000, [SECOND]: deadlineAt + 1 },
+      offsetMs: 0,
+    }),
+  );
+}
+
+beforeEach(() => {
+  localStorage.clear();
+  sent = [];
+  reply = { late: [FIRST], typedAfter: [] };
+  server.use(
+    http.post(`${BASE}/app/attempts/${ATTEMPT}/late-answers`, async ({ request }) => {
+      sent.push(await request.json());
+      return reply === null
+        ? Response.error()
+        : contractJson("/app/attempts/{id}/late-answers", "post", 200, {
+            receivedAt: new Date().toISOString(),
+            ...reply,
+          });
+    }),
+  );
+});
+
+afterEach(() => {
+  act(() => {
+    toast.dismiss();
+  });
+  useAuthStore.getState().clearSession();
+  localStorage.clear();
+});
+
+const open = () =>
+  renderAt("/", [
+    {
+      element: (
+        <>
+          <StudentLayout />
+          <Toaster />
+        </>
+      ),
+      children: [{ path: "/", element: <p>home</p> }],
+    },
+    { path: "/attempts/:id/result", element: <p>result page</p> },
+  ]);
+
+describe("answers left on the device of a paper whose time is up", () => {
+  it("go to the teacher when the app opens, and the student is told, with a way to the paper", async () => {
+    keepDraft();
+    open();
+    expect(await screen.findByText(SENT)).toBeInTheDocument();
+    expect(sent).toHaveLength(1);
+    expect(localStorage.getItem(KEY)).toBeNull();
+
+    await userEvent.click(screen.getByRole("button", { name: "Xem bài đã nộp" }));
+    expect(await screen.findByText("result page")).toBeInTheDocument();
+  });
+
+  it("says apart which were not kept at all", async () => {
+    reply = { late: [FIRST], typedAfter: [SECOND] };
+    keepDraft();
+    open();
+    expect(await screen.findByText(`${SENT} ${UNSAVED}`)).toBeInTheDocument();
+  });
+
+  it("wait for the network, and go when the device is back online", async () => {
+    reply = null;
+    keepDraft();
+    open();
+    await waitFor(() => expect(sent).toHaveLength(1));
+    expect(localStorage.getItem(KEY)).not.toBeNull();
+
+    reply = { late: [], typedAfter: [SECOND] };
+    act(() => {
+      window.dispatchEvent(new Event("online"));
+    });
+    expect(await screen.findByText(UNSAVED)).toBeInTheDocument();
+    expect(localStorage.getItem(KEY)).toBeNull();
+  });
+
+  it("stay where they are while the paper still has time, and nothing is said when they lost nothing", async () => {
+    keepDraft(Date.now() + 60_000);
+    open();
+    expect(await screen.findByText("home")).toBeInTheDocument();
+    expect(sent).toEqual([]);
+
+    reply = { late: [], typedAfter: [] };
+    keepDraft();
+    act(() => {
+      window.dispatchEvent(new Event("online"));
+    });
+    await waitFor(() => expect(localStorage.getItem(KEY)).toBeNull());
+    expect(document.querySelector("[data-sonner-toast]")).toBeNull();
+  });
+});

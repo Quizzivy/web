@@ -4,7 +4,7 @@ import {
   holdSession,
   releaseSession,
 } from "@/features/take-test/heldSession";
-import { saveStrandedDraft } from "@/features/take-test/strandedDraft";
+import { saveStrandedDraft, type DraftFate } from "@/features/take-test/strandedDraft";
 import { formatInTimeZone } from "date-fns-tz";
 import { api, downloadFile } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/errors";
@@ -97,15 +97,15 @@ export function getMyAssignment(id: string, signal?: AbortSignal) {
  * the tab forgets its session. It rejects without either when the stranded
  * answers could not be sent. The tab then holds the session the resume
  * returned, and keeps the one it held when the resume fails. `onLate` hears
- * how many of those answers came after the attempt's time ran out and were kept
- * without counting; the attempt has then ended.
+ * which of those answers do not count, because they came after the attempt's
+ * time ran out; the attempt has then ended.
  */
 export async function continueAttempt(
   assignmentId: string,
   attemptId: string,
-  onLate: (attemptId: string, count: number) => void,
+  onLate: (attemptId: string, fate: DraftFate) => void,
 ) {
-  onLate(attemptId, (await saveStrandedDraft(attemptId)).length);
+  onLate(attemptId, await saveStrandedDraft(attemptId));
   if (heldSession(attemptId) !== null) {
     const read = await getAttempt(attemptId);
     if (read.superseded !== true) return read;

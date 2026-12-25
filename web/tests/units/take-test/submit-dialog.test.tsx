@@ -7,6 +7,7 @@ import { pending as bufferedEvents } from "@/features/integrity/buffer";
 import {
   getAttempt,
   saveAnswers,
+  sendLateAnswers,
   submitAttempt,
   type AttemptSession,
 } from "@/features/take-test/api";
@@ -117,6 +118,13 @@ beforeEach(() => {
   vi.mocked(saveAnswers)
     .mockReset()
     .mockImplementation(async () => deckSaved(new Date(), deadline()));
+  vi.mocked(sendLateAnswers)
+    .mockReset()
+    .mockImplementation(async (_, sent) => ({
+      receivedAt: new Date().toISOString(),
+      late: Object.keys(sent.answers),
+      typedAfter: [],
+    }));
   vi.mocked(submitAttempt)
     .mockReset()
     .mockImplementation(async () => submitted());
@@ -613,10 +621,13 @@ describe("the Submit dialog", () => {
     await ask();
 
     await pass(FLUSH_DEBOUNCE_MS);
+    await pass(1);
     expect(store().lock).toBe("closed");
     expect(store().submitState).toBe("idle");
     noDialog();
-    expect(screen.getByText("Bài làm này đã kết thúc.")).toBeInTheDocument();
+    expect(
+      screen.getByText(/^Bài làm này đã kết thúc\. .* ở câu 5 đến sau khi hết giờ/),
+    ).toBeInTheDocument();
     expect(header().queryByRole("button", { name: SUBMIT })).toBeNull();
     expect(submitAttempt).not.toHaveBeenCalled();
   });

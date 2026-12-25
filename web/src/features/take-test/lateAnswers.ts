@@ -6,14 +6,19 @@ import { notReached, refusedDeadline } from "./timeLeft";
 /**
  * LateOutcome is what the server did with answers that missed the deadline.
  * `kept` names the questions whose late answer is on the paper and does not
- * count; a question it leaves out lost nothing. `open` says the deadline moved
+ * count, and in `lostIds` those whose answer was not kept, because it was typed
+ * after the deadline; a question in neither lost nothing. `open` says the deadline moved
  * later meanwhile, so the answers are saved as usual. `superseded` says the
  * student went on with the paper in another tab or device, whose answers are
  * the newer ones. `refused` says the paper takes them no more: it was handed in
  * before its time, or was voided.
  */
 export type LateOutcome =
-  | { readonly kind: "kept"; readonly questionIds: readonly string[] }
+  | {
+      readonly kind: "kept";
+      readonly questionIds: readonly string[];
+      readonly lostIds: readonly string[];
+    }
   | { readonly kind: "open"; readonly deadlineAt: number | null }
   | { readonly kind: "superseded" }
   | { readonly kind: "refused" };
@@ -47,7 +52,7 @@ export async function keepLate(
   );
   try {
     const taken = await sendLateAnswers(attemptId, { sessionId, answers });
-    return { kind: "kept", questionIds: taken.late };
+    return { kind: "kept", questionIds: taken.late, lostIds: taken.typedAfter };
   } catch (error) {
     if (notReached(error)) return { kind: "open", deadlineAt: refusedDeadline(error) };
     if (!(error instanceof ApiError)) throw error;

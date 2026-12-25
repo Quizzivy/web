@@ -61,9 +61,18 @@ async function prepare(
   });
 }
 
-async function sample(node: Locator, duration: number) {
+/**
+ * sample reads the node's style on every frame for duration ms: from now, or,
+ * for a change that a slow machine would miss the start of, from the moment
+ * the pointer enters it.
+ */
+async function sample(
+  node: Locator,
+  duration: number,
+  from: "now" | "pointer" = "now",
+) {
   return node.evaluate(
-    (element, ms) =>
+    (element, { ms, onPointer }) =>
       new Promise<
         Readonly<{
           elapsed: number;
@@ -80,7 +89,7 @@ async function sample(node: Locator, duration: number) {
           transitionEasing: string;
         }>[]
       >((resolve) => {
-        const start = performance.now();
+        let start = performance.now();
         const frames: Readonly<{
           elapsed: number;
           opacity: number;
@@ -115,9 +124,14 @@ async function sample(node: Locator, duration: number) {
           if (elapsed >= ms) resolve(frames);
           else requestAnimationFrame(frame);
         };
-        requestAnimationFrame(frame);
+        const begin = () => {
+          start = performance.now();
+          requestAnimationFrame(frame);
+        };
+        if (onPointer) element.addEventListener("pointerenter", begin, { once: true });
+        else begin();
       }),
-    duration,
+    { ms: duration, onPointer: from === "pointer" },
   );
 }
 
@@ -234,8 +248,10 @@ for (const theme of ["light", "dark"] as const) {
     expect(idle[0]!.duration).toBe("1.6s");
     expect(idle[0]!.easing).toBe("ease");
     const before = await tile.evaluate((node) => getComputedStyle(node).borderColor);
+    // The border changes in 0.15 s, less than a busy machine may take to come back from hover().
+    const entering = sample(tile, 170, "pointer");
     await tile.hover();
-    const [frozen, border] = await Promise.all([sample(dot, 300), sample(tile, 170)]);
+    const [frozen, border] = await Promise.all([sample(dot, 300), entering]);
     expect(frozen.every((frame) => frame.play === "paused")).toBe(true);
     expect(
       Math.max(...frozen.map((frame) => frame.opacity)) -

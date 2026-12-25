@@ -479,6 +479,16 @@
       "emailExpired_one": "{{count}} email expired before a limit allowed it",
       "emailExpired_other": "{{count}} emails expired before a limit allowed them",
       "emailExpiredHint": "Those links were not sent. Raise the limit in Plan & usage, then send them again",
+      "emailUndelivered_one": "{{count}} address is not getting email",
+      "emailUndelivered_other": "{{count}} addresses are not getting email",
+      "emailUndeliveredHint": "Latest: {{kind}} to {{address}}",
+      "emailKind": {
+        "invite": "an invitation",
+        "password_reset": "a password reset",
+        "data_export": "a data export notice",
+        "lead": "a consultation request notice",
+        "notification": "a notification"
+      },
       "creditRequests_one": "{{count}} teacher asked for more AI credits",
       "creditRequests_other": "{{count}} teachers asked for more AI credits",
       "creditRequestsHint": "{{teacherName}} · {{used}} of {{allowance}} used"

@@ -65,6 +65,20 @@ export function saveAnswers(
   });
 }
 
+/** sendLateAnswers hands over answers that could not be saved before the attempt's time ran out. */
+export function sendLateAnswers(
+  attemptId: string,
+  body: {
+    sessionId: string;
+    answers: Record<string, components["schemas"]["LateAnswerInput"]>;
+  },
+) {
+  return api("post", "/app/attempts/{id}/late-answers", {
+    path: { id: attemptId },
+    body,
+  });
+}
+
 export function recordAudioPlay(
   attemptId: string,
   questionId: string,

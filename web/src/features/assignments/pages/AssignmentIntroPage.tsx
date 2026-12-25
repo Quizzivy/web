@@ -37,6 +37,7 @@ import {
 import { useOpenedOn } from "@/features/notifications/useOpenedOn";
 import { lessonPath } from "@/features/learn/paths";
 import { startOrResumeAttempt } from "@/features/take-test/api";
+import { useLateNotice } from "@/features/take-test/useLateNotice";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useMinute } from "@/hooks/useTick";
 import { useDetailBack } from "@/layouts/detailShell";
@@ -392,6 +393,7 @@ function Action({
   const queryClient = useQueryClient();
   const errorId = useId();
   const box = useRef<HTMLParagraphElement>(null);
+  const tellLate = useLateNotice();
   const [asked, setAsked] = useState<Date | null>(null);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -412,7 +414,7 @@ function Action({
     setError(null);
     try {
       const session = await (live && a.lastAttemptId != null
-        ? continueAttempt(a.id, a.lastAttemptId)
+        ? continueAttempt(a.id, a.lastAttemptId, tellLate)
         : startOrResumeAttempt(a.id));
       await navigate(`/attempts/${session.attempt.id}`);
       queryClient.removeQueries({ queryKey: ["my-assignment", a.id] });

@@ -389,3 +389,35 @@ it("opens the class a student joined or a teacher was given", () => {
     words(notice("class.joined", { studentName: "Nam", className }, target), "vi")?.to,
   ).toBe(`/teacher/classes/${classId}`);
 });
+
+describe("what a teacher is told of answers that arrived late (T-V11.2)", () => {
+  const params = { studentName: "Lê Hoàng Nam", title, count: 2 };
+  const item = notice("attempt.late_answers", params, {
+    route: "attempt",
+    attemptId: id(1002),
+  });
+
+  it("names the student, the test and how many, and leads to the paper", () => {
+    const look = { icon: Clock, tone: "warning", to: `/teacher/attempts/${id(1002)}` };
+    expect(words(item, "vi")).toEqual({
+      ...look,
+      text: "Lê Hoàng Nam có 2 câu trả lời đến sau khi hết giờ ở Mid-term Reading Mock",
+    });
+    expect(words(item, "en")).toEqual({
+      ...look,
+      text: "2 answers from Lê Hoàng Nam arrived after the time ran out on Mid-term Reading Mock",
+    });
+    expect(audienceOf(item.kind)).toBe("teacher");
+  });
+
+  it("skips a row that lacks what its sentence says", () => {
+    for (const field of Object.keys(params))
+      expect(
+        describeNotification(
+          { ...item, params: { ...params, [field]: undefined } } as Notification,
+          i18n.getFixedT("vi"),
+          "vi",
+        ),
+      ).toBeNull();
+  });
+});

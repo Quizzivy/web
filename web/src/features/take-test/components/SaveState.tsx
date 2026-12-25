@@ -12,6 +12,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { missedLines, NOTHING_MISSED } from "../missed";
 import { usePaper, type PaperSource } from "../paper";
 import { NoticeBar } from "./NoticeBar";
 
@@ -102,8 +103,8 @@ export function SaveAnnouncement() {
 /**
  * SaveStrip is the one line under the engine's header. A locked paper says
  * why at every width, in the notice bar's warning tone: it was taken over by
- * another device, its time is up, or it has ended. Below 768 the strip
- * carries the save line only when a save has failed or the device is offline
+ * another device, its time is up, or it has ended, and what became of answers
+ * that were not saved by then. Below 768 the strip carries the save line only when a save has failed or the device is offline
  * while an answer is unsaved, never for a save that is merely on its way, and
  * the strike count at its far end when the assignment counts departures; with
  * neither it is absent, as the deck draws it. The save line wraps rather than
@@ -118,10 +119,15 @@ export function SaveStrip({
   indicator: ReactNode;
 }>) {
   const { t } = useTranslation();
-  const { lock, saveStatus: status } = usePaper();
+  const { lock, missed = NOTHING_MISSED, saveStatus: status } = usePaper();
 
   if (lock !== null) {
-    return <NoticeBar icon={LOCKED[lock].icon}>{t(LOCKED[lock].label)}</NoticeBar>;
+    const fate = missedLines(missed, t);
+    return (
+      <NoticeBar icon={LOCKED[lock].icon}>
+        {[t(LOCKED[lock].label), ...fate].join(" ")}
+      </NoticeBar>
+    );
   }
   const trouble = troubled(status);
   if (wide || (!trouble && indicator === null)) return null;

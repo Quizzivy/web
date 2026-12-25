@@ -4,6 +4,7 @@ import { session } from "../take-test/support";
 
 vi.mock("@/features/take-test/api", () => ({
   saveAnswers: vi.fn(),
+  sendLateAnswers: vi.fn(),
   submitAttempt: vi.fn(),
   recordAudioPlay: vi.fn(),
   getAttempt: vi.fn(),

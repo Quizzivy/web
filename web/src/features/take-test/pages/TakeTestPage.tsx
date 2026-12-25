@@ -29,7 +29,9 @@ import { useClipboardNotice } from "@/features/integrity/useClipboardNotice";
 import { useIntegrityMonitor } from "@/features/integrity/useIntegrityMonitor";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { dotsOf } from "../answered";
-import { getAttempt } from "../api";
+import { NOTHING_MISSED } from "../missed";
+import { openAttempt } from "../openAttempt";
+import { useLeftBehindNotice } from "../useLateNotice";
 import {
   clearOpenQuestion,
   readOpenQuestion,
@@ -40,7 +42,7 @@ import { useLivePaperSource } from "../livePaper";
 import { usePaperTime } from "../activeTime";
 import { paperKey } from "../shortcuts";
 import { paperStops } from "../stops";
-import { useTakeTestStore, type LockReason } from "../store";
+import { reconnected, useTakeTestStore, type LockReason } from "../store";
 import { useLeave } from "../useLeave";
 import { useEngineWidthAtLeast } from "../width";
 
@@ -103,6 +105,8 @@ export default function TakeTestPage() {
   const submitReason = useTakeTestStore((s) => s.submitReason);
   const submittedAt = useTakeTestStore((s) => s.submittedAt);
   const hydrate = useTakeTestStore((s) => s.hydrate);
+  const noteFate = useTakeTestStore((s) => s.noteFate);
+  const tellLeftBehind = useLeftBehindNotice();
   const setAnswer = useTakeTestStore((s) => s.setAnswer);
   const toggleFlag = useTakeTestStore((s) => s.toggleFlag);
   const reset = useTakeTestStore((s) => s.reset);
@@ -145,10 +149,12 @@ export default function TakeTestPage() {
   useEffect(() => {
     if (attemptId === undefined) return;
     const abort = new AbortController();
-    getAttempt(attemptId, abort.signal)
-      .then((session) => {
+    openAttempt(attemptId, abort.signal)
+      .then(({ session, fate }) => {
         if (abort.signal.aborted) return;
         hydrate(session);
+        if (useTakeTestStore.getState().lock === null) tellLeftBehind(session, fate);
+        else noteFate(fate);
         if (restoredFor.current !== attemptId) {
           restoredFor.current = attemptId;
           const stored = readOpenQuestion(attemptId);
@@ -165,7 +171,11 @@ export default function TakeTestPage() {
     return () => {
       abort.abort();
     };
-  }, [attemptId, reloads, hydrate]);
+  }, [attemptId, reloads, hydrate, noteFate, tellLeftBehind]);
+  useEffect(() => {
+    window.addEventListener("online", reconnected);
+    return () => window.removeEventListener("online", reconnected);
+  }, []);
   useEffect(
     () => () => {
       if (attemptId !== undefined) {
@@ -264,6 +274,7 @@ export default function TakeTestPage() {
           submittedAt={submittedAt}
           answered={dots.filter((d) => d.answered).length}
           total={dots.length}
+          missed={paper.missed ?? NOTHING_MISSED}
           onHome={() => void navigate("/", { replace: true })}
           onResult={() =>
             void navigate(`/attempts/${attemptId}/result`, { replace: true })

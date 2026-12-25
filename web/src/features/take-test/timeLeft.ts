@@ -1,3 +1,4 @@
+import { ApiError } from "@/lib/api/errors";
 import type { LockReason } from "./store";
 
 /**
@@ -25,4 +26,30 @@ export function timeLeft(state: {
   lock: LockReason | null;
 }): number {
   return state.lock === "deadline" ? 0 : remainingMs(state);
+}
+
+/** serverMoment reads a time the server wrote, in milliseconds, or null when it is not one. */
+export function serverMoment(value: unknown): number | null {
+  if (typeof value !== "string") return null;
+  const at = Date.parse(value);
+  return Number.isFinite(at) ? at : null;
+}
+
+/** notReached says the server refused because the attempt's deadline, moved later meanwhile, is still ahead. */
+export function notReached(error: unknown): error is ApiError {
+  return error instanceof ApiError && error.code === "DEADLINE_NOT_REACHED";
+}
+
+/** PaperClock is a paper's deadline and the server's clock, in milliseconds; null for one the server did not say. */
+export type PaperClock = Readonly<{
+  deadlineAt: number | null;
+  serverTime: number | null;
+}>;
+
+/** refusedClock is what a `DEADLINE_NOT_REACHED` refusal says of the time there still is. */
+export function refusedClock(error: ApiError): PaperClock {
+  return {
+    deadlineAt: serverMoment(error.details?.["deadlineAt"]),
+    serverTime: serverMoment(error.details?.["serverTime"]),
+  };
 }

@@ -113,6 +113,7 @@ export const GIA_BAO = {
  * sign-ins, the suite's most used.
  */
 export const MINH_ANH = {
+  id: "01935000-0000-7000-8000-000000800101",
   email: "minhanh.tran@quizzivy.com",
   password: "quizzivy-dev",
 };
@@ -169,27 +170,36 @@ export const STUDENT_ID = "01935000-0000-7000-8000-0000000000a2";
 export const FLEXIBLE_PAPER_VERSION = "01935000-0000-7000-8000-00000000dd02";
 
 /**
- * createFlexibleAssignment assigns 02's paper to the seeded student alone as
- * the Admin (`admin`, an apiAuth header), through the API: flexible, open
- * from a minute ago until `closesAt`, one attempt, no fullscreen, and the
- * stored time limit `durationMinutes`, one minute unless given, so that a
- * flexible attempt which applied it would show. It answers the id.
+ * createAssignment assigns 02's paper to one student, the seeded one unless
+ * `studentId` is given, as the Admin (`admin`, an apiAuth header), through the
+ * API: open from a minute ago until `closesAt`, one attempt, no fullscreen and
+ * the time limit `durationMinutes`, one minute unless given. It answers the id.
  */
-export async function createFlexibleAssignment(
+export async function createAssignment(
   api: APIRequestContext,
   admin: Record<string, string>,
-  { closesAt, durationMinutes = 1 }: { closesAt: Date; durationMinutes?: number },
+  {
+    mode,
+    closesAt,
+    studentId = STUDENT_ID,
+    durationMinutes = 1,
+  }: {
+    mode: "strict" | "flexible";
+    closesAt: Date;
+    studentId?: string;
+    durationMinutes?: number;
+  },
 ): Promise<string> {
   const created = await api.post(`${API}/teacher/assignments`, {
     headers: admin,
     data: {
       testVersionId: FLEXIBLE_PAPER_VERSION,
-      targets: { classIds: [], studentIds: [STUDENT_ID] },
+      targets: { classIds: [], studentIds: [studentId] },
       window: {
         opensAt: new Date(Date.now() - 60_000).toISOString(),
         closesAt: closesAt.toISOString(),
       },
-      mode: "flexible",
+      mode,
       durationMinutes,
       maxAttempts: 1,
       shuffleQuestions: false,
@@ -207,8 +217,21 @@ export async function createFlexibleAssignment(
   });
   expect(created.status(), await created.text()).toBe(201);
   const assignment = (await created.json()) as { id: string; mode: string };
-  expect(assignment.mode).toBe("flexible");
+  expect(assignment.mode).toBe(mode);
   return assignment.id;
+}
+
+/**
+ * createFlexibleAssignment is createAssignment in the flexible mode for the
+ * seeded student. It stores a time limit, so that a flexible attempt which
+ * applied it would show.
+ */
+export function createFlexibleAssignment(
+  api: APIRequestContext,
+  admin: Record<string, string>,
+  options: { closesAt: Date; durationMinutes?: number },
+): Promise<string> {
+  return createAssignment(api, admin, { ...options, mode: "flexible" });
 }
 
 /**
@@ -233,6 +256,7 @@ export interface ReviewedAttempt {
     startedAt: string;
     deadlineAt: string;
     submittedAt?: string | null;
+    score?: { earned: number; pendingManual: number } | null;
     integrity?: { focusLossCount: number; flagged: boolean } | null;
   };
   answers: Record<string, { answer: unknown }>;

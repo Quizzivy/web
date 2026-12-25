@@ -6,12 +6,23 @@ import type { components } from "../../src/lib/api/schema";
 const KEY = "quizzivy.answer-draft.paper";
 const PICKED = { q1: { type: "choice", optionIds: ["a"] } };
 
+const ELSEWHERE = {
+  status: 409,
+  json: {
+    error: {
+      code: "SESSION_SUPERSEDED",
+      message: "Bài làm này đã được mở ở nơi khác.",
+      requestId: "req-1",
+    },
+  },
+};
+
 interface Backend {
   data: Session;
   offline: boolean;
   sessionId: string;
   answers: Session["answers"];
-  calls: { call: "save" | "resume"; body: unknown }[];
+  calls: { call: "save" | "late" | "resume"; body: unknown }[];
 }
 
 function backend(): Backend {
@@ -68,16 +79,7 @@ function serve(page: Page, server: Backend) {
       };
       server.calls.push({ call: "save", body });
       if (body.sessionId !== server.sessionId) {
-        await route.fulfill({
-          status: 409,
-          json: {
-            error: {
-              code: "SESSION_SUPERSEDED",
-              message: "Bài làm này đã được mở ở nơi khác.",
-              requestId: "req-1",
-            },
-          },
-        });
+        await route.fulfill(ELSEWHERE);
         return;
       }
       server.answers = { ...server.answers, ...body.answers };
@@ -87,6 +89,17 @@ function serve(page: Page, server: Backend) {
           savedAt: data.serverTime,
           deadlineAt: data.attempt.deadlineAt,
         },
+      });
+    },
+    "POST /app/attempts/paper/late-answers": async (route) => {
+      const body = route.request().postDataJSON() as { sessionId: string };
+      server.calls.push({ call: "late", body });
+      if (body.sessionId !== server.sessionId) {
+        await route.fulfill(ELSEWHERE);
+        return;
+      }
+      await route.fulfill({
+        json: { receivedAt: data.attempt.deadlineAt, late: ["q1"], notKept: [] },
       });
     },
     "POST /app/assignments/assignment/attempts": async (route) => {
@@ -143,7 +156,7 @@ test("answers a closed tab left are saved when the student continues from Home",
   await expect.poll(() => draftAnswers(reopened)).toBeNull();
 });
 
-test("a draft is forgotten when another device has taken the attempt", async ({
+test("a draft another device's takeover left behind is dropped, and the student is told", async ({
   page,
   context,
 }) => {
@@ -158,6 +171,64 @@ test("a draft is forgotten when another device has taken the attempt", async ({
     { call: "save", body: { sessionId: "session-1", answers: PICKED } },
     { call: "resume", body: { resume: "paper" } },
   ]);
+  await expect(
+    reopened.getByText(
+      "Câu trả lời mới nhất của bạn ở câu 1 trên thiết bị này có thể chưa được lưu, vì bài đã được làm tiếp ở nơi khác. Hãy kiểm tra lại.",
+    ),
+  ).toBeVisible();
   await expect(reopened.getByRole("radio", { name: "Đáp án A" })).not.toBeChecked();
   await expect.poll(() => draftAnswers(reopened)).toBeNull();
+});
+
+test("a paper opened again after a takeover names the answers that stayed behind", async ({
+  page,
+  context,
+}) => {
+  const server = backend();
+  await strand(page, server);
+  server.sessionId = "session-2";
+
+  const reopened = await context.newPage();
+  await serve(reopened, server);
+  await reopened.goto("/attempts/paper");
+
+  await expect(
+    reopened.getByText(
+      "Câu trả lời mới nhất của bạn ở câu 1 trên thiết bị này có thể chưa được lưu, vì bài đã được làm tiếp ở nơi khác. Hãy kiểm tra lại.",
+    ),
+  ).toBeVisible();
+  await expect(reopened.getByRole("radio", { name: "Đáp án A" })).not.toBeChecked();
+  await expect(reopened.getByRole("radio", { name: "Đáp án A" })).toBeEnabled();
+  await expect.poll(() => draftAnswers(reopened)).toBeNull();
+});
+
+test("answers a closed tab left go to the teacher once the time has run out, and Home says so", async ({
+  page,
+  context,
+}) => {
+  const server = backend();
+  await strand(page, server);
+
+  const reopened = await context.newPage();
+  await reopened.clock.install({ time: Date.now() + 2 * 60 * 60_000 });
+  await serve(reopened, server);
+  await reopened.goto("/");
+
+  await expect(
+    reopened.getByText(
+      "1 câu trả lời vừa gửi được cho giáo viên nhưng đến sau khi hết giờ nên chưa được tính điểm.",
+    ),
+  ).toBeVisible();
+  expect(server.calls).toEqual([
+    {
+      call: "late",
+      body: {
+        sessionId: "session-1",
+        answers: { q1: { answer: PICKED.q1, typedAt: expect.any(String) } },
+      },
+    },
+  ]);
+  expect(await draftAnswers(reopened)).toBeNull();
+  await reopened.getByRole("button", { name: "Xem bài" }).click();
+  await expect(reopened).toHaveURL(/\/attempts\/paper\/result$/);
 });

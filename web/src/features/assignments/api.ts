@@ -4,7 +4,11 @@ import {
   holdSession,
   releaseSession,
 } from "@/features/take-test/heldSession";
-import { saveStrandedDraft } from "@/features/take-test/strandedDraft";
+import {
+  holdFate,
+  saveStrandedDraft,
+  type DraftFate,
+} from "@/features/take-test/strandedDraft";
 import { formatInTimeZone } from "date-fns-tz";
 import { api, downloadFile } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/errors";
@@ -96,10 +100,19 @@ export function getMyAssignment(id: string, signal?: AbortSignal) {
  * attempt and never starts one: a 409 `ATTEMPT_CLOSED` means it has ended, and
  * the tab forgets its session. It rejects without either when the stranded
  * answers could not be sent. The tab then holds the session the resume
- * returned, and keeps the one it held when the resume fails.
+ * returned, and keeps the one it held when the resume fails. `onLate` hears
+ * which of those answers do not count, because they came after the attempt's
+ * time ran out; the attempt has then ended. Answers left behind by a takeover
+ * are told by the paper itself, which can name the questions.
  */
-export async function continueAttempt(assignmentId: string, attemptId: string) {
-  await saveStrandedDraft(attemptId);
+export async function continueAttempt(
+  assignmentId: string,
+  attemptId: string,
+  onLate: (attemptId: string, fate: DraftFate) => void,
+) {
+  const fate = await saveStrandedDraft(attemptId);
+  if (fate.replaced.length > 0) holdFate(attemptId, fate);
+  else onLate(attemptId, fate);
   if (heldSession(attemptId) !== null) {
     const read = await getAttempt(attemptId);
     if (read.superseded !== true) return read;

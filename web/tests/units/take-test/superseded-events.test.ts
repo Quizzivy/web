@@ -12,6 +12,7 @@ import { session } from "./support";
 
 vi.mock("@/features/take-test/api", () => ({
   saveAnswers: vi.fn(),
+  sendLateAnswers: vi.fn(),
   submitAttempt: vi.fn(),
   recordAudioPlay: vi.fn(),
   recordGroupAudioPlay: vi.fn(),
@@ -132,7 +133,26 @@ it("sends what a reload left when the paper opens already superseded", async () 
   expect(pending()).toEqual([]);
 });
 
-it("sends nothing for a paper that is not superseded", async () => {
+it("sends what a tab still held when its paper ended without another save", async () => {
+  hydrate();
+  beginSession("att-1", "ses-1");
+  record("att-1", "network_offline");
+  saved.mockRejectedValue(
+    new ApiError({ status: 409, code: "ATTEMPT_CLOSED", message: "closed" }),
+  );
+
+  await store().flush();
+  await vi.advanceTimersByTimeAsync(0);
+
+  expect(store().lock).toBe("closed");
+  expect(sent).toHaveBeenCalledOnce();
+  expect(sent.mock.calls[0]![1].events.map((event) => event.kind)).toEqual([
+    "network_offline",
+  ]);
+  expect(pending()).toEqual([]);
+});
+
+it("sends nothing on its own while the paper goes on", async () => {
   hydrate();
   beginSession("att-1", "ses-1");
   record("att-1", "copy");

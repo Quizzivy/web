@@ -99,7 +99,7 @@ describe.each(["vi", "en"] as const)("notification literal strings in %s", (loca
 });
 
 /** TEMPLATES counts each locale's notification templates: English has both forms of its nine counted sentences, Vietnamese the one form it reads; a message has a sentence for one and another for many in both. */
-const TEMPLATES = { vi: 42, en: 51 } as const;
+const TEMPLATES = { vi: 43, en: 53 } as const;
 
 function expectCollisionFreeTemplates(locale: "vi" | "en") {
   const templates: unknown = i18n.getResource(

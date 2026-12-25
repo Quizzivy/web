@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   clearAnswerDrafts,
+  dropDraft,
   isOverdue,
   overdueAttempts,
   readDraft,
@@ -9,7 +10,6 @@ import {
 } from "@/features/take-test/draft";
 
 const KEY = "quizzivy.answer-draft.attempt";
-const NOTHING = { answers: {}, typedAt: {} };
 
 const pending = { q1: { type: "text" as const, value: "pending answer" } };
 
@@ -33,19 +33,21 @@ afterEach(() => {
 
 it("only restores a draft for its student and active session", () => {
   writeDraft("attempt", draft());
-  expect(readDraft("attempt", "another-student", "session")).toEqual(NOTHING);
-  expect(readDraft("attempt", "student", "another-session")).toEqual(NOTHING);
+  expect(readDraft("attempt", "another-student", "session")).toBeNull();
+  expect(readDraft("attempt", "student", "another-session")).toBeNull();
   expect(readDraft("attempt", "student", "session")).toMatchObject({
     answers: pending,
     typedAt: { q1: 1500 },
   });
 });
 
-it("still holds the answers once their deadline has passed, and not once they are confirmed", () => {
-  writeDraft("attempt", draft({ deadlineAt: 1 }));
-  expect(readDraft("attempt", "student", "session").answers).toEqual(pending);
-  expect(localStorage.getItem(KEY)).not.toBeNull();
-  writeDraft("attempt", draft({ answers: {}, typedAt: {} }));
+it("still holds the answers once their deadline has passed, and not once their writer drops them", () => {
+  const raw = writeDraft("attempt", draft({ deadlineAt: 1 }));
+  expect(readDraft("attempt", "student", "session")).toMatchObject({
+    answers: pending,
+    raw,
+  });
+  dropDraft("attempt", raw!);
   expect(localStorage.getItem(KEY)).toBeNull();
 });
 
@@ -54,7 +56,7 @@ it("keeps a matching answer", () => {
     q1: { type: "matching" as const, pairs: { i1: "o2", i2: "o1" } },
   };
   writeDraft("attempt", draft({ answers }));
-  expect(readDraft("attempt", "student", "session").answers).toEqual(answers);
+  expect(readDraft("attempt", "student", "session")).toMatchObject({ answers });
 });
 
 it("drops an entry it cannot read and keeps the rest of the draft", () => {
@@ -100,7 +102,7 @@ it("still clears a draft whose frame does not parse", () => {
     KEY,
     JSON.stringify({ studentId: "student", sessionId: "session", answers: {} }),
   );
-  expect(readDraft("attempt", "student", "session")).toEqual(NOTHING);
+  expect(readDraft("attempt", "student", "session")).toBeNull();
   expect(localStorage.getItem(KEY)).toBeNull();
 });
 

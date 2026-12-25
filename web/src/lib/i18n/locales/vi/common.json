@@ -338,7 +338,8 @@
     "missed": {
       "waiting_other": "{{count}} câu trả lời chưa gửi được đang giữ trên thiết bị này và sẽ được gửi khi có mạng. Đừng đăng xuất trước lúc đó.",
       "late_other": "Câu trả lời mới nhất của bạn ở câu {{questions}} đến sau khi hết giờ nên chưa được tính điểm. Giáo viên vẫn đọc được và có thể tính điểm cho bạn.",
-      "lost_other": "Câu trả lời mới nhất của bạn ở câu {{questions}} chưa được lưu trước khi bài kết thúc nên không được tính điểm."
+      "lost_other": "Câu trả lời mới nhất của bạn ở câu {{questions}} chưa được lưu trước khi bài kết thúc nên không được tính điểm.",
+      "replaced_other": "Câu trả lời mới nhất của bạn ở câu {{questions}} trên thiết bị này có thể chưa được lưu, vì bài đã được làm tiếp ở nơi khác. Hãy kiểm tra lại."
     },
     "manualGrading": "giáo viên chấm",
     "points_other": "{{points}} điểm",

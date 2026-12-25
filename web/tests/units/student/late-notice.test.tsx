@@ -28,7 +28,10 @@ const SENT =
 const UNSAVED =
   "1 câu trả lời không kịp lưu trước khi bài kết thúc nên không được tính điểm.";
 
-let reply: { late: string[]; typedAfter: string[] } | null;
+const LEFT_BEHIND =
+  "2 câu trả lời trên thiết bị này có thể chưa được lưu, vì bài đã được làm tiếp ở nơi khác. Hãy kiểm tra lại.";
+
+let reply: { late: string[]; notKept: string[] } | null;
 let sent: unknown[];
 
 function keepDraft(deadlineAt = Date.now() - 60_000) {
@@ -51,7 +54,7 @@ function keepDraft(deadlineAt = Date.now() - 60_000) {
 beforeEach(() => {
   localStorage.clear();
   sent = [];
-  reply = { late: [FIRST], typedAfter: [] };
+  reply = { late: [FIRST], notKept: [] };
   server.use(
     http.post(`${BASE}/app/attempts/${ATTEMPT}/late-answers`, async ({ request }) => {
       sent.push(await request.json());
@@ -100,10 +103,25 @@ describe("answers left on the device of a paper whose time is up", () => {
   });
 
   it("says apart which were not kept at all", async () => {
-    reply = { late: [FIRST], typedAfter: [SECOND] };
+    reply = { late: [FIRST], notKept: [SECOND] };
     keepDraft();
     open();
     expect(await screen.findByText(`${SENT} ${UNSAVED}`)).toBeInTheDocument();
+  });
+
+  it("says which may not have been saved when the paper went on somewhere else, with no result to open", async () => {
+    server.use(
+      http.post(`${BASE}/app/attempts/${ATTEMPT}/late-answers`, () =>
+        contractJson("/app/attempts/{id}/late-answers", "post", 409, {
+          error: { code: "SESSION_SUPERSEDED", message: "x", requestId: FIRST },
+        }),
+      ),
+    );
+    keepDraft();
+    open();
+    expect(await screen.findByText(LEFT_BEHIND)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Xem bài" })).toBeNull();
+    expect(localStorage.getItem(KEY)).toBeNull();
   });
 
   it("wait for the network, and go when the device is back online", async () => {
@@ -113,7 +131,7 @@ describe("answers left on the device of a paper whose time is up", () => {
     await waitFor(() => expect(sent).toHaveLength(1));
     expect(localStorage.getItem(KEY)).not.toBeNull();
 
-    reply = { late: [], typedAfter: [SECOND] };
+    reply = { late: [], notKept: [SECOND] };
     act(() => {
       window.dispatchEvent(new Event("online"));
     });
@@ -127,7 +145,7 @@ describe("answers left on the device of a paper whose time is up", () => {
     expect(await screen.findByText("home")).toBeInTheDocument();
     expect(sent).toEqual([]);
 
-    reply = { late: [], typedAfter: [] };
+    reply = { late: [], notKept: [] };
     keepDraft();
     act(() => {
       window.dispatchEvent(new Event("online"));

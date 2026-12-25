@@ -147,7 +147,7 @@ beforeEach(() => {
     .mockImplementation(async () => ({
       receivedAt: new Date().toISOString(),
       late: ["q2"],
-      typedAfter: [],
+      notKept: [],
     }));
   vi.mocked(submitAttempt)
     .mockReset()
@@ -340,7 +340,9 @@ describe("the header at 1280", () => {
 
     expect(store().lock).toBe("superseded");
     expect(
-      screen.getByText("Bài này đang mở ở thiết bị khác. Bạn không thể sửa ở đây nữa."),
+      screen.getByText(
+        /^Bài này đang mở ở thiết bị khác\. Bạn không thể sửa ở đây nữa\./,
+      ),
     ).toBeInTheDocument();
     expect(banner().getByText(TITLE)).toBeInTheDocument();
     expect(banner().queryByText(FAILED)).toBeNull();
@@ -811,7 +813,7 @@ describe("the header on a phone", () => {
     await pass(FLUSH_DEBOUNCE_MS);
 
     const message = screen.getByText(
-      "Bài này đang mở ở thiết bị khác. Bạn không thể sửa ở đây nữa.",
+      /^Bài này đang mở ở thiết bị khác\. Bạn không thể sửa ở đây nữa\. .+ có thể chưa được lưu/,
     );
     expect(message.parentElement).toHaveClass("bg-warning-soft", "border-b");
     expect(message.parentElement?.previousElementSibling).toBe(

@@ -2497,7 +2497,7 @@
       "reported": "Máy của học viên báo, không kiểm chứng được",
       "typed": "Gõ lần cuối",
       "notReported": "Không báo giờ gõ",
-      "keyReleased": "Khi các câu này đến, học viên đã có thể xem đáp án hoặc lời giải của đề.",
+      "resultReleased": "Khi các câu này đến, học viên đã có thể xem điểm từng câu, đáp án, lời giải hoặc lời thoại của bài.",
       "goTo": "Đến câu",
       "accept_other": "Chấp nhận {{count}} câu",
       "acceptedBy": "Câu {{questions}} đến sau khi hết giờ và đã được {{name}} chấp nhận lúc {{when}}.",

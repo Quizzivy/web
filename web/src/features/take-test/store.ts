@@ -1,13 +1,6 @@
 import { create } from "zustand";
 import { useGroupPlaybackStore } from "./groupPlayback";
-import {
-  clearDraft,
-  dropDraft,
-  readDraft,
-  strandedDraft,
-  writeDraft,
-  type Unsent,
-} from "./draft";
+import { dropDraft, readDraft, writeDraft, type Unsent } from "./draft";
 import {
   drain as drainEvents,
   pending as pendingEvents,
@@ -23,8 +16,14 @@ import {
   settlePaperTime,
 } from "./activeTime";
 import { keepLate, type LateOutcome } from "./lateAnswers";
-import type { DraftFate } from "./strandedDraft";
-import { notReached, refusedDeadline, remainingMs, serverMoment } from "./timeLeft";
+import { ALL_WELL, bothFates, isWell, type DraftFate } from "./strandedDraft";
+import {
+  notReached,
+  refusedClock,
+  remainingMs,
+  serverMoment,
+  type PaperClock,
+} from "./timeLeft";
 import {
   getAttempt,
   recordAudioPlay,
@@ -76,6 +75,8 @@ interface TakeTestState {
   lateIds: readonly string[];
   /** Questions whose last answer was never saved, on a paper that takes no more. */
   lostIds: readonly string[];
+  /** Questions whose last answer here was unsaved when the student went on with the paper somewhere else. */
+  replacedIds: readonly string[];
   audioPlays: Record<string, number>;
   integrity: IntegrityPolicy | null;
   /** The assignment's mode: under `flexible` the deadline is the student's close (F1). */
@@ -109,7 +110,7 @@ interface TakeTestState {
    */
   flush: (report?: boolean) => Promise<boolean>;
   submit: (reason?: SubmitReason) => Promise<void>;
-  /** Names questions whose answer an earlier tab left, and which does not count. */
+  /** Names questions whose answer an earlier tab left, and which does not count or may not. */
   noteFate: (fate: DraftFate) => void;
   lockNow: (reason: LockReason) => void;
   reset: (options?: { keepDraft?: boolean }) => void;
@@ -145,6 +146,7 @@ const initial = {
   typedAt: {} as Record<string, number>,
   lateIds: [] as readonly string[],
   lostIds: [] as readonly string[],
+  replacedIds: [] as readonly string[],
   audioPlays: {} as Record<string, number>,
   integrity: null,
   mode: "strict" as AssignmentMode,
@@ -176,10 +178,7 @@ export const useTakeTestStore = create<TakeTestState>((set, get) => ({
     }
     set((state) => {
       const sameAttempt = state.attemptId === session.attempt.id;
-      const recovered =
-        session.attempt.status === "in_progress" && session.superseded !== true
-          ? readDraft(session.attempt.id, session.attempt.studentId, session.sessionId)
-          : NOTHING_UNSENT;
+      const recovered = sameAttempt ? NOTHING_UNSENT : adoptDraft(session);
       const dirty = sameAttempt
         ? new Set(state.dirty)
         : new Set(Object.keys(recovered.answers));
@@ -195,6 +194,7 @@ export const useTakeTestStore = create<TakeTestState>((set, get) => ({
         typedAt: sameAttempt ? state.typedAt : recovered.typedAt,
         lateIds: sameAttempt ? state.lateIds : [],
         lostIds: sameAttempt ? state.lostIds : [],
+        replacedIds: sameAttempt ? state.replacedIds : [],
         sessionId: session.sessionId,
         beaconToken: session.beaconToken,
         questions: session.questions,
@@ -398,7 +398,7 @@ export const useTakeTestStore = create<TakeTestState>((set, get) => ({
         return;
       }
       if (notReached(error)) {
-        reopen(refusedDeadline(error));
+        reopen(refusedClock(error));
         set({ submitState: "idle" });
         return;
       }
@@ -409,12 +409,8 @@ export const useTakeTestStore = create<TakeTestState>((set, get) => ({
     }
   },
 
-  noteFate: ({ late, lost }) => {
-    if (late.length + lost.length > 0)
-      set((state) => ({
-        lateIds: [...new Set([...state.lateIds, ...late])],
-        lostIds: [...new Set([...state.lostIds, ...lost])],
-      }));
+  noteFate: (fate) => {
+    if (!isWell(fate)) set((state) => told(state, fate));
   },
 
   lockNow: (reason) => {
@@ -429,8 +425,8 @@ export const useTakeTestStore = create<TakeTestState>((set, get) => ({
 
   reset: (options) => {
     useGroupPlaybackStore.getState().reset(options?.keepDraft);
-    if (options?.keepDraft !== true && get().attemptId !== null)
-      clearDraft(get().attemptId!);
+    if (options?.keepDraft !== true) dropOwnDraft(get().attemptId);
+    ownDraft = null;
     generation += 1;
     activeFlush = null;
     activeLate = null;
@@ -500,14 +496,21 @@ function handedIn(
 }
 
 /**
- * reopen lets the student write again on a paper whose deadline turned out to
- * be later than this tab knew: extended while it was offline, or reached
- * early by a fast clock.
+ * reopen lets the student write again on a paper whose time is not up: its
+ * deadline was moved later while this tab was offline, or the device's clock
+ * was set forward since the server was last heard. The time left is measured on
+ * the server's clock from here, and no answer was typed later than now.
  */
-function reopen(deadlineAt: number | null): void {
+function reopen({ deadlineAt, serverTime }: PaperClock): void {
   useTakeTestStore.setState((state) => ({
     lock: state.lock === "deadline" ? null : state.lock,
     deadlineAt: deadlineAt ?? state.deadlineAt,
+    ...(serverTime !== null && {
+      offsetMs: serverTime - Date.now(),
+      typedAt: Object.fromEntries(
+        Object.entries(state.typedAt).map(([id, at]) => [id, Math.min(at, serverTime)]),
+      ),
+    }),
   }));
   const state = useTakeTestStore.getState();
   if (state.lock !== null) return;
@@ -560,28 +563,28 @@ async function sendLate(): Promise<boolean> {
   if (generation !== epoch) return false;
   switch (outcome.kind) {
     case "open":
-      reopen(outcome.deadlineAt);
+      reopen(outcome.clock);
       return false;
     case "superseded":
       if (lock === "closed") {
-        settle(missed, {});
+        settle(missed, { ...ALL_WELL, replaced: Object.keys(missed.answers) });
         return true;
       }
       useTakeTestStore.getState().lockNow("superseded");
       return false;
     case "kept":
-      settle(missed, { lateIds: outcome.questionIds, lostIds: outcome.lostIds });
+      settle(missed, { ...ALL_WELL, late: outcome.questionIds, lost: outcome.lostIds });
       return true;
     case "refused":
-      settle(missed, { lostIds: Object.keys(missed.answers) });
+      settle(missed, { ...ALL_WELL, lost: outcome.lostIds });
       return true;
   }
 }
 
 /**
  * sendsAlone says whether late answers go on their own rather than with the
- * hand-in that the deadline brings: the paper has ended, or the server ran out
- * of time before this tab's own deadline, as when the assignment was closed early.
+ * hand-in that the deadline brings: the paper has ended, or the server says the
+ * time is up while this device's clock, set back since, still has some left.
  */
 function sendsAlone(state: TakeTestState): boolean {
   return (
@@ -589,22 +592,35 @@ function sendsAlone(state: TakeTestState): boolean {
   );
 }
 
-/** settle takes answers off what is unsaved once the server has said what becomes of them. */
-function settle(
-  missed: Unsent,
-  { lateIds = [], lostIds = [] }: Partial<Pick<TakeTestState, "lateIds" | "lostIds">>,
-): void {
+/** settle takes answers off what is unsaved once it is known what becomes of them. */
+function settle(missed: Unsent, fate: DraftFate): void {
   useTakeTestStore.setState((state) => ({
     dirty: stillDirty(state, missed.answers),
-    lateIds: [...new Set([...state.lateIds, ...lateIds])],
-    lostIds: [...new Set([...state.lostIds, ...lostIds])],
+    ...told(state, fate),
     retryDelayMs: RETRY_BASE_MS,
   }));
 }
 
+/** told is what the paper says became of its answers once `fate` is added to it. */
+function told(
+  state: TakeTestState,
+  fate: DraftFate,
+): Pick<TakeTestState, "lateIds" | "lostIds" | "replacedIds"> {
+  const { late, lost, replaced } = bothFates(
+    { late: state.lateIds, lost: state.lostIds, replaced: state.replacedIds },
+    fate,
+  );
+  return {
+    lateIds: [...new Set(late)],
+    lostIds: [...new Set(lost)],
+    replacedIds: [...new Set(replaced)],
+  };
+}
+
 /**
- * The next try at handing over late answers with no hand-in to carry them. A hand-in that was under way goes on with them; one that ended
- * without this tab only leaves its answers.
+ * The next try at handing over late answers with no hand-in to carry them. A
+ * hand-in that was under way goes on with them; one that ended without this tab
+ * only leaves its answers.
  */
 let pendingLate: ReturnType<typeof setTimeout> | undefined;
 
@@ -698,7 +714,7 @@ useTakeTestStore.subscribe((state, previous) => {
       state.lock !== previous.lock ||
       state.deadlineAt !== previous.deadlineAt)
   ) {
-    persistPending(state, previous);
+    persistPending(state);
     if (state.attemptId !== previous.attemptId && state.dirty.size > 0) scheduleFlush();
   }
   if (
@@ -716,16 +732,28 @@ useTakeTestStore.subscribe((state, previous) => {
   }
 });
 
+/**
+ * onLock does what a lock ends. A paper that has ended, or went on elsewhere,
+ * takes no more saves, so the events still held go out on their own: those of a
+ * tab that was offline until after the deadline would otherwise be lost. What
+ * was typed on a paper that went on elsewhere stays on the page, where the
+ * student can compare it, and is named as left behind.
+ */
 function onLock(state: TakeTestState): void {
   if (state.lock === null) return;
   useGroupPlaybackStore.getState().lockNow(state.lock);
-  if (state.lock === "closed" || state.lock === "superseded") cancelDeadline();
+  const over = state.lock === "closed" || state.lock === "superseded";
+  if (over) cancelDeadline();
   if (state.attemptId === null) return;
   if (state.lock === "closed") releaseSession(state.attemptId);
+  if (over && state.sessionId !== null)
+    void abandonSession(state.attemptId, state.sessionId);
   if (state.submitState === "idle" && state.dirty.size > 0 && sendsAlone(state))
     scheduleLate(0);
-  if (state.lock === "superseded" && state.sessionId !== null)
-    void abandonSession(state.attemptId, state.sessionId);
+  if (state.lock === "superseded" && state.dirty.size > 0)
+    useTakeTestStore
+      .getState()
+      .noteFate({ ...ALL_WELL, replaced: Object.keys(unsent(state).answers) });
 }
 
 const FLAGS_PREFIX = "quizzivy.flags.";
@@ -843,26 +871,42 @@ export const takeTestStore = {
 export { getAttempt, remainingMs };
 
 /**
+ * The draft this tab wrote last, or took over when the paper loaded, as text.
+ * Another tab of the browser may hold the same session with answers of its own
+ * still to be sent, so a tab removes no draft but this one.
+ */
+let ownDraft: string | null = null;
+
+function adoptDraft(session: AttemptSession): Unsent {
+  if (session.attempt.status !== "in_progress" || session.superseded === true)
+    return NOTHING_UNSENT;
+  const draft = readDraft(
+    session.attempt.id,
+    session.attempt.studentId,
+    session.sessionId,
+  );
+  ownDraft = draft?.raw ?? null;
+  return draft ?? NOTHING_UNSENT;
+}
+
+function dropOwnDraft(attemptId: string | null): void {
+  if (attemptId !== null && ownDraft !== null) dropDraft(attemptId, ownDraft);
+  ownDraft = null;
+}
+
+/**
  * persistPending keeps the unsaved answers in this browser until the server
  * has them, a paper that ended included: they are still to be handed over as
- * late. A paper that loads already ended leaves the draft as it found it.
+ * late.
  */
-function persistPending(state: TakeTestState, previous: TakeTestState) {
+function persistPending(state: TakeTestState) {
   if (state.attemptId === null || state.studentId === null || state.sessionId === null)
     return;
-  if (state.lock === "superseded") {
-    const stored = strandedDraft(state.attemptId, state.studentId);
-    if (stored !== null && stored.sessionId === state.sessionId)
-      dropDraft(state.attemptId, stored.raw);
+  if (state.lock === "superseded" || state.dirty.size === 0) {
+    dropOwnDraft(state.attemptId);
     return;
   }
-  if (
-    state.lock === "closed" &&
-    state.dirty.size === 0 &&
-    state.attemptId !== previous.attemptId
-  )
-    return;
-  writeDraft(state.attemptId, {
+  ownDraft = writeDraft(state.attemptId, {
     studentId: state.studentId,
     sessionId: state.sessionId,
     deadlineAt: state.deadlineAt,

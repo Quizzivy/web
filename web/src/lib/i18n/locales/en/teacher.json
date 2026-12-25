@@ -2636,7 +2636,7 @@
       "reported": "What the student's device says, not checked",
       "typed": "Last typed",
       "notReported": "No typing time given",
-      "keyReleased": "When these answers arrived, the student could already see the paper's correct answers or explanations.",
+      "resultReleased": "When these answers arrived, the student could already see the paper's marks, correct answers, explanations or transcripts.",
       "goTo": "Go to question",
       "accept_one": "Accept {{count}} answer",
       "accept_other": "Accept {{count}} answers",

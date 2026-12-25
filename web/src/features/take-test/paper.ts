@@ -12,12 +12,14 @@ import type { LockReason, SubmitState } from "./store";
 /**
  * Missed is what became of answers that were not on the server when the paper
  * locked: how many are still to be sent, and the numbers of the questions whose
- * last answer came too late to count, or was never saved at all.
+ * last answer came too late to count, was never saved at all, or was left behind
+ * here when the student went on with the paper somewhere else.
  */
 export type Missed = Readonly<{
   waiting: number;
   late: readonly number[];
   lost: readonly number[];
+  replaced: readonly number[];
 }>;
 
 /**

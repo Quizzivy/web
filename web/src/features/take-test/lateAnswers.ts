@@ -1,17 +1,18 @@
 import { ApiError, type ApiErrorCode } from "@/lib/api/errors";
 import { sendLateAnswers } from "./api";
 import type { Unsent } from "./draft";
-import { notReached, refusedDeadline } from "./timeLeft";
+import { notReached, refusedClock, type PaperClock } from "./timeLeft";
 
 /**
  * LateOutcome is what the server did with answers that missed the deadline.
- * `kept` names the questions whose late answer is on the paper and does not
- * count, and in `lostIds` those whose answer was not kept, because it was typed
- * after the deadline; a question in neither lost nothing. `open` says the deadline moved
- * later meanwhile, so the answers are saved as usual. `superseded` says the
- * student went on with the paper in another tab or device, whose answers are
- * the newer ones. `refused` says the paper takes them no more: it was handed in
- * before its time, or was voided.
+ * `kept` names the questions whose answer the teacher can read and which does
+ * not count, and in `lostIds` those whose answer neither counts nor was kept; a
+ * question in neither lost nothing. `open` says the time is not up after all:
+ * the deadline moved later meanwhile, or the device's clock runs ahead, so the
+ * answers are saved as usual. `superseded` says the student went on with the
+ * paper in another tab or device. `refused` says the paper takes them no more,
+ * because it was handed in before its time or was voided, and names in
+ * `lostIds` the questions whose answer is not the one that was handed in.
  */
 export type LateOutcome =
   | {
@@ -19,9 +20,9 @@ export type LateOutcome =
       readonly questionIds: readonly string[];
       readonly lostIds: readonly string[];
     }
-  | { readonly kind: "open"; readonly deadlineAt: number | null }
+  | { readonly kind: "open"; readonly clock: PaperClock }
   | { readonly kind: "superseded" }
-  | { readonly kind: "refused" };
+  | { readonly kind: "refused"; readonly lostIds: readonly string[] };
 
 const REFUSALS: ReadonlySet<string> = new Set<ApiErrorCode>([
   "ATTEMPT_CLOSED",
@@ -52,12 +53,19 @@ export async function keepLate(
   );
   try {
     const taken = await sendLateAnswers(attemptId, { sessionId, answers });
-    return { kind: "kept", questionIds: taken.late, lostIds: taken.typedAfter };
+    return { kind: "kept", questionIds: taken.late, lostIds: taken.notKept };
   } catch (error) {
-    if (notReached(error)) return { kind: "open", deadlineAt: refusedDeadline(error) };
+    if (notReached(error)) return { kind: "open", clock: refusedClock(error) };
     if (!(error instanceof ApiError)) throw error;
     if (error.code === "SESSION_SUPERSEDED") return { kind: "superseded" };
-    if (REFUSALS.has(error.code)) return { kind: "refused" };
+    if (REFUSALS.has(error.code))
+      return { kind: "refused", lostIds: missing(error, Object.keys(answers)) };
     throw error;
   }
+}
+
+/** missing is the questions of `sent` a refusal says the paper lacks: all of them when it names none. */
+function missing(error: ApiError, sent: readonly string[]): readonly string[] {
+  const named = error.details?.["questionIds"];
+  return Array.isArray(named) ? sent.filter((id) => named.includes(id)) : sent;
 }

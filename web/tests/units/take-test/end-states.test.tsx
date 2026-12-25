@@ -313,7 +313,7 @@ describe("the submitted screen of a paper that ran out of time offline", () => {
     vi.mocked(sendLateAnswers).mockResolvedValue({
       receivedAt: new Date().toISOString(),
       late: [q(4)],
-      typedAfter: [q(5)],
+      notKept: [q(5)],
     });
     vi.mocked(submitAttempt)
       .mockReset()

@@ -47,7 +47,7 @@ beforeEach(() => {
     .mockResolvedValue({
       receivedAt: "2026-09-01T08:30:01.000Z",
       late: ["q1"],
-      typedAfter: [],
+      notKept: [],
     });
   counted.mockReset();
   store().reset();

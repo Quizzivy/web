@@ -183,9 +183,9 @@ export function LateAnswersCard({
               )}
             </div>
             <LateFacts entries={waiting} deadlineAt={data.attempt.deadlineAt} />
-            {waiting.some(({ late }) => late.keyReleased) && (
+            {waiting.some(({ late }) => late.resultReleased) && (
               <Callout tone="warning" size="md">
-                {t("review.late.keyReleased")}
+                {t("review.late.resultReleased")}
               </Callout>
             )}
             <div className="flex flex-wrap items-center gap-1.5 text-sm">

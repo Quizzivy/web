@@ -11,7 +11,7 @@ import { Segmented } from "@/components/ui/segmented";
 import { listMyAssignments } from "@/features/assignments/api";
 import { QuestionProse } from "@/components/shared/content/QuestionProse";
 import { ReviewGroup, type GapWord } from "@/features/media";
-import { missedLines } from "@/features/take-test/missed";
+import { missedLines, NOTHING_MISSED } from "@/features/take-test/missed";
 import { questionKind } from "@/features/take-test/questionType";
 import {
   chosenWord,
@@ -332,7 +332,7 @@ function Loaded({
 
       {late.length > 0 && (
         <Callout tone="warning">
-          {missedLines({ waiting: 0, late, lost: [] }, t).join(" ")}
+          {missedLines({ ...NOTHING_MISSED, late }, t).join(" ")}
         </Callout>
       )}
 

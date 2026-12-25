@@ -123,7 +123,7 @@ beforeEach(() => {
     .mockImplementation(async (_, sent) => ({
       receivedAt: new Date().toISOString(),
       late: Object.keys(sent.answers),
-      typedAfter: [],
+      notKept: [],
     }));
   vi.mocked(submitAttempt)
     .mockReset()
@@ -599,7 +599,9 @@ describe("the Submit dialog", () => {
     expect(store().lock).toBe("superseded");
     noDialog();
     expect(
-      screen.getByText("Bài này đang mở ở thiết bị khác. Bạn không thể sửa ở đây nữa."),
+      screen.getByText(
+        "Bài này đang mở ở thiết bị khác. Bạn không thể sửa ở đây nữa. Câu trả lời mới nhất của bạn ở câu 5 trên thiết bị này có thể chưa được lưu, vì bài đã được làm tiếp ở nơi khác. Hãy kiểm tra lại.",
+      ),
     ).toBeInTheDocument();
     expect(header().queryByRole("button", { name: SUBMIT })).toBeNull();
 

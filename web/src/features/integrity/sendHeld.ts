@@ -22,9 +22,10 @@ export async function sendHeld(
 }
 
 /**
- * abandonSession is what a tab does when it learns its session was taken over:
- * the events it holds under that session go out once, whatever the answer, and
- * nothing is recorded until the tab holds a session again.
+ * abandonSession is what a tab does when it learns that its session was taken
+ * over or that the paper has ended: the events it holds under that session go
+ * out once, whatever the answer, and nothing is recorded until the tab holds a
+ * session again.
  */
 export function abandonSession(attemptId: string, sessionId: string): Promise<void> {
   return sendHeld(attemptId, sessionId, surrender(attemptId, sessionId));

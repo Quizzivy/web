@@ -92,7 +92,7 @@ function serve(page: Page, server: Backend) {
     "POST /app/attempts/paper/late-answers": async (route) => {
       server.calls.push({ call: "late", body: route.request().postDataJSON() });
       await route.fulfill({
-        json: { receivedAt: data.attempt.deadlineAt, late: ["q1"], typedAfter: [] },
+        json: { receivedAt: data.attempt.deadlineAt, late: ["q1"], notKept: [] },
       });
     },
     "POST /app/assignments/assignment/attempts": async (route) => {
@@ -149,7 +149,7 @@ test("answers a closed tab left are saved when the student continues from Home",
   await expect.poll(() => draftAnswers(reopened)).toBeNull();
 });
 
-test("a draft is forgotten when another device has taken the attempt", async ({
+test("a draft another device's takeover left behind is dropped, and the student is told", async ({
   page,
   context,
 }) => {
@@ -164,6 +164,11 @@ test("a draft is forgotten when another device has taken the attempt", async ({
     { call: "save", body: { sessionId: "session-1", answers: PICKED } },
     { call: "resume", body: { resume: "paper" } },
   ]);
+  await expect(
+    reopened.getByText(
+      "1 câu trả lời trên thiết bị này có thể chưa được lưu, vì bài đã được làm tiếp ở nơi khác. Hãy kiểm tra lại.",
+    ),
+  ).toBeVisible();
   await expect(reopened.getByRole("radio", { name: "Đáp án A" })).not.toBeChecked();
   await expect.poll(() => draftAnswers(reopened)).toBeNull();
 });

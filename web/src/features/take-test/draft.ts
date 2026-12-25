@@ -61,52 +61,36 @@ export type AnswerDraft = Unsent &
   }>;
 
 /**
- * readDraft returns this student's unconfirmed answers under this session,
- * whatever their deadline: whether the time is up is the server's to say.
+ * readDraft returns this student's unconfirmed answers under this session, or
+ * null when there are none, whatever their deadline: whether the time is up is
+ * the server's to say. A draft that nobody can read is removed.
  */
 export function readDraft(
   attemptId: string,
   studentId: string,
   sessionId: string,
-): Unsent {
-  const nothing: Unsent = { answers: {}, typedAt: {} };
+): StrandedDraft | null {
+  const draft = strandedDraft(attemptId, studentId);
+  if (draft === null) dropDamaged(prefix + attemptId);
+  return draft !== null && draft.sessionId === sessionId ? draft : null;
+}
+
+/**
+ * writeDraft persists unconfirmed answers without tokens, including during a
+ * network outage, and returns the text it wrote, which dropDraft takes back: null
+ * when the browser refused it.
+ */
+export function writeDraft(attemptId: string, draft: AnswerDraft): string | null {
   try {
-    const raw = localStorage.getItem(prefix + attemptId);
-    if (raw === null) return nothing;
-    const parsed = schema.safeParse(JSON.parse(raw));
-    if (!parsed.success) {
-      clearDraft(attemptId);
-      return nothing;
-    }
-    const draft = parsed.data;
-    return draft.studentId === studentId && draft.sessionId === sessionId
-      ? draft
-      : nothing;
+    const raw = JSON.stringify(draft);
+    localStorage.setItem(prefix + attemptId, raw);
+    return raw;
   } catch {
-    return nothing;
+    return null;
   }
 }
 
-/** writeDraft persists unconfirmed answers without tokens, including during a network outage. */
-export function writeDraft(attemptId: string, draft: AnswerDraft): void {
-  try {
-    if (Object.keys(draft.answers).length === 0) clearDraft(attemptId);
-    else localStorage.setItem(prefix + attemptId, JSON.stringify(draft));
-  } catch {
-    return;
-  }
-}
-
-/** clearDraft removes local unconfirmed answers after saving or closing an attempt. */
-export function clearDraft(attemptId: string): void {
-  try {
-    localStorage.removeItem(prefix + attemptId);
-  } catch {
-    return;
-  }
-}
-
-/** StrandedDraft is a draft no live tab may be holding, with the text it was read from. */
+/** StrandedDraft is a draft as the browser holds it, with the text it was read from. */
 export type StrandedDraft = AnswerDraft & Readonly<{ raw: string }>;
 
 /**
@@ -181,6 +165,16 @@ export function clearAnswerDrafts(studentId?: string): void {
       if (studentId === undefined || writer(key) === studentId)
         localStorage.removeItem(key);
     }
+  } catch {
+    return;
+  }
+}
+
+/** dropDamaged removes a draft that nobody can read. */
+function dropDamaged(key: string): void {
+  if (writer(key) !== null) return;
+  try {
+    localStorage.removeItem(key);
   } catch {
     return;
   }

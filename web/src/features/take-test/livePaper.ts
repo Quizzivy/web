@@ -27,9 +27,11 @@ export function useLivePaperSource(): PaperSource {
   const flags = useTakeTestStore((s) => s.flags);
   const toggleFlag = useTakeTestStore((s) => s.toggleFlag);
   const lock = useTakeTestStore((s) => s.lock);
-  const waiting = useTakeTestStore((s) => s.dirty.size);
+  // A paper that went on elsewhere sends nothing more from here.
+  const waiting = useTakeTestStore((s) => (s.lock === "superseded" ? 0 : s.dirty.size));
   const lateIds = useTakeTestStore((s) => s.lateIds);
   const lostIds = useTakeTestStore((s) => s.lostIds);
+  const replacedIds = useTakeTestStore((s) => s.replacedIds);
   const submitState = useTakeTestStore((s) => s.submitState);
   const deadlineAt = useTakeTestStore((s) => s.deadlineAt);
   const offsetMs = useTakeTestStore((s) => s.offsetMs);
@@ -61,8 +63,9 @@ export function useLivePaperSource(): PaperSource {
       waiting,
       late: placesOf(questions, lateIds),
       lost: placesOf(questions, lostIds),
+      replaced: placesOf(questions, replacedIds),
     }),
-    [waiting, questions, lateIds, lostIds],
+    [waiting, questions, lateIds, lostIds, replacedIds],
   );
   const pendingRecordings = useMemo(
     () => new Set(pending.map((play) => play.recordingId)),

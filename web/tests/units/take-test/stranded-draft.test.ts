@@ -25,7 +25,7 @@ const now = "2026-09-01T08:00:00.000Z";
 const deadline = "2026-09-01T09:00:00.000Z";
 const KEY = "quizzivy.answer-draft.att-1";
 const OTHER_KEY = "quizzivy.answer-draft.att-2";
-const ALL_WELL = { late: [], lost: [] };
+const ALL_WELL = { late: [], lost: [], replaced: [] };
 
 const V080_DRAFT =
   '{"studentId":"stu-1","sessionId":"ses-1","deadlineAt":1788253200000,"answers":{' +
@@ -60,7 +60,7 @@ beforeEach(() => {
   save
     .mockReset()
     .mockResolvedValue({ serverTime: now, savedAt: now, deadlineAt: deadline });
-  late.mockReset().mockResolvedValue({ receivedAt: now, late: ["q1"], typedAfter: [] });
+  late.mockReset().mockResolvedValue({ receivedAt: now, late: ["q1"], notKept: [] });
   signIn("stu-1");
 });
 
@@ -99,16 +99,19 @@ describe("answers a closed tab left", () => {
   });
 
   it.each([
-    ["SESSION_SUPERSEDED", 409],
-    ["VALIDATION_FAILED", 400],
-    ["VALIDATION_FAILED", 413],
+    ["SESSION_SUPERSEDED", 409, ["q1"]],
+    ["VALIDATION_FAILED", 400, []],
+    ["VALIDATION_FAILED", 413, []],
   ] as const)(
-    "drops the draft and goes on when the server refuses it with %s (%i)",
-    async (code, status) => {
+    "drops the draft and goes on when the server refuses it with %s (%i), naming %j as left behind",
+    async (code, status, replaced) => {
       localStorage.setItem(KEY, draft());
       save.mockReset().mockRejectedValue(new ApiError({ status, code, message: "x" }));
 
-      await expect(saveStrandedDraft("att-1")).resolves.toEqual(ALL_WELL);
+      await expect(saveStrandedDraft("att-1")).resolves.toEqual({
+        ...ALL_WELL,
+        replaced,
+      });
 
       expect(save).toHaveBeenCalledTimes(1);
       expect(late).not.toHaveBeenCalled();
@@ -238,8 +241,8 @@ describe("answers that missed the deadline", () => {
       save.mockReset().mockRejectedValue(refusal(code));
 
       await expect(saveStrandedDraft("att-1")).resolves.toEqual({
+        ...ALL_WELL,
         late: ["q1"],
-        lost: [],
       });
 
       expect(late.mock.calls).toStrictEqual([
@@ -264,8 +267,8 @@ describe("answers that missed the deadline", () => {
     localStorage.setItem(KEY, draft());
 
     await expect(sendOverdueDraft("att-1", true)).resolves.toEqual({
+      ...ALL_WELL,
       late: ["q1"],
-      lost: [],
     });
 
     expect(late.mock.calls[0]?.[1].answers).toStrictEqual({
@@ -274,16 +277,21 @@ describe("answers that missed the deadline", () => {
   });
 
   it.each([
-    ["ATTEMPT_CLOSED", ["q1"]],
-    ["ATTEMPT_VOIDED", ["q1"]],
-    ["SESSION_SUPERSEDED", []],
+    ["ATTEMPT_CLOSED", undefined, { lost: ["q1"] }],
+    ["ATTEMPT_CLOSED", { questionIds: ["q1"] }, { lost: ["q1"] }],
+    ["ATTEMPT_CLOSED", { questionIds: [] }, {}],
+    ["ATTEMPT_VOIDED", undefined, { lost: ["q1"] }],
+    ["SESSION_SUPERSEDED", undefined, { replaced: ["q1"] }],
   ] as const)(
-    "are dropped when the paper takes them no more: %s, naming %j as lost",
-    async (code, lost) => {
+    "are dropped when the paper takes them no more: %s with %j tells %j",
+    async (code, details, told) => {
       localStorage.setItem(KEY, draft({ deadlineAt: 1 }));
-      late.mockReset().mockRejectedValue(refusal(code));
+      late.mockReset().mockRejectedValue(refusal(code, details));
 
-      await expect(sendOverdueDraft("att-1")).resolves.toEqual({ late: [], lost });
+      await expect(sendOverdueDraft("att-1")).resolves.toEqual({
+        ...ALL_WELL,
+        ...told,
+      });
 
       expect(localStorage.getItem(KEY)).toBeNull();
     },
@@ -329,7 +337,7 @@ describe("answers that missed the deadline", () => {
       Promise.resolve({
         receivedAt: now,
         late: attemptId === "att-2" ? ["q1"] : [],
-        typedAfter: attemptId === "att-3" ? ["q1"] : [],
+        notKept: attemptId === "att-3" ? ["q1"] : [],
       }),
     );
 
@@ -337,8 +345,8 @@ describe("answers that missed the deadline", () => {
     expect(sent).toHaveLength(2);
     expect(sent).toEqual(
       expect.arrayContaining([
-        { attemptId: "att-2", fate: { late: ["q1"], lost: [] } },
-        { attemptId: "att-3", fate: { late: [], lost: ["q1"] } },
+        { attemptId: "att-2", fate: { ...ALL_WELL, late: ["q1"] } },
+        { attemptId: "att-3", fate: { ...ALL_WELL, lost: ["q1"] } },
       ]),
     );
 

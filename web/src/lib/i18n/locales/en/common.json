@@ -353,7 +353,9 @@
       "late_one": "Your latest answer to question {{questions}} arrived after the time ran out, so it does not count yet. Your teacher can read it and may count it.",
       "late_other": "Your latest answers to questions {{questions}} arrived after the time ran out, so they do not count yet. Your teacher can read them and may count them.",
       "lost_one": "Your latest answer to question {{questions}} was not saved before the paper ended, so it does not count.",
-      "lost_other": "Your latest answers to questions {{questions}} were not saved before the paper ended, so they do not count."
+      "lost_other": "Your latest answers to questions {{questions}} were not saved before the paper ended, so they do not count.",
+      "replaced_one": "Your latest answer to question {{questions}} on this device may not have been saved, because you went on with this paper somewhere else. Check it again.",
+      "replaced_other": "Your latest answers to questions {{questions}} on this device may not have been saved, because you went on with this paper somewhere else. Check them again."
     },
     "manualGrading": "graded by your teacher",
     "points_one": "{{points}} point",

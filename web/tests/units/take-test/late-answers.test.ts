@@ -7,6 +7,7 @@ import {
 } from "@/features/take-test/api";
 import { openAttempt } from "@/features/take-test/openAttempt";
 import {
+  DEADLINE_STEP_MS,
   FLUSH_DEBOUNCE_MS,
   reconnected,
   useTakeTestStore,
@@ -45,10 +46,10 @@ const paper = (over: Partial<Parameters<typeof session>[0]> = {}) =>
     deadlineAt: DEADLINE.toISOString(),
     ...over,
   });
-const taken = (ids: string[], typedAfter: string[] = []) => ({
+const taken = (ids: string[], notKept: string[] = []) => ({
   receivedAt: new Date().toISOString(),
   late: ids,
-  typedAfter,
+  notKept,
 });
 
 function offline() {
@@ -179,7 +180,7 @@ describe("a reload", () => {
 
     const opened = await openAttempt("att-1", new AbortController().signal);
 
-    expect(opened.fate).toEqual({ late: ["q1"], lost: [] });
+    expect(opened.fate).toEqual({ late: ["q1"], lost: [], replaced: [] });
     expect(late.mock.invocationCallOrder[0]).toBeLessThan(
       read.mock.invocationCallOrder[0]!,
     );
@@ -187,11 +188,12 @@ describe("a reload", () => {
 
     store().hydrate(opened.session);
     store().noteFate(opened.fate);
-    store().noteFate({ late: ["q1"], lost: ["q2"] });
+    store().noteFate({ late: ["q1"], lost: ["q2"], replaced: ["q3"] });
     expect(store()).toMatchObject({
       lock: "closed",
       lateIds: ["q1"],
       lostIds: ["q2"],
+      replacedIds: ["q3"],
     });
   });
 
@@ -205,10 +207,39 @@ describe("a reload", () => {
 
     const opened = await openAttempt("att-1", new AbortController().signal);
 
-    expect(opened.fate).toEqual({ late: ["q1"], lost: [] });
+    expect(opened.fate).toEqual({ late: ["q1"], lost: [], replaced: [] });
     expect(late.mock.invocationCallOrder[0]).toBeGreaterThan(
       read.mock.invocationCallOrder[0]!,
     );
+  });
+
+  it("still says what became of the answers when they went through and the paper could not be read until later", async () => {
+    await offlineThroughTheDeadline();
+    store().reset({ keepDraft: true });
+    late.mockReset().mockResolvedValue(taken(["q1"]));
+    read
+      .mockRejectedValueOnce(OFFLINE)
+      .mockResolvedValue(paper({ status: "timed_out" }));
+    const open = () => openAttempt("att-1", new AbortController().signal);
+
+    await expect(open()).rejects.toBe(OFFLINE);
+    expect((await open()).fate).toEqual({ late: ["q1"], lost: [], replaced: [] });
+    expect((await open()).fate).toEqual({ late: [], lost: [], replaced: [] });
+    expect(late).toHaveBeenCalledTimes(1);
+  });
+
+  it("says which answers stayed behind when the paper went on in another tab or device", async () => {
+    store().hydrate(paper());
+    offline();
+    store().setAnswer("q1", text("typed offline"));
+    store().reset({ keepDraft: true });
+    late.mockReset().mockRejectedValue(refusal("SESSION_SUPERSEDED"));
+    read.mockResolvedValue({ ...paper(), superseded: true });
+
+    const opened = await openAttempt("att-1", new AbortController().signal);
+
+    expect(opened.fate).toEqual({ late: [], lost: [], replaced: ["q1"] });
+    expect(localStorage.getItem(DRAFT)).toBeNull();
   });
 
   it("keeps the draft while the server cannot be asked", async () => {
@@ -226,16 +257,57 @@ describe("a reload", () => {
 });
 
 describe("two tabs", () => {
-  it("locks this one when the student went on in the other, whose answers are the newer ones", async () => {
+  it("locks this one when the student went on in the other, and says which answers stayed behind", async () => {
     await offlineThroughTheDeadline();
     late.mockReset().mockRejectedValue(refusal("SESSION_SUPERSEDED"));
 
     reconnected();
     await pass(2_000);
 
-    expect(store()).toMatchObject({ lock: "superseded", lateIds: [], lostIds: [] });
+    expect(store()).toMatchObject({
+      lock: "superseded",
+      lateIds: [],
+      lostIds: [],
+      replacedIds: ["q1"],
+    });
+    expect(store().answers["q1"]).toEqual(text("typed offline"));
     expect(submitted).not.toHaveBeenCalled();
     expect(localStorage.getItem(DRAFT)).toBeNull();
+  });
+
+  it("leaves the answers another tab of the same session still has to send", async () => {
+    store().hydrate(paper());
+    offline();
+    store().setAnswer("q1", text("typed in the other tab"));
+    const theirs = localStorage.getItem(DRAFT)!;
+    store().reset({ keepDraft: true });
+    localStorage.clear();
+
+    store().hydrate(paper());
+    localStorage.setItem(DRAFT, theirs);
+    store().hydrate(
+      paper({ deadlineAt: new Date(DEADLINE.getTime() + MINUTE).toISOString() }),
+    );
+    expect(store().answers["q1"]).toBeUndefined();
+    expect(localStorage.getItem(DRAFT)).toBe(theirs);
+
+    submitted.mockReset().mockResolvedValue(paper({ status: "submitted" }).attempt);
+    await store().submit();
+    expect(store().submitState).toBe("done");
+    store().reset();
+    expect(localStorage.getItem(DRAFT)).toBe(theirs);
+  });
+
+  it("does not call an answer lost that the paper was handed in with", async () => {
+    await offlineThroughTheDeadline();
+    late.mockReset().mockRejectedValue(refusal("ATTEMPT_CLOSED", { questionIds: [] }));
+    submitted.mockReset().mockRejectedValue(refusal("ATTEMPT_CLOSED"));
+
+    reconnected();
+    await pass(2_000);
+
+    expect(store()).toMatchObject({ submitState: "done", lateIds: [], lostIds: [] });
+    expect(store().dirty.size).toBe(0);
   });
 
   it("says the answer was not saved when the other handed the paper in on time", async () => {
@@ -256,6 +328,49 @@ describe("two tabs", () => {
   });
 });
 
+describe("a device whose clock is set forward", () => {
+  const refused = () =>
+    refusal("DEADLINE_NOT_REACHED", {
+      deadlineAt: DEADLINE.toISOString(),
+      serverTime: "2026-09-01T08:05:00.000Z",
+    });
+
+  it("goes on with the time the server says is left, after one refusal", async () => {
+    store().hydrate(paper());
+    submitted.mockRejectedValue(refused());
+    vi.setSystemTime(START.getTime() + 65 * MINUTE);
+
+    await pass(DEADLINE_STEP_MS + 1);
+
+    expect(submitted).toHaveBeenCalledTimes(1);
+    expect(store()).toMatchObject({ lock: null, submitState: "idle" });
+    expect(store().deadlineAt - Date.now() - store().offsetMs).toBeGreaterThan(
+      24 * MINUTE,
+    );
+    store().setAnswer("q1", text("typed with time left"));
+    expect(store().answers["q1"]).toEqual(text("typed with time left"));
+    await pass(MINUTE);
+    expect(submitted).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not leave an answer typed in the future", async () => {
+    store().hydrate(paper());
+    offline();
+    vi.setSystemTime(START.getTime() + 20 * MINUTE);
+    store().setAnswer("q1", text("typed after the clock was changed"));
+    vi.setSystemTime(START.getTime() + 65 * MINUTE);
+    await pass(DEADLINE_STEP_MS + 1);
+    expect(store().lock).toBe("deadline");
+
+    late.mockReset().mockRejectedValue(refused());
+    reconnected();
+    await pass(1_000);
+
+    expect(store().lock).toBeNull();
+    expect(store().typedAt["q1"]).toBe(Date.parse("2026-09-01T08:05:00.000Z"));
+  });
+});
+
 describe("a voided attempt", () => {
   it("takes nothing, and says the answer does not count", async () => {
     await offlineThroughTheDeadline();
@@ -271,7 +386,7 @@ describe("a voided attempt", () => {
 });
 
 describe("a paper that ended before this tab knew", () => {
-  it("sends the answers at once when the assignment was closed early, naming those typed after that", async () => {
+  it("sends the answers at once when only the server knows the time is up, naming those typed after that", async () => {
     store().hydrate(paper());
     saved.mockRejectedValue(refusal("DEADLINE_PASSED"));
     late.mockResolvedValue(taken(["q1"], ["q2"]));

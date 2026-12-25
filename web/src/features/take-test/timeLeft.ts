@@ -40,7 +40,16 @@ export function notReached(error: unknown): error is ApiError {
   return error instanceof ApiError && error.code === "DEADLINE_NOT_REACHED";
 }
 
-/** refusedDeadline is the deadline a `DEADLINE_NOT_REACHED` refusal names, and null for any other error. */
-export function refusedDeadline(error: unknown): number | null {
-  return notReached(error) ? serverMoment(error.details?.["deadlineAt"]) : null;
+/** PaperClock is a paper's deadline and the server's clock, in milliseconds; null for one the server did not say. */
+export type PaperClock = Readonly<{
+  deadlineAt: number | null;
+  serverTime: number | null;
+}>;
+
+/** refusedClock is what a `DEADLINE_NOT_REACHED` refusal says of the time there still is. */
+export function refusedClock(error: ApiError): PaperClock {
+  return {
+    deadlineAt: serverMoment(error.details?.["deadlineAt"]),
+    serverTime: serverMoment(error.details?.["serverTime"]),
+  };
 }

@@ -38,7 +38,7 @@ function late(
     typedAt: "2026-09-04T02:51:00Z",
     receivedAt: "2026-09-04T03:07:00Z",
     lastHeardAt: "2026-09-04T02:48:00Z",
-    keyReleased: false,
+    resultReleased: false,
     acceptedAt: null,
     ...over,
   };
@@ -188,7 +188,7 @@ describe("answers that arrived after the time ran out, in the teacher's review",
 
   it("warns when the student could already read the key", async () => {
     current = timedOut({
-      lateAnswers: { [CHOICE_ID]: { ...lateChoice, keyReleased: true, typedAt: null } },
+      lateAnswers: { [CHOICE_ID]: { ...lateChoice, resultReleased: true, typedAt: null } },
     });
     await open();
     expect(

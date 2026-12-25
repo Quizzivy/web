@@ -389,6 +389,14 @@
     "submittedBody_timer_expired": "Hết thời gian làm bài, nên bài đã được nộp với các câu bạn đã trả lời. Mọi câu đã lưu đều được giữ nguyên.",
     "submittedBody_auto_submit": "Bạn đã rời trang làm bài quá số lần được phép nên bài đã được nộp. Câu trả lời của bạn được giữ lại để chấm. Giáo viên đã được báo.",
     "submittedMeta": "Nộp lúc {{time}} · {{date}} · {{answered}}/{{total}} câu đã trả lời",
+    "submittedWhen": "Nộp lúc {{time}} · {{date}}",
+    "submittedBody_missed": "Bài nộp gồm các câu đã lưu trước khi bài kết thúc.",
+    "overdue": {
+      "sent_other": "{{count}} câu trả lời vừa gửi được cho giáo viên nhưng đến sau khi hết giờ nên chưa được tính điểm.",
+      "unsaved_other": "{{count}} câu trả lời không kịp lưu trước khi bài kết thúc nên không được tính điểm.",
+      "replaced_other": "{{count}} câu trả lời trên thiết bị này có thể chưa được lưu, vì bài đã được làm tiếp ở nơi khác. Hãy kiểm tra lại.",
+      "view": "Xem bài"
+    },
     "backHome": "Về trang chủ",
     "leaveUnsavedTitle": "Câu trả lời chưa được lưu",
     "leaveUnsavedDescription": "Kết nối chưa ổn định. Hãy thử lưu lại trước khi thoát. Đồng hồ vẫn tiếp tục chạy.",
@@ -421,15 +429,19 @@
   },
   "notifications": {
     "settings": {
+      "opened": "Bài mới và thay đổi của bài",
+      "openedHint": "Khi bài mở, đổi thời gian, mở lại hoặc bị xoá, và khi lớp có khoá học mới",
       "dueSoon": "Bài sắp hết hạn",
-      "dueSoonHint": "Một ngày trước và 1 giờ trước khi bài đóng",
+      "dueSoonHint": "Một ngày và 1 giờ trước khi bài đóng, và sáng hôm sau nếu bạn chưa nộp",
       "resultReady": "Đã có kết quả",
-      "resultReadyHint": "Khi giáo viên chấm xong bài của bạn",
+      "resultReadyHint": "Khi giáo viên chấm xong hoặc sửa điểm bài của bạn",
+      "session": "Lịch học của lớp",
+      "sessionHint": "Khi buổi học bị huỷ, đổi hoặc thêm. Tắt mục này chỉ dừng email, thông báo trong app vẫn có",
       "messages": "Tin nhắn từ giáo viên",
       "messagesHint": "Thông báo của lớp và tin nhắn riêng",
       "practice": "Nhắc ôn từ hằng ngày",
-      "practiceHint": "Trong app, lúc 19:00, nếu bạn còn từ cần ôn",
-      "bothChannels": "Mỗi mục đang bật cũng được gửi qua email đến {{email}}, trừ lời nhắc ôn từ.",
+      "practiceHint": "Từ 19:00, khi bạn mở app, nếu còn từ cần ôn hoặc có chương mới mở",
+      "bothChannels": "Mỗi mục đang bật cũng được gửi qua email đến {{email}}, trừ lời nhắc ôn từ và khoá học mới. Mỗi ngày có tối đa 3 email, phần còn lại được gộp vào sáng hôm sau.",
       "loadFailed": "Không tải được cài đặt thông báo.",
       "saveFailed": "Chưa lưu được thay đổi. Hãy thử lại."
     }
@@ -508,6 +520,9 @@
     "youAnswered": "Bạn trả lời",
     "correctAnswer": "Đáp án đúng",
     "answerRemoved": "Câu trả lời đã được xoá vì hết thời hạn lưu trữ của trung tâm.",
+    "late": "Đến sau khi hết giờ, chưa tính điểm:",
+    "lateRemoved": "Đến sau khi hết giờ, không tính điểm:",
+    "lateAccepted": "Câu trả lời này đến sau khi hết giờ và đã được giáo viên chấp nhận.",
     "true": "Đúng",
     "false": "Sai",
     "blank": "chỗ trống",

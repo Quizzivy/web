@@ -17,6 +17,7 @@ import i18n from "@/lib/i18n";
 vi.mock("@/features/take-test/api", () => ({
   getAttempt: vi.fn(),
   saveAnswers: vi.fn(),
+  sendLateAnswers: vi.fn(),
   submitAttempt: vi.fn(),
   recordAudioPlay: vi.fn(),
 }));

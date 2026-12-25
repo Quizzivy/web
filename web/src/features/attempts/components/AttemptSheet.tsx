@@ -6,6 +6,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
+import { lateAnswersOf } from "../lateAnswers";
 import { paperScoreText } from "../paperScore";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
@@ -214,6 +215,8 @@ function AttemptFacts({
     activeSeconds: data.activeSeconds ?? null,
   });
   const score = data.attempt.score;
+  const late =
+    data.attempt.status === "voided" ? 0 : lateAnswersOf(data).waiting.length;
   return (
     <>
       <dl className="grid grid-cols-2 gap-2.5">
@@ -255,6 +258,12 @@ function AttemptFacts({
           <span className="inline-flex items-center gap-1 tabular-nums">
             <Clock aria-hidden="true" className="size-3.5" />
             {t("monitor.remaining")}: {countdown(remaining)}
+          </span>
+        )}
+        {late > 0 && (
+          <span className="text-warning-ink inline-flex items-center gap-1">
+            <Clock aria-hidden="true" className="size-3.5" />
+            {t("review.late.sheet", { count: late })}
           </span>
         )}
         {data.attempt.integrity?.flagged && (

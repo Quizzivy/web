@@ -4,6 +4,7 @@ import { Table2, Timer, TimerOff } from "lucide-react";
 import { DateTimeField } from "@/components/shared/DateTimeField";
 import { NumberStepper } from "@/components/shared/form/NumberStepper";
 import { Segmented } from "@/components/ui/segmented";
+import { ListeningOverrun } from "@/features/assignments/components/wizard/ListeningOverrun";
 import { RuleGroup, RuleRow } from "@/features/assignments/components/wizard/RuleGroup";
 import type { AssignmentDraft } from "@/features/assignments/draft";
 import {
@@ -185,7 +186,10 @@ export function TimingRules({
   );
 }
 
-/** TimeLimitRow is the strict time limit: a preset, or a custom value from 1 to 600 minutes. */
+/**
+ * TimeLimitRow is the strict time limit: a preset, or a custom value from 1
+ * to 600 minutes. It says so when the test's recordings outlast it.
+ */
 function TimeLimitRow({
   draft,
   onChange,
@@ -242,6 +246,7 @@ function TimeLimitRow({
             </span>
           </span>
         )}
+        <ListeningOverrun draft={draft} />
       </span>
     </RuleRow>
   );

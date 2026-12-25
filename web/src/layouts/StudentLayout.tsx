@@ -19,6 +19,7 @@ import { AccountMenu } from "@/features/auth/AccountMenu";
 import { NotificationBell } from "@/features/notifications/components/NotificationBell";
 import { useNotificationSummary } from "@/features/notifications/useNotificationSummary";
 import { useDueSoonCount } from "@/features/assignments/dueSoon";
+import { useOverdueDrafts } from "@/features/take-test/useLateNotice";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { cn } from "@/lib/utils";
@@ -65,6 +66,8 @@ interface Destination {
  * A destination whose module has not shipped is absent (`app/modules`), and
  * so are the bell while notifications are off and the Messages button while
  * messages are; both read `/me/summary`, which is polled while either is on.
+ * Answers of an attempt whose time ran out while the device was offline are
+ * handed over from here (`useOverdueDrafts`).
  */
 export default function StudentLayout() {
   const { t } = useTranslation();
@@ -85,6 +88,7 @@ export default function StudentLayout() {
   const main = useRef<HTMLElement>(null);
 
   usePageScroll(main, route);
+  useOverdueDrafts();
 
   const destinations: Destination[] = [
     { to: "/", label: t("student.shell.home"), icon: House, count: dueSoon },

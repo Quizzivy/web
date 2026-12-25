@@ -362,7 +362,7 @@ function Wizard({
             </div>
           </div>
         </section>
-        <WizardAside draft={draft} students={students} />
+        <WizardAside draft={draft} students={students} timing={step === 2} />
       </div>
       <ConfirmDialog
         open={blocker.state === "blocked"}

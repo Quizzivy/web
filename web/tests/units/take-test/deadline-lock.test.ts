@@ -5,6 +5,7 @@ import { ApiError } from "@/lib/api/errors";
 import {
   recordGroupAudioPlay,
   saveAnswers,
+  sendLateAnswers,
   submitAttempt,
 } from "@/features/take-test/api";
 import { previewGroup } from "@tests/support/groupPreview";
@@ -12,6 +13,7 @@ import { session, text } from "./support";
 
 vi.mock("@/features/take-test/api", () => ({
   saveAnswers: vi.fn(),
+  sendLateAnswers: vi.fn(),
   submitAttempt: vi.fn(),
   recordAudioPlay: vi.fn(),
   recordGroupAudioPlay: vi.fn(),
@@ -40,6 +42,13 @@ beforeEach(() => {
   vi.setSystemTime(serverNow);
   submitted.mockReset().mockResolvedValue(handedIn);
   saved.mockReset();
+  vi.mocked(sendLateAnswers)
+    .mockReset()
+    .mockResolvedValue({
+      receivedAt: "2026-09-01T08:30:01.000Z",
+      late: ["q1"],
+      notKept: [],
+    });
   counted.mockReset();
   store().reset();
   localStorage.clear();

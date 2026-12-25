@@ -182,7 +182,10 @@ test("a teacher's repeating session reaches the student's week, its attendance a
     });
 
     await test.step("2. the student sees it in This week, with the date's change", async () => {
+      // Home reads the week too. Once its answer is in, the next is the page's own.
+      const home = apiResponse(student, "GET", "/app/week");
       await signIn(student, MINH_ANH, /\/$/, STUDENT_HOST);
+      await (await home).finished();
       const week = await readWeek(student);
       expect(sessionsOf(week, today.date, className)).toEqual([
         {

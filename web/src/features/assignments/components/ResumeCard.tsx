@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { enterFullscreen } from "@/features/integrity/fullscreen";
 import { startOrResumeAttempt } from "@/features/take-test/api";
+import { useLateNotice } from "@/features/take-test/useLateNotice";
 import { useTick } from "@/hooks/useTick";
 import { ApiError } from "@/lib/api/errors";
 import type { Locale } from "@/lib/i18n";
@@ -40,6 +41,7 @@ export function ResumeCard({ card }: Readonly<{ card: StudentAssignmentCard }>) 
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const tellLate = useLateNotice();
   const [busy, setBusy] = useState(false);
   const deadline = card.liveDeadlineAt ?? null;
   useTick(deadline !== null);
@@ -69,7 +71,7 @@ export function ResumeCard({ card }: Readonly<{ card: StudentAssignmentCard }>) 
     try {
       const session = await (card.lastAttemptId == null
         ? startOrResumeAttempt(card.id)
-        : continueAttempt(card.id, card.lastAttemptId));
+        : continueAttempt(card.id, card.lastAttemptId, tellLate));
       // The card does not carry the policy, so the click's activation is
       // spent on the request; a browser that has let it lapse refuses, and
       // the paper's bar offers fullscreen again (§10.2).

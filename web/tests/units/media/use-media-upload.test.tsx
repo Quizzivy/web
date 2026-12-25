@@ -117,38 +117,38 @@ async function choose(file: File, kind?: MediaKind) {
 }
 
 describe("the upload panel's client-side pre-check", () => {
-  it("rejects a 6-minute file in Vietnamese without contacting the server", async () => {
-    stubDuration(6 * 60);
+  it("rejects a 46-minute file in Vietnamese without contacting the server", async () => {
+    stubDuration(46 * 60);
     await choose(audioFile("bai-nghe-dai.mp3", 1024));
 
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent(/bai-nghe-dai\.mp3/);
-    expect(alert).toHaveTextContent(/6:00/);
-    expect(alert).toHaveTextContent(/5 phút/);
+    expect(alert).toHaveTextContent(/46:00/);
+    expect(alert).toHaveTextContent(/45 phút/);
     expect(uploadCalls, "an over-length file must not be uploaded").toBe(0);
   });
 
-  it("rejects a file one byte over 50 MB without reading its duration", async () => {
+  it("rejects a file one byte over 95 MB without reading its duration", async () => {
     stubDuration(10);
     await choose(audioFileReporting("qua-lon.mp3", MAX_AUDIO_BYTES + 1));
 
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent(/qua-lon\.mp3/);
-    expect(alert).toHaveTextContent(/50 MB/);
+    expect(alert).toHaveTextContent(/95 MB/);
     expect(uploadCalls).toBe(0);
   });
 
   it("names a size just over the limit precisely enough to read as over it", async () => {
     stubDuration(10);
-    await choose(audioFileReporting("sat-nut.mp3", 52_428_900));
+    await choose(audioFileReporting("sat-nut.mp3", 99_614_900));
 
     const alert = await screen.findByRole("alert");
-    expect(alert).toHaveTextContent("sat-nut.mp3 nặng 50.01 MB, vượt quá 50 MB.");
-    expect(alert).not.toHaveTextContent("nặng 50 MB");
+    expect(alert).toHaveTextContent("sat-nut.mp3 nặng 95.01 MB, vượt quá 95 MB.");
+    expect(alert).not.toHaveTextContent("nặng 95 MB");
     expect(uploadCalls).toBe(0);
   });
 
-  it("uploads a file of exactly 50 MB", async () => {
+  it("uploads a file of exactly 95 MB", async () => {
     stubDuration(10);
     await choose(audioFileReporting("vua-du.mp3", MAX_AUDIO_BYTES));
 

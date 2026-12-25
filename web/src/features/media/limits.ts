@@ -2,12 +2,16 @@ import type { components } from "@/lib/api/schema";
 
 type MediaKind = components["schemas"]["MediaKind"];
 
-/** §11.1's limits, mirrored client-side so the teacher is told before uploading. */
-export const MAX_AUDIO_BYTES = 50 * 1024 * 1024;
+/**
+ * §11.1's limits, mirrored client-side so the teacher is told before uploading.
+ * A recording may be a whole listening paper (T-V11.8): 45 minutes, and the
+ * 95 MB that the site's edge lets through.
+ */
+export const MAX_AUDIO_BYTES = 95 * 1024 * 1024;
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 /** A lesson's video (D-90): one MP4, up to 95 MB and 30 minutes. */
 export const MAX_VIDEO_BYTES = 95 * 1024 * 1024;
-export const MAX_DURATION_MS = 5 * 60 * 1000;
+export const MAX_DURATION_MS = 45 * 60 * 1000;
 export const MAX_VIDEO_DURATION_MS = 30 * 60 * 1000;
 
 /** The extensions the file picker offers for audio. The server decides by magic bytes. */

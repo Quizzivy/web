@@ -101,13 +101,41 @@ const RESTORE_SLACK_S = 0.5;
  * (§11.3: one instance per question, and navigating away releases it). With
  * `allowPause` false a press while playing does nothing; the button says so
  * with `aria-disabled` and stays focusable.
+ *
+ * A signed link is minted anew each time its owner is read, so the same
+ * recording arrives under another `src` whenever the host refetches. While a
+ * play is in progress the player keeps the link it has, because a new `src`
+ * starts the element again from 0:00. It takes the newer one when that play
+ * ends, or when its own link fails, and then goes on from the same second for
+ * no play (T-V11.8).
  */
 export function AudioPlayer(props: Readonly<AudioPlayerProps>) {
   return <PlacedPlayer key={props.place} {...props} />;
 }
 
+/**
+ * sameRecording reports whether two links lead to one file: a signed link
+ * differs from the next in its query alone.
+ */
+function sameRecording(a: string, b: string): boolean {
+  return a.split("?", 1)[0] === b.split("?", 1)[0];
+}
+
+/**
+ * useHeldLink is the link the element plays from: the one its host gives,
+ * except while a play is `live`, which keeps the link it began with until that
+ * fails or the host gives another recording.
+ */
+function useHeldLink(given: string, live: boolean) {
+  const [src, setSrc] = useState(given);
+  const [failedFor, setFailedFor] = useState<string | null>(null);
+  const failed = failedFor === src;
+  if (given !== src && (!live || failed || !sameRecording(given, src))) setSrc(given);
+  return { src, setSrc, failed, setFailedFor };
+}
+
 function PlacedPlayer({
-  src,
+  src: given,
   label,
   disabled = false,
   durationMs,
@@ -136,8 +164,9 @@ function PlacedPlayer({
   const restoreTo = useRef<number | null>(kept);
   const guardAt = useRef(0);
   const [loaded, setLoaded] = useState<number | null>(null);
-  const [failedFor, setFailedFor] = useState<string | null>(null);
-  const failed = failedFor === src;
+  const { src, setSrc, failed, setFailedFor } = useHeldLink(given, live);
+  /** Whether the play goes on once the element has loaded the link that took another's place, null when none did. */
+  const relinking = useRef<"playing" | "paused" | null>(null);
   const [blockedFor, setBlockedFor] = useState<string | null>(null);
   const blocked = blockedFor === src;
   const ended = useEffectEvent(() => onEnded?.());
@@ -165,6 +194,9 @@ function PlacedPlayer({
       element.currentTime = at;
     };
     const onTime = () => {
+      // A new link empties the element, which reports 0:00 before it has the
+      // file: that is not a play that lost its place.
+      if (relinking.current !== null) return;
       const at = element.currentTime;
       const expected = restoreTo.current;
       if (expected !== null && !element.paused) {
@@ -178,6 +210,7 @@ function PlacedPlayer({
       setPosition(at);
     };
     const onMeta = () => {
+      relinking.current = null;
       setLoaded(Number.isFinite(element.duration) ? element.duration : null);
       restore();
     };
@@ -211,10 +244,9 @@ function PlacedPlayer({
       element.removeEventListener("pause", onPause);
       element.removeEventListener("play", onPlaying);
       const at = element.currentTime;
-      if (liveRef.current && restoreTo.current === null && at > 0) {
-        restoreTo.current = at;
-        keepAway(at, since);
-      }
+      if (restoreTo.current === null && at > 0) restoreTo.current = at;
+      if (liveRef.current && restoreTo.current !== null)
+        keepAway(restoreTo.current, since);
       releaseTurn(element);
       element.pause();
     };
@@ -223,6 +255,32 @@ function PlacedPlayer({
   useEffect(() => {
     if (disabled) audio.current?.pause();
   }, [disabled]);
+
+  useEffect(() => {
+    if (relinking.current !== "playing") return;
+    // The browser may want a press for it: the player then reads Paused.
+    audio.current?.play().catch(() => setPlaying(false));
+  }, [src]);
+
+  /**
+   * lost answers a link that no longer loads: with a newer one at hand a play
+   * in progress goes on under it from where it was, and otherwise the player
+   * says so and offers to fetch one.
+   */
+  function lost() {
+    const element = audio.current;
+    if (given === src || element === null) {
+      setPlaying(false);
+      setFailedFor(src);
+      return;
+    }
+    const at = element.currentTime > 0 ? element.currentTime : restoreTo.current;
+    if (at !== null) {
+      restoreTo.current = at;
+      relinking.current = element.paused ? "paused" : "playing";
+    }
+    setSrc(given);
+  }
 
   function toggle() {
     if (disabled) return;
@@ -254,7 +312,7 @@ function PlacedPlayer({
             setBlockedFor(src);
             return;
           }
-          setFailedFor(src);
+          lost();
         },
       );
     } else if (allowPause) {
@@ -286,7 +344,7 @@ function PlacedPlayer({
       src={src}
       preload={preload}
       aria-label={label}
-      onError={() => setFailedFor(src)}
+      onError={lost}
       onSeeking={(event) => {
         if (allowSeek) return;
         const target = event.currentTarget;

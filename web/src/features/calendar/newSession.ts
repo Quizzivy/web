@@ -11,6 +11,8 @@ export type NewSessionValues = {
   dur: string;
   room: string;
   rep: boolean;
+  tell: boolean;
+  say: string;
 };
 
 /** The deck's three lengths, in minutes; 90 is the default. */
@@ -25,7 +27,7 @@ export const PICKER_KEY = ["teacher-classes", "picker", { limit: 100 }] as const
 
 /**
  * newSessionDefaults is the form as it opens: the first class with its own
- * room, today, 18:00, 90 minutes and every week.
+ * room, today, 18:00, 90 minutes and every week, and the class told of it.
  */
 export function newSessionDefaults(
   classes: readonly ClassListItem[],
@@ -39,6 +41,8 @@ export function newSessionDefaults(
     dur: "90",
     room: first?.ownRoom ?? "",
     rep: true,
+    tell: true,
+    say: "",
   };
 }
 

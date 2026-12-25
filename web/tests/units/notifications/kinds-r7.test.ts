@@ -23,6 +23,7 @@ import {
   attemptId,
   classId,
   collaborationNotices,
+  id,
   listResponse,
   studentId,
   teacherId,
@@ -243,21 +244,39 @@ describe("R7's notification kinds (T-R7.23)", () => {
 });
 
 describe("every route a notification may name", () => {
-  const ids = { assignmentId, attemptId, testId, studentId, teacherId, classId };
+  const courseId = id(1007);
+  const ids = {
+    assignmentId,
+    attemptId,
+    testId,
+    studentId,
+    teacherId,
+    classId,
+    courseId,
+    // A Thursday, in the week that begins on Monday 22 December.
+    date: "2025-12-25",
+  };
   const paths: Record<string, string> = {
     assignment: `/teacher/assignments/${assignmentId}`,
     attempt: `/teacher/attempts/${attemptId}`,
     grading: "/teacher/grading",
+    class: `/teacher/classes/${classId}`,
     classes: "/teacher/classes",
+    calendar: "/teacher/calendar?week=2025-W52",
     result: `/attempts/${attemptId}/result`,
     studentAssignment: `/assignments/${assignmentId}`,
+    studentClasses: "/classes",
+    studentWeek: "/week?start=2025-12-25",
     sharedWithMe: "/teacher/shared-with-me",
     test: `/teacher/tests/${testId}`,
     messages: `/teacher/messages/student/${studentId}`,
     // A class wins over a teacher when a target names both.
     studentMessages: `/messages/class/${classId}`,
     dashboard: "/teacher",
+    course: `/learn/courses/${courseId}`,
     flashcards: "/learn/flashcards",
+    aiUsage: "/teacher/settings/ai",
+    aiCredits: "/admin/ai",
   };
 
   it("has a page for each of the contract's routes", () => {
@@ -287,6 +306,13 @@ describe("every route a notification may name", () => {
         notificationPath({ route: "studentMessages", teacherId: value }),
       ).toBeNull();
     }
-    expect(notificationPath({ route: "test" })).toBeNull();
+    for (const route of ["test", "class", "course", "calendar", "studentWeek"] as const)
+      expect(notificationPath({ route })).toBeNull();
+    for (const value of ["", "..", "25/12/2025", "2025-12-25&x=1"]) {
+      expect(notificationPath({ route: "calendar", date: value })).toBeNull();
+      expect(notificationPath({ route: "studentWeek", date: value })).toBeNull();
+      expect(notificationPath({ route: "course", courseId: value })).toBeNull();
+      expect(notificationPath({ route: "class", classId: value })).toBeNull();
+    }
   });
 });

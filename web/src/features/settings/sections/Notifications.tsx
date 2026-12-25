@@ -20,6 +20,7 @@ const EVENT_KEY: Record<(typeof TEACHER_EVENTS)[number], string> = {
   "attempt.flagged": "flagged",
   "message.received": "message",
   "assignment.closing": "closing",
+  "content.shared": "colleagues",
   "summary.weekly": "weekly",
 };
 
@@ -48,10 +49,11 @@ function switchesOf(rows: readonly NotificationPreference[]): Switches {
  * "Choose where each update reaches you." with a grid of Update, In app and
  * Email, and a row with two switches for each of the teacher's updates in
  * the deck's order: A student submits, An attempt is flagged, New message,
- * An assignment is about to close and Weekly summary. The switches show the
- * server's rows, whose defaults are the deck's (T-R7.13). A change raises
- * the DirtyBar; Save changes sends all seven rows, the student's two as
- * they were read, and Discard restores the saved ones. While saving, the
+ * An assignment is about to close and Weekly summary, with Work with
+ * colleagues before the last (T-V11.5). The switches show the server's rows,
+ * whose defaults are the deck's (T-R7.13). A change raises the DirtyBar; Save
+ * changes sends every row, the student's own as they were read, and Discard
+ * restores the saved ones. While saving, the
  * switches stay focusable and ignore a press; when Save changes or Discard
  * ends the unsaved changes, focus returns to the switch last changed.
  */

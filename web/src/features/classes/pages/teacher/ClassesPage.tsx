@@ -11,7 +11,6 @@ import { Button } from "@/components/ui/button";
 import { Segmented } from "@/components/ui/segmented";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/sonner";
-import { Callout } from "@/components/shared/Callout";
 import { CardGrid } from "@/components/shared/CardGrid";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { DeleteItemDialog } from "@/components/shared/DeleteItemButton";
@@ -34,14 +33,11 @@ import { ShowQrDialog } from "@/features/classes/components/ShowQrDialog";
 import { invalidateClass } from "@/features/classes/invalidate";
 import { useCopyJoinLink } from "@/features/classes/joinLink";
 import { useJoinCodesOff } from "@/features/organization/api";
-import { useMarkNotificationsRead } from "@/features/notifications/useMarkNotificationsRead";
-import { useNotificationList } from "@/features/notifications/useNotificationList";
 import { useListFilters } from "@/hooks/useListFilters";
 import { usePage, usePageSize } from "@/hooks/usePage";
 import { PageHead } from "@/layouts/shell/PageHead";
 import { ApiError } from "@/lib/api/errors";
-import { formatDate, useDisplayTimeZone } from "@/lib/i18n/datetime";
-import { useLocale } from "@/lib/i18n/useLocale";
+import { useDisplayTimeZone } from "@/lib/i18n/datetime";
 
 const PAGE_SIZES = [24, 48] as const;
 const NEW_CODE = { expiresInDays: 30, maxUses: 40 } as const;
@@ -224,7 +220,6 @@ export default function ClassesPage() {
       />
 
       <JoinCodesOffCallout />
-      <ReplacedCodesCallout />
 
       {nothingYet ? null : (
         <Segmented
@@ -327,35 +322,6 @@ export default function ClassesPage() {
         }
       />
     </div>
-  );
-}
-
-function ReplacedCodesCallout() {
-  const { t } = useTranslation();
-  const locale = useLocale();
-  const list = useNotificationList("teacher");
-  const mark = useMarkNotificationsRead("teacher");
-  const joinOff = useJoinCodesOff();
-  const [dismissed, setDismissed] = useState<string | null>(null);
-  const notice = list.items.find(
-    (item) =>
-      item.kind === "join_codes.rotated" &&
-      item.readAt === null &&
-      item.id !== dismissed,
-  );
-  if (notice === undefined) return null;
-  return (
-    <Callout
-      tone="warning"
-      onDismiss={() => {
-        setDismissed(notice.id);
-        mark.mutate([notice.id]);
-      }}
-    >
-      {t(joinOff ? "classes.codesReplacedOff" : "classes.codesReplaced", {
-        date: formatDate(notice.createdAt, locale),
-      })}
-    </Callout>
   );
 }
 

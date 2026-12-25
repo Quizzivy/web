@@ -190,8 +190,12 @@ describe("New session: the deck's form and its defaults", () => {
     serveClasses();
     open();
     const form = await dialog("New session");
-    for (const label of ["Class", "Date", "Starts", "Length", "Room"])
-      expect(within(form).getByText(label, { exact: false })).toBeInTheDocument();
+    for (const label of [/^Class/, /^Date/, /^Starts/, /^Length/, /^Room/, /^Note/])
+      expect(within(form).getByText(label)).toBeInTheDocument();
+    expect(within(form).getByRole("switch", { name: "Tell the class" })).toBeChecked();
+    expect(form).toHaveTextContent(
+      "18 students get a notice in the app now and an email after 10 minutes.",
+    );
     expect(
       within(form).getByRole("switch", { name: "Repeat every week" }),
     ).toBeChecked();
@@ -244,6 +248,43 @@ describe("New session: what it sends and what it refuses", () => {
     expect(
       await screen.findByText("Đã thêm buổi học · IELTS 6.5 Evening, 18:00"),
     ).toBeInTheDocument();
+  });
+
+  it("tells the class of a weekly one with the note, and asks nothing of a one-off already over (T-V11.4)", async () => {
+    serveClasses();
+    let body: unknown = null;
+    server.use(
+      http.post(`${BASE}/teacher/classes/:id/sessions`, async ({ request }) => {
+        body = await request.json();
+        return contractJson(
+          "/teacher/classes/{id}/sessions",
+          "post",
+          201,
+          deckSession("2025-09-22", 2, 18, 1.5, "evening"),
+        );
+      }),
+    );
+    const { onOpenChange } = open();
+    const form = await dialog();
+    const user = userEvent.setup();
+    const box = () => within(form).queryByRole("switch", { name: "Báo cho lớp" });
+    expect(box()).toBeChecked();
+    // Today at 18:00 for 90 minutes ended at 19:30, and it is 20:15.
+    await user.click(within(form).getByRole("switch", { name: "Lặp lại mỗi tuần" }));
+    expect(box()).toBeNull();
+    await user.click(within(form).getByRole("switch", { name: "Lặp lại mỗi tuần" }));
+    await user.type(within(form).getByRole("textbox", { name: /Ghi chú/ }), "Mang vở");
+    await user.click(within(form).getByRole("button", { name: "Thêm buổi học" }));
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
+    expect(body).toEqual({
+      date: TODAY,
+      startTime: "18:00",
+      durationMinutes: 90,
+      room: "Phòng 2",
+      repeatWeekly: true,
+      notify: true,
+      note: "Mang vở",
+    });
   });
 
   it("says an archived class takes no new session", async () => {

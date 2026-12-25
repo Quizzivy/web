@@ -67,7 +67,7 @@ function due(
 }
 
 /** The deck's week for the student Bảo, 22 to 28 September, times in UTC+7. */
-function deckWeek(over: { cancelThursday?: boolean } = {}) {
+function deckWeek(over: { cancelThursday?: boolean; thursdayNote?: string } = {}) {
   return {
     start: "2025-09-22",
     end: "2025-09-28",
@@ -95,6 +95,7 @@ function deckWeek(over: { cancelThursday?: boolean } = {}) {
           due(LISTENING, "Unit 4 · Listening: Directions", "2025-09-25T01:00:00Z"),
           session(FOUNDATION, "2025-09-25T10:30:00Z", {
             cancelled: over.cancelThursday ?? false,
+            note: over.thursdayNote ?? null,
           }),
         ],
       },
@@ -260,6 +261,17 @@ describe("the week", () => {
     expect(title).toHaveClass("line-through", "text-muted-fg");
     expect(title.closest("a")).toBeNull();
     expect(thursday.getAllByRole("link")).toHaveLength(1);
+  });
+
+  it("gives a cancelled session's note, which says why or when instead (T-V11.4)", async () => {
+    serveWeek(() =>
+      deckWeek({ cancelThursday: true, thursdayNote: "Học bù thứ Bảy, 9:00" }),
+    );
+    show();
+    await screen.findByRole("heading", { level: 2, name: "Th 5, 25 thg 9" });
+    expect(
+      within(day("Th 5, 25 thg 9")).getByText("Đã huỷ · Học bù thứ Bảy, 9:00"),
+    ).toBeVisible();
   });
 
   it("tints a test, says how it stands and opens its intro", async () => {

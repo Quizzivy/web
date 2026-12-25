@@ -21,12 +21,15 @@ import "@/lib/i18n";
 vi.mock("@/features/take-test/api", () => ({
   getAttempt: vi.fn(),
   saveAnswers: vi.fn(),
+  sendLateAnswers: vi.fn(),
   submitAttempt: vi.fn(),
   recordAudioPlay: vi.fn(),
   recordGroupAudioPlay: vi.fn(),
 }));
 
 const BAR = "Bài này đang mở ở thiết bị khác. Bạn không thể sửa ở đây nữa.";
+const LEFT_BEHIND =
+  "Câu trả lời mới nhất của bạn ở câu 1 trên thiết bị này có thể chưa được lưu, vì bài đã được làm tiếp ở nơi khác. Hãy kiểm tra lại.";
 const PROMPT = "What should cities prioritise?";
 const DRAFT = "quizzivy.answer-draft.att-1";
 
@@ -51,8 +54,13 @@ function takenOver(paper: AttemptSession): AttemptSession {
 }
 
 function storeDraft(sessionId: string, value: string): string {
-  writeDraft("att-1", "stu-1", sessionId, Date.parse(deadline), {
-    q1: text(value),
+  writeDraft("att-1", {
+    studentId: "stu-1",
+    sessionId,
+    deadlineAt: Date.parse(deadline),
+    answers: { q1: text(value) },
+    typedAt: {},
+    offsetMs: 0,
   });
   const stored = localStorage.getItem(DRAFT);
   if (stored === null) throw new Error("the draft was not stored");
@@ -107,14 +115,14 @@ describe("a payload that says this tab's session was superseded", () => {
     expect(saveAnswers).not.toHaveBeenCalled();
   });
 
-  it("reads no draft into a superseded paper, and forgets it", () => {
-    storeDraft("ses-1", "typed before the takeover");
+  it("reads no draft into a superseded paper, and leaves it for the hand-over that tells the student", () => {
+    const stored = storeDraft("ses-1", "typed before the takeover");
 
     store().hydrate(takenOver(ordinary({ q2: text("saved") })));
 
     expect(store().answers).toEqual({ q2: text("saved") });
     expect(store().dirty.size).toBe(0);
-    expect(localStorage.getItem(DRAFT)).toBeNull();
+    expect(localStorage.getItem(DRAFT)).toBe(stored);
   });
 
   it("locks a live tab that refetches and is told it was superseded, and keeps what it shows", () => {
@@ -130,6 +138,7 @@ describe("a payload that says this tab's session was superseded", () => {
       q1: text("typed here"),
       q2: text("saved elsewhere"),
     });
+    expect(store().replacedIds).toEqual(["q1"]);
     expect(localStorage.getItem(DRAFT)).toBeNull();
   });
 
@@ -278,7 +287,7 @@ describe("the engine on a tab another device took over", () => {
     await act(() => store().flush());
     expect(store().lock).toBe("superseded");
     expect(store().beaconToken).toBe("beacon");
-    expect(screen.getByText(BAR)).toBeInTheDocument();
+    expect(screen.getByText(`${BAR} ${LEFT_BEHIND}`)).toBeInTheDocument();
 
     vi.mocked(getAttempt).mockResolvedValue(takenOver(paper({ questions: listening })));
     await user.click(screen.getByRole("button", { name: "Phát" }));
@@ -287,7 +296,7 @@ describe("the engine on a tab another device took over", () => {
 
     expect(getAttempt).toHaveBeenCalledTimes(2);
     expect(store().lock).toBe("superseded");
-    expect(screen.getByText(BAR)).toBeInTheDocument();
+    expect(screen.getByText(`${BAR} ${LEFT_BEHIND}`)).toBeInTheDocument();
     expect(submitButton()).toBeNull();
     expect(screen.getByRole("textbox")).toHaveValue("parks");
 

@@ -789,8 +789,6 @@
     "createCodeBody": "The code works for 30 days and 40 joins.",
     "codeRenewedWith": "New join code: {{code}}",
     "newCodeFailed": "Could not make a new join code.",
-    "codesReplaced": "Your classes' join codes were replaced on {{date}}. Share the new ones with your students.",
-    "codesReplacedOff": "Your classes' join codes were replaced on {{date}}.",
     "joinCodesOff": "Your centre has turned off joining with a code.",
     "joinCodesOffOpen": "Open sign-in settings",
     "joinCodesOffAsk": "Ask your admin.",
@@ -912,9 +910,11 @@
         "message": "New message",
         "messageHint": "Direct messages from students and colleagues",
         "closing": "An assignment is about to close",
-        "closingHint": "1 hour before, with who has not submitted",
+        "closingHint": "1 hour before, with how many have not submitted",
+        "colleagues": "Work with colleagues",
+        "colleaguesHint": "When a colleague shares, publishes a test you edit together or changes your class's sessions, and when you are given a class or content",
         "weekly": "Weekly summary",
-        "weeklyHint": "Monday morning, per class"
+        "weeklyHint": "Monday morning, totals for the classes you teach"
       }
     },
     "defaults": {
@@ -1007,8 +1007,8 @@
     "loadFailed": "Could not load the media library.",
     "loading": "Loading the library…",
     "notUsed": "Not used",
-    "rejectDuration": "{{name}} is {{duration}}, over the 5 minute limit. Please trim it.",
-    "rejectSize": "{{name}} is {{size}}, over the 50 MB limit. Please compress or trim it.",
+    "rejectDuration": "{{name}} is {{duration}}, over the 45-minute limit. Please trim it.",
+    "rejectSize": "{{name}} is {{size}}, over the 95 MB limit. Please compress or trim it.",
     "rejectType": "{{name}} is not an mp3 or m4a. Only those two are accepted.",
     "title": "Media",
     "upload": "Upload",
@@ -1077,7 +1077,7 @@
     "kindVideo": "Video",
     "file": "File",
     "playLimit": "Play limit",
-    "limitsAudio": "MP3 or M4A · up to 50 MB and 5 minutes",
+    "limitsAudio": "MP3 or M4A · up to 95 MB and 45 minutes",
     "limitsImage": "JPG, PNG or WebP · up to 10 MB",
     "limitsVideo": "MP4 · up to 95 MB and 30 minutes",
     "uploaded": "Uploaded {{name}}",
@@ -1246,7 +1246,7 @@
       "label": "Question media",
       "hint": "audio or an image shown above the prompt",
       "drop": "Drop an audio or image file here",
-      "limits": "Audio: MP3 or M4A up to 50 MB and 5 minutes · Images: JPG, PNG or WebP up to 10 MB",
+      "limits": "Audio: MP3 or M4A up to 95 MB and 45 minutes · Images: JPG, PNG or WebP up to 10 MB",
       "choose": "Choose file",
       "fromMedia": "From Media",
       "replace": "Replace",
@@ -1271,8 +1271,8 @@
       "chooseKind": "Choose an audio or image file",
       "notMedia": "{{name}} is not an MP3, M4A, JPG, PNG or WebP file.",
       "imageTooBig": "Images can be up to 10 MB",
-      "audioTooBig": "Audio can be up to 50 MB",
-      "audioTooLong": "Audio can be up to 5 minutes",
+      "audioTooBig": "Audio can be up to 95 MB",
+      "audioTooLong": "Audio can be up to 45 minutes",
       "unreadable": "This file could not be read",
       "saved": "Saved to Media · {{name}}"
     },
@@ -2109,6 +2109,7 @@
       "modeLockedAttempts": "Students have started, so the mode can no longer change.",
       "timeLimit": "Time limit",
       "timeLimitHint": "Starts when the student presses Start, not when the window opens",
+      "listeningOverrun": "The test's recordings run {{listening}} in total, more than the time limit of {{limit}}. Students will run out of time before hearing them all.",
       "minutes_one": "{{count}} min",
       "minutes_other": "{{count}} min",
       "custom": "Custom",
@@ -2510,8 +2511,7 @@
     }
   },
   "display": {
-    "locked": "Locked",
-    "dismiss": "Dismiss"
+    "locked": "Locked"
   },
   "monitor": {
     "loadFailed": "Couldn't load the student list.",
@@ -2623,6 +2623,53 @@
     "studentAnswer": "Student's answer",
     "unanswered": "The student didn't answer this question.",
     "answerRemoved": "This answer was removed under the centre's retention policy.",
+    "late": {
+      "title_one": "{{count}} answer arrived after the time ran out",
+      "title_other": "{{count}} answers arrived after the time ran out",
+      "body_one": "It does not count until you accept it. The answer that counts for this question stays as it is.",
+      "body_other": "They do not count until you accept them. The answers that count for these questions stay as they are.",
+      "bodyRead_one": "It does not count. The answer that counts for this question stays as it is.",
+      "bodyRead_other": "They do not count. The answers that count for these questions stay as they are.",
+      "recorded": "What the system recorded",
+      "deadline": "Time ran out",
+      "received": "Received",
+      "lastHeard": "Last signal",
+      "after": "{{time}} · {{span}} late",
+      "before": "{{time}} · {{span}} before",
+      "reported": "What the student's device says, not checked",
+      "typed": "Last typed",
+      "notReported": "No typing time given",
+      "resultReleased_one": "When the answer to question {{questions}} arrived, the student could already see the paper's marks, correct answers, explanations or transcripts.",
+      "resultReleased_other": "When the answers to questions {{questions}} arrived, the student could already see the paper's marks, correct answers, explanations or transcripts.",
+      "goTo": "Go to question",
+      "accept_one": "Accept {{count}} answer",
+      "accept_other": "Accept {{count}} answers",
+      "acceptedBy_one": "Question {{questions}}: arrived after the time ran out, accepted by {{name}} at {{when}}.",
+      "acceptedBy_other": "Questions {{questions}}: arrived after the time ran out, accepted by {{name}} at {{when}}.",
+      "acceptedAnonymous_one": "Question {{questions}}: arrived after the time ran out, accepted at {{when}}.",
+      "acceptedAnonymous_other": "Questions {{questions}}: arrived after the time ran out, accepted at {{when}}.",
+      "acceptedToast_one": "{{count}} answer accepted. The score has been worked out again.",
+      "acceptedToast_other": "{{count}} answers accepted. The score has been worked out again.",
+      "acceptFailed": "Couldn't accept the answers. Please try again.",
+      "confirm": {
+        "title_one": "Accept {{count}} late answer?",
+        "title_other": "Accept {{count}} late answers?",
+        "body_one": "It takes the place of the answer that counts for question {{questions}}, and the score is worked out again. A mark or comment given to the old answer goes. You cannot undo this.",
+        "body_other": "They take the place of the answers that count for questions {{questions}}, and the score is worked out again. A mark or comment given to an old answer goes. You cannot undo this.",
+        "byHand": "The written answers among them will wait for your mark.",
+        "logged": "This is written to the activity log."
+      },
+      "answer": "Answer that arrived after the time ran out",
+      "notCounted": "Does not count",
+      "counted": "Accepted",
+      "countedAnswer": "The answer above arrived after the time ran out",
+      "receivedTyped": "Received at {{received}}. The student's device says it was typed at {{typed}}, which is not checked.",
+      "receivedOnly": "Received at {{received}}. The student's device gave no typing time.",
+      "replaced": "The answer given in time, no longer counted",
+      "replacedNone": "The student had left this question blank.",
+      "sheet_one": "{{count}} answer after the time ran out",
+      "sheet_other": "{{count}} answers after the time ran out"
+    },
     "accepted": "Accepted answers: {{answers}}",
     "pickedCorrect": "student's choice · correct",
     "picked": "student's choice",
@@ -2897,7 +2944,7 @@
       "library": "Choose from Media",
       "libraryHint": "Files you uploaded",
       "imageLimits": "JPG, PNG or WebP · up to 10 MB",
-      "audioLimits": "MP3 or M4A · up to 50 MB and 5 minutes",
+      "audioLimits": "MP3 or M4A · up to 95 MB and 45 minutes",
       "imageNote": "You can also paste ({{shortcut}}) or drop an image into the text. Each image is saved to Media.",
       "promptAudioNote": "This is the question's audio: its play limit applies, and it plays where you place it.",
       "explanationAudioNote": "Students hear this after the test, with the explanation.",
@@ -3069,7 +3116,7 @@
       "questionsEmpty": "No questions yet. Pick a type below to add the first one.",
       "moreTypes": "Other types",
       "audioDrop": "Choose the recording",
-      "audioLimits": "MP3 or M4A up to 50 MB and 5 minutes",
+      "audioLimits": "MP3 or M4A up to 95 MB and 45 minutes",
       "addAudio": "Add a recording",
       "addAudioHint": "so students listen while they read, or listen and fill the gaps",
       "addText": "Add a text",
@@ -4128,7 +4175,10 @@
         "students_one": "{{count}} student",
         "students_other": "{{count}} students",
         "namedStudents_one": "The {{count}} student assigned by name stays assigned.",
-        "namedStudents_other": "The {{count}} students assigned by name stay assigned."
+        "namedStudents_other": "The {{count}} students assigned by name stay assigned.",
+        "tells": "Students who have not handed in are told the new dates: in the app now, and by email after 10 minutes.",
+        "tellsCount_one": "{{count}} student who has not handed in is told the new dates: in the app now, and by email after 10 minutes.",
+        "tellsCount_other": "{{count}} students who have not handed in are told the new dates: in the app now, and by email after 10 minutes."
       },
       "integrity": {
         "title": "Integrity",
@@ -4563,6 +4613,11 @@
         "keep": "Keep the session",
         "confirm": "Cancel the session"
       },
+      "restoreConfirm": {
+        "title": "Restore the session on {{date}}?",
+        "body": "Students see it back in This week.",
+        "confirm": "Restore the session"
+      },
       "series": {
         "title": "Edit repeating session",
         "from": "From",
@@ -4595,6 +4650,13 @@
         "stopped": "The repeating session ends after {{date}}"
       },
       "failed": "Could not save the change. Please try again."
+    },
+    "tell": {
+      "label": "Tell the class",
+      "hint": "Students get a notice in the app now and an email after 10 minutes.",
+      "hintCount_one": "{{count}} student gets a notice in the app now and an email after 10 minutes.",
+      "hintCount_other": "{{count}} students get a notice in the app now and an email after 10 minutes.",
+      "notePlaceholder": "For example: we make it up on Saturday"
     }
   },
   "gradebook": {
@@ -4851,7 +4913,7 @@
     "audio": {
       "label": "Pronunciation",
       "drop": "Drop an audio file here",
-      "limits": "MP3 or M4A · up to 50 MB and 5 minutes",
+      "limits": "MP3 or M4A · up to 95 MB and 45 minutes",
       "hint": "With no file, students hear the browser’s voice.",
       "remove": "Remove the audio",
       "replace": "Replace the audio",
@@ -5248,7 +5310,7 @@
         "dropVideo": "Drop a video file here",
         "dropAudio": "Drop an audio file here",
         "limitsVideo": "MP4 · up to 95 MB and 30 minutes",
-        "limitsAudio": "MP3 or M4A · up to 50 MB and 5 minutes",
+        "limitsAudio": "MP3 or M4A · up to 95 MB and 45 minutes",
         "choose": "Choose file",
         "fromMedia": "From Media",
         "replace": "Replace",

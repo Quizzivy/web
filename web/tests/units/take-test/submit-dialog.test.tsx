@@ -7,6 +7,7 @@ import { pending as bufferedEvents } from "@/features/integrity/buffer";
 import {
   getAttempt,
   saveAnswers,
+  sendLateAnswers,
   submitAttempt,
   type AttemptSession,
 } from "@/features/take-test/api";
@@ -25,6 +26,7 @@ import { text, viewport } from "./support";
 vi.mock("@/features/take-test/api", () => ({
   getAttempt: vi.fn(),
   saveAnswers: vi.fn(),
+  sendLateAnswers: vi.fn(),
   submitAttempt: vi.fn(),
   recordAudioPlay: vi.fn(),
 }));
@@ -116,6 +118,13 @@ beforeEach(() => {
   vi.mocked(saveAnswers)
     .mockReset()
     .mockImplementation(async () => deckSaved(new Date(), deadline()));
+  vi.mocked(sendLateAnswers)
+    .mockReset()
+    .mockImplementation(async (_, sent) => ({
+      receivedAt: new Date().toISOString(),
+      late: Object.keys(sent.answers),
+      notKept: [],
+    }));
   vi.mocked(submitAttempt)
     .mockReset()
     .mockImplementation(async () => submitted());
@@ -590,7 +599,9 @@ describe("the Submit dialog", () => {
     expect(store().lock).toBe("superseded");
     noDialog();
     expect(
-      screen.getByText("Bài này đang mở ở thiết bị khác. Bạn không thể sửa ở đây nữa."),
+      screen.getByText(
+        "Bài này đang mở ở thiết bị khác. Bạn không thể sửa ở đây nữa. Câu trả lời mới nhất của bạn ở câu 5 trên thiết bị này có thể chưa được lưu, vì bài đã được làm tiếp ở nơi khác. Hãy kiểm tra lại.",
+      ),
     ).toBeInTheDocument();
     expect(header().queryByRole("button", { name: SUBMIT })).toBeNull();
 
@@ -612,10 +623,13 @@ describe("the Submit dialog", () => {
     await ask();
 
     await pass(FLUSH_DEBOUNCE_MS);
+    await pass(1);
     expect(store().lock).toBe("closed");
     expect(store().submitState).toBe("idle");
     noDialog();
-    expect(screen.getByText("Bài làm này đã kết thúc.")).toBeInTheDocument();
+    expect(
+      screen.getByText(/^Bài làm này đã kết thúc\. .* ở câu 5 đến sau khi hết giờ/),
+    ).toBeInTheDocument();
     expect(header().queryByRole("button", { name: SUBMIT })).toBeNull();
     expect(submitAttempt).not.toHaveBeenCalled();
   });

@@ -166,7 +166,7 @@
     "accountZoneUnsupported": "This browser does not support your account time zone. Times are temporarily shown in Vietnam time."
   },
   "media": {
-    "dropHint": "mp3 and m4a only, up to 50 MB and 5 minutes",
+    "dropHint": "mp3 and m4a only, up to 95 MB and 45 minutes",
     "play": "Play",
     "pause": "Pause",
     "resume": "Resume",
@@ -347,6 +347,16 @@
     "lockedSuperseded": "This attempt is open on another device. You can no longer edit it here.",
     "lockedDeadline": "Time is up.",
     "lockedClosed": "This attempt has ended.",
+    "missed": {
+      "waiting_one": "{{count}} answer has not been sent. It is kept on this device and goes when you are back online. Do not sign out before then.",
+      "waiting_other": "{{count}} answers have not been sent. They are kept on this device and go when you are back online. Do not sign out before then.",
+      "late_one": "Your latest answer to question {{questions}} arrived after the time ran out, so it does not count yet. Your teacher can read it and may count it.",
+      "late_other": "Your latest answers to questions {{questions}} arrived after the time ran out, so they do not count yet. Your teacher can read them and may count them.",
+      "lost_one": "Your latest answer to question {{questions}} was not saved before the paper ended, so it does not count.",
+      "lost_other": "Your latest answers to questions {{questions}} were not saved before the paper ended, so they do not count.",
+      "replaced_one": "Your latest answer to question {{questions}} on this device may not have been saved, because you went on with this paper somewhere else. Check it again.",
+      "replaced_other": "Your latest answers to questions {{questions}} on this device may not have been saved, because you went on with this paper somewhere else. Check them again."
+    },
     "manualGrading": "graded by your teacher",
     "points_one": "{{points}} point",
     "points_other": "{{points}} points",
@@ -449,15 +459,29 @@
       "submitted_other": "{{count}} papers handed in for {{title}}",
       "flagged_one": "{{studentName}} left the test {{count}} time",
       "flagged_other": "{{studentName}} left the test {{count}} times",
+      "lateAnswers_one": "{{count}} answer from {{studentName}} arrived after the time ran out on {{title}}",
+      "lateAnswers_other": "{{count}} answers from {{studentName}} arrived after the time ran out on {{title}}",
       "closing_one": "{{title}} closes soon and {{count}} student has not handed in",
       "closing_other": "{{title}} closes soon and {{count}} students have not handed in",
       "joined": "{{studentName}} joined {{className}}",
-      "codesRotated_one": "The join code of {{count}} class was replaced: {{names}}",
-      "codesRotated_other": "The join codes of {{count}} classes were replaced: {{names}}",
       "opened": "{{title}} is open and closes at {{when}}",
       "dueSoon": "{{title}} closes at {{when}}",
       "extended": "{{title}} now closes at {{when}}",
+      "extendedBy": "{{teacherName}} moved the close of {{title}} to {{when}}",
+      "rescheduled": "{{teacherName}} changed the dates of {{title}}: opens at {{opens}}, closes at {{when}}",
+      "rescheduledOpen": "{{teacherName}} changed the dates of {{title}}: it closes at {{when}}",
+      "reopened": "{{teacherName}} opened {{title}} again. It closes at {{when}}",
+      "deleted": "{{teacherName}} deleted {{title}}. You no longer need to do it",
+      "missed": "You did not hand in {{title}} and it has closed. If you still need to do it, message {{teacherName}}",
+      "moreTime_one": "{{teacherName}} gave you {{count}} more minute for {{title}}",
+      "moreTime_other": "{{teacherName}} gave you {{count}} more minutes for {{title}}",
+      "reset": "{{teacherName}} let you take {{title}} again. Your last attempt no longer counts",
+      "voided": "{{teacherName}} voided your attempt at {{title}}. It no longer counts",
       "resultReady": "Your result for {{title}} is ready",
+      "resultChanged": "{{teacherName}} changed your mark for {{title}} from {{before}} to {{after}}",
+      "courseAssigned": "{{teacherName}} gave the course {{name}} to {{className}}",
+      "enrolled": "{{teacherName}} added you to {{className}}",
+      "removed": "{{teacherName}} removed you from {{className}}",
       "aiWarning": "You have used {{used}} of your {{allowance}} AI credits this month",
       "aiRequest": "{{teacherName}} asked for {{credits}} more AI credits",
       "aiApproved": "Your request for {{credits}} more AI credits was approved",
@@ -478,7 +502,32 @@
       "weekly_one": "Last week: {{count}} paper handed in, {{toGrade}} to grade, {{flagged}} flagged",
       "weekly_other": "Last week: {{count}} papers handed in, {{toGrade}} to grade, {{flagged}} flagged",
       "practice_one": "{{count}} word to review today",
-      "practice_other": "{{count}} words to review today"
+      "practice_other": "{{count}} words to review today",
+      "unitOpened": "The unit {{unitName}} is open",
+      "unitsOpened_one": "{{count}} new unit is open: {{unitName}}",
+      "unitsOpened_other": "{{count}} new units are open, {{unitName}} among them"
+    },
+    "session": {
+      "one": "{{teacherName}} changed the sessions of {{className}}: {{change}}",
+      "many_one": "{{teacherName}} changed the sessions of {{className}}: {{change}}, and {{count}} more change",
+      "many_other": "{{teacherName}} changed the sessions of {{className}}: {{change}}, and {{count}} more changes",
+      "note": "{{text}}. Note: “{{note}}”",
+      "added": "new session on {{at}}",
+      "cancelled": "the session on {{at}} is cancelled",
+      "restored": "the session on {{at}} takes place after all",
+      "moved": "the session on {{was}} moves to {{at}}",
+      "kept": "the session on {{at}} {{what}}",
+      "weeklyAdded": "new repeating session every {{at}}, from {{from}}",
+      "weeklyMoved": "from {{from}}, the repeating session every {{was}} moves to {{at}}",
+      "weeklyKept": "from {{from}}, the repeating session every {{at}} {{what}}",
+      "weeklyEnded": "the repeating session every {{at}} ends after {{last}}",
+      "weeklyRemoved": "the repeating session every {{at}} was removed",
+      "length": "now lasts {{minutes}} minutes",
+      "newRoom": "has a new room: {{room}}",
+      "noRoom": "has no room yet",
+      "asPlanned": "takes place as planned",
+      "room": ", room: {{room}}",
+      "join": ", "
     },
     "bell": {
       "label": "Notifications",
@@ -628,5 +677,8 @@
       "pdfError": "This file cannot be previewed. You can still download it.",
       "sentBy": "{{name}} · {{when}}"
     }
+  },
+  "display": {
+    "dismiss": "Dismiss"
   }
 }

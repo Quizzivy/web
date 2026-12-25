@@ -233,6 +233,7 @@ test("New session: the deck's form, the room following the class, and the post t
   await expect(room).toHaveValue(DECK_CLASSES.evening.room);
   await expect(dialog.getByRole("switch", { name: "Lặp lại mỗi tuần" })).toBeChecked();
   await expect(dialog).toContainText("Đến hết 19 thg 12");
+  await expect(dialog.getByRole("switch", { name: "Báo cho lớp" })).toBeChecked();
 
   await dialog.getByRole("combobox", { name: "Lớp" }).click();
   await page.getByRole("option", { name: DECK_CLASSES.foundation.name }).click();
@@ -261,6 +262,7 @@ test("New session: the deck's form, the room following the class, and the post t
         durationMinutes: 120,
         room: DECK_CLASSES.foundation.room,
         repeatWeekly: true,
+        notify: true,
       },
     },
   ]);

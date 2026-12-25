@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { recordGroupAudioPlay, submitAttempt } from "@/features/take-test/api";
 import {
   groupPlayCount,
@@ -18,6 +18,7 @@ vi.mock("@/features/take-test/api", () => ({
   recordAudioPlay: vi.fn(),
   getAttempt: vi.fn(),
   saveAnswers: vi.fn(),
+  sendLateAnswers: vi.fn(),
   submitAttempt: vi.fn(),
 }));
 const counted = vi.mocked(recordGroupAudioPlay);
@@ -242,4 +243,48 @@ it("bounds a hung telemetry request before submitting the answers", async () => 
   await vi.advanceTimersByTimeAsync(3000);
   await submission;
   expect(useTakeTestStore.getState().submitState).toBe("done");
+});
+
+describe("a deadline only this device's clock has reached", () => {
+  const playsKept = () =>
+    Object.keys(localStorage).filter((key) => key.startsWith("quizzivy.group-play."));
+  const open = async () => {
+    counted.mockRejectedValue(new Error("offline"));
+    useTakeTestStore.getState().hydrate(payload());
+    state().notePlay(recordingId);
+    await state().flush();
+  };
+
+  it("keeps the plays still to be sent, and sends them when there is time left after all", async () => {
+    await open();
+    useTakeTestStore.getState().lockNow("deadline");
+    expect(state().pending).toHaveLength(1);
+    expect(playsKept()).toHaveLength(1);
+
+    counted.mockReset().mockImplementation(async (_id, body) => ({
+      playId: body.playId,
+      plays: 1,
+      maxPlays: 2,
+    }));
+    state().reopen();
+    await vi.waitFor(() => expect(counted).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() => expect(state().pending).toHaveLength(0));
+    expect(playsKept()).toHaveLength(0);
+  });
+
+  it("forgets them once the server says the time is up, or the paper has ended", async () => {
+    await open();
+    counted.mockRejectedValue(
+      new ApiError({ status: 409, code: "DEADLINE_PASSED", message: "x" }),
+    );
+    await state().flush();
+    expect(state().lock).toBe("deadline");
+    expect(playsKept()).toHaveLength(0);
+
+    useTakeTestStore.getState().reset();
+    await open();
+    useTakeTestStore.getState().lockNow("closed");
+    expect(state().pending).toHaveLength(0);
+    expect(playsKept()).toHaveLength(0);
+  });
 });

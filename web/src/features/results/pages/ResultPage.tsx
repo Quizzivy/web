@@ -5,11 +5,13 @@ import { Link, useParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Lock } from "lucide-react";
 import { modules } from "@/app/modules";
+import { Callout } from "@/components/shared/Callout";
 import { Button } from "@/components/ui/button";
 import { Segmented } from "@/components/ui/segmented";
 import { listMyAssignments } from "@/features/assignments/api";
 import { QuestionProse } from "@/components/shared/content/QuestionProse";
 import { ReviewGroup, type GapWord } from "@/features/media";
+import { missedLines, NOTHING_MISSED } from "@/features/take-test/missed";
 import { questionKind } from "@/features/take-test/questionType";
 import {
   chosenWord,
@@ -23,6 +25,7 @@ import { useTick } from "@/hooks/useTick";
 import { ApiError } from "@/lib/api/errors";
 import type { Locale } from "@/lib/i18n";
 import { clockTime, dayDate, useDisplayTimeZone } from "@/lib/i18n/datetime";
+import { placesOf } from "@/lib/ranges";
 import { cn } from "@/lib/utils";
 import { getAttemptResult, type AttemptResult, type ResultQuestion } from "../api";
 import { ResultFailure, ResultSkeleton } from "../components/ResultStates";
@@ -185,7 +188,8 @@ function RunLine({
 /**
  * ResultPage is the student's result for one attempt, as the design deck
  * draws it: the summary card with the score ring, the paper's class and
- * title and one sentence about where grading stands; the teacher's comment
+ * title and one sentence about where grading stands; which answers arrived
+ * after the time ran out and do not count; the teacher's comment
  * when the paper has one hand-graded answer, titled with the grader's name
  * when the server sends it; the tiles; then every
  * answer under a filter, with a line naming what the review policy hides.
@@ -286,6 +290,16 @@ function Loaded({
   const stops = paperStops(questions, data.sharedContext?.groups ?? []);
   const positions = new Map(questions.map((question, index) => [question.id, index]));
   const gapWords = gapWordsOf(data, t);
+  const late = placesOf(
+    questions,
+    questions.flatMap(({ id, lateAnswer }) =>
+      lateAnswer !== undefined &&
+      !lateAnswer.accepted &&
+      lateAnswer.answerRemoved !== true
+        ? [id]
+        : [],
+    ),
+  );
   const headed = new Set<Stop>();
   const jump = (id: string) => {
     target.current = id;
@@ -319,6 +333,12 @@ function Loaded({
           )}
         </div>
       </section>
+
+      {late.length > 0 && (
+        <Callout tone="warning">
+          {missedLines({ ...NOTHING_MISSED, late }, t).join(" ")}
+        </Callout>
+      )}
 
       {view.callout !== null && (
         <aside

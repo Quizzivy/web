@@ -17,6 +17,7 @@ import "@/lib/i18n";
 vi.mock("@/features/take-test/api", () => ({
   getAttempt: vi.fn(),
   saveAnswers: vi.fn(),
+  sendLateAnswers: vi.fn(),
   submitAttempt: vi.fn(),
   recordAudioPlay: vi.fn(),
 }));
@@ -216,7 +217,7 @@ describe("what the integrity monitor has buffered when the engine is left", () =
     ]);
   });
 
-  it("forgets the buffer when the attempt was submitted", async () => {
+  it("records nothing more once the attempt was submitted, and forgets the buffer", async () => {
     const user = userEvent.setup();
     const router = await open();
     expect(sessionStorage.getItem(BUFFER)).not.toBeNull();
@@ -231,7 +232,7 @@ describe("what the integrity monitor has buffered when the engine is left", () =
     );
     await screen.findByText("Bài đã được nộp.");
     away();
-    expect(pending().map((event) => event.kind)).toEqual(ABSENCE);
+    expect(pending()).toEqual([]);
 
     await user.click(await screen.findByRole("button", { name: "Về trang chủ" }));
     await waitFor(() => expect(path(router)).toBe("/"));

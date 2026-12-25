@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { http, HttpResponse } from "msw";
 import { contractJson } from "@tests/support/contractResponse";
+import { studentUser } from "@tests/support/fixtures";
 import { server } from "@tests/support/server";
 import type { AttemptSession } from "@/features/take-test/api";
 import { DECK_ATTEMPT, deckSession } from "./deckSession";
@@ -62,6 +63,8 @@ beforeEach(() => {
   named = [];
   resumed = 0;
 });
+
+const onLate = vi.fn();
 
 describe("the session a tab names when it reads its attempt", () => {
   it("names no session on the first read, and holds the one it is given", async () => {
@@ -140,7 +143,7 @@ describe("the session a tab names when it reads its attempt", () => {
     answerResumes(paper({ sessionId: B }));
     answerReads(paper({ sessionId: B }));
 
-    const session = await continueAttempt(ASSIGNMENT, ATTEMPT);
+    const session = await continueAttempt(ASSIGNMENT, ATTEMPT, onLate);
     expect(session.sessionId).toBe(B);
     expect(resumed).toBe(1);
     expect(heldSession(ATTEMPT)).toBe(B);
@@ -156,7 +159,7 @@ describe("the session a tab names when it reads its attempt", () => {
     answerResumes(paper({ sessionId: B }));
     answerReads(paper({ sessionId: A }));
 
-    const session = await continueAttempt(ASSIGNMENT, ATTEMPT);
+    const session = await continueAttempt(ASSIGNMENT, ATTEMPT, onLate);
 
     expect(session.sessionId).toBe(A);
     expect(named).toEqual([A]);
@@ -170,7 +173,7 @@ describe("the session a tab names when it reads its attempt", () => {
     answerResumes(paper({ sessionId: B }));
     answerReads(paper({ sessionId: C, beaconToken: "", superseded: true }));
 
-    const session = await continueAttempt(ASSIGNMENT, ATTEMPT);
+    const session = await continueAttempt(ASSIGNMENT, ATTEMPT, onLate);
 
     expect(named).toEqual([A]);
     expect(resumed).toBe(1);
@@ -190,10 +193,47 @@ describe("the session a tab names when it reads its attempt", () => {
       ),
     );
 
-    await expect(continueAttempt(ASSIGNMENT, ATTEMPT)).rejects.toBeDefined();
+    await expect(continueAttempt(ASSIGNMENT, ATTEMPT, onLate)).rejects.toBeDefined();
 
     expect(heldSession(ATTEMPT)).toBe(A);
     expect(sessionStorage.getItem(KEY)).toBe(A);
+  });
+
+  it("leaves the answers a takeover left behind for the paper to name, by question", async () => {
+    const { continueAttempt } = await load();
+    const tell = vi.fn();
+    const [{ openAttempt }, { useAuthStore }] = await Promise.all([
+      import("@/features/take-test/openAttempt"),
+      import("@/stores/auth"),
+    ]);
+    useAuthStore.setState({ user: { ...studentUser, id: "stu-1" } });
+    const question = deckSession(NOW).questions[0]!.id;
+    localStorage.setItem(
+      `quizzivy.answer-draft.${ATTEMPT}`,
+      JSON.stringify({
+        studentId: "stu-1",
+        sessionId: C,
+        deadlineAt: Date.now() + 60_000,
+        answers: { [question]: { type: "text", value: "typed offline" } },
+        typedAt: {},
+        offsetMs: 0,
+      }),
+    );
+    server.use(
+      http.patch(`${BASE}/app/attempts/${ATTEMPT}/answers`, () =>
+        contractJson("/app/attempts/{id}/answers", "patch", 409, {
+          error: { code: "SESSION_SUPERSEDED", message: "x", requestId: A },
+        }),
+      ),
+    );
+    answerResumes(paper({ sessionId: B }));
+    answerReads(paper({ sessionId: B }));
+
+    await continueAttempt(ASSIGNMENT, ATTEMPT, tell);
+    expect(tell).not.toHaveBeenCalled();
+
+    const { fate } = await openAttempt(ATTEMPT, new AbortController().signal);
+    expect(fate).toEqual({ late: [], lost: [], replaced: [question] });
   });
 
   it("forgets the session it held when the resume answers that the attempt has ended", async () => {
@@ -209,7 +249,7 @@ describe("the session a tab names when it reads its attempt", () => {
       ),
     );
 
-    await expect(continueAttempt(ASSIGNMENT, ATTEMPT)).rejects.toMatchObject({
+    await expect(continueAttempt(ASSIGNMENT, ATTEMPT, onLate)).rejects.toMatchObject({
       code: "ATTEMPT_CLOSED",
     });
 

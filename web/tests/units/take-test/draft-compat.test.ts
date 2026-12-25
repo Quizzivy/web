@@ -5,6 +5,7 @@ import { session, text } from "./support";
 
 vi.mock("@/features/take-test/api", () => ({
   saveAnswers: vi.fn(),
+  sendLateAnswers: vi.fn(),
   submitAttempt: vi.fn(),
   recordAudioPlay: vi.fn(),
   getAttempt: vi.fn(),
@@ -89,7 +90,8 @@ describe("what a v0.8.0 tab left behind", () => {
 });
 
 describe("what this build writes", () => {
-  it("is the same draft entry, byte for byte, under the same key", () => {
+  it("is the same draft entry under the same key, with the typing times and the clock after what an older tab reads", () => {
+    vi.useFakeTimers({ now: Date.parse(now) - 5_000 });
     start();
     store().setAnswer("q1", { type: "choice", optionIds: ["o2", "o3"] });
     store().setAnswer("q2", { type: "true_false", value: false });
@@ -97,7 +99,14 @@ describe("what this build writes", () => {
     store().setAnswer("q4", { type: "fill_blank", values: { b1: "went", b2: "gone" } });
 
     expect(Object.keys(localStorage)).toEqual([DRAFT_KEY]);
-    expect(localStorage.getItem(DRAFT_KEY)).toBe(V080_DRAFT);
+    const typed = Date.parse(now);
+    expect(localStorage.getItem(DRAFT_KEY)).toBe(
+      V080_DRAFT.replace(
+        /}$/,
+        `,"typedAt":{"q1":${typed},"q2":${typed},"q3":${typed},"q4":${typed}},"offsetMs":5000}`,
+      ),
+    );
+    vi.useRealTimers();
   });
 
   it("is the same flags entry, byte for byte, under the same key", () => {

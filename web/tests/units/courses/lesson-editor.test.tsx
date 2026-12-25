@@ -101,7 +101,7 @@ describe("the fields of a lesson", () => {
 
   it.each([
     ["video", "Thả tệp video vào đây", "MP4 · tối đa 95 MB và 30 phút"],
-    ["listening", "Thả tệp âm thanh vào đây", "MP3 hoặc M4A · tối đa 50 MB và 5 phút"],
+    ["listening", "Thả tệp âm thanh vào đây", "MP3 hoặc M4A · tối đa 95 MB và 45 phút"],
   ] as const)("are a file and notes for %s", async (kind, drop, limits) => {
     await opened(kind);
 

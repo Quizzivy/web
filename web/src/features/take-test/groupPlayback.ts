@@ -14,7 +14,6 @@ type PlaybackState = {
   studentId: string | null;
   sessionId: string | null;
   deadlineAt: number;
-  offsetMs: number;
   recordings: ReadonlySet<string>;
   confirmed: Record<string, number>;
   pending: PendingGroupPlay[];
@@ -27,6 +26,8 @@ type PlaybackState = {
   flush: () => Promise<boolean>;
   lockNow: (reason: PlaybackLock) => void;
   adoptDeadline: (deadlineAt: number) => void;
+  /** Lets recordings play again on a paper whose time turned out not to be up, and sends the plays that waited. */
+  reopen: () => void;
   reset: (keepDraft?: boolean) => void;
 };
 
@@ -35,7 +36,6 @@ const initial = {
   studentId: null,
   sessionId: null,
   deadlineAt: 0,
-  offsetMs: 0,
   recordings: new Set<string>(),
   confirmed: {} as Record<string, number>,
   pending: [] as PendingGroupPlay[],
@@ -95,7 +95,6 @@ export const useGroupPlaybackStore = create<PlaybackState>((set, get) => ({
       studentId: session.attempt.studentId,
       sessionId: session.sessionId,
       deadlineAt: Date.parse(session.attempt.deadlineAt),
-      offsetMs: Date.parse(session.serverTime) - Date.now(),
       recordings,
       confirmed,
       pending,
@@ -165,11 +164,7 @@ export const useGroupPlaybackStore = create<PlaybackState>((set, get) => ({
         return true;
       } catch (error) {
         if (generation !== epoch) return false;
-        const reason = playbackLock(error);
-        if (reason) {
-          get().lockNow(reason);
-          get().onLock?.(reason);
-        } else set((state) => ({ retryDelay: Math.min(30000, state.retryDelay * 2) }));
+        refused(error);
         return false;
       } finally {
         clearTimeout(timeout);
@@ -187,6 +182,11 @@ export const useGroupPlaybackStore = create<PlaybackState>((set, get) => ({
       if (active === request) active = null;
     }
   },
+  reopen: () => {
+    if (get().lock !== "deadline") return;
+    set({ lock: null });
+    if (get().pending.length > 0) schedule(0);
+  },
   adoptDeadline: (deadlineAt) => {
     const state = get();
     if (state.attemptId === null || state.deadlineAt === deadlineAt) return;
@@ -198,10 +198,9 @@ export const useGroupPlaybackStore = create<PlaybackState>((set, get) => ({
     const held = get().lock;
     if (reason === "deadline" && (held === "closed" || held === "superseded")) return;
     cancelRetry();
-    if (reason === "closed" || reason === "deadline") {
-      for (const play of get().pending) forgetGroupPlay(play.playId);
-      set({ pending: [] });
-    }
+    // At a deadline only this device's clock may have reached, the plays wait:
+    // the server may say that there is time left.
+    if (reason === "closed") forgetPending();
     set({ lock: reason });
   },
   reset: (keepDraft = false) => {
@@ -212,6 +211,26 @@ export const useGroupPlaybackStore = create<PlaybackState>((set, get) => ({
     set({ ...initial });
   },
 }));
+
+/** refused locks the paper on an answer that ends it, and waits longer before the next try on any other. */
+function refused(error: unknown) {
+  const store = useGroupPlaybackStore.getState();
+  const reason = playbackLock(error);
+  if (reason === null) {
+    const retryDelay = Math.min(30000, store.retryDelay * 2);
+    useGroupPlaybackStore.setState({ retryDelay });
+    return;
+  }
+  if (reason === "deadline") forgetPending();
+  store.lockNow(reason);
+  store.onLock?.(reason);
+}
+
+function forgetPending() {
+  for (const play of useGroupPlaybackStore.getState().pending)
+    forgetGroupPlay(play.playId);
+  useGroupPlaybackStore.setState({ pending: [] });
+}
 
 function schedule(delay: number) {
   cancelRetry();

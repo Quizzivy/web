@@ -43,12 +43,12 @@ function renderSection() {
 }
 
 describe("the student's Notifications (T-R7.23)", () => {
-  it("draws the deck's four rows in order, the practice reminder last and on", async () => {
+  it("draws the deck's four rows in order with the two of T-V11.4 and T-V11.5 among them, all on", async () => {
     renderSection();
     const section = screen.getByRole("region", { name: "Thông báo" });
 
     const switches = await within(section).findAllByRole("switch");
-    expect(switches).toHaveLength(4);
+    expect(switches).toHaveLength(6);
     expect(
       switches.map((control) => [
         control.getAttribute("aria-labelledby") &&
@@ -57,17 +57,26 @@ describe("the student's Notifications (T-R7.23)", () => {
         control.getAttribute("aria-checked"),
       ]),
     ).toEqual([
+      ["Bài mới và thay đổi của bài", "true"],
       ["Bài sắp hết hạn", "true"],
       ["Đã có kết quả", "true"],
+      ["Lịch học của lớp", "true"],
       ["Tin nhắn từ giáo viên", "true"],
       ["Nhắc ôn từ hằng ngày", "true"],
     ]);
     expect(
       within(section).getByRole("switch", { name: "Nhắc ôn từ hằng ngày" }),
-    ).toHaveAccessibleDescription("Trong app, lúc 19:00, nếu bạn còn từ cần ôn");
+    ).toHaveAccessibleDescription(
+      "Từ 19:00, khi bạn mở app, nếu còn từ cần ôn hoặc có chương mới mở",
+    );
     expect(
       within(section).getByRole("switch", { name: "Tin nhắn từ giáo viên" }),
     ).toHaveAccessibleDescription("Thông báo của lớp và tin nhắn riêng");
+    expect(
+      within(section).getByRole("switch", { name: "Lịch học của lớp" }),
+    ).toHaveAccessibleDescription(
+      "Khi buổi học bị huỷ, đổi hoặc thêm. Tắt mục này chỉ dừng email, thông báo trong app vẫn có",
+    );
   });
 
   it("says under the card, with the student's address, that each switch also covers email", async () => {
@@ -76,7 +85,7 @@ describe("the student's Notifications (T-R7.23)", () => {
     await within(section).findAllByRole("switch");
 
     const note = screen.getByText(
-      "Mỗi mục đang bật cũng được gửi qua email đến hocvien@example.com, trừ lời nhắc ôn từ.",
+      "Mỗi mục đang bật cũng được gửi qua email đến hocvien@example.com, trừ lời nhắc ôn từ và khoá học mới. Mỗi ngày có tối đa 3 email, phần còn lại được gộp vào sáng hôm sau.",
     );
     expect(section.contains(note)).toBe(false);
     expect(section).toHaveAccessibleDescription(note.textContent!);

@@ -27,7 +27,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
-import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { useCan } from "@/features/auth/permissions";
 import { useMinute } from "@/hooks/useTick";
 import { ApiError } from "@/lib/api/errors";
@@ -48,7 +47,14 @@ import {
   updateClassSession,
   type ClassSession,
 } from "../api";
-import { attendanceHref, sessionActions, type SessionAction } from "../session";
+import {
+  attendanceHref,
+  sessionActions,
+  sessionOver,
+  type SessionAction,
+} from "../session";
+import { useClassSize } from "../tellClass";
+import { ConfirmSessionDialog, type Told } from "./ConfirmSessionDialog";
 import { EditSeriesDialog, StopRepeatingDialog } from "./EditSeriesDialog";
 import { EditSessionDialog } from "./EditSessionDialog";
 
@@ -58,7 +64,7 @@ export type OpenedSession = Readonly<{ session: ClassSession; anchor: HTMLElemen
 /** From 16:00 a popover rises from its session's foot rather than hanging from its head. */
 const EVENING = 16 * 60;
 
-type DialogKind = "editDate" | "cancel" | "editSeries" | "stop" | "delete";
+type DialogKind = "editDate" | "cancel" | "restore" | "editSeries" | "stop" | "delete";
 type Opened = Readonly<{ kind: DialogKind; session: ClassSession }>;
 
 const ICONS: Record<SessionAction, LucideIcon> = {
@@ -281,8 +287,10 @@ function failure(cause: unknown, t: ReturnType<typeof useTranslation>["t"]) {
  * dialog returns focus to the session when it closes.
  *
  * It holds the dialogs its actions open: Edit this date, the Cancel confirm,
- * Edit repeating session, Stop repeating and the Delete confirm. Restore
- * asks nothing. Every change reads the calendar again.
+ * the Restore confirm, Edit repeating session, Stop repeating and the Delete
+ * confirm, each asking whether the class is told (T-V11.4). Restore asks
+ * nothing when there is nobody to tell: a session that is over, or a class with
+ * no students. Every change reads the calendar again.
  */
 export function SessionPopover({
   opened,
@@ -308,6 +316,7 @@ export function SessionPopover({
   const [dialog, setDialog] = useState<Opened | null>(null);
   const [pressed, setPressed] = useState<OpenedSession | null>(opened);
   if (opened !== null && opened !== pressed) setPressed(opened);
+  const students = useClassSize((dialog?.session ?? opened?.session)?.classId);
   const leaving = useRef(false);
   const returnFocus = {
     get current() {
@@ -320,10 +329,12 @@ export function SessionPopover({
     mutationFn: ({
       session,
       cancelled,
+      told,
     }: {
       session: ClassSession;
       cancelled: boolean;
-    }) => updateClassSession(session.id, { cancelled }),
+      told: Told;
+    }) => updateClassSession(session.id, { cancelled, ...told }),
     onSuccess: async (_, { session, cancelled }) => {
       setDialog(null);
       notify.success(
@@ -338,17 +349,18 @@ export function SessionPopover({
       );
       await refresh();
     },
-    onError: (_, { cancelled }) => {
-      if (!cancelled) notify.error(t("calendar.session.failed"));
+    onError: () => {
+      if (dialog === null) notify.error(t("calendar.session.failed"));
     },
   });
   const remove = useMutation({
-    mutationFn: (session: ClassSession) => deleteClassSession(session.id),
+    mutationFn: ({ session, told }: { session: ClassSession; told: Told }) =>
+      deleteClassSession(session.id, told.notify === true),
     onSuccess: async () => {
       setDialog(null);
       await refresh();
     },
-    onError: (cause, session) => {
+    onError: (cause, { session }) => {
       if (cause instanceof ApiError && cause.code === "SESSION_IN_SERIES") {
         remove.reset();
         setDialog({ kind: "cancel", session });
@@ -359,8 +371,11 @@ export function SessionPopover({
   function act(action: SessionAction) {
     if (opened === null) return;
     const { session } = opened;
-    if (action === "restore") {
-      if (!cancel.isPending) cancel.mutate({ session, cancelled: false });
+    if (
+      action === "restore" &&
+      (students === 0 || sessionOver(session, minute * 60_000))
+    ) {
+      if (!cancel.isPending) cancel.mutate({ session, cancelled: false, told: {} });
       leaving.current = false;
       onClose();
       return;
@@ -463,62 +478,56 @@ export function SessionPopover({
       )}
       <EditSessionDialog
         session={of("editDate")}
+        students={students}
         onOpenChange={close("editDate")}
         returnFocus={returnFocus}
       />
       <EditSeriesDialog
         session={of("editSeries")}
+        students={students}
         today={today}
         onOpenChange={close("editSeries")}
         returnFocus={returnFocus}
       />
       <StopRepeatingDialog
         session={of("stop")}
+        students={students}
         today={today}
         onOpenChange={close("stop")}
         returnFocus={returnFocus}
       />
-      <ConfirmDialog
-        open={of("cancel") !== null}
-        onOpenChange={(next) => {
-          if (!next) cancel.reset();
-          close("cancel")(next);
-        }}
-        title={t("calendar.session.cancelConfirm.title", {
-          date: formatDayMonth(of("cancel")?.date ?? today, locale),
-        })}
-        description={t("calendar.session.cancelConfirm.body")}
-        cancelLabel={t("calendar.session.cancelConfirm.keep")}
-        confirmLabel={t("calendar.session.cancelConfirm.confirm")}
-        pending={cancel.isPending}
-        error={cancel.isError ? t("calendar.session.failed") : null}
-        returnFocus={returnFocus}
-        onConfirm={() => {
-          const target = of("cancel");
-          if (target !== null && !cancel.isPending)
-            cancel.mutate({ session: target, cancelled: true });
-        }}
-      />
-      <ConfirmDialog
-        open={of("delete") !== null}
+      {(["cancel", "restore"] as const).map((kind) => (
+        <ConfirmSessionDialog
+          key={kind}
+          kind={kind}
+          session={of(kind)}
+          today={today}
+          students={students}
+          pending={cancel.isPending}
+          error={cancel.isError ? t("calendar.session.failed") : null}
+          onOpenChange={(next) => {
+            if (!next) cancel.reset();
+            close(kind)(next);
+          }}
+          onConfirm={(target, told) =>
+            cancel.mutate({ session: target, cancelled: kind === "cancel", told })
+          }
+          returnFocus={returnFocus}
+        />
+      ))}
+      <ConfirmSessionDialog
+        kind="delete"
+        session={of("delete")}
+        today={today}
+        students={students}
+        pending={remove.isPending}
+        error={remove.isError ? failure(remove.error, t) : null}
         onOpenChange={(next) => {
           if (!next) remove.reset();
           close("delete")(next);
         }}
-        title={t("calendar.session.delete.title", {
-          date: formatDayMonth(of("delete")?.date ?? today, locale),
-        })}
-        description={t("calendar.session.delete.body")}
-        confirmLabel={t("calendar.session.delete.confirm")}
-        destructive
-        alert
-        pending={remove.isPending}
-        error={remove.isError ? failure(remove.error, t) : null}
+        onConfirm={(target, told) => remove.mutate({ session: target, told })}
         returnFocus={returnFocus}
-        onConfirm={() => {
-          const target = of("delete");
-          if (target !== null && !remove.isPending) remove.mutate(target);
-        }}
       />
     </>
   );

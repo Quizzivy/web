@@ -742,8 +742,6 @@
     "createCodeBody": "Mã dùng được 30 ngày, tối đa 40 lượt tham gia.",
     "codeRenewedWith": "Mã tham gia mới: {{code}}",
     "newCodeFailed": "Không tạo được mã tham gia mới.",
-    "codesReplaced": "Mã tham gia của các lớp đã được thay ngày {{date}}. Hãy gửi mã mới cho học viên.",
-    "codesReplacedOff": "Mã tham gia của các lớp đã được thay ngày {{date}}.",
     "joinCodesOff": "Trung tâm đang tắt tham gia bằng mã.",
     "joinCodesOffOpen": "Mở cài đặt đăng nhập",
     "joinCodesOffAsk": "Hãy hỏi quản trị viên.",
@@ -865,9 +863,11 @@
         "message": "Tin nhắn mới",
         "messageHint": "Tin nhắn riêng từ học viên và đồng nghiệp",
         "closing": "Bài giao sắp đóng",
-        "closingHint": "Trước 1 giờ, kèm những ai chưa nộp",
+        "closingHint": "Trước 1 giờ, kèm số học viên chưa nộp",
+        "colleagues": "Làm việc với đồng nghiệp",
+        "colleaguesHint": "Khi đồng nghiệp chia sẻ, phát hành đề soạn chung hoặc đổi lịch lớp của bạn, và khi bạn nhận lớp hay nội dung",
         "weekly": "Tổng kết tuần",
-        "weeklyHint": "Sáng thứ Hai, theo từng lớp"
+        "weeklyHint": "Sáng thứ Hai, tổng của các lớp bạn dạy"
       }
     },
     "defaults": {
@@ -958,8 +958,8 @@
     "loadFailed": "Không tải được thư viện tệp.",
     "loading": "Đang tải thư viện…",
     "notUsed": "Chưa dùng",
-    "rejectDuration": "{{name}} dài {{duration}}, vượt quá 5 phút. Vui lòng cắt ngắn.",
-    "rejectSize": "{{name}} nặng {{size}}, vượt quá 50 MB. Vui lòng nén hoặc cắt ngắn.",
+    "rejectDuration": "{{name}} dài {{duration}}, vượt quá 45 phút. Vui lòng cắt ngắn.",
+    "rejectSize": "{{name}} nặng {{size}}, vượt quá 95 MB. Vui lòng nén hoặc cắt ngắn.",
     "rejectType": "{{name}} không phải mp3 hoặc m4a. Chỉ nhận hai định dạng này.",
     "title": "Thư viện media",
     "upload": "Tải lên",
@@ -1022,7 +1022,7 @@
     "kindVideo": "Video",
     "file": "Tệp",
     "playLimit": "Giới hạn lượt nghe",
-    "limitsAudio": "MP3 hoặc M4A · tối đa 50 MB và 5 phút",
+    "limitsAudio": "MP3 hoặc M4A · tối đa 95 MB và 45 phút",
     "limitsImage": "JPG, PNG hoặc WebP · tối đa 10 MB",
     "limitsVideo": "MP4 · tối đa 95 MB và 30 phút",
     "uploaded": "Đã tải lên {{name}}",
@@ -1187,7 +1187,7 @@
       "label": "Media của câu hỏi",
       "hint": "âm thanh hoặc hình ảnh hiện phía trên đề bài",
       "drop": "Thả tệp âm thanh hoặc hình ảnh vào đây",
-      "limits": "Âm thanh: MP3 hoặc M4A, tối đa 50 MB và 5 phút · Hình ảnh: JPG, PNG hoặc WebP, tối đa 10 MB",
+      "limits": "Âm thanh: MP3 hoặc M4A, tối đa 95 MB và 45 phút · Hình ảnh: JPG, PNG hoặc WebP, tối đa 10 MB",
       "choose": "Chọn tệp",
       "fromMedia": "Từ Media",
       "replace": "Thay",
@@ -1211,8 +1211,8 @@
       "chooseKind": "Hãy chọn tệp âm thanh hoặc hình ảnh",
       "notMedia": "{{name}} không phải tệp MP3, M4A, JPG, PNG hoặc WebP.",
       "imageTooBig": "Hình ảnh tối đa 10 MB",
-      "audioTooBig": "Âm thanh tối đa 50 MB",
-      "audioTooLong": "Âm thanh dài tối đa 5 phút",
+      "audioTooBig": "Âm thanh tối đa 95 MB",
+      "audioTooLong": "Âm thanh dài tối đa 45 phút",
       "unreadable": "Không đọc được tệp",
       "saved": "Đã lưu vào Media · {{name}}"
     },
@@ -2005,6 +2005,7 @@
       "modeLockedAttempts": "Đã có học viên làm bài, nên không đổi được kiểu làm bài.",
       "timeLimit": "Thời gian làm bài",
       "timeLimitHint": "Tính từ lúc học viên bấm Bắt đầu, không phải lúc bài mở",
+      "listeningOverrun": "Các bản ghi âm của đề dài tổng cộng {{listening}}, nhiều hơn {{limit}} làm bài. Học viên sẽ hết giờ trước khi nghe xong.",
       "minutes_other": "{{count}} phút",
       "custom": "Tuỳ chỉnh",
       "customRange": "1 – 600 phút",
@@ -2378,8 +2379,7 @@
     }
   },
   "display": {
-    "locked": "Đã khoá",
-    "dismiss": "Ẩn thông báo"
+    "locked": "Đã khoá"
   },
   "monitor": {
     "loadFailed": "Không tải được danh sách học viên.",
@@ -2485,6 +2485,42 @@
     "studentAnswer": "Bài làm của học viên",
     "unanswered": "Học viên không trả lời câu này.",
     "answerRemoved": "Câu trả lời đã được xoá theo chính sách lưu trữ của trung tâm.",
+    "late": {
+      "title_other": "{{count}} câu trả lời đến sau khi hết giờ",
+      "body_other": "Chưa tính điểm cho đến khi bạn chấp nhận. Câu trả lời đang tính ở các câu này vẫn giữ nguyên.",
+      "bodyRead_other": "Chưa tính điểm. Câu trả lời đang tính ở các câu này vẫn giữ nguyên.",
+      "recorded": "Hệ thống ghi nhận",
+      "deadline": "Hết giờ",
+      "received": "Nhận được",
+      "lastHeard": "Tín hiệu cuối",
+      "after": "{{time}} · muộn {{span}}",
+      "before": "{{time}} · trước {{span}}",
+      "reported": "Máy của học viên báo, không kiểm chứng được",
+      "typed": "Gõ lần cuối",
+      "notReported": "Không báo giờ gõ",
+      "resultReleased_other": "Khi câu trả lời cho câu {{questions}} đến, học viên đã có thể xem điểm từng câu, đáp án, lời giải hoặc lời thoại của bài.",
+      "goTo": "Đến câu",
+      "accept_other": "Chấp nhận {{count}} câu",
+      "acceptedBy_other": "Câu {{questions}} đến sau khi hết giờ và đã được {{name}} chấp nhận lúc {{when}}.",
+      "acceptedAnonymous_other": "Câu {{questions}} đến sau khi hết giờ và đã được chấp nhận lúc {{when}}.",
+      "acceptedToast_other": "Đã chấp nhận {{count}} câu trả lời. Điểm đã được tính lại.",
+      "acceptFailed": "Chưa chấp nhận được. Vui lòng thử lại.",
+      "confirm": {
+        "title_other": "Chấp nhận {{count}} câu trả lời đến muộn?",
+        "body_other": "Các câu này sẽ thay cho câu trả lời đang tính ở câu {{questions}} và điểm được tính lại. Điểm hoặc nhận xét đã chấm cho câu trả lời cũ sẽ bị bỏ. Bạn không thể hoàn tác.",
+        "byHand": "Câu tự luận trong số này sẽ chờ bạn chấm.",
+        "logged": "Việc này được ghi vào nhật ký hoạt động."
+      },
+      "answer": "Câu trả lời đến sau khi hết giờ",
+      "notCounted": "Chưa tính điểm",
+      "counted": "Đã chấp nhận",
+      "countedAnswer": "Câu trả lời ở trên đến sau khi hết giờ",
+      "receivedTyped": "Nhận lúc {{received}}. Máy của học viên báo gõ lúc {{typed}}, không kiểm chứng được.",
+      "receivedOnly": "Nhận lúc {{received}}. Máy của học viên không báo giờ gõ.",
+      "replaced": "Câu trả lời đúng giờ trước đó, không còn tính",
+      "replacedNone": "Trước đó học viên bỏ trống câu này.",
+      "sheet_other": "{{count}} câu đến sau khi hết giờ"
+    },
     "accepted": "Đáp án được chấp nhận: {{answers}}",
     "pickedCorrect": "học viên chọn · đúng",
     "picked": "học viên chọn",
@@ -2751,7 +2787,7 @@
       "library": "Chọn từ Media",
       "libraryHint": "Các tệp bạn đã tải lên",
       "imageLimits": "JPG, PNG hoặc WebP · tối đa 10 MB",
-      "audioLimits": "MP3 hoặc M4A · tối đa 50 MB và 5 phút",
+      "audioLimits": "MP3 hoặc M4A · tối đa 95 MB và 45 phút",
       "imageNote": "Bạn cũng có thể dán ({{shortcut}}) hoặc thả hình ảnh vào nội dung. Mỗi hình được lưu vào Media.",
       "promptAudioNote": "Đây là âm thanh của câu hỏi: áp dụng giới hạn số lần nghe, và phát tại vị trí bạn đặt.",
       "explanationAudioNote": "Học viên nghe đoạn này sau bài thi, cùng phần giải thích.",
@@ -2918,7 +2954,7 @@
       "questionsEmpty": "Chưa có câu hỏi. Chọn một loại bên dưới để thêm câu đầu tiên.",
       "moreTypes": "Loại khác",
       "audioDrop": "Chọn bản ghi âm cho bài nghe",
-      "audioLimits": "MP3 hoặc M4A, tối đa 50 MB và 5 phút",
+      "audioLimits": "MP3 hoặc M4A, tối đa 95 MB và 45 phút",
       "addAudio": "Thêm bản ghi âm",
       "addAudioHint": "để học viên vừa nghe vừa đọc, hoặc nghe và điền từ",
       "addText": "Thêm đoạn văn",
@@ -3918,7 +3954,9 @@
         "assignedTo": "Giao cho",
         "noClasses": "Chưa giao cho lớp nào",
         "students_other": "{{count}} học viên",
-        "namedStudents_other": "Giữ nguyên {{count}} học viên được giao riêng."
+        "namedStudents_other": "Giữ nguyên {{count}} học viên được giao riêng.",
+        "tells": "Học viên chưa nộp sẽ được báo thời gian mới: trong ứng dụng ngay, và email sau 10 phút.",
+        "tellsCount_other": "{{count}} học viên chưa nộp sẽ được báo thời gian mới: trong ứng dụng ngay, và email sau 10 phút."
       },
       "integrity": {
         "title": "Tính toàn vẹn",
@@ -4332,6 +4370,11 @@
         "keep": "Giữ buổi này",
         "confirm": "Huỷ buổi"
       },
+      "restoreConfirm": {
+        "title": "Khôi phục buổi ngày {{date}}?",
+        "body": "Học viên sẽ thấy buổi này trở lại trong Tuần này.",
+        "confirm": "Khôi phục buổi"
+      },
       "series": {
         "title": "Sửa lịch lặp lại",
         "from": "Áp dụng từ",
@@ -4363,6 +4406,12 @@
         "stopped": "Lịch lặp lại kết thúc sau ngày {{date}}"
       },
       "failed": "Không lưu được thay đổi. Vui lòng thử lại."
+    },
+    "tell": {
+      "label": "Báo cho lớp",
+      "hint": "Học viên nhận thông báo trong ứng dụng ngay, và email sau 10 phút.",
+      "hintCount_other": "{{count}} học viên nhận thông báo trong ứng dụng ngay, và email sau 10 phút.",
+      "notePlaceholder": "Ví dụ: học bù vào thứ Bảy"
     }
   },
   "gradebook": {
@@ -4602,7 +4651,7 @@
     "audio": {
       "label": "Phát âm",
       "drop": "Thả tệp âm thanh vào đây",
-      "limits": "MP3 hoặc M4A · tối đa 50 MB và 5 phút",
+      "limits": "MP3 hoặc M4A · tối đa 95 MB và 45 phút",
       "hint": "Chưa có tệp thì học viên nghe giọng đọc của trình duyệt.",
       "remove": "Gỡ tệp âm thanh",
       "replace": "Thay tệp âm thanh",
@@ -4955,7 +5004,7 @@
         "dropVideo": "Thả tệp video vào đây",
         "dropAudio": "Thả tệp âm thanh vào đây",
         "limitsVideo": "MP4 · tối đa 95 MB và 30 phút",
-        "limitsAudio": "MP3 hoặc M4A · tối đa 50 MB và 5 phút",
+        "limitsAudio": "MP3 hoặc M4A · tối đa 95 MB và 45 phút",
         "choose": "Chọn tệp",
         "fromMedia": "Từ Media",
         "replace": "Thay",

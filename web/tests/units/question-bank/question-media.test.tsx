@@ -129,7 +129,7 @@ describe("the question media block", () => {
     expect(
       screen.getByText("Thả tệp âm thanh hoặc hình ảnh vào đây"),
     ).toBeInTheDocument();
-    expect(screen.getByText(/50 MB và 5 phút .* 10 MB/)).toBeInTheDocument();
+    expect(screen.getByText(/95 MB và 45 phút .* 10 MB/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Chọn tệp" })).toBeVisible();
     expect(screen.getByRole("button", { name: "Từ Media" })).toBeVisible();
   });
@@ -313,17 +313,17 @@ describe("the question media block", () => {
         body: /to\.png nặng .*10 MB/,
       },
       {
-        what: "audio over 50 MB",
-        file: () => file("to.mp3", 51 * 1024 * 1024),
-        title: "Âm thanh tối đa 50 MB",
-        body: /to\.mp3 nặng .*50 MB/,
+        what: "audio over 95 MB",
+        file: () => file("to.mp3", 96 * 1024 * 1024),
+        title: "Âm thanh tối đa 95 MB",
+        body: /to\.mp3 nặng .*95 MB/,
       },
       {
-        what: "audio over five minutes",
+        what: "audio over 45 minutes",
         file: () => file("dai.mp3"),
-        duration: 6 * 60,
-        title: "Âm thanh dài tối đa 5 phút",
-        body: /dai\.mp3 dài 6:00/,
+        duration: 46 * 60,
+        title: "Âm thanh dài tối đa 45 phút",
+        body: /dai\.mp3 dài 46:00/,
       },
     ];
     for (const refusal of cases) {

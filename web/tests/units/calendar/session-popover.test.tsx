@@ -60,7 +60,11 @@ function withOneOff(from: string): Calendar {
 
 async function record(request: Request, path: string) {
   const text = await request.text();
-  sent.push({ method: request.method, path, body: text ? JSON.parse(text) : null });
+  sent.push({
+    method: request.method,
+    path: path + new URL(request.url).search,
+    body: text ? JSON.parse(text) : null,
+  });
 }
 
 function serve() {
@@ -282,7 +286,7 @@ describe("the session popover: each action's request", () => {
     expect(sent[0]).toEqual({
       method: "PATCH",
       path: `/teacher/sessions/${deckSession(MONDAY, 4, 18, 1.5, "evening").id}`,
-      body: { room: "Phòng 3", note: "Phòng 2 đang sửa" },
+      body: { room: "Phòng 3", note: "Phòng 2 đang sửa", notify: true },
     });
   });
 
@@ -300,24 +304,53 @@ describe("the session popover: each action's request", () => {
     ).toBeInTheDocument();
     await user.click(within(dialog).getByRole("button", { name: "Huỷ buổi" }));
     await waitFor(() => expect(sent).toHaveLength(1));
-    expect(sent[0]!.body).toEqual({ cancelled: true });
+    expect(sent[0]!.body).toEqual({ cancelled: true, notify: true });
     expect(await screen.findByText("Đã huỷ buổi ngày 26 thg 9")).toBeInTheDocument();
   });
 
-  it("Khôi phục buổi này restores at once and toasts", async () => {
+  it("Khôi phục buổi này asks, then restores, tells the class and toasts", async () => {
     week = (from) => ({
       ...deckWeek(from),
-      sessions: [deckSession(from, 3, 17.5, 1.5, "foundation", { cancelled: true })],
+      sessions: [
+        deckSession(from, 3, 17.5, 1.5, "foundation", {
+          cancelled: true,
+          note: "Cô bận",
+        }),
+      ],
     });
     const { popover, user } = await openSession("Th 5, 25 thg 9", /IELTS Foundation A/);
     await user.click(
       within(popover).getByRole("menuitem", { name: "Khôi phục buổi này" }),
     );
+    const dialog = await screen.findByRole("dialog", {
+      name: "Khôi phục buổi ngày 25 thg 9?",
+    });
+    expect(dialog).toHaveTextContent(
+      "Học viên sẽ thấy buổi này trở lại trong Tuần này.",
+    );
+    // The reason it was cancelled would go out with the news that it is back.
+    const note = within(dialog).getByRole("textbox", { name: /Ghi chú/ });
+    expect(note).toHaveValue("Cô bận");
+    await user.clear(note);
+    await user.click(within(dialog).getByRole("button", { name: "Khôi phục buổi" }));
     await waitFor(() => expect(sent).toHaveLength(1));
-    expect(sent[0]!.body).toEqual({ cancelled: false });
+    expect(sent[0]!.body).toEqual({ cancelled: false, notify: true, note: null });
     expect(
       await screen.findByText("Đã khôi phục buổi ngày 25 thg 9"),
     ).toBeInTheDocument();
+  });
+
+  it("restores a session that is over at once, with nobody to tell", async () => {
+    week = (from) => ({
+      ...deckWeek(from),
+      sessions: [deckSession(from, 1, 17.5, 1.5, "foundation", { cancelled: true })],
+    });
+    const { popover, user } = await openSession("Th 3, 23 thg 9", /IELTS Foundation A/);
+    await user.click(
+      within(popover).getByRole("menuitem", { name: "Khôi phục buổi này" }),
+    );
+    await waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0]!.body).toEqual({ cancelled: false });
   });
 
   it("Sửa lịch lặp lại starts from the next date, warns, sends the change and counts what it cleared", async () => {
@@ -338,7 +371,7 @@ describe("the session popover: each action's request", () => {
     expect(sent[0]).toEqual({
       method: "PATCH",
       path: `/teacher/session-series/${series.id}`,
-      body: { fromDate: "2025-09-26", durationMinutes: 120 },
+      body: { fromDate: "2025-09-26", durationMinutes: 120, notify: true },
     });
     expect(
       await screen.findByText(
@@ -372,7 +405,7 @@ describe("the session popover: each action's request", () => {
     );
     await user.click(within(dialog).getByRole("button", { name: "Dừng lặp lại" }));
     await waitFor(() => expect(sent).toHaveLength(1));
-    expect(sent[0]!.body).toEqual({ lastDate: "2025-09-26" });
+    expect(sent[0]!.body).toEqual({ lastDate: "2025-09-26", notify: true });
     expect(
       await screen.findByText("Lịch lặp lại kết thúc sau ngày 26 thg 9"),
     ).toBeInTheDocument();
@@ -405,8 +438,8 @@ describe("the session popover: each action's request", () => {
     await user.click(within(dialog).getByRole("button", { name: "Xoá buổi" }));
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
     expect(sent.map((call) => [call.method, call.path])).toEqual([
-      ["DELETE", `/teacher/sessions/${ONE_OFF.id}`],
-      ["DELETE", `/teacher/sessions/${ONE_OFF.id}`],
+      ["DELETE", `/teacher/sessions/${ONE_OFF.id}?notify=true`],
+      ["DELETE", `/teacher/sessions/${ONE_OFF.id}?notify=true`],
     ]);
   });
 
@@ -427,6 +460,83 @@ describe("the session popover: each action's request", () => {
     expect(
       await screen.findByRole("dialog", { name: "Huỷ buổi ngày 27 thg 9?" }),
     ).toBeInTheDocument();
+  });
+});
+
+describe("telling the class (T-V11.4)", () => {
+  const box = (dialog: HTMLElement) =>
+    within(dialog).queryByRole("switch", { name: "Báo cho lớp" });
+
+  it("is ticked, says how many hear of it and when, and sends the note with a cancellation", async () => {
+    const { popover, user } = await openSession("Th 6, 26 thg 9", /IELTS 6.5 Evening/);
+    await user.click(within(popover).getByRole("menuitem", { name: "Huỷ buổi này" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(box(dialog)).toBeChecked();
+    await waitFor(() =>
+      expect(box(dialog)).toHaveAccessibleDescription(
+        "18 học viên nhận thông báo trong ứng dụng ngay, và email sau 10 phút.",
+      ),
+    );
+    await user.type(
+      within(dialog).getByRole("textbox", { name: /Ghi chú/ }),
+      " Học bù thứ Bảy ",
+    );
+    await user.click(within(dialog).getByRole("button", { name: "Huỷ buổi" }));
+    await waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0]!.body).toEqual({
+      cancelled: true,
+      notify: true,
+      note: "Học bù thứ Bảy",
+    });
+  });
+
+  it("sends neither the note nor a word to the class once it is off", async () => {
+    const { popover, user } = await openSession("Th 6, 26 thg 9", /IELTS 6.5 Evening/);
+    await user.click(within(popover).getByRole("menuitem", { name: "Dừng lặp lại" }));
+    const dialog = await screen.findByRole("dialog", { name: "Dừng lặp lại" });
+    await user.type(
+      within(dialog).getByRole("textbox", { name: /Ghi chú/ }),
+      "Hết khoá",
+    );
+    await user.click(box(dialog)!);
+    expect(within(dialog).queryByRole("textbox", { name: /Ghi chú/ })).toBeNull();
+    await user.click(within(dialog).getByRole("button", { name: "Dừng lặp lại" }));
+    await waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0]!.body).toEqual({ lastDate: "2025-09-26" });
+  });
+
+  it("does not ask about a session that is over", async () => {
+    const { popover, user } = await openSession("Th 3, 23 thg 9", /IELTS Foundation A/);
+    await user.click(within(popover).getByRole("menuitem", { name: "Sửa buổi này" }));
+    const dialog = await screen.findByRole("dialog", {
+      name: "Sửa buổi ngày 23 thg 9",
+    });
+    expect(box(dialog)).toBeNull();
+    await user.type(within(dialog).getByRole("textbox", { name: /Ghi chú/ }), "Bài 4");
+    await user.click(within(dialog).getByRole("button", { name: "Lưu" }));
+    await waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0]!.body).toEqual({ note: "Bài 4" });
+  });
+
+  it("does not ask in a class with no students", async () => {
+    server.use(
+      http.get(`${BASE}/teacher/classes`, () =>
+        contractJson("/teacher/classes", "get", 200, {
+          items: [{ ...deckClass("evening"), studentCount: 0 }],
+          page: 1,
+          pageSize: 100,
+          total: 1,
+          facets: { all: 1, joinable: 1, archived: 0, students: 0 },
+        }),
+      ),
+    );
+    const { popover, user } = await openSession("Th 6, 26 thg 9", /IELTS 6.5 Evening/);
+    await user.click(within(popover).getByRole("menuitem", { name: "Huỷ buổi này" }));
+    const dialog = await screen.findByRole("dialog");
+    await waitFor(() => expect(box(dialog)).toBeNull());
+    await user.click(within(dialog).getByRole("button", { name: "Huỷ buổi" }));
+    await waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0]!.body).toEqual({ cancelled: true });
   });
 });
 

@@ -3,6 +3,7 @@ import { en, vi } from "@tests/support/locales";
 import {
   kindOfName,
   MAX_AUDIO_BYTES,
+  MAX_DURATION_MS,
   MAX_IMAGE_BYTES,
   MAX_VIDEO_BYTES,
   MAX_VIDEO_DURATION_MS,
@@ -22,6 +23,21 @@ describe("the sentences that name an upload's size name the limit in force", () 
         expect(sentence).toContain(megabytes(MAX_AUDIO_BYTES));
         expect(sentence).not.toContain(megabytes(MAX_IMAGE_BYTES));
       }
+    });
+
+    it(`${language}: audio is 45 minutes everywhere it is asked for (T-V11.8)`, () => {
+      expect(MAX_DURATION_MS).toBe(45 * 60 * 1000);
+      for (const sentence of [
+        locale.media.dropHint,
+        locale.media.limitsAudio,
+        locale.questionEditor.questionMedia.limits,
+        locale.questionEditor.questionMedia.audioTooLong,
+        locale.courses.editor.media.limitsAudio,
+      ])
+        expect(sentence).toContain(language === "vi" ? "45 phút" : "45 minutes");
+      expect(locale.media.rejectDuration).toContain(
+        language === "vi" ? "45 phút" : "45-minute",
+      );
     });
 
     it(`${language}: an image is ${megabytes(MAX_IMAGE_BYTES)}`, () => {

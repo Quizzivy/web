@@ -164,7 +164,7 @@
     "accountZoneUnsupported": "Trình duyệt này chưa hỗ trợ múi giờ của tài khoản. Thời gian tạm hiển thị theo giờ Việt Nam."
   },
   "media": {
-    "dropHint": "Chỉ nhận mp3 và m4a, tối đa 50 MB và 5 phút",
+    "dropHint": "Chỉ nhận mp3 và m4a, tối đa 95 MB và 45 phút",
     "play": "Phát",
     "pause": "Tạm dừng",
     "resume": "Nghe tiếp",
@@ -335,6 +335,12 @@
     "lockedSuperseded": "Bài này đang mở ở thiết bị khác. Bạn không thể sửa ở đây nữa.",
     "lockedDeadline": "Đã hết giờ làm bài.",
     "lockedClosed": "Bài làm này đã kết thúc.",
+    "missed": {
+      "waiting_other": "{{count}} câu trả lời chưa gửi được đang giữ trên thiết bị này và sẽ được gửi khi có mạng. Đừng đăng xuất trước lúc đó.",
+      "late_other": "Câu trả lời mới nhất của bạn ở câu {{questions}} đến sau khi hết giờ nên chưa được tính điểm. Giáo viên vẫn đọc được và có thể tính điểm cho bạn.",
+      "lost_other": "Câu trả lời mới nhất của bạn ở câu {{questions}} chưa được lưu trước khi bài kết thúc nên không được tính điểm.",
+      "replaced_other": "Câu trả lời mới nhất của bạn ở câu {{questions}} trên thiết bị này có thể chưa được lưu, vì bài đã được làm tiếp ở nơi khác. Hãy kiểm tra lại."
+    },
     "manualGrading": "giáo viên chấm",
     "points_other": "{{points}} điểm",
     "perBlank": "mỗi chỗ trống {{points}} điểm",
@@ -432,13 +438,26 @@
       "toGrade_other": "{{count}} bài nộp của {{title}} đang chờ chấm",
       "submitted_other": "{{count}} bài đã nộp cho {{title}}",
       "flagged_other": "{{studentName}} đã rời trang làm bài {{count}} lần",
+      "lateAnswers_other": "{{studentName}} có {{count}} câu trả lời đến sau khi hết giờ ở {{title}}",
       "closing_other": "{{title}} sắp đóng, còn {{count}} học viên chưa nộp",
       "joined": "{{studentName}} đã vào lớp {{className}}",
-      "codesRotated_other": "Mã tham gia của {{count}} lớp đã được đổi mới: {{names}}",
       "opened": "{{title}} đã mở, đóng lúc {{when}}",
       "dueSoon": "{{title}} đóng lúc {{when}}",
       "extended": "{{title}} được gia hạn đến {{when}}",
+      "extendedBy": "{{teacherName}} đã gia hạn {{title}} đến {{when}}",
+      "rescheduled": "{{teacherName}} đã đổi thời gian của {{title}}: mở lúc {{opens}}, đóng lúc {{when}}",
+      "rescheduledOpen": "{{teacherName}} đã đổi thời gian của {{title}}: đóng lúc {{when}}",
+      "reopened": "{{teacherName}} đã mở lại {{title}}, đóng lúc {{when}}",
+      "deleted": "{{teacherName}} đã xoá {{title}}, bạn không cần làm bài này nữa",
+      "missed": "Bạn chưa nộp {{title}} và bài đã đóng. Nếu vẫn cần làm, hãy nhắn {{teacherName}}",
+      "moreTime_other": "{{teacherName}} đã cho bạn thêm {{count}} phút làm {{title}}",
+      "reset": "{{teacherName}} đã cho bạn làm lại {{title}}, lượt trước không còn được tính",
+      "voided": "{{teacherName}} đã huỷ lượt làm {{title}} của bạn, lượt này không còn được tính điểm",
       "resultReady": "{{title}} đã có kết quả",
+      "resultChanged": "{{teacherName}} đã sửa điểm {{title}} của bạn từ {{before}} thành {{after}}",
+      "courseAssigned": "{{teacherName}} đã giao khoá học {{name}} cho lớp {{className}}",
+      "enrolled": "{{teacherName}} đã thêm bạn vào lớp {{className}}",
+      "removed": "{{teacherName}} đã xoá bạn khỏi lớp {{className}}",
       "aiWarning": "Bạn đã dùng {{used}} trên {{allowance}} tín dụng AI trong tháng này",
       "aiRequest": "{{teacherName}} xin thêm {{credits}} tín dụng AI",
       "aiApproved": "Yêu cầu thêm {{credits}} tín dụng AI của bạn đã được duyệt",
@@ -456,7 +475,30 @@
       "classMessage": "Thông báo mới của lớp {{className}} · {{senderName}}: “{{excerpt}}”",
       "classMessageMany": "{{count}} thông báo mới của lớp {{className}} · {{senderName}}: “{{excerpt}}”",
       "weekly_other": "Tuần qua: {{count}} bài nộp, {{toGrade}} bài chờ chấm, {{flagged}} lượt bị gắn cờ",
-      "practice_other": "{{count}} từ cần ôn hôm nay"
+      "practice_other": "{{count}} từ cần ôn hôm nay",
+      "unitOpened": "Chương {{unitName}} đã mở",
+      "unitsOpened_other": "{{count}} chương mới đã mở, có {{unitName}}"
+    },
+    "session": {
+      "one": "{{teacherName}} đã đổi lịch lớp {{className}}: {{change}}",
+      "many_other": "{{teacherName}} đã đổi lịch lớp {{className}}: {{change}}, và {{count}} thay đổi khác",
+      "note": "{{text}}. Ghi chú: “{{note}}”",
+      "added": "buổi học mới {{at}}",
+      "cancelled": "huỷ buổi học {{at}}",
+      "restored": "buổi học {{at}} vẫn diễn ra",
+      "moved": "buổi học {{was}} chuyển sang {{at}}",
+      "kept": "buổi học {{at}} {{what}}",
+      "weeklyAdded": "lịch lặp lại mới {{at}} hằng tuần, từ {{from}}",
+      "weeklyMoved": "từ {{from}}, lịch lặp lại {{was}} chuyển sang {{at}}",
+      "weeklyKept": "từ {{from}}, lịch lặp lại {{at}} {{what}}",
+      "weeklyEnded": "lịch lặp lại {{at}} kết thúc sau ngày {{last}}",
+      "weeklyRemoved": "lịch lặp lại {{at}} đã bị xoá",
+      "length": "kéo dài {{minutes}} phút",
+      "newRoom": "đổi phòng: {{room}}",
+      "noRoom": "chưa xếp phòng",
+      "asPlanned": "vẫn theo lịch",
+      "room": ", phòng: {{room}}",
+      "join": ", "
     },
     "bell": {
       "label": "Thông báo",
@@ -602,5 +644,8 @@
       "pdfError": "Không xem trước được tệp này. Bạn vẫn tải xuống được.",
       "sentBy": "{{name}} · {{when}}"
     }
+  },
+  "display": {
+    "dismiss": "Ẩn thông báo"
   }
 }

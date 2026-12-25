@@ -14,6 +14,7 @@ import {
   endSessionSeries,
   updateSessionSeries,
   type ClassSession,
+  type SeriesEnd,
   type SeriesPatch,
 } from "../api";
 import {
@@ -24,6 +25,7 @@ import {
   seriesPatch,
   type EditSeriesValues,
 } from "../session";
+import { tellFields, toldBody, type Telling, type TellValues } from "../tellClass";
 
 const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const;
 
@@ -50,15 +52,19 @@ async function refresh(client: ReturnType<typeof useQueryClient>) {
  * today's date already has attendance and the change starts today, that the
  * change starts tomorrow, as the server will make it. Before saving it warns
  * that single dates changed from then on follow the new schedule; after, the
- * toast counts those it cleared.
+ * toast counts those it cleared. The class is told once for every week the
+ * change covers, unless the teacher says not to (T-V11.4).
  */
 export function EditSeriesDialog({
   session,
+  students,
   today,
   onOpenChange,
   returnFocus,
 }: Readonly<{
   session: ClassSession | null;
+  /** How many students the class has, undefined while that is unread. */
+  students: number | undefined;
   today: string;
   onOpenChange: (open: boolean) => void;
   returnFocus?: RefObject<HTMLElement | null> | undefined;
@@ -68,9 +74,10 @@ export function EditSeriesDialog({
   const client = useQueryClient();
   const series = session?.series ?? null;
   const initial = useMemo(
-    () => (series ? seriesDefaults(series, today) : null),
+    () => (series ? { ...seriesDefaults(series, today), ...untold } : null),
     [series, today],
   );
+  const telling = useMemo(() => ofClass(students), [students]);
   const attended = session !== null && attendedToday(session, today);
   const save = useMutation({
     mutationFn: ({ id, patch }: { id: string; patch: SeriesPatch }) =>
@@ -86,7 +93,7 @@ export function EditSeriesDialog({
     },
   });
   const fields = useMemo(
-    (): readonly FormField<EditSeriesValues>[] => [
+    (): readonly FormField<EditSeriesValues & TellValues>[] => [
       {
         kind: "date",
         name: "from",
@@ -133,8 +140,9 @@ export function EditSeriesDialog({
         maxLength: 60,
         noOptional: true,
       },
+      ...tellFields(t, telling),
     ],
-    [attended, locale, series, t, today],
+    [attended, locale, series, t, telling, today],
   );
   return (
     <FormDialog
@@ -161,7 +169,11 @@ export function EditSeriesDialog({
         if (series === null || initial === null || save.isPending) return;
         const patch = seriesPatch(initial, values);
         if (patch === null) onOpenChange(false);
-        else save.mutate({ id: series.id, patch });
+        else
+          save.mutate({
+            id: series.id,
+            patch: { ...patch, ...toldBody(values, telling) },
+          });
       }}
     >
       <Callout tone="warning" size="sm">
@@ -171,15 +183,24 @@ export function EditSeriesDialog({
   );
 }
 
-const seriesBlank: EditSeriesValues = {
+/** untold is how both dialogs open: the class is told, with no note yet. */
+const untold: TellValues = { tell: true, say: "" };
+
+const seriesBlank: EditSeriesValues & TellValues = {
   from: "",
   weekday: "1",
   time: "",
   dur: "90",
   room: "",
+  ...untold,
 };
 
-type StopValues = { last: string };
+/** ofClass is who hears of a change to the weeks to come, which are never over. */
+function ofClass(students: number | undefined): Telling<TellValues> {
+  return { students: () => students, matters: () => true };
+}
+
+type StopValues = { last: string } & TellValues;
 
 function stopFailure(cause: unknown, t: TFunction): string {
   if (cause instanceof ApiError && cause.code === "SESSION_HAS_ATTENDANCE")
@@ -191,15 +212,19 @@ function stopFailure(cause: unknown, t: TFunction): string {
  * StopRepeatingDialog is "Dừng lặp lại" (T-R8.11): one field, the last date
  * the series meets, by default the date the teacher pressed, and the line
  * that says what goes and what is kept. A last date before the series' first
- * removes it, which the server answers with no body.
+ * removes it, which the server answers with no body. The class is told, unless
+ * the teacher says not to (T-V11.4).
  */
 export function StopRepeatingDialog({
   session,
+  students,
   today,
   onOpenChange,
   returnFocus,
 }: Readonly<{
   session: ClassSession | null;
+  /** How many students the class has, undefined while that is unread. */
+  students: number | undefined;
   today: string;
   onOpenChange: (open: boolean) => void;
   returnFocus?: RefObject<HTMLElement | null> | undefined;
@@ -208,9 +233,9 @@ export function StopRepeatingDialog({
   const locale = useLocale();
   const client = useQueryClient();
   const stop = useMutation({
-    mutationFn: ({ id, last }: { id: string; last: string }) =>
-      endSessionSeries(id, last),
-    onSuccess: async (_, { last }) => {
+    mutationFn: ({ id, body }: { id: string; body: SeriesEnd }) =>
+      endSessionSeries(id, body),
+    onSuccess: async (_, { body: { lastDate: last } }) => {
       onOpenChange(false);
       notify.success(
         t("calendar.session.toast.stopped", { date: formatDayMonth(last, locale) }),
@@ -218,6 +243,7 @@ export function StopRepeatingDialog({
       await refresh(client);
     },
   });
+  const telling = useMemo(() => ofClass(students), [students]);
   const fields = useMemo(
     (): readonly FormField<StopValues>[] => [
       {
@@ -228,8 +254,9 @@ export function StopRepeatingDialog({
         noOptional: true,
         hint: t("calendar.session.stop.lastHint"),
       },
+      ...tellFields(t, telling),
     ],
-    [t],
+    [t, telling],
   );
   return (
     <FormDialog
@@ -241,7 +268,7 @@ export function StopRepeatingDialog({
       title={t("calendar.session.stop.title")}
       description={session ? seriesLine(session, t, locale) : undefined}
       icon={CircleStop}
-      initial={{ last: session?.date ?? today }}
+      initial={{ last: session?.date ?? today, ...untold }}
       fields={fields}
       validate={(values) =>
         values.last !== "" && values.last < earliestLastDate(today)
@@ -254,7 +281,10 @@ export function StopRepeatingDialog({
       returnFocus={returnFocus}
       onSubmit={(values) => {
         if (session?.seriesId == null || stop.isPending) return;
-        stop.mutate({ id: session.seriesId, last: values.last });
+        stop.mutate({
+          id: session.seriesId,
+          body: { lastDate: values.last, ...toldBody(values, telling) },
+        });
       }}
     />
   );

@@ -12,6 +12,7 @@ import { session } from "../take-test/support";
 vi.mock("@/features/take-test/api", () => ({
   submitAttempt: vi.fn(),
   saveAnswers: vi.fn(),
+  sendLateAnswers: vi.fn(),
   getAttempt: vi.fn(),
 }));
 

@@ -96,6 +96,18 @@ export function AnswerReview({
   );
 }
 
+/** GivenAnswer is one answer to the question without its prompt, for an answer shown beside the one that counts. */
+export function GivenAnswer({
+  question,
+  given,
+}: Readonly<{ question: ReviewQuestion; given: Answer }>) {
+  return (
+    <PromptMedia assets={question.contentAssets}>
+      <Body question={question} given={given} shortAnswerPresentation={undefined} />
+    </PromptMedia>
+  );
+}
+
 function Body({
   question,
   given,

@@ -391,7 +391,7 @@ describe("a file's menu", () => {
     expect(dialog).toHaveTextContent(
       "Câu hỏi trong ngân hàng và bản nháp sẽ dùng tệp mới. Các phiên bản đã phát hành vẫn giữ tệp cũ.",
     );
-    expect(dialog).toHaveTextContent("MP3 hoặc M4A · tối đa 50 MB và 5 phút");
+    expect(dialog).toHaveTextContent("MP3 hoặc M4A · tối đa 95 MB và 45 phút");
     const before = lists.length;
     const input = dialog.querySelector<HTMLInputElement>("input[type=file]")!;
     expect(input).toHaveAttribute("accept", ".mp3,.m4a,audio/mpeg,audio/mp4");

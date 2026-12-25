@@ -186,14 +186,16 @@ describe("answers that arrived after the time ran out, in the teacher's review",
     expect(screen.getByText("I usually wake up at six o'clock.")).toBeInTheDocument();
   });
 
-  it("warns when the student could already read the key", async () => {
+  it("warns when the student could already read something of the result", async () => {
     current = timedOut({
-      lateAnswers: { [CHOICE_ID]: { ...lateChoice, resultReleased: true, typedAt: null } },
+      lateAnswers: {
+        [CHOICE_ID]: { ...lateChoice, resultReleased: true, typedAt: null },
+      },
     });
     await open();
     expect(
       within(summary()!).getByText(
-        "Khi các câu này đến, học viên đã có thể xem đáp án hoặc lời giải của đề.",
+        "Khi các câu này đến, học viên đã có thể xem điểm từng câu, đáp án, lời giải hoặc lời thoại của bài.",
       ),
     ).toBeInTheDocument();
     expect(facts()["Gõ lần cuối"]).toBe("Không báo giờ gõ");

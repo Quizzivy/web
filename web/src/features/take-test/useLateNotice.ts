@@ -2,7 +2,10 @@ import { useCallback, useEffect, useEffectEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
+import { placesOf } from "@/lib/ranges";
 import { leaveToast, notify } from "@/lib/toast";
+import { missedLines, NOTHING_MISSED } from "./missed";
+import type { AttemptSession } from "./api";
 import { isWell, sendOverdueDrafts, type DraftFate } from "./strandedDraft";
 
 const READ_MS = 12_000;
@@ -48,6 +51,29 @@ export function useLateNotice(): (attemptId: string, fate: DraftFate) => void {
       void queryClient.invalidateQueries({ queryKey: ["attempt-result", attemptId] });
     },
     [t, navigate, queryClient],
+  );
+}
+
+/**
+ * useLeftBehindNotice returns the call that tells the student of a paper that
+ * opens to be written on which answers an earlier session left in this browser,
+ * by question number, while they can still be checked.
+ */
+export function useLeftBehindNotice(): (
+  session: AttemptSession,
+  fate: DraftFate,
+) => void {
+  const { t } = useTranslation();
+  return useCallback(
+    ({ attempt, questions }, { replaced }) => {
+      if (replaced.length === 0) return;
+      const missed = { ...NOTHING_MISSED, replaced: placesOf(questions, replaced) };
+      notify.warning(missedLines(missed, t).join(" "), {
+        id: `late-answers-${attempt.id}`,
+        duration: READ_MS,
+      });
+    },
+    [t],
   );
 }
 

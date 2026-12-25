@@ -54,6 +54,12 @@ function draftOf(attemptId: string): StrandedDraft | null {
   return studentId === undefined ? null : strandedDraft(attemptId, studentId);
 }
 
+/** isLeftBehind says that this browser holds answers typed under another session than `sessionId`. */
+export function isLeftBehind(attemptId: string, sessionId: string): boolean {
+  const draft = draftOf(attemptId);
+  return draft !== null && draft.sessionId !== sessionId;
+}
+
 /**
  * sendLateDraft hands over the draft of an attempt whose time is up, and
  * resolves to what became of it. The draft is removed once the server has kept

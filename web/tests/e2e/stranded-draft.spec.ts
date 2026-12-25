@@ -6,6 +6,17 @@ import type { components } from "../../src/lib/api/schema";
 const KEY = "quizzivy.answer-draft.paper";
 const PICKED = { q1: { type: "choice", optionIds: ["a"] } };
 
+const ELSEWHERE = {
+  status: 409,
+  json: {
+    error: {
+      code: "SESSION_SUPERSEDED",
+      message: "Bài làm này đã được mở ở nơi khác.",
+      requestId: "req-1",
+    },
+  },
+};
+
 interface Backend {
   data: Session;
   offline: boolean;
@@ -68,16 +79,7 @@ function serve(page: Page, server: Backend) {
       };
       server.calls.push({ call: "save", body });
       if (body.sessionId !== server.sessionId) {
-        await route.fulfill({
-          status: 409,
-          json: {
-            error: {
-              code: "SESSION_SUPERSEDED",
-              message: "Bài làm này đã được mở ở nơi khác.",
-              requestId: "req-1",
-            },
-          },
-        });
+        await route.fulfill(ELSEWHERE);
         return;
       }
       server.answers = { ...server.answers, ...body.answers };
@@ -90,7 +92,12 @@ function serve(page: Page, server: Backend) {
       });
     },
     "POST /app/attempts/paper/late-answers": async (route) => {
-      server.calls.push({ call: "late", body: route.request().postDataJSON() });
+      const body = route.request().postDataJSON() as { sessionId: string };
+      server.calls.push({ call: "late", body });
+      if (body.sessionId !== server.sessionId) {
+        await route.fulfill(ELSEWHERE);
+        return;
+      }
       await route.fulfill({
         json: { receivedAt: data.attempt.deadlineAt, late: ["q1"], notKept: [] },
       });
@@ -170,6 +177,28 @@ test("a draft another device's takeover left behind is dropped, and the student 
     ),
   ).toBeVisible();
   await expect(reopened.getByRole("radio", { name: "Đáp án A" })).not.toBeChecked();
+  await expect.poll(() => draftAnswers(reopened)).toBeNull();
+});
+
+test("a paper opened again after a takeover names the answers that stayed behind", async ({
+  page,
+  context,
+}) => {
+  const server = backend();
+  await strand(page, server);
+  server.sessionId = "session-2";
+
+  const reopened = await context.newPage();
+  await serve(reopened, server);
+  await reopened.goto("/attempts/paper");
+
+  await expect(
+    reopened.getByText(
+      "Câu trả lời mới nhất của bạn ở câu 1 trên thiết bị này có thể chưa được lưu, vì bài đã được làm tiếp ở nơi khác. Hãy kiểm tra lại.",
+    ),
+  ).toBeVisible();
+  await expect(reopened.getByRole("radio", { name: "Đáp án A" })).not.toBeChecked();
+  await expect(reopened.getByRole("radio", { name: "Đáp án A" })).toBeEnabled();
   await expect.poll(() => draftAnswers(reopened)).toBeNull();
 });
 

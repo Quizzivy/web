@@ -228,16 +228,20 @@ describe("a reload", () => {
     expect(late).toHaveBeenCalledTimes(1);
   });
 
-  it("says which answers stayed behind when the paper went on in another tab or device", async () => {
+  it.each([
+    ["this tab's session was taken over", { superseded: true }],
+    ["the paper opens in the session that took over", { sessionId: "ses-2" }],
+  ])("says which answers stayed behind when %s", async (_when, over) => {
     store().hydrate(paper());
     offline();
     store().setAnswer("q1", text("typed offline"));
     store().reset({ keepDraft: true });
     late.mockReset().mockRejectedValue(refusal("SESSION_SUPERSEDED"));
-    read.mockResolvedValue({ ...paper(), superseded: true });
+    read.mockResolvedValue({ ...paper(), ...over });
 
     const opened = await openAttempt("att-1", new AbortController().signal);
 
+    expect(late.mock.calls[0]?.[1].sessionId).toBe("ses-1");
     expect(opened.fate).toEqual({ late: [], lost: [], replaced: ["q1"] });
     expect(localStorage.getItem(DRAFT)).toBeNull();
   });

@@ -31,6 +31,7 @@ import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { dotsOf } from "../answered";
 import { NOTHING_MISSED } from "../missed";
 import { openAttempt } from "../openAttempt";
+import { useLeftBehindNotice } from "../useLateNotice";
 import {
   clearOpenQuestion,
   readOpenQuestion,
@@ -105,6 +106,7 @@ export default function TakeTestPage() {
   const submittedAt = useTakeTestStore((s) => s.submittedAt);
   const hydrate = useTakeTestStore((s) => s.hydrate);
   const noteFate = useTakeTestStore((s) => s.noteFate);
+  const tellLeftBehind = useLeftBehindNotice();
   const setAnswer = useTakeTestStore((s) => s.setAnswer);
   const toggleFlag = useTakeTestStore((s) => s.toggleFlag);
   const reset = useTakeTestStore((s) => s.reset);
@@ -151,7 +153,8 @@ export default function TakeTestPage() {
       .then(({ session, fate }) => {
         if (abort.signal.aborted) return;
         hydrate(session);
-        noteFate(fate);
+        if (useTakeTestStore.getState().lock === null) tellLeftBehind(session, fate);
+        else noteFate(fate);
         if (restoredFor.current !== attemptId) {
           restoredFor.current = attemptId;
           const stored = readOpenQuestion(attemptId);
@@ -168,7 +171,7 @@ export default function TakeTestPage() {
     return () => {
       abort.abort();
     };
-  }, [attemptId, reloads, hydrate, noteFate]);
+  }, [attemptId, reloads, hydrate, noteFate, tellLeftBehind]);
   useEffect(() => {
     window.addEventListener("online", reconnected);
     return () => window.removeEventListener("online", reconnected);

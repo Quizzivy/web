@@ -161,8 +161,13 @@ describe("another tab", () => {
     open();
     const answers = { q1: { type: "text", value: "went" } } as const;
     const later = Date.now() + 60_000;
-    writeDraft("theirs", studentUser.id, "s1", later, answers);
-    writeDraft("the-next-students", NEXT_STUDENT, "s2", later, answers);
+    const draft = { deadlineAt: later, answers, typedAt: {}, offsetMs: 0 };
+    writeDraft("theirs", { ...draft, studentId: studentUser.id, sessionId: "s1" });
+    writeDraft("the-next-students", {
+      ...draft,
+      studentId: NEXT_STUDENT,
+      sessionId: "s2",
+    });
     const play = {
       attemptId: "a",
       deadlineAt: later,

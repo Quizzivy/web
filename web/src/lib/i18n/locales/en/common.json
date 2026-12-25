@@ -449,6 +449,8 @@
       "submitted_other": "{{count}} papers handed in for {{title}}",
       "flagged_one": "{{studentName}} left the test {{count}} time",
       "flagged_other": "{{studentName}} left the test {{count}} times",
+      "lateAnswers_one": "{{count}} answer from {{studentName}} arrived after the time ran out on {{title}}",
+      "lateAnswers_other": "{{count}} answers from {{studentName}} arrived after the time ran out on {{title}}",
       "closing_one": "{{title}} closes soon and {{count}} student has not handed in",
       "closing_other": "{{title}} closes soon and {{count}} students have not handed in",
       "joined": "{{studentName}} joined {{className}}",

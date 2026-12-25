@@ -63,6 +63,8 @@ beforeEach(() => {
   resumed = 0;
 });
 
+const onLate = vi.fn();
+
 describe("the session a tab names when it reads its attempt", () => {
   it("names no session on the first read, and holds the one it is given", async () => {
     const { getAttempt, heldSession } = await load();
@@ -140,7 +142,7 @@ describe("the session a tab names when it reads its attempt", () => {
     answerResumes(paper({ sessionId: B }));
     answerReads(paper({ sessionId: B }));
 
-    const session = await continueAttempt(ASSIGNMENT, ATTEMPT);
+    const session = await continueAttempt(ASSIGNMENT, ATTEMPT, onLate);
     expect(session.sessionId).toBe(B);
     expect(resumed).toBe(1);
     expect(heldSession(ATTEMPT)).toBe(B);
@@ -156,7 +158,7 @@ describe("the session a tab names when it reads its attempt", () => {
     answerResumes(paper({ sessionId: B }));
     answerReads(paper({ sessionId: A }));
 
-    const session = await continueAttempt(ASSIGNMENT, ATTEMPT);
+    const session = await continueAttempt(ASSIGNMENT, ATTEMPT, onLate);
 
     expect(session.sessionId).toBe(A);
     expect(named).toEqual([A]);
@@ -170,7 +172,7 @@ describe("the session a tab names when it reads its attempt", () => {
     answerResumes(paper({ sessionId: B }));
     answerReads(paper({ sessionId: C, beaconToken: "", superseded: true }));
 
-    const session = await continueAttempt(ASSIGNMENT, ATTEMPT);
+    const session = await continueAttempt(ASSIGNMENT, ATTEMPT, onLate);
 
     expect(named).toEqual([A]);
     expect(resumed).toBe(1);
@@ -190,7 +192,7 @@ describe("the session a tab names when it reads its attempt", () => {
       ),
     );
 
-    await expect(continueAttempt(ASSIGNMENT, ATTEMPT)).rejects.toBeDefined();
+    await expect(continueAttempt(ASSIGNMENT, ATTEMPT, onLate)).rejects.toBeDefined();
 
     expect(heldSession(ATTEMPT)).toBe(A);
     expect(sessionStorage.getItem(KEY)).toBe(A);
@@ -209,7 +211,7 @@ describe("the session a tab names when it reads its attempt", () => {
       ),
     );
 
-    await expect(continueAttempt(ASSIGNMENT, ATTEMPT)).rejects.toMatchObject({
+    await expect(continueAttempt(ASSIGNMENT, ATTEMPT, onLate)).rejects.toMatchObject({
       code: "ATTEMPT_CLOSED",
     });
 

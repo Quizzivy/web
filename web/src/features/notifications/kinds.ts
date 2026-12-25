@@ -59,6 +59,7 @@ export const KIND_LOOK: Record<
 > = {
   "attempt.submitted": { icon: SquarePen, tone: "warning" },
   "attempt.flagged": { icon: Flag, tone: FLAGGED.tone },
+  "attempt.late_answers": { icon: Clock, tone: "warning" },
   "assignment.closing": { icon: Clock, tone: "warning" },
   "class.joined": { icon: UserPlus, tone: "neutral" },
   "assignment.opened": { icon: ClipboardList, tone: "info" },
@@ -124,6 +125,7 @@ export const STUDENT_EVENTS = [
 const teacherKinds = new Set<NotificationKind>([
   "attempt.submitted",
   "attempt.flagged",
+  "attempt.late_answers",
   "assignment.closing",
   "class.joined",
   "session.changed_by_colleague",
@@ -304,6 +306,14 @@ const sentences: Record<NotificationKind, Sentence> = {
             studentName: p.studentName,
             count: p.focusLost,
           },
+          t,
+        )
+      : null,
+  "attempt.late_answers": (p, t) =>
+    hasText(p.studentName) && hasText(p.title) && hasCount(p.count)
+      ? literalSentence(
+          "notifications.kind.lateAnswers",
+          { studentName: p.studentName, title: p.title, count: p.count },
           t,
         )
       : null,

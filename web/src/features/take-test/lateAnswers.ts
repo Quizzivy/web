@@ -1,0 +1,58 @@
+import { ApiError, type ApiErrorCode } from "@/lib/api/errors";
+import { sendLateAnswers } from "./api";
+import type { Unsent } from "./draft";
+import { notReached, refusedDeadline } from "./timeLeft";
+
+/**
+ * LateOutcome is what the server did with answers that missed the deadline.
+ * `kept` names the questions whose late answer is on the paper and does not
+ * count; a question it leaves out lost nothing. `open` says the deadline moved
+ * later meanwhile, so the answers are saved as usual. `superseded` says the
+ * student went on with the paper in another tab or device, whose answers are
+ * the newer ones. `refused` says the paper takes them no more: it was handed in
+ * before its time, or was voided.
+ */
+export type LateOutcome =
+  | { readonly kind: "kept"; readonly questionIds: readonly string[] }
+  | { readonly kind: "open"; readonly deadlineAt: number | null }
+  | { readonly kind: "superseded" }
+  | { readonly kind: "refused" };
+
+const REFUSALS: ReadonlySet<string> = new Set<ApiErrorCode>([
+  "ATTEMPT_CLOSED",
+  "ATTEMPT_VOIDED",
+  "VALIDATION_FAILED",
+]);
+
+/**
+ * keepLate sends answers whose attempt's time is up, under the session that
+ * wrote them, each with the time the device says it was typed. It rejects when
+ * the server could not be asked, and the answers are then still to be sent.
+ */
+export async function keepLate(
+  attemptId: string,
+  sessionId: string,
+  unsent: Unsent,
+): Promise<LateOutcome> {
+  const answers = Object.fromEntries(
+    Object.entries(unsent.answers).map(([questionId, answer]) => {
+      const typedAt = unsent.typedAt[questionId];
+      return [
+        questionId,
+        typedAt === undefined
+          ? { answer }
+          : { answer, typedAt: new Date(typedAt).toISOString() },
+      ];
+    }),
+  );
+  try {
+    const taken = await sendLateAnswers(attemptId, { sessionId, answers });
+    return { kind: "kept", questionIds: taken.late };
+  } catch (error) {
+    if (notReached(error)) return { kind: "open", deadlineAt: refusedDeadline(error) };
+    if (!(error instanceof ApiError)) throw error;
+    if (error.code === "SESSION_SUPERSEDED") return { kind: "superseded" };
+    if (REFUSALS.has(error.code)) return { kind: "refused" };
+    throw error;
+  }
+}

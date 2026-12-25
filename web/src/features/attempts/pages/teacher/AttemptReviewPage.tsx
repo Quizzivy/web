@@ -46,11 +46,13 @@ import {
 import { monitorKey, reviewKey } from "../../keys";
 import { AnswerReview } from "../../components/AnswerReview";
 import { GradeByQuestion } from "../../components/GradeByQuestion";
+import { LateAnswerCard, LateAnswersCard } from "../../components/LateAnswers";
 import { gradeFieldMessage } from "../../gradeErrors";
 import { handMarked } from "../../essayMark";
 import { paperScoreText } from "../../paperScore";
 import { DOT, type Verdict } from "../../components/answerStyles";
 import { UnsavedChangesGuard } from "@/features/settings/UnsavedChangesGuard";
+import { useCan } from "@/features/auth/permissions";
 import { useConfirmMove } from "@/features/settings/unsavedSection";
 import { PaperAnswerCard } from "./PaperAnswerCard";
 import "../../gradingMessages";
@@ -63,7 +65,9 @@ type Tab = "paper" | "integrity";
  * an Integrity tab with the full timeline and the private note. Marks given
  * here or in G-04 and not saved yet ask before a navigation leaves the paper,
  * and before the rail, Previous, K or J, the tabs, a group's links or Grade by
- * question drop them. The paper is read again when the window regains focus, since
+ * question drop them. Answers that arrived after the time ran out are named
+ * above the paper, where they can be accepted, and shown under the one that
+ * counts. The paper is read again when the window regains focus, since
  * another tab or teacher may grade it meanwhile.
  */
 export default function AttemptReviewPage() {
@@ -90,6 +94,7 @@ function ReviewPage({ id }: Readonly<{ id: string }>) {
   const queryClient = useQueryClient();
   const locale = useLocale();
   const confirmMove = useConfirmMove();
+  const canGrade = useCan("teaching.grading");
   const [tab, setTab] = useState<Tab>("paper");
   const [byQuestion, setByQuestion] = useState(false);
   const [picked, setCurrent] = useState<number | null>(null);
@@ -348,6 +353,17 @@ function ReviewPage({ id }: Readonly<{ id: string }>) {
               </Callout>
             )}
 
+            {gradable && (
+              <LateAnswersCard
+                data={data}
+                canAccept={canGrade}
+                onQuestion={(index) => {
+                  if (index !== current) confirmMove(() => pick(index));
+                }}
+                onAccepted={invalidate}
+              />
+            )}
+
             {current === null || question === null ? (
               <EmptyState>{t("review.noQuestions")}</EmptyState>
             ) : (
@@ -561,6 +577,7 @@ function PaperAnswer({
   const { questions, answers, sharedContext } = data;
   const question = questions[current]!;
   const answer = answers[question.id];
+  const late = data.lateAnswers?.[question.id];
   const cards = questions.flatMap((q, i) =>
     cardShown(q, answers[q.id], gradable) ? [i] : [],
   );
@@ -613,7 +630,7 @@ function PaperAnswer({
     <div id="review-answer" tabIndex={-1} className="space-y-4 outline-none">
       {place >= 0 ? (
         <PaperAnswerCard
-          key={question.id}
+          key={`${question.id}|${late?.acceptedAt ?? ""}`}
           {...shown}
           status={<VerdictBadge verdict={verdict} />}
           busy={busy}
@@ -634,6 +651,7 @@ function PaperAnswer({
       ) : (
         <ReadAnswer {...shown} verdict={verdict} />
       )}
+      {late !== undefined && <LateAnswerCard question={question} late={late} />}
       {handMarked(question.type) && !gradable && (
         <p className="text-muted-fg text-sm">
           {t(

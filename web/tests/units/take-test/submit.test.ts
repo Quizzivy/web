@@ -7,6 +7,7 @@ import { beginSession, record } from "@/features/integrity/buffer";
 
 vi.mock("@/features/take-test/api", () => ({
   saveAnswers: vi.fn(),
+  sendLateAnswers: vi.fn(),
   submitAttempt: vi.fn(),
   getAttempt: vi.fn(),
 }));

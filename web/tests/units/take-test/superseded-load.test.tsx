@@ -21,6 +21,7 @@ import "@/lib/i18n";
 vi.mock("@/features/take-test/api", () => ({
   getAttempt: vi.fn(),
   saveAnswers: vi.fn(),
+  sendLateAnswers: vi.fn(),
   submitAttempt: vi.fn(),
   recordAudioPlay: vi.fn(),
   recordGroupAudioPlay: vi.fn(),
@@ -51,8 +52,13 @@ function takenOver(paper: AttemptSession): AttemptSession {
 }
 
 function storeDraft(sessionId: string, value: string): string {
-  writeDraft("att-1", "stu-1", sessionId, Date.parse(deadline), {
-    q1: text(value),
+  writeDraft("att-1", {
+    studentId: "stu-1",
+    sessionId,
+    deadlineAt: Date.parse(deadline),
+    answers: { q1: text(value) },
+    typedAt: {},
+    offsetMs: 0,
   });
   const stored = localStorage.getItem(DRAFT);
   if (stored === null) throw new Error("the draft was not stored");

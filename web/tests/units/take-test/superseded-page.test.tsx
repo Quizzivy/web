@@ -11,6 +11,7 @@ import { DECK_ATTEMPT, deckSession } from "./deckSession";
 vi.mock("@/features/take-test/api", () => ({
   getAttempt: vi.fn(),
   saveAnswers: vi.fn(),
+  sendLateAnswers: vi.fn(),
   submitAttempt: vi.fn(),
   recordAudioPlay: vi.fn(),
   flushEvents: vi.fn(),

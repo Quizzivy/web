@@ -22,6 +22,7 @@ import { text, viewport } from "./support";
 vi.mock("@/features/take-test/api", () => ({
   getAttempt: vi.fn(),
   saveAnswers: vi.fn(),
+  sendLateAnswers: vi.fn(),
   submitAttempt: vi.fn(),
   recordAudioPlay: vi.fn(),
 }));

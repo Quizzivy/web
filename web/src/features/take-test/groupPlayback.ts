@@ -27,6 +27,8 @@ type PlaybackState = {
   flush: () => Promise<boolean>;
   lockNow: (reason: PlaybackLock) => void;
   adoptDeadline: (deadlineAt: number) => void;
+  /** Lets recordings play again on a paper whose deadline turned out to be later. */
+  reopen: () => void;
   reset: (keepDraft?: boolean) => void;
 };
 
@@ -186,6 +188,9 @@ export const useGroupPlaybackStore = create<PlaybackState>((set, get) => ({
     } finally {
       if (active === request) active = null;
     }
+  },
+  reopen: () => {
+    if (get().lock === "deadline") set({ lock: null });
   },
   adoptDeadline: (deadlineAt) => {
     const state = get();

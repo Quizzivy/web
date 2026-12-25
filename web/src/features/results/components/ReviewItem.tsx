@@ -27,6 +27,7 @@ import type { AttemptResult, ResultQuestion } from "../api";
 import {
   correctKey,
   given,
+  lateGiven,
   verdict,
   type Given,
   type Key,
@@ -191,6 +192,32 @@ function GivenText({
   }
 }
 
+/**
+ * LateLine writes under what was answered the answer that arrived after the
+ * time ran out and does not count, or, once a teacher let it count, that the
+ * answer above is that one.
+ */
+function LateLine({ question }: Readonly<{ question: ResultQuestion }>) {
+  const { t } = useTranslation();
+  if (question.lateAnswer === undefined) return null;
+  const late = lateGiven(question);
+  if (late === null)
+    return <p className={cn(LINE, "text-muted-fg")}>{t("result.lateAccepted")}</p>;
+  return (
+    <div data-slot="late-given" className={LINE}>
+      <span className="text-warning-ink">{t("result.late")} </span>
+      {late.kind === "removed" ? (
+        <span className="text-muted-fg italic">{t("result.answerRemoved")}</span>
+      ) : (
+        <span className="font-medium">
+          <GivenText answer={late} type={question.type} />
+        </span>
+      )}
+      {late.kind === "pairs" && <Pairs pairs={late.pairs} />}
+    </div>
+  );
+}
+
 function points(
   mark: Verdict,
   question: ResultQuestion,
@@ -223,6 +250,8 @@ function points(
  * is read from a field the policy removed. An
  * answer the centre's retention policy removed is named in place of "You
  * answered", and its mark and comment stay.
+ * An answer that arrived after the time ran out is written under the one that
+ * counts, unmarked.
  * A gap of a run whose shared prompt is printed above it is `compact`: its
  * number and what was answered share one line, and the prompt is not
  * repeated.
@@ -334,6 +363,7 @@ export function ReviewItem({
               <div className={LINE}>{answered}</div>
             </>
           )}
+          <LateLine question={question} />
           {key !== null && (
             <div className={LINE}>
               <span className="text-muted-fg">{t("result.correctAnswer")} </span>

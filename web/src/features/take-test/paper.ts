@@ -10,6 +10,17 @@ import type { SaveStatus } from "./saveStatus";
 import type { LockReason, SubmitState } from "./store";
 
 /**
+ * Missed is what became of answers that were not on the server when the paper
+ * locked: how many are still to be sent, and the numbers of the questions whose
+ * last answer came too late to count, or was never saved at all.
+ */
+export type Missed = Readonly<{
+  waiting: number;
+  late: readonly number[];
+  lost: readonly number[];
+}>;
+
+/**
  * PaperSource is everything the engine's paper reads and writes: the paper
  * itself, the answers and flags, the lock and the submit state, the save
  * line, the clock, the plays of each question's audio and of each shared
@@ -19,7 +30,7 @@ import type { LockReason, SubmitState } from "./store";
  * the time left at the moment it is called, for a tick that must not use a
  * value captured at render. `mode` is the assignment's, strict when left out:
  * under flexible the header shows the close until its last hour and the ✕ is
- * a break (F1).
+ * a break (F1). `missed` is left out where nothing is saved.
  */
 export interface PaperSource {
   title: string;
@@ -31,6 +42,7 @@ export interface PaperSource {
   flags: ReadonlySet<string>;
   toggleFlag: (questionId: string) => void;
   lock: LockReason | null;
+  missed?: Missed;
   submitState: SubmitState;
   saveStatus: SaveStatus;
   deadlineAt: number;

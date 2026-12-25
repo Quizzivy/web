@@ -18,6 +18,7 @@
       "assignment.reopened": "Reopened an assignment",
       "assignment.updated": "Updated an assignment",
       "attempt.extended": "Extended an attempt for maintenance",
+      "attempt.late_answers_accepted": "Counted answers that arrived after the time ran out",
       "attempt.flagged": "Flagged an attempt",
       "attempt.graded": "Graded an attempt",
       "attempt.reset": "Reset an attempt",

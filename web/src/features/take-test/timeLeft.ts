@@ -1,3 +1,4 @@
+import { ApiError } from "@/lib/api/errors";
 import type { LockReason } from "./store";
 
 /**
@@ -25,4 +26,21 @@ export function timeLeft(state: {
   lock: LockReason | null;
 }): number {
   return state.lock === "deadline" ? 0 : remainingMs(state);
+}
+
+/** serverMoment reads a time the server wrote, in milliseconds, or null when it is not one. */
+export function serverMoment(value: unknown): number | null {
+  if (typeof value !== "string") return null;
+  const at = Date.parse(value);
+  return Number.isFinite(at) ? at : null;
+}
+
+/** notReached says the server refused because the attempt's deadline, moved later meanwhile, is still ahead. */
+export function notReached(error: unknown): error is ApiError {
+  return error instanceof ApiError && error.code === "DEADLINE_NOT_REACHED";
+}
+
+/** refusedDeadline is the deadline a `DEADLINE_NOT_REACHED` refusal names, and null for any other error. */
+export function refusedDeadline(error: unknown): number | null {
+  return notReached(error) ? serverMoment(error.details?.["deadlineAt"]) : null;
 }

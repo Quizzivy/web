@@ -1,6 +1,13 @@
 import { create } from "zustand";
 import { useGroupPlaybackStore } from "./groupPlayback";
-import { clearDraft, dropDraft, readDraft, strandedDraft, writeDraft } from "./draft";
+import {
+  clearDraft,
+  dropDraft,
+  readDraft,
+  strandedDraft,
+  writeDraft,
+  type Unsent,
+} from "./draft";
 import {
   drain as drainEvents,
   pending as pendingEvents,
@@ -15,7 +22,8 @@ import {
   resetPaperTime,
   settlePaperTime,
 } from "./activeTime";
-import { remainingMs } from "./timeLeft";
+import { keepLate, type LateOutcome } from "./lateAnswers";
+import { notReached, refusedDeadline, remainingMs, serverMoment } from "./timeLeft";
 import {
   getAttempt,
   recordAudioPlay,
@@ -34,7 +42,10 @@ import {
 export type LockReason =
   /** Opened elsewhere. This tab lost and the other one is now the attempt (§10.1, E2E 7). */
   | "superseded"
-  /** Time is up. The client's job is to submit, not to keep typing. */
+  /**
+   * Time is up: the server refused a save, or it cannot be asked and the
+   * device's clock says so. The client's job is to submit, not to keep typing.
+   */
   | "deadline"
   /** Already submitted or voided; nothing further to do. */
   | "closed";
@@ -58,8 +69,12 @@ interface TakeTestState {
   answers: Record<string, Answer>;
   /** Question ids edited since the server last confirmed them. */
   dirty: Set<string>;
-  /** When each answer was last edited locally, in device time. */
-  touchedAt: Record<string, number>;
+  /** When each unsaved answer was last edited here, in milliseconds on the server's clock. */
+  typedAt: Record<string, number>;
+  /** Questions whose last answer reached the server after the time ran out: kept for the teacher, not counted. */
+  lateIds: readonly string[];
+  /** Questions whose last answer was never saved, on a paper that takes no more. */
+  lostIds: readonly string[];
   audioPlays: Record<string, number>;
   integrity: IntegrityPolicy | null;
   /** The assignment's mode: under `flexible` the deadline is the student's close (F1). */
@@ -93,6 +108,8 @@ interface TakeTestState {
    */
   flush: (report?: boolean) => Promise<boolean>;
   submit: (reason?: SubmitReason) => Promise<void>;
+  /** Names questions whose answer an earlier tab left, now kept as late. */
+  noteLate: (questionIds: readonly string[]) => void;
   lockNow: (reason: LockReason) => void;
   reset: (options?: { keepDraft?: boolean }) => void;
 }
@@ -124,7 +141,9 @@ const initial = {
   remainingAttempts: 0,
   answers: {} as Record<string, Answer>,
   dirty: new Set<string>(),
-  touchedAt: {} as Record<string, number>,
+  typedAt: {} as Record<string, number>,
+  lateIds: [] as readonly string[],
+  lostIds: [] as readonly string[],
   audioPlays: {} as Record<string, number>,
   integrity: null,
   mode: "strict" as AssignmentMode,
@@ -158,17 +177,12 @@ export const useTakeTestStore = create<TakeTestState>((set, get) => ({
       const sameAttempt = state.attemptId === session.attempt.id;
       const recovered =
         session.attempt.status === "in_progress" && session.superseded !== true
-          ? readDraft(
-              session.attempt.id,
-              session.attempt.studentId,
-              session.sessionId,
-              Date.parse(session.serverTime),
-            )
-          : {};
+          ? readDraft(session.attempt.id, session.attempt.studentId, session.sessionId)
+          : NOTHING_UNSENT;
       const dirty = sameAttempt
         ? new Set(state.dirty)
-        : new Set(Object.keys(recovered));
-      const answers = { ...session.answers, ...recovered };
+        : new Set(Object.keys(recovered.answers));
+      const answers = { ...session.answers, ...recovered.answers };
       for (const questionId of sameAttempt ? state.dirty : []) {
         const local = state.answers[questionId];
         if (local !== undefined) answers[questionId] = local;
@@ -177,6 +191,9 @@ export const useTakeTestStore = create<TakeTestState>((set, get) => ({
         attemptId: session.attempt.id,
         studentId: session.attempt.studentId,
         dirty,
+        typedAt: sameAttempt ? state.typedAt : recovered.typedAt,
+        lateIds: sameAttempt ? state.lateIds : [],
+        lostIds: sameAttempt ? state.lostIds : [],
         sessionId: session.sessionId,
         beaconToken: session.beaconToken,
         questions: session.questions,
@@ -225,13 +242,18 @@ export const useTakeTestStore = create<TakeTestState>((set, get) => ({
       get().submitReason === "auto_submit"
     )
       return;
+    if (remainingMs(get()) === 0) {
+      // A sleeping device wakes past its deadline with the timer still to come.
+      armDeadline();
+      return;
+    }
     set((state) => {
       const dirty = new Set(state.dirty);
       dirty.add(questionId);
       return {
         answers: { ...state.answers, [questionId]: answer },
         dirty,
-        touchedAt: { ...state.touchedAt, [questionId]: Date.now() },
+        typedAt: { ...state.typedAt, [questionId]: Date.now() + state.offsetMs },
       };
     });
     scheduleFlush();
@@ -283,11 +305,7 @@ export const useTakeTestStore = create<TakeTestState>((set, get) => ({
     cancelScheduledFlush();
     const epoch = generation;
     const events = drainEvents(attemptId);
-    const answers: Record<string, Answer> = {};
-    for (const questionId of state.dirty) {
-      const answer = state.answers[questionId];
-      if (answer !== undefined) answers[questionId] = answer;
-    }
+    const { answers } = unsent(state);
     set({ flushInFlight: true });
     const request = (async () => {
       try {
@@ -300,13 +318,9 @@ export const useTakeTestStore = create<TakeTestState>((set, get) => ({
         if (generation !== epoch) return false;
         if (paperTimeSettles() === settles) settlePaperTime(activeMs);
         set((current) => {
-          const dirty = new Set(current.dirty);
-          for (const [id, answer] of Object.entries(answers)) {
-            if (current.answers[id] === answer) dirty.delete(id);
-          }
-          const deadlineAt = serverDeadline(saved.deadlineAt);
+          const deadlineAt = serverMoment(saved.deadlineAt);
           return {
-            dirty,
+            dirty: stillDirty(current, answers),
             flushInFlight: false,
             retryDelayMs: RETRY_BASE_MS,
             offsetMs: Date.parse(saved.serverTime) - Date.now(),
@@ -323,7 +337,7 @@ export const useTakeTestStore = create<TakeTestState>((set, get) => ({
         set((current) => ({
           flushInFlight: false,
           lock: lockForError(error) ?? current.lock,
-          retryDelayMs: Math.min(current.retryDelayMs * 2, RETRY_CEILING_MS),
+          retryDelayMs: backedOff(current),
         }));
         if (get().lock === null) {
           // A failed report is retried as a report, so the retry sends the
@@ -371,36 +385,45 @@ export const useTakeTestStore = create<TakeTestState>((set, get) => ({
             (reason === "auto_submit" && pendingEvents().length > 0)) &&
           get().lock === null)
       ) {
-        set({ submitState: "idle" });
+        set((current) => ({
+          submitState: "idle",
+          lock: current.lock ?? lockAtDeadline(current),
+        }));
         return;
       }
       if (!(await flushSharedBeforeSubmit(epoch))) return;
+      const settled = await settleLate();
+      if (generation !== epoch) return;
+      if (!settled) {
+        // Not sent yet, open after all, or taken over by another device.
+        set({ submitState: "idle" });
+        return;
+      }
       const attempt = await submitAttempt(attemptId, { reason });
       if (generation !== epoch) return;
-      set({
-        submitState: "done",
-        lock: "closed",
-        submitReason: reason,
-        submittedAt: attempt.submittedAt ?? serverNow(state),
-      });
+      set((current) => handedIn(current, reason, attempt.submittedAt));
     } catch (error) {
       if (generation !== epoch) return;
       const lock = lockForError(error);
       if (lock === "closed") {
-        set({
-          submitState: "done",
-          lock,
-          submitReason: reason,
-          submittedAt: serverNow(state),
-        });
+        set((current) => handedIn(current, reason, null));
         return;
       }
-      set({
+      if (notReached(error)) {
+        reopen(refusedDeadline(error));
+        set({ submitState: "idle" });
+        return;
+      }
+      set((current) => ({
         submitState: "idle",
-        lock: lock ?? state.lock,
-        deadlineAt: refusedDeadline(error) ?? get().deadlineAt,
-      });
+        lock: lock ?? current.lock ?? lockAtDeadline(current),
+      }));
     }
+  },
+
+  noteLate: (questionIds) => {
+    if (questionIds.length > 0)
+      set((state) => ({ lateIds: [...new Set([...state.lateIds, ...questionIds])] }));
   },
 
   lockNow: (reason) => {
@@ -419,7 +442,9 @@ export const useTakeTestStore = create<TakeTestState>((set, get) => ({
       clearDraft(get().attemptId!);
     generation += 1;
     activeFlush = null;
+    activeLate = null;
     cancelScheduledFlush();
+    cancelScheduledLate();
     cancelReport();
     cancelDeadline();
     resetPaperTime();
@@ -427,23 +452,200 @@ export const useTakeTestStore = create<TakeTestState>((set, get) => ({
   },
 }));
 
+const NOTHING_UNSENT: Unsent = { answers: {}, typedAt: {} };
+
 function waiting(): number {
   return useTakeTestStore.getState().dirty.size + pendingEvents().length;
 }
 
-function serverNow(state: Pick<TakeTestState, "offsetMs">): string {
-  return new Date(Date.now() + state.offsetMs).toISOString();
+function unsent(state: TakeTestState): Unsent {
+  const answers: Record<string, Answer> = {};
+  const typedAt: Record<string, number> = {};
+  for (const id of state.dirty) {
+    const answer = state.answers[id];
+    if (answer === undefined) continue;
+    answers[id] = answer;
+    if (state.typedAt[id] !== undefined) typedAt[id] = state.typedAt[id];
+  }
+  return { answers, typedAt };
+}
+
+/** stillDirty is what remains unsaved once `sent` is dealt with: an answer edited since is still to go. */
+function stillDirty(state: TakeTestState, sent: Record<string, Answer>): Set<string> {
+  const dirty = new Set(state.dirty);
+  for (const [id, answer] of Object.entries(sent))
+    if (state.answers[id] === answer) dirty.delete(id);
+  return dirty;
+}
+
+function backedOff(state: Pick<TakeTestState, "retryDelayMs">): number {
+  return Math.min(state.retryDelayMs * 2, RETRY_CEILING_MS);
+}
+
+/** lockAtDeadline is the lock a paper takes when the server cannot be reached: the deadline's, once the time is up here. */
+function lockAtDeadline(state: TakeTestState): LockReason | null {
+  return remainingMs(state) === 0 ? "deadline" : null;
+}
+
+/**
+ * handedIn is the state of a paper that is in. One whose last answers were
+ * kept as late was closed by its deadline, whoever pressed Submit since, and a
+ * paper the timer closed went in at its deadline, however late that was heard.
+ */
+function handedIn(
+  state: TakeTestState,
+  asked: SubmitReason,
+  submittedAt: string | null | undefined,
+): Partial<TakeTestState> {
+  const reason = state.lateIds.length > 0 ? "timer_expired" : asked;
+  const now = Date.now() + state.offsetMs;
+  const at = reason === "timer_expired" ? Math.min(now, state.deadlineAt) : now;
+  return {
+    submitState: "done",
+    lock: "closed",
+    submitReason: reason,
+    submittedAt: submittedAt ?? new Date(at).toISOString(),
+  };
+}
+
+/**
+ * reopen lets the student write again on a paper whose deadline turned out to
+ * be later than this tab knew: extended while it was offline, or reached
+ * early by a fast clock.
+ */
+function reopen(deadlineAt: number | null): void {
+  useTakeTestStore.setState((state) => ({
+    lock: state.lock === "deadline" ? null : state.lock,
+    deadlineAt: deadlineAt ?? state.deadlineAt,
+  }));
+  const state = useTakeTestStore.getState();
+  if (state.lock !== null) return;
+  useGroupPlaybackStore.getState().reopen();
+  armReport();
+  if (state.dirty.size > 0) scheduleFlush();
+}
+
+let activeLate: Promise<boolean> | null = null;
+
+/**
+ * settleLate hands over the answers still unsaved on a paper whose time is up
+ * or that has ended, to be kept apart from the ones that count. It resolves to
+ * true once nothing waits, and to false when the server could not be asked, or
+ * said that the paper is still open and the answers are to be saved as usual.
+ */
+async function settleLate(): Promise<boolean> {
+  if (activeLate !== null) return activeLate;
+  const request = sendLate();
+  activeLate = request;
+  try {
+    return await request;
+  } finally {
+    if (activeLate === request) activeLate = null;
+  }
+}
+
+async function sendLate(): Promise<boolean> {
+  const state = useTakeTestStore.getState();
+  const { attemptId, sessionId, lock } = state;
+  if (
+    attemptId === null ||
+    sessionId === null ||
+    state.dirty.size === 0 ||
+    (lock !== "deadline" && lock !== "closed")
+  )
+    return true;
+  cancelScheduledLate();
+  const epoch = generation;
+  const missed = unsent(state);
+  let outcome: LateOutcome;
+  try {
+    outcome = await keepLate(attemptId, sessionId, missed);
+  } catch {
+    if (generation !== epoch) return false;
+    useTakeTestStore.setState((current) => ({ retryDelayMs: backedOff(current) }));
+    if (useTakeTestStore.getState().lock === "closed") scheduleLate();
+    return false;
+  }
+  if (generation !== epoch) return false;
+  switch (outcome.kind) {
+    case "open":
+      reopen(outcome.deadlineAt);
+      return false;
+    case "superseded":
+      if (lock === "closed") {
+        settle(missed, {});
+        return true;
+      }
+      useTakeTestStore.getState().lockNow("superseded");
+      return false;
+    case "kept":
+      settle(missed, { lateIds: outcome.questionIds });
+      return true;
+    case "refused":
+      settle(missed, { lostIds: Object.keys(missed.answers) });
+      return true;
+  }
+}
+
+/** settle takes answers off what is unsaved once the server has said what becomes of them. */
+function settle(
+  missed: Unsent,
+  { lateIds = [], lostIds = [] }: Partial<Pick<TakeTestState, "lateIds" | "lostIds">>,
+): void {
+  useTakeTestStore.setState((state) => ({
+    dirty: stillDirty(state, missed.answers),
+    lateIds: [...new Set([...state.lateIds, ...lateIds])],
+    lostIds: [...new Set([...state.lostIds, ...lostIds])],
+    retryDelayMs: RETRY_BASE_MS,
+  }));
+}
+
+/**
+ * The next try at handing over late answers, for a paper that ended with some
+ * still here. A hand-in that was under way goes on with them; one that ended
+ * without this tab only leaves its answers.
+ */
+let pendingLate: ReturnType<typeof setTimeout> | undefined;
+
+function scheduleLate(delayMs = useTakeTestStore.getState().retryDelayMs) {
+  cancelScheduledLate();
+  pendingLate = setTimeout(() => {
+    pendingLate = undefined;
+    const { submit, submitReason } = useTakeTestStore.getState();
+    void (submitReason === null ? settleLate() : submit(submitReason));
+  }, delayMs);
+}
+
+function cancelScheduledLate() {
+  if (pendingLate !== undefined) {
+    clearTimeout(pendingLate);
+    pendingLate = undefined;
+  }
+}
+
+/**
+ * reconnected sends what waits as soon as the device is back online, rather
+ * than when the next retry comes due.
+ */
+export function reconnected(): void {
+  const { attemptId, dirty, lock, submitState } = useTakeTestStore.getState();
+  if (attemptId === null || submitState !== "idle") return;
+  useTakeTestStore.setState({ retryDelayMs: RETRY_BASE_MS });
+  if (dirty.size > 0 && lock === null) scheduleFlush(0);
+  if (dirty.size > 0 && lock === "closed") scheduleLate(0);
+  armDeadline();
 }
 
 /** The deadline, armed as a single timeout rather than polled. */
 let deadlineTimer: ReturnType<typeof setTimeout> | undefined;
 
 /**
- * The longest single wait for the deadline. A flexible paper's deadline is the
- * close, which can be weeks away, and a timeout above 2^31-1 ms fires at once;
- * a longer wait is taken a day at a time, re-measured each time.
+ * The longest single wait for the deadline, re-measured on the clock after
+ * each. A timeout stands still while the device sleeps, so one long wait would
+ * end that much after the deadline; and a flexible paper's can be weeks away,
+ * where a timeout above 2^31-1 ms fires at once.
  */
-export const DEADLINE_STEP_MS = 24 * 60 * 60_000;
+export const DEADLINE_STEP_MS = 30_000;
 
 export function armDeadline() {
   cancelDeadline();
@@ -456,7 +658,9 @@ export function armDeadline() {
     return;
   const wait = Math.max(
     remainingMs(state),
-    state.submitReason === "timer_expired" ? state.retryDelayMs : 0,
+    state.submitReason === null || state.submitReason === "manual"
+      ? 0
+      : state.retryDelayMs,
   );
   deadlineTimer = setTimeout(
     () => {
@@ -490,7 +694,7 @@ useTakeTestStore.subscribe((state, previous) => {
       state.lock !== previous.lock ||
       state.deadlineAt !== previous.deadlineAt)
   ) {
-    persistPending(state);
+    persistPending(state, previous);
     if (state.attemptId !== previous.attemptId && state.dirty.size > 0) scheduleFlush();
   }
   if (
@@ -513,7 +717,10 @@ function onLock(state: TakeTestState): void {
   useGroupPlaybackStore.getState().lockNow(state.lock);
   if (state.lock === "closed" || state.lock === "superseded") cancelDeadline();
   if (state.attemptId === null) return;
-  if (state.lock === "closed") releaseSession(state.attemptId);
+  if (state.lock === "closed") {
+    releaseSession(state.attemptId);
+    if (state.submitState === "idle" && state.dirty.size > 0) scheduleLate(0);
+  }
   if (state.lock === "superseded" && state.sessionId !== null)
     void abandonSession(state.attemptId, state.sessionId);
 }
@@ -601,18 +808,6 @@ function cancelReport() {
   }
 }
 
-function refusedDeadline(error: unknown): number | null {
-  return error instanceof ApiError && error.code === "DEADLINE_NOT_REACHED"
-    ? serverDeadline(error.details?.["deadlineAt"])
-    : null;
-}
-
-function serverDeadline(value: unknown): number | null {
-  if (typeof value !== "string") return null;
-  const at = Date.parse(value);
-  return Number.isFinite(at) ? at : null;
-}
-
 /**
  * An attempt that arrives already finished is read-only from the first render,
  * and so is one in progress whose payload says this tab's session was superseded.
@@ -644,7 +839,12 @@ export const takeTestStore = {
 
 export { getAttempt, remainingMs };
 
-function persistPending(state: TakeTestState) {
+/**
+ * persistPending keeps the unsaved answers in this browser until the server
+ * has them, a paper that ended included: they are still to be handed over as
+ * late. A paper that loads already ended leaves the draft as it found it.
+ */
+function persistPending(state: TakeTestState, previous: TakeTestState) {
   if (state.attemptId === null || state.studentId === null || state.sessionId === null)
     return;
   if (state.lock === "superseded") {
@@ -653,20 +853,19 @@ function persistPending(state: TakeTestState) {
       dropDraft(state.attemptId, stored.raw);
     return;
   }
-  const pending: Record<string, Answer> = {};
-  if (state.lock !== "closed") {
-    for (const id of state.dirty) {
-      const answer = state.answers[id];
-      if (answer !== undefined) pending[id] = answer;
-    }
-  }
-  writeDraft(
-    state.attemptId,
-    state.studentId,
-    state.sessionId,
-    state.deadlineAt,
-    pending,
-  );
+  if (
+    state.lock === "closed" &&
+    state.dirty.size === 0 &&
+    state.attemptId !== previous.attemptId
+  )
+    return;
+  writeDraft(state.attemptId, {
+    studentId: state.studentId,
+    sessionId: state.sessionId,
+    deadlineAt: state.deadlineAt,
+    ...unsent(state),
+    offsetMs: state.offsetMs,
+  });
 }
 
 async function flushSharedBeforeSubmit(epoch: number): Promise<boolean> {

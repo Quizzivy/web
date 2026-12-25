@@ -9,6 +9,8 @@ export type Monitor =
 export type AttemptReview =
   paths["/teacher/attempts/{id}"]["get"]["responses"][200]["content"]["application/json"];
 export type ReviewAnswer = AttemptReview["answers"][string];
+/** LateAnswer is an answer that arrived after the paper's time ran out: kept apart, and not counted until a teacher accepts it. */
+export type LateAnswer = components["schemas"]["LateAnswer"];
 export type AttemptEvents =
   paths["/teacher/attempts/{id}/events"]["get"]["responses"][200]["content"]["application/json"];
 export type IntegrityEvent = components["schemas"]["IntegrityEvent"];
@@ -110,6 +112,14 @@ export function resetAttempt(id: string, body: { reason: string }) {
 
 export function voidAttempt(id: string, body: { reason: string }) {
   return api("post", "/teacher/attempts/{id}/void", { path: { id }, body });
+}
+
+/** acceptLateAnswers lets the late answers to these questions count, in place of the ones that did, and scores the paper again. */
+export function acceptLateAnswers(id: string, questionIds: string[]) {
+  return api("post", "/teacher/attempts/{id}/accept-late-answers", {
+    path: { id },
+    body: { questionIds },
+  });
 }
 
 /**

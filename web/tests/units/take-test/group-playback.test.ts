@@ -18,6 +18,7 @@ vi.mock("@/features/take-test/api", () => ({
   recordAudioPlay: vi.fn(),
   getAttempt: vi.fn(),
   saveAnswers: vi.fn(),
+  sendLateAnswers: vi.fn(),
   submitAttempt: vi.fn(),
 }));
 const counted = vi.mocked(recordGroupAudioPlay);

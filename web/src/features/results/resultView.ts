@@ -510,6 +510,17 @@ export type Pair = Readonly<{
   right: boolean | null;
 }>;
 
+/** lateGiven reads an answer that arrived after the time ran out and does not count, or null when there is none waiting. */
+export function lateGiven(question: ResultQuestion): Given | null {
+  const late = question.lateAnswer;
+  if (late === undefined || late.accepted) return null;
+  return given({
+    ...question,
+    answer: late.answer,
+    answerRemoved: late.answerRemoved === true,
+  });
+}
+
 function blanksOf(question: ResultQuestion) {
   return [...(question.blanks ?? [])].sort((a, b) => a.ordinal - b.ordinal);
 }

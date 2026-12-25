@@ -96,10 +96,16 @@ export function getMyAssignment(id: string, signal?: AbortSignal) {
  * attempt and never starts one: a 409 `ATTEMPT_CLOSED` means it has ended, and
  * the tab forgets its session. It rejects without either when the stranded
  * answers could not be sent. The tab then holds the session the resume
- * returned, and keeps the one it held when the resume fails.
+ * returned, and keeps the one it held when the resume fails. `onLate` hears
+ * how many of those answers came after the attempt's time ran out and were kept
+ * without counting; the attempt has then ended.
  */
-export async function continueAttempt(assignmentId: string, attemptId: string) {
-  await saveStrandedDraft(attemptId);
+export async function continueAttempt(
+  assignmentId: string,
+  attemptId: string,
+  onLate: (attemptId: string, count: number) => void,
+) {
+  onLate(attemptId, (await saveStrandedDraft(attemptId)).length);
   if (heldSession(attemptId) !== null) {
     const read = await getAttempt(attemptId);
     if (read.superseded !== true) return read;

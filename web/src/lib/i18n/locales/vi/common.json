@@ -432,6 +432,7 @@
       "toGrade_other": "{{count}} bài nộp của {{title}} đang chờ chấm",
       "submitted_other": "{{count}} bài đã nộp cho {{title}}",
       "flagged_other": "{{studentName}} đã rời trang làm bài {{count}} lần",
+      "lateAnswers_other": "{{studentName}} có {{count}} câu trả lời đến sau khi hết giờ ở {{title}}",
       "closing_other": "{{title}} sắp đóng, còn {{count}} học viên chưa nộp",
       "joined": "{{studentName}} đã vào lớp {{className}}",
       "opened": "{{title}} đã mở, đóng lúc {{when}}",

@@ -2511,8 +2511,7 @@
     }
   },
   "display": {
-    "locked": "Locked",
-    "dismiss": "Dismiss"
+    "locked": "Locked"
   },
   "monitor": {
     "loadFailed": "Couldn't load the student list.",
@@ -2631,8 +2630,8 @@
       "recorded": "What the system recorded",
       "deadline": "Time ran out",
       "received": "Received",
-      "lastHeard": "Last signal before then",
-      "after": "{{time}} · {{span}} after",
+      "lastHeard": "Last signal",
+      "after": "{{time}} · {{span}} late",
       "before": "{{time}} · {{span}} before",
       "reported": "What the student's device says, not checked",
       "typed": "Last typed",

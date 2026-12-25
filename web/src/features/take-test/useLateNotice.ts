@@ -21,15 +21,15 @@ export function useLateNotice(): (attemptId: string, fate: DraftFate) => void {
     (attemptId, { late, lost }) => {
       const lines: string[] = [];
       if (late.length > 0)
-        lines.push(t("takeTest.missed.sent", { count: late.length }));
+        lines.push(t("takeTest.overdue.sent", { count: late.length }));
       if (lost.length > 0)
-        lines.push(t("takeTest.missed.unsaved", { count: lost.length }));
+        lines.push(t("takeTest.overdue.unsaved", { count: lost.length }));
       if (lines.length === 0) return;
       notify.warning(lines.join(" "), {
         id: `late-answers-${attemptId}`,
         duration: READ_MS,
         action: {
-          label: t("takeTest.missed.view"),
+          label: t("takeTest.overdue.view"),
           onClick: () => {
             leaveToast();
             void navigate(`/attempts/${attemptId}/result`);

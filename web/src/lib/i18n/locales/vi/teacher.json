@@ -2379,8 +2379,7 @@
     }
   },
   "display": {
-    "locked": "Đã khoá",
-    "dismiss": "Ẩn thông báo"
+    "locked": "Đã khoá"
   },
   "monitor": {
     "loadFailed": "Không tải được danh sách học viên.",
@@ -2492,8 +2491,8 @@
       "recorded": "Hệ thống ghi nhận",
       "deadline": "Hết giờ",
       "received": "Nhận được",
-      "lastHeard": "Tín hiệu cuối trước khi hết giờ",
-      "after": "{{time}} · sau {{span}}",
+      "lastHeard": "Tín hiệu cuối",
+      "after": "{{time}} · muộn {{span}}",
       "before": "{{time}} · trước {{span}}",
       "reported": "Máy của học viên báo, không kiểm chứng được",
       "typed": "Gõ lần cuối",

@@ -418,13 +418,7 @@
     "submittedMeta": "Submitted at {{time}} · {{date}} · {{answered}}/{{total}} questions answered",
     "submittedWhen": "Submitted at {{time}} · {{date}}",
     "submittedBody_missed": "Your paper holds the answers that were saved before it ended.",
-    "missed": {
-      "waiting_one": "{{count}} answer has not been sent. It is kept on this device and goes when you are back online. Do not sign out before then.",
-      "waiting_other": "{{count}} answers have not been sent. They are kept on this device and go when you are back online. Do not sign out before then.",
-      "late_one": "Your latest answer to question {{questions}} arrived after the time ran out, so it does not count yet. Your teacher can read it and may count it.",
-      "late_other": "Your latest answers to questions {{questions}} arrived after the time ran out, so they do not count yet. Your teacher can read them and may count them.",
-      "lost_one": "Your latest answer to question {{questions}} was not saved before the paper ended, so it does not count.",
-      "lost_other": "Your latest answers to questions {{questions}} were not saved before the paper ended, so they do not count.",
+    "overdue": {
       "sent_one": "{{count}} answer has just reached your teacher. It arrived after the time ran out, so it does not count yet.",
       "sent_other": "{{count}} answers have just reached your teacher. They arrived after the time ran out, so they do not count yet.",
       "unsaved_one": "{{count}} answer was not saved before the paper ended, so it does not count.",

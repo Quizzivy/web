@@ -335,6 +335,11 @@
     "lockedSuperseded": "Bài này đang mở ở thiết bị khác. Bạn không thể sửa ở đây nữa.",
     "lockedDeadline": "Đã hết giờ làm bài.",
     "lockedClosed": "Bài làm này đã kết thúc.",
+    "missed": {
+      "waiting_other": "{{count}} câu trả lời chưa gửi được đang giữ trên thiết bị này và sẽ được gửi khi có mạng. Đừng đăng xuất trước lúc đó.",
+      "late_other": "Câu trả lời mới nhất của bạn ở câu {{questions}} đến sau khi hết giờ nên chưa được tính điểm. Giáo viên vẫn đọc được và có thể tính điểm cho bạn.",
+      "lost_other": "Câu trả lời mới nhất của bạn ở câu {{questions}} chưa được lưu trước khi bài kết thúc nên không được tính điểm."
+    },
     "manualGrading": "giáo viên chấm",
     "points_other": "{{points}} điểm",
     "perBlank": "mỗi chỗ trống {{points}} điểm",
@@ -638,5 +643,8 @@
       "pdfError": "Không xem trước được tệp này. Bạn vẫn tải xuống được.",
       "sentBy": "{{name}} · {{when}}"
     }
+  },
+  "display": {
+    "dismiss": "Ẩn thông báo"
   }
 }

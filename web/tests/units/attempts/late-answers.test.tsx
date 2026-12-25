@@ -157,9 +157,9 @@ describe("answers that arrived after the time ran out, in the teacher's review",
     await open();
     expect(within(summary()!).getByRole("heading", { name: TITLE })).toBeVisible();
     expect(facts()).toEqual({
-      "Tín hiệu cuối trước khi hết giờ": "09:48, 04/09 · trước 7 phút",
+      "Tín hiệu cuối": "09:48, 04/09 · trước 7 phút",
       "Hết giờ": "09:55, 04/09",
-      "Nhận được": "10:07, 04/09 · sau 12 phút",
+      "Nhận được": "10:07, 04/09 · muộn 12 phút",
       "Gõ lần cuối": "09:51, 04/09 – 09:54, 04/09",
     });
     expect(

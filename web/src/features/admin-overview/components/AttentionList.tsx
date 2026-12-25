@@ -56,7 +56,7 @@ function emailKind(kind: string | undefined) {
   return EMAIL_KINDS.find((known) => known === kind) ?? "notification";
 }
 
-/** undeliveredTo is where an address mail does not reach is corrected: its account, or the list of who gets the consultation requests. */
+/** undeliveredTo is where the page shows whose address mail does not reach: its account, or the list of who gets the consultation requests. */
 function undeliveredTo(userId: string | undefined): string {
   return userId === undefined
     ? `${ADMIN_PATHS.settings}/organization`

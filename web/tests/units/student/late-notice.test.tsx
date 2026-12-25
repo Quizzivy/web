@@ -159,6 +159,23 @@ describe("answers left on the device of a paper whose time is up", () => {
     }
   });
 
+  it("go when the paper's time runs out while the app is open", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      keepDraft(Date.now() + 3 * 60_000);
+      open();
+      expect(await screen.findByText("home")).toBeInTheDocument();
+      await act(() => vi.advanceTimersByTimeAsync(2 * 60_000));
+      expect(sent).toEqual([]);
+
+      await act(() => vi.advanceTimersByTimeAsync(60_000));
+      expect(await screen.findByText(SENT)).toBeInTheDocument();
+      expect(sent).toHaveLength(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("stay where they are while the paper still has time, and nothing is said when they lost nothing", async () => {
     keepDraft(Date.now() + 60_000);
     open();

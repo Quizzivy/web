@@ -173,7 +173,7 @@ test("a draft another device's takeover left behind is dropped, and the student 
   ]);
   await expect(
     reopened.getByText(
-      "1 câu trả lời trên thiết bị này có thể chưa được lưu, vì bài đã được làm tiếp ở nơi khác. Hãy kiểm tra lại.",
+      "Câu trả lời mới nhất của bạn ở câu 1 trên thiết bị này có thể chưa được lưu, vì bài đã được làm tiếp ở nơi khác. Hãy kiểm tra lại.",
     ),
   ).toBeVisible();
   await expect(reopened.getByRole("radio", { name: "Đáp án A" })).not.toBeChecked();

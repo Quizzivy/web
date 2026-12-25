@@ -3,8 +3,8 @@ import { useAuthStore } from "@/stores/auth";
 import { saveAnswers } from "./api";
 import {
   dropDraft,
+  heldDrafts,
   isOverdue,
-  overdueAttempts,
   strandedDraft,
   type StrandedDraft,
 } from "./draft";
@@ -158,17 +158,20 @@ export type SentDraft = Readonly<{ attemptId: string; fate: DraftFate }>;
 /**
  * sendOverdueDrafts hands over every draft of the signed-in student whose time
  * is up, one attempt after another. `told` lists what there is to tell the
- * student, with what an earlier hand-over could not tell, and `waiting` says
- * that the server could not be asked about one.
+ * student, with what an earlier hand-over could not tell, `waiting` says that
+ * the server could not be asked about one, and `nextDueMs` is when the next one
+ * runs out of time, null when none will.
  */
 export async function sendOverdueDrafts(): Promise<{
   told: SentDraft[];
   waiting: boolean;
+  nextDueMs: number | null;
 }> {
   const studentId = useAuthStore.getState().user?.id;
-  if (studentId === undefined) return { told: [], waiting: false };
+  if (studentId === undefined) return { told: [], waiting: false, nextDueMs: null };
   let waiting = false;
-  for (const attemptId of overdueAttempts(studentId)) {
+  const overdue = heldDrafts(studentId).filter(({ leftMs }) => leftMs <= 0);
+  for (const { attemptId } of overdue) {
     const fate = await sendOverdueDraft(attemptId);
     if (fate === null) waiting = true;
     else holdFate(attemptId, fate);
@@ -176,5 +179,8 @@ export async function sendOverdueDrafts(): Promise<{
   const told = [...untold.keys()]
     .map((attemptId) => ({ attemptId, fate: takeFate(attemptId) }))
     .filter(({ fate }) => !isWell(fate));
-  return { told, waiting };
+  const toCome = heldDrafts(studentId).flatMap(({ leftMs }) =>
+    leftMs > 0 ? [leftMs] : [],
+  );
+  return { told, waiting, nextDueMs: toCome.length === 0 ? null : Math.min(...toCome) };
 }

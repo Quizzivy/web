@@ -2514,7 +2514,7 @@
       "answer": "Câu trả lời đến sau khi hết giờ",
       "notCounted": "Chưa tính điểm",
       "counted": "Đã chấp nhận",
-      "countedAnswer": "Câu trả lời đang tính đến sau khi hết giờ",
+      "countedAnswer": "Câu trả lời ở trên đến sau khi hết giờ",
       "receivedTyped": "Nhận lúc {{received}}. Máy của học viên báo gõ lúc {{typed}}, không kiểm chứng được.",
       "receivedOnly": "Nhận lúc {{received}}. Máy của học viên không báo giờ gõ.",
       "replaced": "Câu trả lời đúng giờ trước đó, không còn tính",

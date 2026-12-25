@@ -232,7 +232,7 @@ describe("answers that arrived after the time ran out, in the teacher's review",
     await user.click(screen.getByRole("button", { name: /^Câu 1,/ }));
     const card = within(besides());
     expect(
-      card.getByRole("heading", { name: "Câu trả lời đang tính đến sau khi hết giờ" })
+      card.getByRole("heading", { name: "Câu trả lời ở trên đến sau khi hết giờ" })
         .nextSibling,
     ).toHaveTextContent("Đã chấp nhận");
     const replaced = "Câu trả lời đúng giờ trước đó, không còn tính";

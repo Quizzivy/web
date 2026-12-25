@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   clearAnswerDrafts,
   dropDraft,
+  heldDrafts,
   isOverdue,
-  overdueAttempts,
   readDraft,
   writeDraft,
   type AnswerDraft,
@@ -115,12 +115,18 @@ describe("a draft whose time is up", () => {
     expect(isOverdue(draft({ deadlineAt: 10_000, offsetMs: -1 }))).toBe(false);
   });
 
-  it("is listed for its own student only, and never one that may still be saved", () => {
+  it("is listed for its own student only, with the time each has left", () => {
     vi.useFakeTimers({ now: 10_000 });
     writeDraft("overdue", draft({ deadlineAt: 9_000 }));
     writeDraft("open", draft({ deadlineAt: 11_000 }));
     writeDraft("theirs", draft({ deadlineAt: 9_000, studentId: "another-student" }));
     localStorage.setItem("quizzivy.answer-draft.damaged", "{");
-    expect(overdueAttempts("student")).toEqual(["overdue"]);
+    expect(heldDrafts("student")).toHaveLength(2);
+    expect(heldDrafts("student")).toEqual(
+      expect.arrayContaining([
+        { attemptId: "overdue", leftMs: -1_000 },
+        { attemptId: "open", leftMs: 1_000 },
+      ]),
+    );
   });
 });

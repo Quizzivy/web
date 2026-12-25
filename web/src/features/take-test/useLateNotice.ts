@@ -10,7 +10,7 @@ import { isWell, sendOverdueDrafts, type DraftFate } from "./strandedDraft";
 
 const READ_MS = 12_000;
 const RETRY_BASE_MS = 5_000;
-const RETRY_CEILING_MS = 60_000;
+const LONGEST_WAIT_MS = 60_000;
 
 /**
  * useLateNotice returns the call that tells the student that answers this
@@ -81,32 +81,34 @@ export function useLeftBehindNotice(): (
 
 /**
  * useOverdueDrafts hands over the answers this browser still holds of attempts
- * whose time is up, when the student's console opens and whenever the device is
- * back online, and tells the student about those that do not count, or may not.
- * While the server cannot be asked it tries again, waiting longer each time: a
- * device whose network stands between it and the server is never "back online".
+ * whose time is up, when the student's console opens, whenever the device is
+ * back online and when a paper's time runs out while the console is open, and
+ * tells the student about those that do not count, or may not. While the server
+ * cannot be asked it tries again, waiting longer each time: a device whose
+ * network stands between it and the server is never "back online".
  */
 export function useOverdueDrafts(): void {
   const tell = useLateNotice();
   const send = useEffectEvent(async () => {
-    const { told, waiting } = await sendOverdueDrafts();
+    const { told, ...next } = await sendOverdueDrafts();
     for (const { attemptId, fate } of told) tell(attemptId, fate);
-    return waiting;
+    return next;
   });
   useEffect(() => {
     let delay = RETRY_BASE_MS;
-    let retry: ReturnType<typeof setTimeout> | undefined;
+    let again: ReturnType<typeof setTimeout> | undefined;
     let running = false;
     let left = false;
     const run = async () => {
       if (running) return;
       running = true;
-      clearTimeout(retry);
-      const waiting = await send();
+      clearTimeout(again);
+      const { waiting, nextDueMs } = await send();
       running = false;
-      if (!waiting || left) return;
-      retry = setTimeout(() => void run(), delay);
-      delay = Math.min(delay * 2, RETRY_CEILING_MS);
+      if (left || (!waiting && nextDueMs === null)) return;
+      const due = Math.min(nextDueMs ?? Infinity, waiting ? delay : LONGEST_WAIT_MS);
+      delay = waiting ? Math.min(delay * 2, LONGEST_WAIT_MS) : RETRY_BASE_MS;
+      again = setTimeout(() => void run(), due);
     };
     const online = () => {
       delay = RETRY_BASE_MS;
@@ -116,7 +118,7 @@ export function useOverdueDrafts(): void {
     window.addEventListener("online", online);
     return () => {
       left = true;
-      clearTimeout(retry);
+      clearTimeout(again);
       window.removeEventListener("online", online);
     };
   }, []);

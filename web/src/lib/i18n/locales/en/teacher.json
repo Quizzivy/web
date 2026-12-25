@@ -2662,7 +2662,7 @@
       "answer": "Answer that arrived after the time ran out",
       "notCounted": "Does not count",
       "counted": "Accepted",
-      "countedAnswer": "The answer that counts arrived after the time ran out",
+      "countedAnswer": "The answer above arrived after the time ran out",
       "receivedTyped": "Received at {{received}}. The student's device says it was typed at {{typed}}, which is not checked.",
       "receivedOnly": "Received at {{received}}. The student's device gave no typing time.",
       "replaced": "The answer given in time, no longer counted",

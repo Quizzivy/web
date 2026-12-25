@@ -126,18 +126,24 @@ export function strandedDraft(
  * deadline, and says so when it is asked to take the answers.
  */
 export function isOverdue(draft: AnswerDraft): boolean {
-  return draft.deadlineAt <= Date.now() + draft.offsetMs;
+  return leftMs(draft) <= 0;
 }
 
-/** overdueAttempts lists the attempts this browser holds an overdue draft of this student's for. */
-export function overdueAttempts(studentId: string): string[] {
+function leftMs(draft: AnswerDraft): number {
+  return draft.deadlineAt - Date.now() - draft.offsetMs;
+}
+
+/** heldDrafts lists the attempts this browser holds a draft of this student's for, with the time each has left. */
+export function heldDrafts(
+  studentId: string,
+): Readonly<{ attemptId: string; leftMs: number }>[] {
   try {
     return Object.keys(localStorage)
       .filter((key) => key.startsWith(prefix))
       .map((key) => key.slice(prefix.length))
-      .filter((attemptId) => {
+      .flatMap((attemptId) => {
         const draft = strandedDraft(attemptId, studentId);
-        return draft !== null && isOverdue(draft);
+        return draft === null ? [] : [{ attemptId, leftMs: leftMs(draft) }];
       });
   } catch {
     return [];

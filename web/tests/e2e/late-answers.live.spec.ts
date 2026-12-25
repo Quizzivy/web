@@ -94,7 +94,7 @@ test("T-V11.2: an answer typed offline reaches the teacher after the time ran ou
     await expect(
       page
         .getByText(
-          "Câu trả lời này đến sau khi hết giờ và đã được giáo viên tính điểm.",
+          "Câu trả lời này đến sau khi hết giờ và đã được giáo viên chấp nhận.",
         )
         .first(),
     ).toBeVisible();

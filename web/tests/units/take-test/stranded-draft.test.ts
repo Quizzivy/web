@@ -316,7 +316,11 @@ describe("answers that missed the deadline", () => {
     late.mockReset().mockRejectedValue(new TypeError("Failed to fetch"));
 
     await expect(sendOverdueDraft("att-1")).resolves.toBeNull();
-    await expect(sendOverdueDrafts()).resolves.toEqual({ told: [], waiting: true });
+    await expect(sendOverdueDrafts()).resolves.toEqual({
+      told: [],
+      waiting: true,
+      nextDueMs: null,
+    });
 
     expect(localStorage.getItem(KEY)).toBe(stored);
   });
@@ -363,14 +367,23 @@ describe("answers that missed the deadline", () => {
     await expect(sendOverdueDrafts()).resolves.toEqual({
       told: [{ attemptId: "att-1", fate: { ...ALL_WELL, late: ["q1"] } }],
       waiting: false,
+      nextDueMs: null,
     });
-    await expect(sendOverdueDrafts()).resolves.toEqual({ told: [], waiting: false });
+    await expect(sendOverdueDrafts()).resolves.toEqual({
+      told: [],
+      waiting: false,
+      nextDueMs: null,
+    });
   });
 
   it("are told to nobody but the student who typed them", async () => {
     holdFate("att-1", { ...ALL_WELL, late: ["q1"] });
     useAuthStore.setState({ user: { ...studentUser, id: "somebody-else" } });
 
-    await expect(sendOverdueDrafts()).resolves.toEqual({ told: [], waiting: false });
+    await expect(sendOverdueDrafts()).resolves.toEqual({
+      told: [],
+      waiting: false,
+      nextDueMs: null,
+    });
   });
 });

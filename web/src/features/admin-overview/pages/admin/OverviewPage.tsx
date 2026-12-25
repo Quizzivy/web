@@ -283,7 +283,7 @@ export default function OverviewPage() {
           {data === undefined ? (
             <Waiting query={query} />
           ) : (
-            <AttentionList items={data.attention} />
+            <AttentionList items={data.attention} undelivered={data.undelivered} />
           )}
         </SettingsCard>
       </div>

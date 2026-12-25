@@ -69,6 +69,12 @@ const FULL: AdminOverview = {
       detail: { teacherName: "Trần Thị Bình", used: 900, allowance: 1000 },
     },
   ],
+  undelivered: {
+    count: 2,
+    emailAddress: "minh.nguyen@example.com",
+    emailKind: "invite",
+    userId: "0198c0de-0000-7000-8000-000000000001",
+  },
   recentChanges: [1, 2, 3, 4, 5].map((id) => entry({ id })),
   storage: {
     seats: { used: 312, limit: 400 },
@@ -293,6 +299,7 @@ describe("the needs-attention card", () => {
     expect(hrefs).toEqual([
       "/admin/users?status=must_change_password",
       "/admin/users?status=never_signed_in",
+      "/admin/users?user=0198c0de-0000-7000-8000-000000000001",
       "/admin/classes?teacher=disabled",
       "/admin/settings/plan",
       "/admin/settings/plan",
@@ -309,10 +316,58 @@ describe("the needs-attention card", () => {
     expect(card).toHaveTextContent("2 email hết hạn trước khi giới hạn cho phép gửi");
     expect(card).toHaveTextContent("Các liên kết này chưa được gửi.");
     expect(card).toHaveTextContent("2 giáo viên xin thêm tín dụng AI");
+    expect(card).toHaveTextContent("2 địa chỉ không nhận được email");
+    expect(card).toHaveTextContent("Mới nhất: thư mời gửi tới minh.nguyen@example.com");
+  });
+
+  // Fails when an address that is no account's opens an account.
+  it("sends an address that only gets consultation requests to their recipients", async () => {
+    serve({
+      ...FULL,
+      attention: [],
+      undelivered: { count: 1, emailAddress: "le.tan@example.com", emailKind: "lead" },
+    });
+    renderPage();
+    await loaded();
+    const row = within(screen.getByRole("region", { name: "Cần xử lý" })).getByRole(
+      "link",
+    );
+    expect(row).toHaveAttribute("href", "/admin/settings/organization");
+    expect(row).toHaveTextContent(
+      "Mới nhất: thư báo yêu cầu tư vấn gửi tới le.tan@example.com",
+    );
+  });
+
+  // Fails when a page newer than its server, as after the API is rolled back, breaks the Overview.
+  it("draws the other rows when the server says nothing of undelivered mail", async () => {
+    server.use(
+      http.get(`${BASE}/admin/overview`, () =>
+        HttpResponse.json({ ...FULL, undelivered: undefined }),
+      ),
+    );
+    renderPage();
+    await loaded();
+    const card = screen.getByRole("region", { name: "Cần xử lý" });
+    expect(within(card).getAllByRole("link")).toHaveLength(FULL.attention.length);
+    expect(card).not.toHaveTextContent("không nhận được email");
+  });
+
+  // Fails when a kind added to the server after this page was loaded breaks the Overview.
+  it("leaves out a row whose kind it does not know", async () => {
+    const newer = [
+      { kind: "from_a_newer_server", count: 1, detail: null },
+    ] as unknown as AdminOverview["attention"];
+    server.use(
+      http.get(`${BASE}/admin/overview`, () =>
+        HttpResponse.json({ ...FULL, attention: newer, undelivered: null }),
+      ),
+    );
+    renderPage();
+    expect(await screen.findByText("Không có gì cần xử lý.")).toBeVisible();
   });
 
   it("says so when nothing needs doing", async () => {
-    serve({ ...FULL, attention: [] });
+    serve({ ...FULL, attention: [], undelivered: null });
     renderPage();
     const none = await screen.findByText("Không có gì cần xử lý.");
     expect(none.closest("section")!.lastElementChild).toHaveClass("p-4.5");
@@ -374,6 +429,7 @@ describe("a section the caller cannot open", () => {
       recentChanges: null,
       storage: null,
       attention: [],
+      undelivered: null,
     });
     renderPage();
     expect(await screen.findByText("Không có gì cần xử lý.")).toBeInTheDocument();

@@ -463,6 +463,15 @@
       "emailHeldHint": "Thư được gửi khi giới hạn cho phép; liên kết đăng nhập hết hạn sau 24 giờ kể từ lúc tạo",
       "emailExpired_other": "{{count}} email hết hạn trước khi giới hạn cho phép gửi",
       "emailExpiredHint": "Các liên kết này chưa được gửi. Nâng giới hạn trong Gói và mức dùng rồi gửi lại",
+      "emailUndelivered_other": "{{count}} địa chỉ không nhận được email",
+      "emailUndeliveredHint": "Mới nhất: {{kind}} gửi tới {{address}}",
+      "emailKind": {
+        "invite": "thư mời",
+        "password_reset": "thư đặt lại mật khẩu",
+        "data_export": "thư báo bản xuất dữ liệu",
+        "lead": "thư báo yêu cầu tư vấn",
+        "notification": "thư thông báo"
+      },
       "creditRequests_other": "{{count}} giáo viên xin thêm tín dụng AI",
       "creditRequestsHint": "{{teacherName}} · đã dùng {{used}} trên {{allowance}}"
     },

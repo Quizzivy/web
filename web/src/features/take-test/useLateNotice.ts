@@ -29,7 +29,7 @@ export function useLateNotice(): (attemptId: string, fate: DraftFate) => void {
         id: `late-answers-${attemptId}`,
         duration: READ_MS,
         action: {
-          label: t("takeTest.viewSubmitted"),
+          label: t("takeTest.missed.view"),
           onClick: () => {
             leaveToast();
             void navigate(`/attempts/${attemptId}/result`);

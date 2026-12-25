@@ -40,8 +40,16 @@ function Fact({ label, children }: Readonly<{ label: string; children: ReactNode
   return (
     <div className="flex flex-wrap justify-between gap-x-4">
       <dt className="text-muted-fg">{label}</dt>
-      <dd className="tabular-nums">{children}</dd>
+      <dd className="ml-auto text-right tabular-nums">{children}</dd>
     </div>
+  );
+}
+
+/** earliest is the first of `times`, null when there is none. */
+function earliest(times: readonly string[]): string | null {
+  return times.reduce<string | null>(
+    (first, at) => (first !== null && Date.parse(first) <= Date.parse(at) ? first : at),
+    null,
   );
 }
 
@@ -59,10 +67,10 @@ function LateFacts({
   const write = (at: string) => clockTime(at, new Date(), locale);
   const received = entries.map(({ late }) => late.receivedAt);
   const typed = entries.flatMap(({ late }) => late.typedAt ?? []);
-  const heardAt = entries.map(({ late }) => late.lastHeardAt).sort()[0] ?? deadlineAt;
+  const heardAt = earliest(entries.map(({ late }) => late.lastHeardAt)) ?? deadlineAt;
   const gap = (from: string, to: string) =>
     longSpan(Date.parse(to) - Date.parse(from), t);
-  const firstReceived = [...received].sort()[0] ?? deadlineAt;
+  const firstReceived = earliest(received) ?? deadlineAt;
   return (
     <div className="grid gap-x-8 gap-y-4 text-sm sm:grid-cols-2">
       <div className="space-y-1.5">

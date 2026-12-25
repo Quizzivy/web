@@ -11,7 +11,7 @@ interface Backend {
   offline: boolean;
   sessionId: string;
   answers: Session["answers"];
-  calls: { call: "save" | "resume"; body: unknown }[];
+  calls: { call: "save" | "late" | "resume"; body: unknown }[];
 }
 
 function backend(): Backend {
@@ -89,6 +89,12 @@ function serve(page: Page, server: Backend) {
         },
       });
     },
+    "POST /app/attempts/paper/late-answers": async (route) => {
+      server.calls.push({ call: "late", body: route.request().postDataJSON() });
+      await route.fulfill({
+        json: { receivedAt: data.attempt.deadlineAt, late: ["q1"], typedAfter: [] },
+      });
+    },
     "POST /app/assignments/assignment/attempts": async (route) => {
       server.calls.push({ call: "resume", body: route.request().postDataJSON() });
       server.sessionId = "session-2";
@@ -160,4 +166,35 @@ test("a draft is forgotten when another device has taken the attempt", async ({
   ]);
   await expect(reopened.getByRole("radio", { name: "Đáp án A" })).not.toBeChecked();
   await expect.poll(() => draftAnswers(reopened)).toBeNull();
+});
+
+test("answers a closed tab left go to the teacher once the time has run out, and Home says so", async ({
+  page,
+  context,
+}) => {
+  const server = backend();
+  await strand(page, server);
+
+  const reopened = await context.newPage();
+  await reopened.clock.install({ time: Date.now() + 2 * 60 * 60_000 });
+  await serve(reopened, server);
+  await reopened.goto("/");
+
+  await expect(
+    reopened.getByText(
+      "1 câu trả lời vừa gửi được cho giáo viên nhưng đến sau khi hết giờ nên chưa được tính điểm.",
+    ),
+  ).toBeVisible();
+  expect(server.calls).toEqual([
+    {
+      call: "late",
+      body: {
+        sessionId: "session-1",
+        answers: { q1: { answer: PICKED.q1, typedAt: expect.any(String) } },
+      },
+    },
+  ]);
+  expect(await draftAnswers(reopened)).toBeNull();
+  await reopened.getByRole("button", { name: "Xem bài" }).click();
+  await expect(reopened).toHaveURL(/\/attempts\/paper\/result$/);
 });

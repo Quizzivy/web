@@ -370,22 +370,9 @@ export const useTakeTestStore = create<TakeTestState>((set, get) => ({
 
     set({ submitState: "inFlight", submitReason: reason });
     try {
-      // A manual hand-in reports the time on the paper first; at the deadline
-      // the server would refuse that save, so the timer goes straight on.
-      let saved = await get().flush(reason === "manual");
-      let left = Infinity;
-      while (saved && generation === epoch && waiting() > 0 && waiting() < left) {
-        left = waiting();
-        saved = await get().flush();
-      }
+      const saved = await saveBeforeSubmit(reason, epoch);
       if (generation !== epoch) return;
-      if (
-        get().lock === "superseded" ||
-        (!saved &&
-          (get().dirty.size > 0 ||
-            (reason === "auto_submit" && pendingEvents().length > 0)) &&
-          get().lock === null)
-      ) {
+      if (!saved) {
         set((current) => ({
           submitState: "idle",
           lock: current.lock ?? lockAtDeadline(current),
@@ -882,6 +869,30 @@ function persistPending(state: TakeTestState, previous: TakeTestState) {
     ...unsent(state),
     offsetMs: state.offsetMs,
   });
+}
+
+/**
+ * saveBeforeSubmit saves what a hand-in must carry, and resolves to whether it
+ * may go on: not when another device has the paper, nor while an answer, or an
+ * event an automatic hand-in rests on, is still to be saved. A paper that
+ * locked on the way goes on, for its hand-in to say how it ended. A manual
+ * hand-in reports the time on the paper first; at the deadline the server
+ * would refuse that save, so the timer goes straight on.
+ */
+async function saveBeforeSubmit(reason: SubmitReason, epoch: number): Promise<boolean> {
+  const { flush } = useTakeTestStore.getState();
+  let saved = await flush(reason === "manual");
+  let left = Infinity;
+  while (saved && generation === epoch && waiting() > 0 && waiting() < left) {
+    left = waiting();
+    saved = await flush();
+  }
+  const { lock, dirty } = useTakeTestStore.getState();
+  if (lock !== null) return lock !== "superseded";
+  return (
+    saved ||
+    (dirty.size === 0 && (reason !== "auto_submit" || pendingEvents().length === 0))
+  );
 }
 
 async function flushSharedBeforeSubmit(epoch: number): Promise<boolean> {

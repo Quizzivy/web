@@ -343,6 +343,6 @@ describe("answers that missed the deadline", () => {
     );
 
     expect(late).toHaveBeenCalledTimes(3);
-    expect(localStorage.length).toBe(0);
+    expect(localStorage).toHaveLength(0);
   });
 });

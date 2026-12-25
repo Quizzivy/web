@@ -24,9 +24,9 @@ const KEY = `quizzivy.answer-draft.${ATTEMPT}`;
 const FIRST = "018f0000-0000-7000-8000-00000000b001";
 const SECOND = "018f0000-0000-7000-8000-00000000b002";
 const SENT =
-  "1 câu trả lời còn trên thiết bị này vừa được gửi cho giáo viên. Các câu này đến sau khi hết giờ nên chưa được tính điểm.";
+  "1 câu trả lời vừa gửi được cho giáo viên nhưng đến sau khi hết giờ nên chưa được tính điểm.";
 const UNSAVED =
-  "1 câu trả lời còn trên thiết bị này không kịp lưu trước khi bài kết thúc nên không được tính điểm.";
+  "1 câu trả lời không kịp lưu trước khi bài kết thúc nên không được tính điểm.";
 
 let reply: { late: string[]; typedAfter: string[] } | null;
 let sent: unknown[];
@@ -95,7 +95,7 @@ describe("answers left on the device of a paper whose time is up", () => {
     expect(sent).toHaveLength(1);
     expect(localStorage.getItem(KEY)).toBeNull();
 
-    await userEvent.click(screen.getByRole("button", { name: "Xem bài đã nộp" }));
+    await userEvent.click(screen.getByRole("button", { name: "Xem bài" }));
     expect(await screen.findByText("result page")).toBeInTheDocument();
   });
 

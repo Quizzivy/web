@@ -18,7 +18,7 @@
       "assignment.reopened": "Đã mở lại bài giao",
       "assignment.updated": "Đã cập nhật bài giao",
       "attempt.extended": "Đã gia hạn lượt làm bài vì bảo trì",
-      "attempt.late_answers_accepted": "Đã tính điểm câu trả lời đến sau khi hết giờ",
+      "attempt.late_answers_accepted": "Đã tính các câu trả lời đến muộn",
       "attempt.flagged": "Đã gắn cờ lượt làm bài",
       "attempt.graded": "Đã chấm điểm lượt làm bài",
       "attempt.reset": "Đã đặt lại lượt làm bài",

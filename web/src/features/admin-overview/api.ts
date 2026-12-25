@@ -6,6 +6,8 @@ import type { components } from "@/lib/api/schema";
 export type AdminOverview = components["schemas"]["AdminOverview"];
 /** AdminAttention is one thing that needs doing. */
 export type AdminAttention = components["schemas"]["AdminAttention"];
+/** AdminUndelivered is the addresses mail does not reach. */
+export type AdminUndelivered = components["schemas"]["AdminUndelivered"];
 /** AdminDailyActive is who was active on each of the last fourteen days. */
 export type AdminDailyActive = components["schemas"]["AdminDailyActive"];
 

@@ -105,19 +105,20 @@ describe("answers that arrived after the time ran out, on the student's result",
 
     expect(
       screen.getByText(
-        "Câu trả lời này đến sau khi hết giờ và đã được giáo viên tính điểm.",
+        "Câu trả lời này đến sau khi hết giờ và đã được giáo viên chấp nhận.",
       ),
     ).toBeInTheDocument();
     expect(document.querySelector('[data-slot="late-given"]')).toBeNull();
     expect(screen.queryByText(/nên chưa được tính điểm/)).toBeNull();
   });
 
-  it("names one the retention policy removed", async () => {
+  it("names one the retention policy removed, and no longer says a teacher may count it", async () => {
     const question = essay(1, "Tả buổi sáng.", null);
     await open([late(question, null, { answerRemoved: true })]);
     expect(document.querySelector('[data-slot="late-given"]')).toHaveTextContent(
-      /^Đến sau khi hết giờ, chưa tính điểm: .*đã được xoá/,
+      /^Đến sau khi hết giờ, không tính điểm: .*đã được xoá/,
     );
+    expect(screen.queryByText(/Giáo viên vẫn đọc được/)).toBeNull();
   });
 
   it("lists the pairs of a late matching", async () => {

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { saveAnswers, sendLateAnswers } from "@/features/take-test/api";
 import {
+  holdFate,
   saveStrandedDraft,
   sendOverdueDraft,
   sendOverdueDrafts,
@@ -280,7 +281,7 @@ describe("answers that missed the deadline", () => {
     ["ATTEMPT_CLOSED", undefined, { lost: ["q1"] }],
     ["ATTEMPT_CLOSED", { questionIds: ["q1"] }, { lost: ["q1"] }],
     ["ATTEMPT_CLOSED", { questionIds: [] }, {}],
-    ["ATTEMPT_VOIDED", undefined, { lost: ["q1"] }],
+    ["ATTEMPT_VOIDED", undefined, {}],
     ["SESSION_SUPERSEDED", undefined, { replaced: ["q1"] }],
   ] as const)(
     "are dropped when the paper takes them no more: %s with %j tells %j",
@@ -314,7 +315,8 @@ describe("answers that missed the deadline", () => {
     localStorage.setItem(KEY, stored);
     late.mockReset().mockRejectedValue(new TypeError("Failed to fetch"));
 
-    await expect(sendOverdueDraft("att-1")).resolves.toEqual(ALL_WELL);
+    await expect(sendOverdueDraft("att-1")).resolves.toBeNull();
+    await expect(sendOverdueDrafts()).resolves.toEqual({ told: [], waiting: true });
 
     expect(localStorage.getItem(KEY)).toBe(stored);
   });
@@ -341,9 +343,10 @@ describe("answers that missed the deadline", () => {
       }),
     );
 
-    const sent = await sendOverdueDrafts();
-    expect(sent).toHaveLength(2);
-    expect(sent).toEqual(
+    const { told, waiting } = await sendOverdueDrafts();
+    expect(waiting).toBe(false);
+    expect(told).toHaveLength(2);
+    expect(told).toEqual(
       expect.arrayContaining([
         { attemptId: "att-2", fate: { ...ALL_WELL, late: ["q1"] } },
         { attemptId: "att-3", fate: { ...ALL_WELL, lost: ["q1"] } },
@@ -352,5 +355,22 @@ describe("answers that missed the deadline", () => {
 
     expect(late).toHaveBeenCalledTimes(3);
     expect(localStorage).toHaveLength(0);
+  });
+
+  it("are told once by the app when the paper that handed them over could not be read", async () => {
+    holdFate("att-1", { ...ALL_WELL, late: ["q1"] });
+
+    await expect(sendOverdueDrafts()).resolves.toEqual({
+      told: [{ attemptId: "att-1", fate: { ...ALL_WELL, late: ["q1"] } }],
+      waiting: false,
+    });
+    await expect(sendOverdueDrafts()).resolves.toEqual({ told: [], waiting: false });
+  });
+
+  it("are told to nobody but the student who typed them", async () => {
+    holdFate("att-1", { ...ALL_WELL, late: ["q1"] });
+    useAuthStore.setState({ user: { ...studentUser, id: "somebody-else" } });
+
+    await expect(sendOverdueDrafts()).resolves.toEqual({ told: [], waiting: false });
   });
 });

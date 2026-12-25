@@ -54,6 +54,25 @@ function draftOf(attemptId: string): StrandedDraft | null {
   return studentId === undefined ? null : strandedDraft(attemptId, studentId);
 }
 
+/** What became of drafts and could not be told yet, by attempt, with whose they were. */
+const untold = new Map<string, Readonly<{ studentId: string; fate: DraftFate }>>();
+
+/** holdFate keeps what became of a draft until the student can be told. */
+export function holdFate(attemptId: string, fate: DraftFate): void {
+  const studentId = useAuthStore.getState().user?.id;
+  if (studentId === undefined || isWell(fate)) return;
+  untold.set(attemptId, { studentId, fate: bothFates(takeFate(attemptId), fate) });
+}
+
+/** takeFate returns what is still to be told of the attempt, once. */
+export function takeFate(attemptId: string): DraftFate {
+  const held = untold.get(attemptId);
+  untold.delete(attemptId);
+  return held !== undefined && held.studentId === useAuthStore.getState().user?.id
+    ? held.fate
+    : ALL_WELL;
+}
+
 /** isLeftBehind says that this browser holds answers typed under another session than `sessionId`. */
 export function isLeftBehind(attemptId: string, sessionId: string): boolean {
   const draft = draftOf(attemptId);
@@ -116,20 +135,20 @@ export async function saveStrandedDraft(attemptId: string): Promise<DraftFate> {
 /**
  * sendOverdueDraft hands over the attempt's draft when its time is up, and
  * does nothing for one that may still be saved. A draft that could not be sent
- * stays for the next time, so this never rejects. `settled` is set once the
+ * stays for the next time, and null says so. `settled` is set once the
  * server has said that the attempt is over or went on elsewhere, whatever this
  * device's clock says.
  */
 export async function sendOverdueDraft(
   attemptId: string,
   settled = false,
-): Promise<DraftFate> {
+): Promise<DraftFate | null> {
   const draft = draftOf(attemptId);
   if (draft === null || !(settled || isOverdue(draft))) return ALL_WELL;
   try {
     return await sendLateDraft(attemptId, draft);
   } catch {
-    return ALL_WELL;
+    return null;
   }
 }
 
@@ -138,16 +157,24 @@ export type SentDraft = Readonly<{ attemptId: string; fate: DraftFate }>;
 
 /**
  * sendOverdueDrafts hands over every draft of the signed-in student whose time
- * is up, one attempt after another, and resolves to those with something to
- * tell the student.
+ * is up, one attempt after another. `told` lists what there is to tell the
+ * student, with what an earlier hand-over could not tell, and `waiting` says
+ * that the server could not be asked about one.
  */
-export async function sendOverdueDrafts(): Promise<SentDraft[]> {
+export async function sendOverdueDrafts(): Promise<{
+  told: SentDraft[];
+  waiting: boolean;
+}> {
   const studentId = useAuthStore.getState().user?.id;
-  if (studentId === undefined) return [];
-  const sent: SentDraft[] = [];
+  if (studentId === undefined) return { told: [], waiting: false };
+  let waiting = false;
   for (const attemptId of overdueAttempts(studentId)) {
     const fate = await sendOverdueDraft(attemptId);
-    if (!isWell(fate)) sent.push({ attemptId, fate });
+    if (fate === null) waiting = true;
+    else holdFate(attemptId, fate);
   }
-  return sent;
+  const told = [...untold.keys()]
+    .map((attemptId) => ({ attemptId, fate: takeFate(attemptId) }))
+    .filter(({ fate }) => !isWell(fate));
+  return { told, waiting };
 }

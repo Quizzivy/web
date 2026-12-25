@@ -279,6 +279,30 @@ describe("two tabs", () => {
     expect(localStorage.getItem(DRAFT)).toBeNull();
   });
 
+  it("shows this one the paper has ended when the student finished it in the other, naming what does not count", async () => {
+    store().hydrate(paper());
+    await pass(10 * MINUTE);
+    offline();
+    store().setAnswer("q1", text("typed offline"));
+    store().setAnswer("q2", text("typed offline too"));
+    await pass(MINUTE);
+    saved.mockReset().mockRejectedValue(refusal("ATTEMPT_CLOSED"));
+    late
+      .mockReset()
+      .mockRejectedValue(refusal("ATTEMPT_CLOSED", { questionIds: ["q2"] }));
+
+    reconnected();
+    await pass(2_000);
+
+    expect(store()).toMatchObject({
+      lock: "closed",
+      submitState: "idle",
+      lostIds: ["q2"],
+      replacedIds: [],
+    });
+    expect(store().dirty.size).toBe(0);
+  });
+
   it("leaves the answers another tab of the same session still has to send", async () => {
     store().hydrate(paper());
     offline();
@@ -375,8 +399,78 @@ describe("a device whose clock is set forward", () => {
   });
 });
 
+describe("a clock put right while the device is offline", () => {
+  it("opens the paper again, since the lock was this device's own reckoning", async () => {
+    store().hydrate(paper());
+    offline();
+    vi.setSystemTime(START.getTime() + 65 * MINUTE);
+    await pass(DEADLINE_STEP_MS + 1);
+    expect(store().lock).toBe("deadline");
+
+    vi.setSystemTime(START.getTime() + 2 * MINUTE);
+    reconnected();
+    expect(store()).toMatchObject({ lock: null, submitReason: null });
+    store().setAnswer("q1", text("typed with time left"));
+    expect(store().answers["q1"]).toEqual(text("typed with time left"));
+
+    saved.mockReset().mockImplementation(() =>
+      Promise.resolve({
+        serverTime: new Date().toISOString(),
+        savedAt: new Date().toISOString(),
+        deadlineAt: DEADLINE.toISOString(),
+      }),
+    );
+    submitted.mockReset().mockResolvedValue(paper({ status: "timed_out" }).attempt);
+    await pass(27 * MINUTE);
+    expect(submitted).not.toHaveBeenCalled();
+    await pass(2 * MINUTE);
+    expect(submitted).toHaveBeenCalledTimes(1);
+  });
+
+  it("stays locked when it was the server that said the time is up", async () => {
+    store().hydrate(paper());
+    saved.mockRejectedValue(refusal("DEADLINE_PASSED"));
+    late.mockResolvedValue(taken(["q1"]));
+    submitted.mockRejectedValue(OFFLINE);
+    store().setAnswer("q1", text("typed before"));
+    await pass(FLUSH_DEBOUNCE_MS + 1);
+
+    reconnected();
+    expect(store().lock).toBe("deadline");
+  });
+});
+
+describe("a hand-in that did not go in", () => {
+  it("is not what a paper that ends later says of itself", async () => {
+    store().hydrate(paper());
+    offline();
+    await store().submit();
+    expect(store()).toMatchObject({ submitState: "idle", lock: null });
+
+    saved.mockReset().mockRejectedValue(refusal("ATTEMPT_CLOSED"));
+    late.mockReset().mockRejectedValue(refusal("ATTEMPT_VOIDED"));
+    submitted.mockReset().mockRejectedValue(refusal("ATTEMPT_CLOSED"));
+    store().setAnswer("q1", text("went on working"));
+    await pass(MINUTE);
+
+    expect(store()).toMatchObject({ lock: "closed", submitState: "idle" });
+    expect(submitted).not.toHaveBeenCalled();
+  });
+
+  it("is tried less and less often at the deadline while the server is down", async () => {
+    store().hydrate(paper());
+    offline();
+    await pass(30 * MINUTE + 1);
+    submitted.mockClear();
+
+    await pass(10 * MINUTE);
+    expect(submitted.mock.calls.length).toBeGreaterThan(10);
+    expect(submitted.mock.calls.length).toBeLessThan(40);
+  });
+});
+
 describe("a voided attempt", () => {
-  it("takes nothing, and says the answer does not count", async () => {
+  it("takes nothing, and leaves it to the notice of the void to say so", async () => {
     await offlineThroughTheDeadline();
     late.mockReset().mockRejectedValue(refusal("ATTEMPT_VOIDED"));
     submitted.mockReset().mockRejectedValue(refusal("ATTEMPT_CLOSED"));
@@ -384,7 +478,8 @@ describe("a voided attempt", () => {
     reconnected();
     await pass(2_000);
 
-    expect(store()).toMatchObject({ submitState: "done", lostIds: ["q1"] });
+    expect(store()).toMatchObject({ submitState: "done", lostIds: [] });
+    expect(store().dirty.size).toBe(0);
     expect(localStorage.getItem(DRAFT)).toBeNull();
   });
 });

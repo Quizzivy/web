@@ -139,6 +139,26 @@ describe("answers left on the device of a paper whose time is up", () => {
     expect(localStorage.getItem(KEY)).toBeNull();
   });
 
+  it("go once the server answers again, though the device was never offline", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      reply = null;
+      keepDraft();
+      open();
+      await waitFor(() => expect(sent).toHaveLength(1));
+      await act(() => vi.advanceTimersByTimeAsync(5_000));
+      await waitFor(() => expect(sent).toHaveLength(2));
+
+      reply = { late: [FIRST], notKept: [] };
+      await act(() => vi.advanceTimersByTimeAsync(10_000));
+      expect(await screen.findByText(SENT)).toBeInTheDocument();
+      await act(() => vi.advanceTimersByTimeAsync(300_000));
+      expect(sent).toHaveLength(3);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("stay where they are while the paper still has time, and nothing is said when they lost nothing", async () => {
     keepDraft(Date.now() + 60_000);
     open();

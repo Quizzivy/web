@@ -165,7 +165,7 @@ describe("answers that arrived after the time ran out, in the teacher's review",
     expect(
       within(summary()!).getByText("Máy của học viên báo, không kiểm chứng được"),
     ).toBeInTheDocument();
-    expect(within(summary()!).queryByText(/đáp án hoặc lời giải/)).toBeNull();
+    expect(within(summary()!).queryByText(/học viên đã có thể xem/)).toBeNull();
   });
 
   it("shows the open question's late answer under the one that counts, and walks to the others", async () => {
@@ -190,12 +190,13 @@ describe("answers that arrived after the time ran out, in the teacher's review",
     current = timedOut({
       lateAnswers: {
         [CHOICE_ID]: { ...lateChoice, resultReleased: true, typedAt: null },
+        [ESSAY_ID]: { ...lateEssay, typedAt: null },
       },
     });
     await open();
     expect(
       within(summary()!).getByText(
-        "Khi các câu này đến, học viên đã có thể xem điểm từng câu, đáp án, lời giải hoặc lời thoại của bài.",
+        "Khi câu trả lời cho câu 1 đến, học viên đã có thể xem điểm từng câu, đáp án, lời giải hoặc lời thoại của bài.",
       ),
     ).toBeInTheDocument();
     expect(facts()["Gõ lần cuối"]).toBe("Không báo giờ gõ");
@@ -229,10 +230,21 @@ describe("answers that arrived after the time ran out, in the teacher's review",
     ).toBeInTheDocument();
     expect(summary()).toBeNull();
     await user.click(screen.getByRole("button", { name: /^Câu 1,/ }));
-    expect(within(besides()).getByText("Đã chấp nhận")).toBeInTheDocument();
+    const card = within(besides());
     expect(
-      within(besides()).getByText("Câu trả lời đúng giờ trước đó, không còn tính"),
+      card.getByRole("heading", { name: "Câu trả lời đang tính đến sau khi hết giờ" })
+        .nextSibling,
+    ).toHaveTextContent("Đã chấp nhận");
+    const replaced = "Câu trả lời đúng giờ trước đó, không còn tính";
+    expect(
+      card.getByRole("heading", { name: replaced }).parentElement,
+    ).toHaveTextContent("Hà Nội");
+
+    await user.click(screen.getByRole("button", { name: /^Câu 2,/ }));
+    expect(
+      within(besides()).getByText("Trước đó học viên bỏ trống câu này."),
     ).toBeInTheDocument();
+    expect(within(besides()).queryByText(replaced)).toBeNull();
   });
 
   it("accepts nothing when the teacher goes back", async () => {
@@ -269,6 +281,9 @@ describe("answers that arrived after the time ran out, in the teacher's review",
     await open();
     expect(within(summary()!).getByRole("heading", { name: TITLE })).toBeVisible();
     expect(screen.queryByRole("button", { name: ACCEPT })).toBeNull();
+    expect(summary()).toHaveTextContent(
+      "Chưa tính điểm. Câu trả lời đang tính ở các câu này vẫn giữ nguyên.",
+    );
   });
 
   it("offers nothing on a voided attempt, and still shows what arrived", async () => {

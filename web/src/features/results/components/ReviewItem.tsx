@@ -205,7 +205,9 @@ function LateLine({ question }: Readonly<{ question: ResultQuestion }>) {
     return <p className={cn(LINE, "text-muted-fg")}>{t("result.lateAccepted")}</p>;
   return (
     <div data-slot="late-given" className={LINE}>
-      <span className="text-warning-ink">{t("result.late")} </span>
+      <span className="text-warning-ink">
+        {t(late.kind === "removed" ? "result.lateRemoved" : "result.late")}{" "}
+      </span>
       {late.kind === "removed" ? (
         <span className="text-muted-fg italic">{t("result.answerRemoved")}</span>
       ) : (

@@ -9,6 +9,8 @@ import type { AttemptSession } from "./api";
 import { isWell, sendOverdueDrafts, type DraftFate } from "./strandedDraft";
 
 const READ_MS = 12_000;
+const RETRY_BASE_MS = 5_000;
+const RETRY_CEILING_MS = 60_000;
 
 /**
  * useLateNotice returns the call that tells the student that answers this
@@ -81,16 +83,41 @@ export function useLeftBehindNotice(): (
  * useOverdueDrafts hands over the answers this browser still holds of attempts
  * whose time is up, when the student's console opens and whenever the device is
  * back online, and tells the student about those that do not count, or may not.
+ * While the server cannot be asked it tries again, waiting longer each time: a
+ * device whose network stands between it and the server is never "back online".
  */
 export function useOverdueDrafts(): void {
   const tell = useLateNotice();
   const send = useEffectEvent(async () => {
-    for (const { attemptId, fate } of await sendOverdueDrafts()) tell(attemptId, fate);
+    const { told, waiting } = await sendOverdueDrafts();
+    for (const { attemptId, fate } of told) tell(attemptId, fate);
+    return waiting;
   });
   useEffect(() => {
-    const run = () => void send();
-    run();
-    window.addEventListener("online", run);
-    return () => window.removeEventListener("online", run);
+    let delay = RETRY_BASE_MS;
+    let retry: ReturnType<typeof setTimeout> | undefined;
+    let running = false;
+    let left = false;
+    const run = async () => {
+      if (running) return;
+      running = true;
+      clearTimeout(retry);
+      const waiting = await send();
+      running = false;
+      if (!waiting || left) return;
+      retry = setTimeout(() => void run(), delay);
+      delay = Math.min(delay * 2, RETRY_CEILING_MS);
+    };
+    const online = () => {
+      delay = RETRY_BASE_MS;
+      void run();
+    };
+    void run();
+    window.addEventListener("online", online);
+    return () => {
+      left = true;
+      clearTimeout(retry);
+      window.removeEventListener("online", online);
+    };
   }, []);
 }

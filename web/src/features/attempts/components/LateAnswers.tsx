@@ -157,6 +157,7 @@ export function LateAnswersCard({
     );
   };
   const asked = asking ?? waiting;
+  const released = waiting.filter(({ late }) => late.resultReleased);
   const askedIds = new Set(asked.map(({ questionId }) => questionId));
   return (
     <>
@@ -173,7 +174,9 @@ export function LateAnswersCard({
                   {t("review.late.title", { count: waiting.length })}
                 </h2>
                 <p className="text-muted-fg text-sm text-pretty">
-                  {t("review.late.body")}
+                  {t(canAccept ? "review.late.body" : "review.late.bodyRead", {
+                    count: waiting.length,
+                  })}
                 </p>
               </div>
               {canAccept && (
@@ -183,9 +186,12 @@ export function LateAnswersCard({
               )}
             </div>
             <LateFacts entries={waiting} deadlineAt={data.attempt.deadlineAt} />
-            {waiting.some(({ late }) => late.resultReleased) && (
+            {released.length > 0 && (
               <Callout tone="warning" size="md">
-                {t("review.late.resultReleased")}
+                {t("review.late.resultReleased", {
+                  count: released.length,
+                  questions: numbersOf(released),
+                })}
               </Callout>
             )}
             <div className="flex flex-wrap items-center gap-1.5 text-sm">
@@ -209,6 +215,7 @@ export function LateAnswersCard({
       {accepted.map(({ at, by, entries }) => (
         <Callout key={`${at}|${by ?? ""}`}>
           {t(by === null ? "review.late.acceptedAnonymous" : "review.late.acceptedBy", {
+            count: entries.length,
             questions: numbersOf(entries),
             name: by,
             when: clockTime(at, new Date(), locale),
@@ -222,7 +229,10 @@ export function LateAnswersCard({
         }}
         alert
         title={t("review.late.confirm.title", { count: asked.length })}
-        description={t("review.late.confirm.body", { questions: numbersOf(asked) })}
+        description={t("review.late.confirm.body", {
+          count: asked.length,
+          questions: numbersOf(asked),
+        })}
         confirmLabel={t("review.late.accept", { count: asked.length })}
         cancelLabel={t("common.cancel")}
         pending={accept.isPending}
@@ -247,9 +257,9 @@ export function LateAnswersCard({
 }
 
 /**
- * LateAnswerCard is the open question's late answer beside the one that
- * counts, with when it was received and when the device says it was typed.
- * Once accepted it is the answer above, and this shows the one it replaced.
+ * LateAnswerCard is the open question's late answer, with when it was received
+ * and when the device says it was typed. Once accepted it is the answer above,
+ * and this says so of that one, then shows the one it replaced.
  */
 export function LateAnswerCard({
   question,
@@ -259,45 +269,65 @@ export function LateAnswerCard({
   const locale = useLocale();
   const counted = late.acceptedAt !== null;
   const write = (at: string) => clockTime(at, new Date(), locale);
-  const shown = counted ? (late.replaced ?? null) : late.answer;
+  const times = (
+    <p className="text-muted-fg text-xs text-pretty">
+      {late.typedAt === null
+        ? t("review.late.receivedOnly", { received: write(late.receivedAt) })
+        : t("review.late.receivedTyped", {
+            received: write(late.receivedAt),
+            typed: write(late.typedAt),
+          })}
+    </p>
+  );
   return (
     <Card data-slot="late-answer">
       <CardContent className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-semibold">
-            {t(counted ? "review.late.replaced" : "review.late.answer")}
+            {t(counted ? "review.late.countedAnswer" : "review.late.answer")}
           </h3>
           <Badge variant={counted ? "success" : "warning"}>
             {t(counted ? "review.late.counted" : "review.late.notCounted")}
           </Badge>
         </div>
-        <LateBody question={question} late={late} shown={shown} />
-        <p className="text-muted-fg text-xs text-pretty">
-          {late.typedAt === null
-            ? t("review.late.receivedOnly", { received: write(late.receivedAt) })
-            : t("review.late.receivedTyped", {
-                received: write(late.receivedAt),
-                typed: write(late.typedAt),
-              })}
-        </p>
+        {counted ? (
+          <>
+            {times}
+            <Replaced question={question} late={late} />
+          </>
+        ) : (
+          <>
+            {late.answerRemoved === true || late.answer === null ? (
+              <Removed />
+            ) : (
+              <GivenAnswer question={question} given={late.answer} />
+            )}
+            {times}
+          </>
+        )}
       </CardContent>
     </Card>
   );
 }
 
-function LateBody({
+function Removed() {
+  const { t } = useTranslation();
+  return <p className="text-muted-fg text-sm italic">{t("review.answerRemoved")}</p>;
+}
+
+/** Replaced is the answer an accepted one took the place of, or that there was none. */
+function Replaced({
   question,
   late,
-  shown,
-}: Readonly<{
-  question: AdminQuestion;
-  late: LateAnswer;
-  shown: LateAnswer["answer"];
-}>) {
+}: Readonly<{ question: AdminQuestion; late: LateAnswer }>) {
   const { t } = useTranslation();
-  if (late.answerRemoved === true)
-    return <p className="text-muted-fg text-sm italic">{t("review.answerRemoved")}</p>;
-  if (shown === null)
+  if (late.answerRemoved === true) return <Removed />;
+  if (late.replaced == null)
     return <p className="text-muted-fg text-sm">{t("review.late.replacedNone")}</p>;
-  return <GivenAnswer question={question} given={shown} />;
+  return (
+    <div className="space-y-2">
+      <h4 className="text-muted-fg text-xs font-medium">{t("review.late.replaced")}</h4>
+      <GivenAnswer question={question} given={late.replaced} />
+    </div>
+  );
 }

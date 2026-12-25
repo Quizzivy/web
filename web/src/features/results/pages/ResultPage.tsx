@@ -293,7 +293,11 @@ function Loaded({
   const late = placesOf(
     questions,
     questions.flatMap(({ id, lateAnswer }) =>
-      lateAnswer !== undefined && !lateAnswer.accepted ? [id] : [],
+      lateAnswer !== undefined &&
+      !lateAnswer.accepted &&
+      lateAnswer.answerRemoved !== true
+        ? [id]
+        : [],
     ),
   );
   const headed = new Set<Stop>();

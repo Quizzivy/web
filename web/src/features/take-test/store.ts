@@ -93,6 +93,8 @@ interface TakeTestState {
   lock: LockReason | null;
   submitState: SubmitState;
   submitReason: SubmitReason | null;
+  /** The deadline's lock is this device's own reckoning, made while the server could not be asked. */
+  lockedByClock: boolean;
   /** Per the server's clock, for the screen that follows the submission. */
   submittedAt: string | null;
   flushInFlight: boolean;
@@ -157,6 +159,7 @@ const initial = {
   lock: null,
   submitState: "idle" as SubmitState,
   submitReason: null as SubmitReason | null,
+  lockedByClock: false,
   submittedAt: null as string | null,
   flushInFlight: false,
   retryDelayMs: RETRY_BASE_MS,
@@ -217,6 +220,7 @@ export const useTakeTestStore = create<TakeTestState>((set, get) => ({
         deadlineAt: Date.parse(session.attempt.deadlineAt),
         offsetMs: Date.parse(session.serverTime) - Date.now(),
         lock: lockFor(session),
+        lockedByClock: false,
       };
     });
     useGroupPlaybackStore
@@ -373,10 +377,7 @@ export const useTakeTestStore = create<TakeTestState>((set, get) => ({
       const saved = await saveBeforeSubmit(reason, epoch);
       if (generation !== epoch) return;
       if (!saved) {
-        set((current) => ({
-          submitState: "idle",
-          lock: current.lock ?? lockAtDeadline(current),
-        }));
+        set((current) => notHandedIn(current, reason, null));
         return;
       }
       if (!(await flushSharedBeforeSubmit(epoch))) return;
@@ -384,7 +385,7 @@ export const useTakeTestStore = create<TakeTestState>((set, get) => ({
       if (generation !== epoch) return;
       if (!settled) {
         // Not sent yet, open after all, or taken over by another device.
-        set({ submitState: "idle" });
+        set((current) => notHandedIn(current, reason, null));
         return;
       }
       const attempt = await submitAttempt(attemptId, { reason });
@@ -399,12 +400,12 @@ export const useTakeTestStore = create<TakeTestState>((set, get) => ({
       }
       if (notReached(error)) {
         reopen(refusedClock(error));
-        set({ submitState: "idle" });
+        set((current) => notHandedIn(current, reason, null));
         return;
       }
       set((current) => ({
-        submitState: "idle",
-        lock: lock ?? current.lock ?? lockAtDeadline(current),
+        ...notHandedIn(current, reason, lock),
+        retryDelayMs: backedOff(current),
       }));
     }
   },
@@ -419,7 +420,7 @@ export const useTakeTestStore = create<TakeTestState>((set, get) => ({
     cancelScheduledFlush();
     cancelReport();
     cancelDeadline();
-    set({ lock: reason });
+    set({ lock: reason, lockedByClock: false });
     if (reason === "deadline") armDeadline();
   },
 
@@ -475,6 +476,28 @@ function lockAtDeadline(state: TakeTestState): LockReason | null {
 }
 
 /**
+ * notHandedIn is the state after a hand-in that did not go in. One that fails
+ * on a paper that goes on is over: only an automatic one, or one at the
+ * deadline, is tried again on its own, and a paper that ends later was not
+ * handed in here.
+ */
+function notHandedIn(
+  state: TakeTestState,
+  reason: SubmitReason,
+  refusedBy: LockReason | null,
+): Partial<TakeTestState> {
+  const lock = refusedBy ?? state.lock ?? lockAtDeadline(state);
+  return {
+    submitState: "idle",
+    lock,
+    lockedByClock:
+      refusedBy === null &&
+      (state.lock === null ? lock === "deadline" : state.lockedByClock),
+    submitReason: lock === null && reason !== "auto_submit" ? null : reason,
+  };
+}
+
+/**
  * handedIn is the state of a paper that is in. One whose last answers were
  * kept as late was closed by its deadline, whoever pressed Submit since, and a
  * paper the timer closed went in at its deadline, however late that was heard.
@@ -504,6 +527,8 @@ function handedIn(
 function reopen({ deadlineAt, serverTime }: PaperClock): void {
   useTakeTestStore.setState((state) => ({
     lock: state.lock === "deadline" ? null : state.lock,
+    lockedByClock: false,
+    submitReason: state.submitReason === "auto_submit" ? "auto_submit" : null,
     deadlineAt: deadlineAt ?? state.deadlineAt,
     ...(serverTime !== null && {
       offsetMs: serverTime - Date.now(),
@@ -566,10 +591,6 @@ async function sendLate(): Promise<boolean> {
       reopen(outcome.clock);
       return false;
     case "superseded":
-      if (lock === "closed") {
-        settle(missed, { ...ALL_WELL, replaced: Object.keys(missed.answers) });
-        return true;
-      }
       useTakeTestStore.getState().lockNow("superseded");
       return false;
     case "kept":
@@ -668,6 +689,7 @@ let deadlineTimer: ReturnType<typeof setTimeout> | undefined;
 export const DEADLINE_STEP_MS = 30_000;
 
 export function armDeadline() {
+  trustClockAgain();
   cancelDeadline();
   const state = useTakeTestStore.getState();
   if (
@@ -695,6 +717,17 @@ export function armDeadline() {
     },
     Math.min(wait, DEADLINE_STEP_MS),
   );
+}
+
+/**
+ * trustClockAgain lifts a lock this device set by its own clock once that clock
+ * says there is time left: it was set forward meanwhile and has been put right.
+ * If it is wrong now, the server refuses the next save.
+ */
+function trustClockAgain() {
+  const state = useTakeTestStore.getState();
+  if (state.lock === "deadline" && state.lockedByClock && remainingMs(state) > 0)
+    reopen({ deadlineAt: null, serverTime: Date.now() + state.offsetMs });
 }
 
 export function cancelDeadline() {

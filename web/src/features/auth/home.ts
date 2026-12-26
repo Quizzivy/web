@@ -37,13 +37,32 @@ export function homePathFor(
   return kind === "staff" ? FORBIDDEN_PATH : STUDENT_HOME;
 }
 
+/**
+ * The page of this app that a `?next=` names, or null when it names anything
+ * else. Anyone can put a `?next=` in a link they send, so the browser's own
+ * parser says where it leads: it reads `\` as `/` and drops tabs and line
+ * breaks. The path is looked at once more after that, because `/.//host`
+ * becomes `//host`, which a link takes for another site.
+ */
+function pageOfThisApp(next: string): string | null {
+  if (!next.startsWith("/")) return null;
+  const { origin } = window.location;
+  let url: URL;
+  try {
+    url = new URL(next, origin);
+  } catch {
+    return null;
+  }
+  if (url.origin !== origin || url.pathname.startsWith("//")) return null;
+  return url.pathname + url.search + url.hash;
+}
+
 /** Resolves the `?next=` a guard attached, falling back to the user's home. */
 export function destinationAfterSignIn(
   next: string | null | undefined,
   user: HomeUser | null | undefined,
 ): string {
-  if (next && next.startsWith("/") && !next.startsWith("//")) return next;
-  return homePathFor(user);
+  return (next && pageOfThisApp(next)) || homePathFor(user);
 }
 
 /**

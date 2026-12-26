@@ -125,14 +125,23 @@ export function acceptLateAnswers(id: string, questionIds: string[]) {
 /**
  * GradeItem is one question's mark: `points` for every type but an essay,
  * which takes `band` without a rubric or `criteria` naming every criterion.
+ * `answerVersion` is the one the answer was read with. The contract makes it
+ * optional for older clients; here every mark names it, or null where no
+ * answer was read, so that a mark never lands on an answer nobody showed.
  */
-export type GradeItem =
-  paths["/teacher/attempts/{id}/grade"]["post"]["requestBody"]["content"]["application/json"]["items"][number];
+export type GradeItem = Omit<
+  paths["/teacher/attempts/{id}/grade"]["post"]["requestBody"]["content"]["application/json"]["items"][number],
+  "answerVersion"
+> & { answerVersion: number | null };
 
 export function gradeAttempt(id: string, items: GradeItem[], signal?: AbortSignal) {
   return api("post", "/teacher/attempts/{id}/grade", {
     path: { id },
-    body: { items },
+    body: {
+      items: items.map(({ answerVersion, ...item }) =>
+        answerVersion === null ? item : { ...item, answerVersion },
+      ),
+    },
     ...(signal ? { signal } : {}),
   });
 }
@@ -144,6 +153,15 @@ export function gradeAttempt(id: string, items: GradeItem[], signal?: AbortSigna
  */
 export function answerRemovedRefusal(cause: unknown): boolean {
   return cause instanceof ApiError && cause.code === "ANSWER_REMOVED";
+}
+
+/**
+ * answerReplacedRefusal says a grade save was refused with `409 STALE_WRITE`:
+ * a late answer was accepted in place of the one the mark was given to, and
+ * nothing was saved.
+ */
+export function answerReplacedRefusal(cause: unknown): boolean {
+  return cause instanceof ApiError && cause.code === "STALE_WRITE";
 }
 
 export function finishGrading(id: string, signal?: AbortSignal) {

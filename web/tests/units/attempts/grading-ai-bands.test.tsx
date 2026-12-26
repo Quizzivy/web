@@ -30,6 +30,7 @@ const essay: GradingQueueItem = {
   questionNumber: 1,
   type: "essay",
   prompt: "Summarise the chart.",
+  answerVersion: 1,
   answer: { type: "text", value: "The bar chart illustrates the proportion." },
   points: 9,
   score: null,
@@ -166,6 +167,7 @@ it("suggests a band for each criterion, and Use fills the scales and the comment
         items: [
           {
             questionId: ESSAY_ID,
+            answerVersion: 1,
             criteria: [
               { criterionId: TASK, band: 6 },
               { criterionId: COHERENCE, band: 7 },
@@ -205,7 +207,11 @@ it("suggests one band for an essay without a rubric, and Save & next writes it",
   await user.click(screen.getByRole("button", { name: /Save & next/ }));
   await waitFor(() =>
     expect(grades).toEqual([
-      { items: [{ questionId: ESSAY_ID, band: 6, comment: "Add figures." }] },
+      {
+        items: [
+          { questionId: ESSAY_ID, answerVersion: 1, band: 6, comment: "Add figures." },
+        ],
+      },
     ]),
   );
 });

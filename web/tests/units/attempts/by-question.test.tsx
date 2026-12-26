@@ -34,6 +34,7 @@ beforeEach(() => {
             studentId: paper.student.id,
             studentName: "Nguyễn Đức Minh",
             attemptNo: 1,
+            answerVersion: 1,
             answer: { type: "text", value: "I usually wake up at six." },
             manualScore: 4,
             graderComment: null,
@@ -43,6 +44,7 @@ beforeEach(() => {
             studentId: "018f0000-0000-7000-8000-0000000000e2",
             studentName: "Phạm Gia Hân",
             attemptNo: 1,
+            answerVersion: 1,
             answer: { type: "text", value: "I wake up 6 o'clock." },
             manualScore: null,
             graderComment: null,
@@ -111,7 +113,9 @@ describe("G-04, grading one question across every paper", () => {
     await waitFor(() => expect(grades).toHaveLength(1));
     expect(grades[0]).toEqual({
       attemptId: OTHER_ATTEMPT,
-      body: { items: [{ questionId: ESSAY_ID, points: 3, comment: null }] },
+      body: {
+        items: [{ questionId: ESSAY_ID, answerVersion: 1, points: 3, comment: null }],
+      },
     });
   });
 
@@ -144,6 +148,7 @@ describe("G-04, moving to the next question (GF-7)", () => {
           studentId: paper.student.id,
           studentName: "Nguyễn Đức Minh",
           attemptNo: 1,
+          answerVersion: 1,
           answer: { type: "text" as const, value: "I usually wake up at six." },
           manualScore: second ? 4 : null,
           graderComment: null,
@@ -153,6 +158,7 @@ describe("G-04, moving to the next question (GF-7)", () => {
           studentId: "018f0000-0000-7000-8000-0000000000e2",
           studentName: "Phạm Gia Hân",
           attemptNo: 1,
+          answerVersion: 1,
           answer: { type: "text" as const, value: "I wake up 6 o'clock." },
           manualScore: null,
           graderComment: null,

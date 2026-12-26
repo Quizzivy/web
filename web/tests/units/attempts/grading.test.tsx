@@ -90,7 +90,11 @@ describe("attempt review and grading", () => {
 
     await waitFor(() =>
       expect(graded).toEqual([
-        { items: [{ questionId: ESSAY_ID, points: 4, comment: "Ý tốt." }] },
+        {
+          items: [
+            { questionId: ESSAY_ID, answerVersion: 1, points: 4, comment: "Ý tốt." },
+          ],
+        },
       ]),
     );
     await waitFor(() =>
@@ -110,7 +114,15 @@ describe("attempt review and grading", () => {
     await user.click(screen.getByRole("button", { name: "Lưu & câu tiếp theo" }));
     await waitFor(() =>
       expect(graded).toEqual([
-        { items: [expect.objectContaining({ questionId: ESSAY_ID, points: 3.5 })] },
+        {
+          items: [
+            expect.objectContaining({
+              questionId: ESSAY_ID,
+              answerVersion: 1,
+              points: 3.5,
+            }),
+          ],
+        },
       ]),
     );
   });

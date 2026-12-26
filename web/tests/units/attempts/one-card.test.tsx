@@ -63,6 +63,7 @@ function paper(): AttemptReview {
         OPEN.map((id) => [
           id,
           {
+            answerVersion: 1,
             answer: { type: "text" as const, value: `Bài viết ${NAMES[id]}` },
             requiresManual: true,
             manualScore: marks.get(id)?.points ?? null,
@@ -85,6 +86,7 @@ function queue(): GradingQueueItem[] {
     questionNumber: id === ESSAY_ID ? 2 : 3,
     type: "short_answer",
     prompt: NAMES[id],
+    answerVersion: 1,
     answer: { type: "text", value: `Bài viết ${NAMES[id]}` },
     points: max,
     score: null,
@@ -183,7 +185,9 @@ describe.each([
     await waitFor(() => expect(chosen()).toEqual(["1"]));
     await user.keyboard("{Enter}");
     expect(await screen.findByText(NAMES[SECOND]!)).toBeVisible();
-    expect(writes).toEqual([{ questionId: ESSAY_ID, points: 1, comment: null }]);
+    expect(writes).toEqual([
+      { questionId: ESSAY_ID, answerVersion: 1, points: 1, comment: null },
+    ]);
     await waitFor(() => expect(score("0")).toBeEnabled());
     await user.keyboard("{Shift>}[Digit0]{/Shift}");
     await waitFor(() => expect(chosen()).toEqual(["0.5"]));
@@ -235,6 +239,7 @@ describe.each([
     expect(await screen.findByText(NAMES[SECOND]!)).toBeVisible();
     expect(marks.get(ESSAY_ID)).toEqual({
       questionId: ESSAY_ID,
+      answerVersion: 1,
       points: 1,
       comment: "0 lỗi\nJ",
     });
@@ -294,7 +299,9 @@ describe.each([
     await waitFor(() => expect(box()).toHaveFocus());
     await user.keyboard("12,5{Enter}");
     expect(await screen.findByText(NAMES[SECOND]!)).toBeVisible();
-    expect(writes).toEqual([{ questionId: ESSAY_ID, points: 12.5, comment: null }]);
+    expect(writes).toEqual([
+      { questionId: ESSAY_ID, answerVersion: 1, points: 12.5, comment: null },
+    ]);
     await waitFor(() => expect(box()).toHaveFocus());
     expect(box()).toHaveValue("");
     await user.keyboard("21{Enter}");
@@ -308,7 +315,9 @@ describe.each([
     await user.type(box(), "7");
     await user.click(screen.getByRole("button", { name: NEXT }));
     expect(await screen.findByText(NAMES[SECOND]!)).toBeVisible();
-    expect(writes).toEqual([{ questionId: ESSAY_ID, points: 7, comment: null }]);
+    expect(writes).toEqual([
+      { questionId: ESSAY_ID, answerVersion: 1, points: 7, comment: null },
+    ]);
   });
 });
 

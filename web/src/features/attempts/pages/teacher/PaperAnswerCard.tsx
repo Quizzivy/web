@@ -21,8 +21,10 @@ import { useFocusWithin, useSavedSync } from "../../savedSync";
  * band and the comment are written together when the teacher goes on, since
  * this page also opens papers already graded; a mark not written yet holds the
  * page's leave guard. A grade saved elsewhere meanwhile replaces the card's
- * while it is untouched, or is named above the footer once it is not. Going on
- * from an answer nothing changed in writes nothing.
+ * while it is untouched, or is named above the footer once it is not. When a
+ * late answer takes the place of the one shown, the marks go and a comment not
+ * saved yet stays, for the teacher to keep or change. Going on from an answer
+ * nothing changed in writes nothing.
  */
 export function PaperAnswerCard({
   number,
@@ -63,6 +65,8 @@ export function PaperAnswerCard({
   const savedPoints = answer?.manualScore ?? null;
   const savedMark = markOf(answer ?? {});
   const savedComment = answer?.graderComment ?? "";
+  const version = answer?.answerVersion ?? null;
+  const [seen, setSeen] = useState({ version, comment: savedComment });
   const [points, setPoints] = useState(savedPoints);
   const [typing, setTyping] = useState(false);
   const [mark, setMark] = useState<EssayMark>(savedMark);
@@ -76,11 +80,14 @@ export function PaperAnswerCard({
     setPoints(savedPoints);
     setTyping(false);
     setMark(savedMark);
-    setComment(savedComment);
+    const typed = comment.trim() !== seen.comment.trim();
+    if (seen.version === version || !typed) setComment(savedComment);
     setMissing(null);
   };
   const [holding, hold] = useFocusWithin();
-  const { dirty, elsewhere } = useSavedSync(saved, local, reset, holding);
+  const { dirty, elsewhere } = useSavedSync(saved, local, reset, holding, version);
+  if (seen.version !== version || seen.comment !== savedComment)
+    setSeen({ version, comment: savedComment });
   useUnsavedSection(`grade:${question.id}`, dirty);
 
   const goOn = (typed?: number) => {

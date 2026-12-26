@@ -40,6 +40,7 @@ function answer(
     questionNumber,
     type: "short_answer",
     prompt: `${studentName.split(" ").at(-1)} câu ${questionNumber}`,
+    answerVersion: 1,
     answer: { type: "text", value: `Bài của ${studentName}` },
     points,
     score: null,
@@ -150,6 +151,7 @@ function serve(items: GradingQueueItem[]) {
         const [paper, questionId] = key.split(":");
         if (paper === attemptId)
           response.answers[questionId!] = {
+            answerVersion: 1,
             answer: { type: "text", value: "elsewhere" },
             requiresManual: true,
             manualScore: points,

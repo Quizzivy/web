@@ -43,6 +43,7 @@ const first: GradingQueueItem = {
   questionNumber: 2,
   type: "short_answer",
   prompt: "Where do the children play?",
+  answerVersion: 1,
   answer: { type: "text", value: "play street" },
   points: 1,
   score: null,
@@ -232,6 +233,7 @@ describe("the grading card's Suggest a score", () => {
           items: [
             {
               questionId: ESSAY_ID,
+              answerVersion: 1,
               points: 0.5,
               comment: "Close: the passage says play streets.",
             },
@@ -277,7 +279,9 @@ describe("the grading card's Suggest a score", () => {
     await user.click(within(dialog).getByRole("button", { name: "Lưu và rời đi" }));
     expect(await screen.findByText("settings page")).toBeVisible();
     expect(graded).toEqual([
-      { items: [{ questionId: ESSAY_ID, points: 0.5, comment: null }] },
+      {
+        items: [{ questionId: ESSAY_ID, answerVersion: 1, points: 0.5, comment: null }],
+      },
     ]);
   });
 

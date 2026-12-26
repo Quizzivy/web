@@ -7,6 +7,7 @@ import { useAuthStore } from "@/stores/auth";
 import { toast } from "@/components/ui/sonner";
 import { failureMessage } from "@/lib/api/errors";
 import {
+  answerReplacedRefusal,
   finishGrading,
   getAttemptForReview,
   gradeAttempt,
@@ -99,6 +100,35 @@ function vanishedOpen(
   return ungradedHere(drafts[key], open) ? open : null;
 }
 
+/**
+ * onTheAnswersNow is the drafts with those of a replaced answer begun again on
+ * the one the server now holds: its marks went to an answer that no longer
+ * counts, so they go, and a comment not saved yet stays for the teacher to
+ * keep or change. It is `drafts` itself when none was replaced.
+ */
+function onTheAnswersNow(
+  drafts: Record<string, GradingDraft>,
+  fresh: readonly GradingQueueItem[] | undefined,
+) {
+  const replaced = (fresh ?? []).flatMap((item) => {
+    const key = gradingItemKey(item);
+    const draft = drafts[key];
+    if (!draft || draft.item.answerVersion === item.answerVersion) return [];
+    const typed = commentUnsettled(draft.item, draft);
+    const next: GradingDraft = {
+      item,
+      points: item.score,
+      comment: typed ? draft.comment : (item.comment ?? ""),
+      acknowledged: null,
+      ...(essay(item) ? { mark: markOf(item) } : {}),
+    };
+    return [[key, next] as const];
+  });
+  return replaced.length === 0
+    ? drafts
+    : { ...drafts, ...Object.fromEntries(replaced) };
+}
+
 function useOpenAnswerSync(
   generation: number,
   heldOpen: GradingQueueItem | null,
@@ -121,16 +151,16 @@ function useOpenAnswerSync(
   if (!heldOpen || sync.data?.attempt.id !== heldOpen.attemptId) return;
   const answer = sync.data.answers[heldOpen.questionId];
   const points = answer?.manualScore;
-  if (points == null) return;
+  if (points == null || !answer?.answer) return;
   const remark = (answer?.graderComment ?? "").trim();
   const draft: GradingDraft = {
-    item: heldOpen,
+    item: { ...heldOpen, answer: answer.answer, answerVersion: answer.answerVersion },
     points,
     comment: remark,
     acknowledged: { points, comment: remark },
   };
   if (essay(heldOpen)) {
-    draft.mark = markOf(answer ?? {});
+    draft.mark = markOf(answer);
     draft.acknowledged = { ...draft.acknowledged!, mark: signature(heldOpen, draft) };
   }
   setDrafts({ ...drafts, [gradingItemKey(heldOpen)]: draft });
@@ -175,17 +205,19 @@ function scoreUnsettled(item: GradingQueueItem, draft: GradingDraft | undefined)
  * `candidate` is the one whose check is open, and a Finish from it opens the
  * next one, toasts, and sets `announcement` for a polite live region;
  * `finished` lists the papers finished here, whose names outlive the reads
- * that held them. `fill`
- * lays a score and a comment over an answer's draft and saves nothing: Save &
- * next, or the flush a move makes, writes them as it writes a typed comment.
- * It sets state
- * during render in three places, and each converges because its own write
- * turns off the condition it tests: new queue data is recorded in `order`
- * (and a vanished open answer added to `held`, which `vanishedOpen` then
- * skips); `open` stores the selected item it is compared with; and the
- * open-answer sync writes an acknowledged draft, after which `ungradedHere`
- * is false. A change to `ungradedHere` or `vanishedOpen` must keep that, or
- * the render loops.
+ * that held them. `fill` lays a score and a comment over an answer's draft and
+ * saves nothing: Save & next, or the flush a move makes, writes them as it
+ * writes a typed comment. A save refused because a late answer took the place
+ * of the one it was given to reads the queue again, which drops that mark and
+ * keeps the comment.
+ *
+ * It sets state during render in three places, and each converges because its
+ * own write turns off the condition it tests: new queue data is recorded in
+ * `order` (with the drafts of replaced answers begun again, and a vanished
+ * open answer added to `held`, which `vanishedOpen` then skips); `open` stores
+ * the selected item it is compared with; and the open-answer sync writes an
+ * acknowledged draft, after which `ungradedHere` is false. A change to
+ * `ungradedHere` or `vanishedOpen` must keep that, or the render loops.
  */
 export function useGradingQueue(params: GradingQueueParams) {
   const { t } = useTranslation();
@@ -248,7 +280,9 @@ export function useGradingQueue(params: GradingQueueParams) {
       data: queue.data,
       keys: mergeQueueOrder(order.keys, (queue.data?.items ?? []).map(gradingItemKey)),
     });
-    const vanished = vanishedOpen(open, queue.data?.items, held, drafts);
+    const standing = onTheAnswersNow(drafts, queue.data?.items);
+    if (standing !== drafts) setDrafts(standing);
+    const vanished = vanishedOpen(open, queue.data?.items, held, standing);
     if (vanished) setHeld(new Map(held).set(gradingItemKey(vanished), vanished));
   }
   const recovery = useQuery({
@@ -313,6 +347,7 @@ export function useGradingQueue(params: GradingQueueParams) {
     if (field !== null && item)
       setFieldError({ key: gradingItemKey(item), message: field });
     else setError(notify(cause));
+    if (item && answerReplacedRefusal(cause)) invalidate(item, false);
   };
   const ungraded = (item: GradingQueueItem) =>
     item.score === null && drafts[gradingItemKey(item)]?.acknowledged == null;
@@ -381,6 +416,7 @@ export function useGradingQueue(params: GradingQueueParams) {
       [
         {
           questionId: item.questionId,
+          answerVersion: item.answerVersion,
           ...marks,
           comment: next.comment.trim() || null,
         },

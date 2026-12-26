@@ -40,6 +40,7 @@ const item: GradingQueueItem = {
   questionNumber: 2,
   type: "short_answer",
   prompt: "Question to mark",
+  answerVersion: 1,
   answer: { type: "text", value: "Saved answer" },
   points: 1,
   score: null,
@@ -142,7 +143,7 @@ it("score0 saves Grade only; failed explicit Finish survives empty queue and ret
   await user.click(await screen.findByRole("button", { name: "Chấm 0 điểm" }));
   await waitFor(() =>
     expect(grades).toEqual([
-      { items: [{ questionId: ESSAY_ID, points: 0, comment: null }] },
+      { items: [{ questionId: ESSAY_ID, answerVersion: 1, points: 0, comment: null }] },
     ]),
   );
   expect(finishes).toBe(0);
@@ -185,10 +186,15 @@ it("comments and appended snippets flush at the chosen score before Finish", asy
   await user.click(await screen.findByRole("button", { name: "Hoàn tất chấm" }));
   await waitFor(() => expect(finishes).toBe(1));
   expect(grades).toEqual([
-    { items: [{ questionId: ESSAY_ID, points: 0.5, comment: null }] },
+    { items: [{ questionId: ESSAY_ID, answerVersion: 1, points: 0.5, comment: null }] },
     {
       items: [
-        { questionId: ESSAY_ID, points: 0.5, comment: "Original Kiểm tra chính tả." },
+        {
+          questionId: ESSAY_ID,
+          answerVersion: 1,
+          points: 0.5,
+          comment: "Original Kiểm tra chính tả.",
+        },
       ],
     },
   ]);
@@ -477,6 +483,7 @@ it("refill preserves server order, complete counts and saved progress across ano
     attemptId: "018f0000-0000-7000-8000-000000000008",
     studentId: "018f0000-0000-7000-8000-000000000009",
     studentName: "Second student",
+    answerVersion: 1,
     answer: { type: "text", value: "Second answer" },
   };
   server.use(
@@ -518,6 +525,7 @@ it("late mark from a departed filter cannot mutate the current answer or Finish 
     attemptId: "018f0000-0000-7000-8000-000000000008",
     studentId: "018f0000-0000-7000-8000-000000000009",
     studentName: "Second student",
+    answerVersion: 1,
     answer: { type: "text", value: "Current answer" },
   };
   let release: (() => void) | undefined;
@@ -609,6 +617,7 @@ it("same frozen question in different assignments stays in two canonical questio
     ...item,
     assignmentId: "018f0000-0000-7000-8000-000000000002",
     attemptId: "018f0000-0000-7000-8000-000000000003",
+    answerVersion: 1,
     answer: { type: "text", value: "Different frozen paper" },
   } satisfies GradingQueueItem;
   server.use(
@@ -640,12 +649,14 @@ it("repeated student names remain distinct while one student's assignments stay 
     ...item,
     assignmentId: "018f0000-0000-7000-8000-000000000002",
     attemptId: "018f0000-0000-7000-8000-000000000003",
+    answerVersion: 1,
     answer: { type: "text", value: "Same student second assignment" },
   } satisfies GradingQueueItem;
   const otherStudent = {
     ...item,
     studentId: "018f0000-0000-7000-8000-000000000004",
     attemptId: "018f0000-0000-7000-8000-000000000005",
+    answerVersion: 1,
     answer: { type: "text", value: "Same name different student" },
   } satisfies GradingQueueItem;
   server.use(
@@ -743,7 +754,9 @@ it("the exact box takes a half point and refuses values above the real ceiling",
   await user.tab();
   await waitFor(() =>
     expect(grades).toEqual([
-      { items: [{ questionId: ESSAY_ID, points: 3.5, comment: null }] },
+      {
+        items: [{ questionId: ESSAY_ID, answerVersion: 1, points: 3.5, comment: null }],
+      },
     ]),
   );
   expect(finishes).toBe(0);
@@ -754,6 +767,7 @@ it("selecting the next pending group row flushes the current comment under its o
     ...item,
     questionId: "018f0000-0000-7000-8000-000000000003",
     questionNumber: 3,
+    answerVersion: 1,
     answer: { type: "text", value: "Next question answer" },
   } satisfies GradingQueueItem;
   server.use(
@@ -783,8 +797,17 @@ it("selecting the next pending group row flushes the current comment under its o
   );
   expect(await screen.findByText("Next question answer")).toBeInTheDocument();
   expect(grades).toEqual([
-    { items: [{ questionId: ESSAY_ID, points: 0, comment: null }] },
-    { items: [{ questionId: ESSAY_ID, points: 0, comment: "Current comment" }] },
+    { items: [{ questionId: ESSAY_ID, answerVersion: 1, points: 0, comment: null }] },
+    {
+      items: [
+        {
+          questionId: ESSAY_ID,
+          answerVersion: 1,
+          points: 0,
+          comment: "Current comment",
+        },
+      ],
+    },
   ]);
   expect(finishes).toBe(0);
 });
@@ -801,8 +824,17 @@ it("mode changes flush edited acknowledged comments before replacing the queue o
     ),
   );
   expect(grades).toEqual([
-    { items: [{ questionId: ESSAY_ID, points: 0, comment: null }] },
-    { items: [{ questionId: ESSAY_ID, points: 0, comment: "Keep across mode" }] },
+    { items: [{ questionId: ESSAY_ID, answerVersion: 1, points: 0, comment: null }] },
+    {
+      items: [
+        {
+          questionId: ESSAY_ID,
+          answerVersion: 1,
+          points: 0,
+          comment: "Keep across mode",
+        },
+      ],
+    },
   ]);
   expect(finishes).toBe(0);
 });
@@ -840,6 +872,7 @@ it("same-ID readmission with permission keeps its new answer unmarked when the o
         items: [
           {
             ...item,
+            answerVersion: 1,
             answer: {
               type: "text",
               value: fresh ? "Current admission answer" : "Old admission answer",
@@ -1018,8 +1051,17 @@ it("editing a comment clears Finish readiness and flushes the latest comment bef
   await user.click(screen.getByRole("button", { name: "Lưu & câu tiếp theo" }));
   expect(await screen.findByRole("button", { name: "Hoàn tất chấm" })).toBeEnabled();
   expect(grades).toEqual([
-    { items: [{ questionId: ESSAY_ID, points: 0, comment: null }] },
-    { items: [{ questionId: ESSAY_ID, points: 0, comment: "Latest before Finish" }] },
+    { items: [{ questionId: ESSAY_ID, answerVersion: 1, points: 0, comment: null }] },
+    {
+      items: [
+        {
+          questionId: ESSAY_ID,
+          answerVersion: 1,
+          points: 0,
+          comment: "Latest before Finish",
+        },
+      ],
+    },
   ]);
   expect(finishes).toBe(0);
   await user.click(screen.getByRole("button", { name: "Hoàn tất chấm" }));
@@ -1136,7 +1178,7 @@ it("a typed score goes with the Save-next click in one Grade, before the explici
   await user.click(screen.getByRole("button", { name: "Lưu & câu tiếp theo" }));
   await waitFor(() => expect(asked).toBe(true));
   expect(grades).toEqual([
-    { items: [{ questionId: ESSAY_ID, points: 2.5, comment: null }] },
+    { items: [{ questionId: ESSAY_ID, answerVersion: 1, points: 2.5, comment: null }] },
   ]);
   expect(finishes).toBe(0);
   expect(

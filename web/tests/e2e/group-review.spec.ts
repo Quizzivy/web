@@ -81,8 +81,9 @@ function review(): AttemptReview {
       offlineEpisodes: 0,
     },
     answers: {
-      [questions[0]!.id]: { answer: null, autoScore: 0 },
+      [questions[0]!.id]: { answerVersion: 1, answer: null, autoScore: 0 },
       [questions[1]!.id]: {
+        answerVersion: 1,
         answer: { type: "text", value: "Câu trả lời cần giáo viên chấm." },
         requiresManual: true,
       },

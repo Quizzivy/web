@@ -80,7 +80,7 @@ export function GradingAnswerCard({
   /** The passage or recording the question belongs to. */
   shared?: ReactNode;
   question: GradedQuestion;
-  answer: ReviewAnswer | undefined;
+  answer: Omit<ReviewAnswer, "answerVersion"> | undefined;
   /** What else the page knows of the answer, below the sample. */
   notes?: ReactNode;
   /** The AI's score box, directly above the score. */

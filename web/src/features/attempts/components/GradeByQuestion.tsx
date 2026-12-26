@@ -18,6 +18,7 @@ import { nfc } from "@/lib/nfc";
 import { cn } from "@/lib/utils";
 import {
   answerRemovedRefusal,
+  answerReplacedRefusal,
   gradeAttempt,
   listAnswersForQuestion,
   type QuestionAnswerRow,
@@ -42,7 +43,8 @@ import { EssayBands, GradedElsewhere } from "./BandScale";
  * G-04: one question across every paper, rubric pinned on the left, names
  * hidden until the question is graded. Same grading write as G-03, one paper
  * per call; what changes is the order the teacher walks in. An answer the
- * retention policy removed shows the notice that says so and no points box.
+ * retention policy removed shows the notice that says so and no points box,
+ * and one that a late answer replaced is read again with its marks cleared.
  * The answers are read again when the window regains focus, since another
  * tab or teacher may grade these papers meanwhile. Next question, Grade per
  * paper, and a save and next that would leave another row's unsaved marks
@@ -87,7 +89,12 @@ export function GradeByQuestion({
   const grade = useMutation({
     mutationFn: ({ row, marks }: { row: QuestionAnswerRow; marks: GradeMarks }) =>
       gradeAttempt(row.attemptId, [
-        { questionId, ...marks, comment: row.graderComment ?? null },
+        {
+          questionId,
+          answerVersion: row.answerVersion,
+          ...marks,
+          comment: row.graderComment ?? null,
+        },
       ]),
     onMutate: () => setFieldFailure(null),
     onSuccess: async (_, { row }) => {
@@ -105,7 +112,7 @@ export function GradeByQuestion({
       if (field !== null) setFieldFailure({ attemptId: row.attemptId, message: field });
       else
         setFailure(cause instanceof ApiError ? cause.message : t("review.saveFailed"));
-      if (answerRemovedRefusal(cause))
+      if (answerRemovedRefusal(cause) || answerReplacedRefusal(cause))
         void queryClient.invalidateQueries({
           queryKey: answersKey(assignmentId, questionId),
         });
@@ -415,6 +422,7 @@ function AnswerRow({
     rubric === null ? pointsSignature(points) : savedPoints,
     () => setPoints(savedPoints),
     holding,
+    row.answerVersion,
   );
   useUnsavedSection(`g04:${row.attemptId}`, sync.dirty);
   const box = useRef<HTMLInputElement | null>(null);
@@ -598,6 +606,7 @@ function EssayRowMarks({
     markSignature(rubric, mark),
     reset,
     holding,
+    row.answerVersion,
   );
   useUnsavedSection(`g04:${row.attemptId}:marks`, dirty);
   return (

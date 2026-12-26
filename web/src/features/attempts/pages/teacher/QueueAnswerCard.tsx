@@ -15,7 +15,8 @@ import type { GradingQueueModel } from "./useGradingQueue";
 
 /**
  * QueueAnswerCard is the grading card in the queue: whose answer it is, the
- * AI's score box, and a chosen score or band that saves at once.
+ * AI's score box, whose suggestion goes with the answer it was made for, and a
+ * chosen score or band that saves at once.
  */
 export function QueueAnswerCard({
   model,
@@ -81,6 +82,7 @@ export function QueueAnswerCard({
       suggestion={
         handMarked(item.type) && (
           <AiScoreBox
+            key={item.answerVersion}
             attemptId={item.attemptId}
             questionId={item.questionId}
             max={item.points}

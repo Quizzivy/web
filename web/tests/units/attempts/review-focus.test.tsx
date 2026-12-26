@@ -43,11 +43,13 @@ function paper() {
     answers: {
       ...base.answers,
       [ESSAY_ID]: {
+        answerVersion: 1,
         answer: { type: "text" as const, value: "I wake up at six." },
         requiresManual: true,
         manualScore: scores[ESSAY_ID] ?? null,
       },
       [SECOND_ESSAY]: {
+        answerVersion: 1,
         answer: { type: "text" as const, value: "My room is small." },
         requiresManual: true,
         manualScore: scores[SECOND_ESSAY] ?? null,

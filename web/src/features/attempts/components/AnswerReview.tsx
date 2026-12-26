@@ -50,7 +50,7 @@ export function AnswerReview({
   marks = true,
 }: Readonly<{
   question: ReviewQuestion;
-  answer: ReviewAnswer | undefined;
+  answer: Omit<ReviewAnswer, "answerVersion"> | undefined;
   shortAnswerPresentation?: ShortAnswerPresentation;
   marks?: boolean;
 }>) {

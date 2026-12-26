@@ -4,6 +4,7 @@ import type { TFunction } from "i18next";
 import { ChevronDown, ChevronRight, Headphones, ScrollText } from "lucide-react";
 import { MarqueeText } from "@/components/shared/MarqueeText";
 import { QUESTION_TYPE_ICONS } from "@/features/question-bank/components/questionTypeIcons";
+import { promptLine } from "@/features/question-bank/promptLine";
 import type { GroupBundle } from "@/features/question-groups/api";
 import { gapQuestions } from "@/features/question-groups/gapQuestions";
 import { KIND_ICONS } from "@/features/question-groups/kindIcons";
@@ -178,7 +179,7 @@ function QuestionRow({
         <>
           <Icon aria-hidden="true" className="text-muted-fg size-3.5 shrink-0" />
           <span className="min-w-0 flex-1 truncate px-1 py-0.75 leading-4">
-            {titleOf(question.prompt.trim(), t)}
+            {titleOf(question.title, t)}
           </span>
           <span className="text-muted-fg shrink-0 pr-1 text-xs whitespace-nowrap tabular-nums">
             {t("builder.points", { count: question.points })}
@@ -278,7 +279,7 @@ function GroupRow({
                     className="text-muted-fg size-3.5 shrink-0"
                   />
                   <span className="min-w-0 flex-1 truncate px-1 py-0.75 leading-4">
-                    {titleOf(gap?.word ?? input?.prompt.trim() ?? "", t)}
+                    {titleOf(gap?.word ?? (input ? promptLine(input) : ""), t)}
                   </span>
                   {input ? (
                     <span className="text-muted-fg shrink-0 pr-1 text-xs whitespace-nowrap tabular-nums">

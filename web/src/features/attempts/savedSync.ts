@@ -9,18 +9,30 @@ import { useState, type FocusEvent } from "react";
  * changed since its last sync is touched, even if the edit happens to equal
  * the starting grade again: a new server grade is left alone and reported as
  * `elsewhere`, so the form can say that saving replaces it. `dirty` is a
- * change the teacher has not saved.
+ * change the teacher has not saved. `subject` is the answer being graded: once
+ * another takes its place, marks given to the old one are nobody's, so the
+ * form is `reset` even while the teacher is in it.
  * It sets state during render and converges: each write makes `base` equal
- * `saved`, or `touched` true, which ends its condition.
+ * `saved`, `graded` equal `subject`, or `touched` true, which ends its
+ * condition.
  */
 export function useSavedSync(
   saved: string,
   local: string,
   reset: () => void,
   holding = false,
+  subject: number | null = null,
 ) {
   const [base, setBase] = useState(saved);
   const [touched, setTouched] = useState(false);
+  const [graded, setGraded] = useState(subject);
+  if (subject !== graded) {
+    reset();
+    setGraded(subject);
+    setBase(saved);
+    setTouched(false);
+    return { dirty: false, elsewhere: false };
+  }
   if (saved !== base && (local === saved || (local === base && !touched && !holding))) {
     if (local !== saved) reset();
     setBase(saved);

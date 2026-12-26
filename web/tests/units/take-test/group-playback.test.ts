@@ -175,7 +175,11 @@ it("isolates recovery by learner and clears pending telemetry on sign-out", asyn
     .getState()
     .hydrate({ ...other, attempt: { ...other.attempt, studentId: "other-student" } });
   expect(state().pending).toHaveLength(0);
-  clearGroupPlayDrafts();
+  clearGroupPlayDrafts("other-student");
+  useTakeTestStore.getState().hydrate(payload());
+  expect(state().pending).toHaveLength(1);
+  useTakeTestStore.getState().reset({ keepDraft: true });
+  clearGroupPlayDrafts(other.attempt.studentId);
   useTakeTestStore.getState().hydrate(payload());
   expect(state().pending).toHaveLength(0);
 });

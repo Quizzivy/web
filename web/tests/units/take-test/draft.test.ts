@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   clearAnswerDrafts,
   dropDraft,
+  dropOldDrafts,
   heldDrafts,
   isOverdue,
   readDraft,
@@ -28,7 +29,7 @@ function draft(over: Partial<AnswerDraft> = {}): AnswerDraft {
 beforeEach(() => localStorage.clear());
 afterEach(() => {
   vi.useRealTimers();
-  clearAnswerDrafts();
+  localStorage.clear();
 });
 
 it("only restores a draft for its student and active session", () => {
@@ -104,6 +105,67 @@ it("still clears a draft whose frame does not parse", () => {
   );
   expect(readDraft("attempt", "student", "session")).toBeNull();
   expect(localStorage.getItem(KEY)).toBeNull();
+});
+
+describe("a browser that a class shares", () => {
+  const DAY = 24 * 60 * 60 * 1000;
+  const now = Date.UTC(2026, 11, 26, 3);
+  const held = () =>
+    Object.keys(localStorage)
+      .map((key) => key.replace("quizzivy.answer-draft.", ""))
+      .sort((a, b) => a.localeCompare(b));
+  const typed = (at: number, over: Partial<AnswerDraft> = {}) =>
+    draft({ deadlineAt: at + DAY, typedAt: { q0: at - DAY, q1: at }, ...over });
+
+  beforeEach(() => vi.useFakeTimers({ now }));
+
+  it("loses only the answers of the student who signs out", () => {
+    writeDraft("mine", typed(now));
+    writeDraft("theirs", typed(now, { studentId: "another-student" }));
+    localStorage.setItem("quizzivy.answer-draft.damaged", "{");
+    clearAnswerDrafts("student");
+    expect(held()).toEqual(["damaged", "theirs"]);
+  });
+
+  it("keeps another student's answers for seven days after the last one was typed", () => {
+    const other = { studentId: "another-student" };
+    writeDraft("fresh", typed(now - 7 * DAY + 1, other));
+    writeDraft("old", typed(now - 7 * DAY, other));
+    localStorage.setItem("quizzivy.answer-draft.damaged", "{");
+    dropOldDrafts("student");
+    expect(held()).toEqual(["fresh"]);
+    vi.setSystemTime(now + 1);
+    dropOldDrafts("student");
+    expect(held()).toEqual([]);
+  });
+
+  it("never finds a student's own answers too old for that student", () => {
+    writeDraft("mine", typed(now - 30 * DAY));
+    dropOldDrafts("student");
+    expect(held()).toEqual(["mine"]);
+    dropOldDrafts();
+    expect(held()).toEqual([]);
+  });
+
+  it("reckons on the clock the draft was written by, and trusts no time far ahead", () => {
+    const slow = { studentId: "another-student", offsetMs: 30 * DAY };
+    writeDraft("slow-clock", typed(now + 30 * DAY, slow));
+    writeDraft(
+      "clock-set-back",
+      typed(now + 30 * DAY, { studentId: "another-student" }),
+    );
+    dropOldDrafts("student");
+    expect(held()).toEqual(["slow-clock"]);
+  });
+
+  it("counts from the deadline for a draft that does not say when it was typed", () => {
+    const before = { studentId: "another-student", typedAt: {} };
+    writeDraft("ended-lately", draft({ ...before, deadlineAt: now - 6 * DAY }));
+    writeDraft("ended-long-ago", draft({ ...before, deadlineAt: now - 8 * DAY }));
+    writeDraft("ends-in-a-month", draft({ ...before, deadlineAt: now + 30 * DAY }));
+    dropOldDrafts("student");
+    expect(held()).toEqual(["ended-lately", "ends-in-a-month"]);
+  });
 });
 
 describe("a draft whose time is up", () => {

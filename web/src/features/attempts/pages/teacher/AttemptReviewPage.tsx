@@ -33,7 +33,9 @@ import { useLocale } from "@/lib/i18n/useLocale";
 import { formatTime, useDisplayTimeZone } from "@/lib/i18n/datetime";
 import { cn } from "@/lib/utils";
 import {
+  ANSWER_AS_CLOSED,
   answerRemovedRefusal,
+  answerReplacedRefusal,
   finishGrading,
   flagAttempt,
   getAttemptForReview,
@@ -125,7 +127,8 @@ function ReviewPage({ id }: Readonly<{ id: string }>) {
       if (field !== null)
         setFieldFailure({ questionId: item.questionId, message: field });
       else setFailure(failureMessage(cause, t("review.saveFailed")));
-      if (answerRemovedRefusal(cause)) void invalidate();
+      if (answerRemovedRefusal(cause) || answerReplacedRefusal(cause))
+        void invalidate();
     },
   });
   const flag = useMutation({
@@ -190,6 +193,7 @@ function ReviewPage({ id }: Readonly<{ id: string }>) {
   }
 
   const pick = (index: number, moved = false) => {
+    if (index !== current) setFailure(null);
     setCurrent(index);
     setArrived(moved);
   };
@@ -378,7 +382,11 @@ function ReviewPage({ id }: Readonly<{ id: string }>) {
                 }
                 opened={arrived}
                 onPick={pick}
-                onSave={(item, saved) => grade.mutate(item, { onSuccess: saved })}
+                onSave={(item, saved) => {
+                  // A refused save keeps its question open, even one marked elsewhere since.
+                  setCurrent(current);
+                  grade.mutate(item, { onSuccess: saved });
+                }}
                 onRetry={() => void review.refetch()}
               />
             )}
@@ -630,7 +638,7 @@ function PaperAnswer({
     <div id="review-answer" tabIndex={-1} className="space-y-4 outline-none">
       {place >= 0 ? (
         <PaperAnswerCard
-          key={`${question.id}|${late?.acceptedAt ?? ""}`}
+          key={question.id}
           {...shown}
           status={<VerdictBadge verdict={verdict} />}
           busy={busy}
@@ -643,7 +651,15 @@ function PaperAnswer({
           first={place === 0}
           opened={opened}
           onSave={(marks, comment) =>
-            onSave({ questionId: question.id, ...marks, comment }, next)
+            onSave(
+              {
+                questionId: question.id,
+                answerVersion: answer ? answer.answerVersion : ANSWER_AS_CLOSED,
+                ...marks,
+                comment,
+              },
+              next,
+            )
           }
           onMove={move}
           onNext={next}

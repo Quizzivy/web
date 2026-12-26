@@ -28,6 +28,7 @@ async function prepare(
     questionNumber: 2,
     type: "short_answer",
     prompt: "Write about your morning.",
+    answerVersion: 1,
     answer: { type: "text", value: "I wake up at six every day." },
     points: 1,
     score: null,
@@ -183,7 +184,7 @@ for (const [place, path] of [
       await page.keyboard.press("Enter");
     }
     expect((await saved).postDataJSON()).toMatchObject({
-      items: [{ questionId: ESSAY_ID, points: 1 }],
+      items: [{ questionId: ESSAY_ID, answerVersion: 1, points: 1 }],
     });
     await expect.poll(counts.grades).toBe(1);
   });
@@ -291,6 +292,7 @@ async function prepareLong(page: Page, theme: "light" | "dark") {
     questionNumber: 2,
     type: "short_answer",
     prompt: "Write about your morning.",
+    answerVersion: 1,
     answer: {
       type: "text",
       value: Array.from(
@@ -401,6 +403,7 @@ async function prepareAi(page: Page, theme: "light" | "dark") {
     questionNumber: 27,
     type: "short_answer",
     prompt: "What are the car-free streets called? Write NO MORE THAN TWO WORDS.",
+    answerVersion: 1,
     answer: { type: "text", value: "play street" },
     points: 1,
     score: null,
@@ -526,6 +529,23 @@ for (const theme of ["light", "dark"] as const) {
       await expect(page.getByLabel(/^Nhận xét/)).toHaveValue(
         "Very close! Check the plural: the passage says “play streets”.",
       );
+      const save = page.getByRole("button", { name: "Lưu & câu tiếp theo" });
+      const notice = page.getByText(/^Đã điền điểm và nhận xét/);
+      await expect(notice).toBeVisible();
+      await save.evaluate((button) => button.scrollIntoView({ block: "end" }));
+      await expect
+        .poll(() =>
+          page.evaluate(() => {
+            const toast = document.querySelector("[data-sonner-toast]");
+            const bar = document.querySelector("[data-slot='grading-bar']");
+            if (!toast || !bar) return null;
+            const tops = [...bar.querySelectorAll("a, button")].map(
+              (control) => control.getBoundingClientRect().top,
+            );
+            return Math.min(...tops) - toast.getBoundingClientRect().bottom;
+          }),
+        )
+        .toBeGreaterThanOrEqual(8);
       expect(counts.suggestions()).toBe(1);
       expect(counts.grades()).toBe(0);
       await expect
@@ -533,7 +553,7 @@ for (const theme of ["light", "dark"] as const) {
           page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
         )
         .toBe(true);
-      await page.getByRole("button", { name: "Lưu & câu tiếp theo" }).click();
+      await save.click();
       await expect.poll(counts.grades).toBe(1);
     });
   }
@@ -566,6 +586,7 @@ async function prepareFinish(page: Page, theme: "light" | "dark", waiting: boole
     questionNumber: 2,
     type: "short_answer",
     prompt: "Write about your morning.",
+    answerVersion: 1,
     answer: { type: "text", value: "I wake up at six every day." },
     points: 1,
     score: null,

@@ -132,6 +132,7 @@ it("groups by immutable IDs", () => {
     questionNumber: 1,
     type: "short_answer",
     prompt: "Question",
+    answerVersion: 1,
     answer: { type: "text", value: "Answer" },
     points: 1,
     score: null,

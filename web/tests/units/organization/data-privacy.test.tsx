@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { confirmDialog } from "@tests/support/confirmDialog";
 import { contentWidth } from "@tests/support/contentWidth";
 import { useAuthStore } from "@/stores/auth";
 import { http } from "msw";
@@ -129,7 +130,7 @@ describe("the Data & privacy section", () => {
     await choose(user, await answers(), "1 năm");
     await user.click(save());
 
-    const dialog = await screen.findByRole("alertdialog", {
+    const dialog = await confirmDialog({
       name: "Rút ngắn thời gian lưu giữ?",
     });
     expect(asked).toEqual([{ ...SAVED.retention, keepAnswersMonths: 12 }]);
@@ -167,7 +168,7 @@ describe("the Data & privacy section", () => {
     await choose(user, await answers(), "1 năm");
     await user.click(save());
 
-    const dialog = await screen.findByRole("alertdialog", {
+    const dialog = await confirmDialog({
       name: "Rút ngắn thời gian lưu giữ?",
     });
     expect(screen.queryByRole("dialog")).toBeNull();
@@ -194,7 +195,7 @@ describe("the Data & privacy section", () => {
 
     await choose(user, focus(), "6 tháng");
     await user.click(save());
-    const dialog = await screen.findByRole("alertdialog");
+    const dialog = await confirmDialog();
     await user.click(within(dialog).getByRole("button", { name: "Lưu và xoá" }));
     await waitFor(() => expect(stored.puts).toHaveLength(2));
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
@@ -209,7 +210,7 @@ describe("the Data & privacy section", () => {
 
     await choose(user, focus(), "6 tháng");
     await user.click(save());
-    const dialog = await screen.findByRole("alertdialog");
+    const dialog = await confirmDialog();
     expect(within(dialog).getByText("Hiện chưa có gì bị xoá tối nay.")).toBeVisible();
 
     await user.click(within(dialog).getByRole("button", { name: "Huỷ" }));
@@ -239,7 +240,7 @@ describe("the Data & privacy section", () => {
 
     await choose(user, await answers(), "1 năm");
     await user.click(save());
-    const dialog = await screen.findByRole("alertdialog");
+    const dialog = await confirmDialog();
     await user.dblClick(within(dialog).getByRole("button", { name: "Lưu và xoá" }));
     release();
 
@@ -273,7 +274,7 @@ describe("the Data & privacy section", () => {
     await user.clear(name);
     await user.type(name, "Tên mới");
     release();
-    const dialog = await screen.findByRole("alertdialog");
+    const dialog = await confirmDialog();
     await user.click(within(dialog).getByRole("button", { name: "Lưu và xoá" }));
 
     await waitFor(() => expect(stored.puts).toHaveLength(1));

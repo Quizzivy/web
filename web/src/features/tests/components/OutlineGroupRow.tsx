@@ -34,6 +34,7 @@ import { Tooltip } from "@/components/shared/Tooltip";
 import { cn } from "@/lib/utils";
 import type { GroupBundle } from "@/features/question-groups/api";
 import { QUESTION_TYPE_ICONS } from "@/features/question-bank/components/questionTypeIcons";
+import { promptLine } from "@/features/question-bank/promptLine";
 import { KIND_ICONS } from "@/features/question-groups/kindIcons";
 import {
   gapQuestions,
@@ -348,7 +349,7 @@ function memberFace(
     };
   return {
     icon: QUESTION_TYPE_ICONS[input?.type ?? "single_choice"],
-    title: input?.prompt ?? "",
+    title: input ? promptLine(input) : "",
   };
 }
 

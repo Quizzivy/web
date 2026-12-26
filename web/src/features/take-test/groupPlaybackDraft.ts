@@ -68,16 +68,25 @@ export function forgetGroupPlay(playId: string): void {
   }
 }
 
-/** clearGroupPlayDrafts removes unconfirmed listening telemetry from a shared browser on logout: every student's, or only that of `studentId`. */
-export function clearGroupPlayDrafts(studentId?: string): void {
+/** clearGroupPlayDrafts removes this student's unconfirmed plays from the browser as they sign out. Another student's stay, as their answers do. */
+export function clearGroupPlayDrafts(studentId: string): void {
+  removeWhere((play) => play?.studentId === studentId);
+}
+
+/** dropEndedGroupPlays removes the plays that students other than `studentId` left for a paper whose time is up, and those nobody can read. */
+export function dropEndedGroupPlays(studentId?: string): void {
+  removeWhere(
+    (play) =>
+      play === null || (play.studentId !== studentId && play.deadlineAt <= Date.now()),
+  );
+}
+
+function removeWhere(matches: (play: PendingGroupPlay | null) => boolean): void {
   try {
     for (const key of Object.keys(localStorage)) {
       if (!key.startsWith(prefix)) continue;
-      if (studentId !== undefined) {
-        const play = schema.safeParse(parse(localStorage.getItem(key)));
-        if (!play.success || play.data.studentId !== studentId) continue;
-      }
-      localStorage.removeItem(key);
+      const play = schema.safeParse(parse(localStorage.getItem(key)));
+      if (matches(play.success ? play.data : null)) localStorage.removeItem(key);
     }
   } catch {
     return;

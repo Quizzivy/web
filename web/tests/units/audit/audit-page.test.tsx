@@ -305,7 +305,7 @@ describe("the categories", () => {
       ["Tài khoản", "312"],
       ["Lớp học", "140"],
       ["Lượt làm bài", "410"],
-      ["Bài kiểm tra", "301"],
+      ["Đề thi", "301"],
       ["Phương tiện", "0"],
       ["Nhập Word", "7"],
     ] as const) {

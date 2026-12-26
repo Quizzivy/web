@@ -94,7 +94,8 @@ import type { TFunction } from "i18next";
 /** OutlineQuestion carries a loaded question’s title, score, type and publish finding in the outline. */
 export interface OutlineQuestion {
   id: string;
-  prompt: string;
+  /** The prompt as `promptLine` writes it. */
+  title: string;
   points: number;
   hasAudio: boolean;
   type?: QuestionValues["type"];
@@ -1053,7 +1054,7 @@ function OutlineRow({
   });
 
   const loading = question === undefined;
-  const label = question?.prompt.trim() ?? "";
+  const label = question?.title ?? "";
   const Icon = question?.hasAudio
     ? Headphones
     : QUESTION_TYPE_ICONS[question?.type ?? "single_choice"];

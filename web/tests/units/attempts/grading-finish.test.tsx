@@ -66,6 +66,7 @@ const waiting: GradingQueueItem = {
   questionNumber: 2,
   type: "short_answer",
   prompt: "Write about your morning.",
+  answerVersion: 1,
   answer: { type: "text", value: "I wake up at six." },
   points: 1,
   score: null,

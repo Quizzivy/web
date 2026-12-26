@@ -15,6 +15,7 @@ import { MarkVisual } from "@/features/question-bank/components/OptionsEditor";
 import { QUESTION_TYPE_ICONS } from "@/features/question-bank/components/questionTypeIcons";
 import { TagsField } from "@/features/question-bank/components/TagsField";
 import type { QuestionValues } from "@/features/question-bank/questionSchema";
+import { promptLine } from "@/features/question-bank/promptLine";
 import { editorType, optionLetter } from "@/features/question-bank/questionType";
 import { BuilderQuestionEditor } from "@/features/tests/components/BuilderQuestionEditor";
 import { cn } from "@/lib/utils";
@@ -67,7 +68,7 @@ export function ClosedCard({
             </span>
           </>
         ) : (
-          question.input.prompt || t("builder.untitledQuestion")
+          promptLine(question.input) || t("builder.untitledQuestion")
         )}
       </span>
       <span className="text-muted-fg flex-none text-xs whitespace-nowrap">

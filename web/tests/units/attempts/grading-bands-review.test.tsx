@@ -111,7 +111,7 @@ it("grades an essay on the paper review with its band, not a points box", async 
   await user.click(save);
   await waitFor(() =>
     expect(graded).toEqual([
-      { items: [{ questionId: ESSAY_ID, band: 6.5, comment: null }] },
+      { items: [{ questionId: ESSAY_ID, answerVersion: 1, band: 6.5, comment: null }] },
     ]),
   );
 });
@@ -138,6 +138,7 @@ it("keeps Save & next paused on the paper review until every criterion has a ban
         items: [
           {
             questionId: ESSAY_ID,
+            answerVersion: 1,
             criteria: [
               { criterionId: TASK, band: 7 },
               { criterionId: COHERENCE, band: 6 },
@@ -176,6 +177,7 @@ it("grades essays question by question, one band scale per paper", async () => {
             studentId: STUDENT_ID,
             studentName: "Nguyễn Đức Minh",
             attemptNo: 1,
+            answerVersion: 1,
             answer: { type: "text", value: "The chart shows three countries." },
             manualScore: null,
             graderComment: null,
@@ -223,7 +225,7 @@ it("grades essays question by question, one band scale per paper", async () => {
   await user.click(screen.getByRole("button", { name: "Save" }));
   await waitFor(() =>
     expect(graded).toEqual([
-      { items: [{ questionId: ESSAY_ID, band: 8, comment: null }] },
+      { items: [{ questionId: ESSAY_ID, answerVersion: 1, band: 8, comment: null }] },
     ]),
   );
 });
@@ -356,6 +358,7 @@ it("asks before leaving G-04 with an unsaved band on a paper", async () => {
             studentId: STUDENT_ID,
             studentName: "Nguyễn Đức Minh",
             attemptNo: 1,
+            answerVersion: 1,
             answer: { type: "text", value: "The chart shows three countries." },
             manualScore: null,
             graderComment: null,
@@ -439,6 +442,7 @@ function pointsRowHandlers(row: { manualScore: number | null }) {
             studentId: STUDENT_ID,
             studentName: "Nguyễn Đức Minh",
             attemptNo: 1,
+            answerVersion: 1,
             answer: { type: "text", value: "I usually wake up at six o'clock." },
             manualScore: row.manualScore,
             graderComment: null,
@@ -688,6 +692,7 @@ function twoRowHandlers(points = 5) {
     studentId: STUDENT_ID,
     studentName,
     attemptNo: 1,
+    answerVersion: 1,
     answer: { type: "text" as const, value: "I usually wake up at six o'clock." },
     manualScore: null,
     graderComment: null,

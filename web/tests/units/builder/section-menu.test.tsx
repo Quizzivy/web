@@ -29,9 +29,9 @@ function sections(): OutlineSection[] {
 }
 
 const questions = new Map<string, OutlineQuestion>([
-  ["q1", { id: "q1", prompt: "Câu một", points: 1, hasAudio: false, problem: null }],
-  ["q2", { id: "q2", prompt: "Câu hai", points: 2, hasAudio: false, problem: null }],
-  ["q3", { id: "q3", prompt: "Câu ba", points: 2, hasAudio: true, problem: null }],
+  ["q1", { id: "q1", title: "Câu một", points: 1, hasAudio: false, problem: null }],
+  ["q2", { id: "q2", title: "Câu hai", points: 2, hasAudio: false, problem: null }],
+  ["q3", { id: "q3", title: "Câu ba", points: 2, hasAudio: true, problem: null }],
 ]);
 
 function renderTree(

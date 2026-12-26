@@ -2,8 +2,11 @@ import type { QueryClient } from "@tanstack/react-query";
 import { authStore, useAuthStore, type ActorLease } from "@/stores/auth";
 import { useAppState } from "@/stores/appState";
 import { clearAuthoringDrafts } from "@/lib/drafts/store";
-import { clearAnswerDrafts } from "@/features/take-test/draft";
-import { clearGroupPlayDrafts } from "@/features/take-test/groupPlaybackDraft";
+import { clearAnswerDrafts, dropOldDrafts } from "@/features/take-test/draft";
+import {
+  clearGroupPlayDrafts,
+  dropEndedGroupPlays,
+} from "@/features/take-test/groupPlaybackDraft";
 import { clearHeldSessions } from "@/features/take-test/heldSession";
 import { clearDrafts as clearMessageDrafts } from "@/features/messages/drafts";
 import {
@@ -27,19 +30,27 @@ function forgetInMemory(client: QueryClient) {
 }
 
 /**
+ * forgetUnsent drops what `userId` wrote in this browser and the server does
+ * not have. What other students left stays for them: on a computer a class
+ * shares, the one who signs out cannot know of it.
+ */
+function forgetUnsent(userId: string) {
+  clearAnswerDrafts(userId);
+  clearGroupPlayDrafts(userId);
+}
+
+/**
  * followSignOut signs this tab out after `userId` has signed out in another
  * one, and says whether it did: a tab that holds nobody, or somebody else, is
- * left alone. What the tabs share was cleared by the one the user pressed in.
- * This one takes away only what it may have written for that user since,
- * because the word can reach a sleeping tab late, when the next person on the
- * computer already has drafts of their own.
+ * left alone. The tab the user pressed in has cleared what the tabs share. This
+ * one takes away what it may have written for that user since, because the word
+ * can reach a sleeping tab late.
  */
 export function followSignOut(userId: string, client: QueryClient): boolean {
   if (useAuthStore.getState().user?.id !== userId) return false;
   useAuthStore.getState().signOut();
   forgetInMemory(client);
-  clearAnswerDrafts(userId);
-  clearGroupPlayDrafts(userId);
+  forgetUnsent(userId);
   return true;
 }
 
@@ -50,12 +61,14 @@ export function beginAccountDeparture(
   signedOut: boolean,
   completed?: (actor: ActorLease, interested: boolean) => Promise<void>,
 ) {
+  const leaving = useAuthStore.getState().user?.id;
   if (signedOut) useAuthStore.getState().signOut();
   else useAuthStore.getState().clearSession();
   const actor = authStore.captureActor();
   forgetInMemory(client);
-  clearAnswerDrafts();
-  clearGroupPlayDrafts();
+  if (leaving !== undefined) forgetUnsent(leaving);
+  dropOldDrafts();
+  dropEndedGroupPlays();
   let cleanup: Promise<void> | null = null;
   const retry = () => {
     if (!authStore.isCurrent(actor)) return Promise.resolve();

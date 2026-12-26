@@ -18,6 +18,7 @@ const item: GradingQueueItem = {
   questionNumber: 2,
   type: "short_answer",
   prompt: "Morning habits",
+  answerVersion: 1,
   answer: { type: "text", value: "  First line\nSecond line  " },
   points: 1,
   score: null,
@@ -29,6 +30,7 @@ function mountCard(answer = item.answer, onComment = vi.fn()) {
     <GradingAnswerCard
       head={item.studentName}
       question={item}
+      version={item.answerVersion}
       answer={{ answer, manualScore: null }}
       points={null}
       mark={{ band: null, criteria: {} }}

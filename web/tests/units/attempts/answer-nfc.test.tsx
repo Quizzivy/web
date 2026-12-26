@@ -21,6 +21,7 @@ function paperWithDecomposedAnswer() {
       ...paper.answers,
       [ESSAY_ID]: {
         ...paper.answers[ESSAY_ID]!,
+        answerVersion: 1,
         answer: { type: "text" as const, value: decomposed },
       },
     },
@@ -73,6 +74,7 @@ it("draws a student's decomposed answer composed when grading by question", asyn
             studentId: paper.student.id,
             studentName: "Nguyễn Đức Minh",
             attemptNo: 1,
+            answerVersion: 1,
             answer: { type: "text", value: decomposed },
             manualScore: null,
             graderComment: null,

@@ -16,7 +16,7 @@ export interface EssayMark {
 }
 
 /** GradeMarks is a grade item's marks: `points`, or an essay's `band` or `criteria`. */
-export type GradeMarks = Omit<GradeItem, "questionId" | "comment">;
+export type GradeMarks = Omit<GradeItem, "questionId" | "answerVersion" | "comment">;
 
 export const NO_MARK: EssayMark = { band: null, criteria: {} };
 

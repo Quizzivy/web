@@ -26,6 +26,7 @@ const essay: GradingQueueItem = {
   questionNumber: 1,
   type: "essay",
   prompt: "Summarise the chart.",
+  answerVersion: 1,
   answer: { type: "text", value: "The bar chart illustrates the proportion." },
   points: 9,
   score: null,
@@ -138,7 +139,7 @@ it("saves a band without a rubric at once, from a click or from Shift and the di
   await user.click(await screen.findByRole("button", { name: "Give band 7.0" }));
   await waitFor(() => expect(grades).toHaveLength(1));
   expect(grades[0]).toEqual({
-    items: [{ questionId: ESSAY_ID, band: 7, comment: null }],
+    items: [{ questionId: ESSAY_ID, answerVersion: 1, band: 7, comment: null }],
   });
   await waitFor(() =>
     expect(screen.getByRole("button", { name: "Give band 7.0" })).toHaveAttribute(
@@ -150,7 +151,7 @@ it("saves a band without a rubric at once, from a click or from Shift and the di
   await user.keyboard("{Shift>}6{/Shift}");
   await waitFor(() => expect(grades).toHaveLength(2));
   expect(grades[1]).toEqual({
-    items: [{ questionId: ESSAY_ID, band: 6.5, comment: null }],
+    items: [{ questionId: ESSAY_ID, answerVersion: 1, band: 6.5, comment: null }],
   });
 });
 
@@ -203,6 +204,7 @@ it("marks a rubric one criterion at a time, derives the band live, and saves onl
     items: [
       {
         questionId: ESSAY_ID,
+        answerVersion: 1,
         criteria: [
           { criterionId: TASK, band: 6.5 },
           { criterionId: COHERENCE, band: 7 },
@@ -331,7 +333,7 @@ it("keeps the last band pressed while a save is in flight and saves it after", a
   open();
   await waitFor(() => expect(grades).toHaveLength(2));
   expect(grades[1]).toEqual({
-    items: [{ questionId: ESSAY_ID, band: 5, comment: null }],
+    items: [{ questionId: ESSAY_ID, answerVersion: 1, band: 5, comment: null }],
   });
   await waitFor(() =>
     expect(screen.getByRole("button", { name: "Give band 5.0" })).toHaveAttribute(
@@ -373,8 +375,12 @@ it("drops only the part-marked bands: the open answer's comment is saved before 
   );
   expect(await screen.findByText("Overview")).toBeVisible();
   expect(grades).toEqual([
-    { items: [{ questionId: other, band: 7, comment: null }] },
-    { items: [{ questionId: other, band: 7, comment: "Clear overview." }] },
+    { items: [{ questionId: other, answerVersion: 1, band: 7, comment: null }] },
+    {
+      items: [
+        { questionId: other, answerVersion: 1, band: 7, comment: "Clear overview." },
+      ],
+    },
   ]);
 });
 

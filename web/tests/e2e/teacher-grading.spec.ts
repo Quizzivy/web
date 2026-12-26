@@ -28,6 +28,7 @@ async function prepare(
     questionNumber: 2,
     type: "short_answer",
     prompt: "Write about your morning.",
+    answerVersion: 1,
     answer: { type: "text", value: "I wake up at six every day." },
     points: 1,
     score: null,
@@ -183,7 +184,7 @@ for (const [place, path] of [
       await page.keyboard.press("Enter");
     }
     expect((await saved).postDataJSON()).toMatchObject({
-      items: [{ questionId: ESSAY_ID, points: 1 }],
+      items: [{ questionId: ESSAY_ID, answerVersion: 1, points: 1 }],
     });
     await expect.poll(counts.grades).toBe(1);
   });
@@ -291,6 +292,7 @@ async function prepareLong(page: Page, theme: "light" | "dark") {
     questionNumber: 2,
     type: "short_answer",
     prompt: "Write about your morning.",
+    answerVersion: 1,
     answer: {
       type: "text",
       value: Array.from(
@@ -401,6 +403,7 @@ async function prepareAi(page: Page, theme: "light" | "dark") {
     questionNumber: 27,
     type: "short_answer",
     prompt: "What are the car-free streets called? Write NO MORE THAN TWO WORDS.",
+    answerVersion: 1,
     answer: { type: "text", value: "play street" },
     points: 1,
     score: null,
@@ -583,6 +586,7 @@ async function prepareFinish(page: Page, theme: "light" | "dark", waiting: boole
     questionNumber: 2,
     type: "short_answer",
     prompt: "Write about your morning.",
+    answerVersion: 1,
     answer: { type: "text", value: "I wake up at six every day." },
     points: 1,
     score: null,

@@ -95,11 +95,13 @@ function serve() {
           },
         });
         current.answers[CHOICE_ID] = {
+          answerVersion: 2,
           answer: lateChoice.answer,
           autoScore: 0,
           requiresManual: false,
         };
         current.answers[ESSAY_ID] = {
+          answerVersion: 2,
           answer: lateEssay.answer,
           requiresManual: true,
           manualScore: null,

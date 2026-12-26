@@ -128,6 +128,7 @@ type Review = {
   answers: Record<
     string,
     {
+      answerVersion: number;
       answer: components["schemas"]["Answer"] | null;
       answerRemoved?: boolean;
       autoScore?: number | null;
@@ -208,11 +209,13 @@ export function review(over: { essayScore?: number | null } = {}): Review {
     ],
     answers: {
       [CHOICE_ID]: {
+        answerVersion: 1,
         answer: { type: "choice", optionIds: [OPTION_A] },
         autoScore: 5,
         requiresManual: false,
       },
       [ESSAY_ID]: {
+        answerVersion: 1,
         answer: { type: "text", value: "I usually wake up at six o'clock." },
         requiresManual: true,
         manualScore: essayScore,

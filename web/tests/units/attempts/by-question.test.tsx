@@ -34,6 +34,7 @@ beforeEach(() => {
             studentId: paper.student.id,
             studentName: "Nguyễn Đức Minh",
             attemptNo: 1,
+            answerVersion: 1,
             answer: { type: "text", value: "I usually wake up at six." },
             manualScore: 4,
             graderComment: null,
@@ -43,6 +44,7 @@ beforeEach(() => {
             studentId: "018f0000-0000-7000-8000-0000000000e2",
             studentName: "Phạm Gia Hân",
             attemptNo: 1,
+            answerVersion: 1,
             answer: { type: "text", value: "I wake up 6 o'clock." },
             manualScore: null,
             graderComment: null,
@@ -111,7 +113,9 @@ describe("G-04, grading one question across every paper", () => {
     await waitFor(() => expect(grades).toHaveLength(1));
     expect(grades[0]).toEqual({
       attemptId: OTHER_ATTEMPT,
-      body: { items: [{ questionId: ESSAY_ID, points: 3, comment: null }] },
+      body: {
+        items: [{ questionId: ESSAY_ID, answerVersion: 1, points: 3, comment: null }],
+      },
     });
   });
 
@@ -144,6 +148,7 @@ describe("G-04, moving to the next question (GF-7)", () => {
           studentId: paper.student.id,
           studentName: "Nguyễn Đức Minh",
           attemptNo: 1,
+          answerVersion: 1,
           answer: { type: "text" as const, value: "I usually wake up at six." },
           manualScore: second ? 4 : null,
           graderComment: null,
@@ -153,6 +158,7 @@ describe("G-04, moving to the next question (GF-7)", () => {
           studentId: "018f0000-0000-7000-8000-0000000000e2",
           studentName: "Phạm Gia Hân",
           attemptNo: 1,
+          answerVersion: 1,
           answer: { type: "text" as const, value: "I wake up 6 o'clock." },
           manualScore: null,
           graderComment: null,
@@ -203,6 +209,30 @@ describe("G-04, moving to the next question (GF-7)", () => {
 
     expect(await screen.findByText("Unit 5 · Câu 3 / 3")).toBeVisible();
     await waitFor(() => expect(box("Học viên 02")).toHaveFocus());
+  });
+
+  it("does not carry a mark the teacher let go to the same student's next answer", async () => {
+    const user = renderReview();
+    const leave = async () =>
+      user.click(
+        within(
+          await screen.findByRole("dialog", { name: "Rời trang khi điểm chưa lưu?" }),
+        ).getByRole("button", { name: "Rời đi" }),
+      );
+    await user.click(await screen.findByRole("button", { name: "Chấm theo câu hỏi" }));
+    await screen.findByText("Unit 5 · Câu 2 / 3");
+    await user.click(screen.getByRole("button", { name: "Câu tiếp theo" }));
+    await screen.findByText("Unit 5 · Câu 3 / 3");
+    await user.click(screen.getByRole("button", { name: "Chấm từng bài" }));
+    await user.click(await screen.findByRole("button", { name: "Chấm theo câu hỏi" }));
+    await screen.findByText("Unit 5 · Câu 2 / 3");
+
+    await user.type(box("Học viên 02"), "2");
+    await user.click(screen.getByRole("button", { name: "Câu tiếp theo" }));
+    await leave();
+    expect(await screen.findByText("Unit 5 · Câu 3 / 3")).toBeVisible();
+    expect(box("Học viên 02")).toHaveValue(null);
+    expect(box("Học viên 01")).toHaveValue(4);
   });
 
   it("leaves focus on the heading's Next question when that is what was pressed", async () => {

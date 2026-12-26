@@ -33,12 +33,14 @@ function removed(paper: Paper, essay: { score: number | null }): Paper {
     },
     answers: {
       [CHOICE_ID]: {
+        answerVersion: 1,
         answer: null,
         answerRemoved: true,
         autoScore: 5,
         requiresManual: false,
       },
       [ESSAY_ID]: {
+        answerVersion: 1,
         answer: null,
         answerRemoved: true,
         requiresManual: true,
@@ -190,6 +192,7 @@ describe("an answer the retention policy removed, graded by question", () => {
               studentId: current.student.id,
               studentName: "Nguyễn Đức Minh",
               attemptNo: 1,
+              answerVersion: 1,
               answer: null,
               answerRemoved: true,
               manualScore: 2,
@@ -200,6 +203,7 @@ describe("an answer the retention policy removed, graded by question", () => {
               studentId: "018f0000-0000-7000-8000-0000000000e2",
               studentName: "Phạm Gia Hân",
               attemptNo: 1,
+              answerVersion: 1,
               answer: refuseRow
                 ? null
                 : { type: "text", value: "I wake up 6 o'clock." },

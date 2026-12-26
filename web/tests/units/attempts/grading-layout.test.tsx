@@ -16,6 +16,7 @@ const first: GradingQueueItem = {
   questionNumber: 2,
   type: "short_answer",
   prompt: "Morning habits",
+  answerVersion: 1,
   answer: { type: "text", value: "First line" },
   points: 1,
   score: null,

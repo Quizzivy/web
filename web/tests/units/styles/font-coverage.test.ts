@@ -6,6 +6,9 @@ import { describe, expect, it } from "vitest";
 import { coveredCodePoints, fontFaces } from "@tests/support/fontCoverage";
 
 const SRC = resolve(import.meta.dirname, "../../../src");
+
+/** The sweep parses every source file, three to four seconds in CI on a quiet day. */
+const SWEEP_MS = 30_000;
 const LOCALES = join(SRC, "lib/i18n/locales");
 const IGNORABLE = /[\p{Cc}\p{Cf}\p{Zs}\p{Zl}\p{Zp}]/u;
 
@@ -97,17 +100,21 @@ describe("every UI character renders in Be Vietnam Pro (spec §12)", () => {
     expect([...covered].filter((c) => !italic.has(c))).toEqual([]);
   });
 
-  it("has no string in the source outside the loaded fonts", () => {
-    const offenders = sources(SRC).flatMap((path) => {
-      const file = relative(SRC, path).replaceAll("\\", "/");
-      return sourceStrings(path).flatMap(({ line, text }) =>
-        uncovered(text, covered, ALLOWED[file]).map(
-          (c) => `${file}:${line}: ${codePoint(c)}`,
-        ),
-      );
-    });
-    expect(offenders).toEqual([]);
-  });
+  it(
+    "has no string in the source outside the loaded fonts",
+    { timeout: SWEEP_MS },
+    () => {
+      const offenders = sources(SRC).flatMap((path) => {
+        const file = relative(SRC, path).replaceAll("\\", "/");
+        return sourceStrings(path).flatMap(({ line, text }) =>
+          uncovered(text, covered, ALLOWED[file]).map(
+            (c) => `${file}:${line}: ${codePoint(c)}`,
+          ),
+        );
+      });
+      expect(offenders).toEqual([]);
+    },
+  );
 
   it("has no locale string outside the loaded fonts", () => {
     const offenders = readdirSync(LOCALES)

@@ -142,8 +142,15 @@ test("Back returns to the place in a long list, and a page opens at its top", as
   await link.scrollIntoViewIfNeeded();
   const main = page.getByRole("main");
   const top = () => main.evaluate((node) => Math.round(node.scrollTop));
-  const left = await top();
-  expect(left).toBeGreaterThan(200);
+  // The place is read as the click lands: while anything covers the link for a
+  // moment, Playwright scrolls the list some more before it clicks.
+  await main.evaluate((node) =>
+    node.addEventListener(
+      "click",
+      () => (node.dataset["left"] = String(Math.round(node.scrollTop))),
+      { capture: true, once: true },
+    ),
+  );
 
   // A test that is not there: the card stands in the console, with one way back.
   await link.click();
@@ -155,6 +162,8 @@ test("Back returns to the place in a long list, and a page opens at its top", as
     page.getByRole("navigation", { name: "Đường dẫn" }).getByRole("link"),
   ).toBeVisible();
   expect(await top()).toBe(0);
+  const left = Number(await main.getAttribute("data-left"));
+  expect(left).toBeGreaterThan(200);
 
   await page.goBack();
   await expect(link).toBeInViewport();

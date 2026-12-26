@@ -211,6 +211,30 @@ describe("G-04, moving to the next question (GF-7)", () => {
     await waitFor(() => expect(box("Học viên 02")).toHaveFocus());
   });
 
+  it("does not carry a mark the teacher let go to the same student's next answer", async () => {
+    const user = renderReview();
+    const leave = async () =>
+      user.click(
+        within(
+          await screen.findByRole("dialog", { name: "Rời trang khi điểm chưa lưu?" }),
+        ).getByRole("button", { name: "Rời đi" }),
+      );
+    await user.click(await screen.findByRole("button", { name: "Chấm theo câu hỏi" }));
+    await screen.findByText("Unit 5 · Câu 2 / 3");
+    await user.click(screen.getByRole("button", { name: "Câu tiếp theo" }));
+    await screen.findByText("Unit 5 · Câu 3 / 3");
+    await user.click(screen.getByRole("button", { name: "Chấm từng bài" }));
+    await user.click(await screen.findByRole("button", { name: "Chấm theo câu hỏi" }));
+    await screen.findByText("Unit 5 · Câu 2 / 3");
+
+    await user.type(box("Học viên 02"), "2");
+    await user.click(screen.getByRole("button", { name: "Câu tiếp theo" }));
+    await leave();
+    expect(await screen.findByText("Unit 5 · Câu 3 / 3")).toBeVisible();
+    expect(box("Học viên 02")).toHaveValue(null);
+    expect(box("Học viên 01")).toHaveValue(4);
+  });
+
   it("leaves focus on the heading's Next question when that is what was pressed", async () => {
     const user = renderReview();
     await user.click(await screen.findByRole("button", { name: "Chấm theo câu hỏi" }));

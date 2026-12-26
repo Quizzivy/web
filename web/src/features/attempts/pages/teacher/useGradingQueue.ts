@@ -41,6 +41,7 @@ import { markFirst } from "../../gradingKeys";
  * by a score button, which writes at once. An essay's `mark` holds its band or
  * its criteria; `points` is the score that mark derives, null until it is
  * complete, and `acknowledged.mark` the saved mark's signature.
+ * `suggestedComment` is the comment `fill` laid, as it laid it.
  */
 export interface GradingDraft {
   item: GradingQueueItem;
@@ -48,6 +49,7 @@ export interface GradingDraft {
   comment: string;
   acknowledged: { points: number; comment: string; mark?: string | undefined } | null;
   filled?: boolean;
+  suggestedComment?: string;
   mark?: EssayMark;
 }
 
@@ -63,6 +65,26 @@ const signature = (item: GradingQueueItem, draft: GradingDraft) =>
   essay(item) && draft.mark ? markSignature(rubricOf(item), draft.mark) : undefined;
 const halfMarked = (item: GradingQueueItem, draft: GradingDraft | undefined) =>
   essay(item) && draft?.mark !== undefined && markStarted(rubricOf(item), draft.mark);
+
+/** draftOf is the draft an answer starts from: what the server holds for it. */
+function draftOf(item: GradingQueueItem): GradingDraft {
+  const comment = item.comment ?? "";
+  const draft: GradingDraft = {
+    item,
+    points: item.score,
+    comment,
+    acknowledged: item.score === null ? null : { points: item.score, comment },
+  };
+  if (!essay(item)) return draft;
+  draft.mark = markOf(item);
+  if (draft.acknowledged)
+    draft.acknowledged = { ...draft.acknowledged, mark: signature(item, draft) };
+  return draft;
+}
+
+/** isNewer says `item` is the answer that took the place of `than`; a version only grows. */
+const isNewer = (item: GradingQueueItem, than: GradingQueueItem) =>
+  item.answerVersion > than.answerVersion;
 
 /** FinishState retains explicit completion recovery independently of pending queue membership. */
 export interface FinishState {
@@ -103,8 +125,10 @@ function vanishedOpen(
 /**
  * onTheAnswersNow is the drafts with those of a replaced answer begun again on
  * the one the server now holds: its marks went to an answer that no longer
- * counts, so they go, and a comment not saved yet stays for the teacher to
- * keep or change. It is `drafts` itself when none was replaced.
+ * counts, so they go, with a comment the AI wrote about it. One the teacher
+ * typed and has not saved stays, for them to keep or change, unless the new
+ * answer was given a comment already, which a move would then write over. It is
+ * `drafts` itself when none was replaced.
  */
 function onTheAnswersNow(
   drafts: Record<string, GradingDraft>,
@@ -113,15 +137,11 @@ function onTheAnswersNow(
   const replaced = (fresh ?? []).flatMap((item) => {
     const key = gradingItemKey(item);
     const draft = drafts[key];
-    if (!draft || draft.item.answerVersion === item.answerVersion) return [];
-    const typed = commentUnsettled(draft.item, draft);
-    const next: GradingDraft = {
-      item,
-      points: item.score,
-      comment: typed ? draft.comment : (item.comment ?? ""),
-      acknowledged: null,
-      ...(essay(item) ? { mark: markOf(item) } : {}),
-    };
+    if (!draft || !isNewer(item, draft.item)) return [];
+    const next = draftOf(item);
+    const typed =
+      commentUnsettled(draft.item, draft) && draft.comment !== draft.suggestedComment;
+    if (typed && next.comment.trim() === "") next.comment = draft.comment;
     return [[key, next] as const];
   });
   return replaced.length === 0
@@ -208,8 +228,8 @@ function scoreUnsettled(item: GradingQueueItem, draft: GradingDraft | undefined)
  * that held them. `fill` lays a score and a comment over an answer's draft and
  * saves nothing: Save & next, or the flush a move makes, writes them as it
  * writes a typed comment. A save refused because a late answer took the place
- * of the one it was given to reads the queue again, which drops that mark and
- * keeps the comment.
+ * of the one it was given to reads that paper again before anything else can
+ * be saved, which drops the mark and keeps the comment.
  *
  * It sets state during render in three places, and each converges because its
  * own write turns off the condition it tests: new queue data is recorded in
@@ -233,7 +253,7 @@ export function useGradingQueue(params: GradingQueueParams) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldError, setFieldError] = useState<FieldError | null>(null);
-  const queuedMark = useRef<{ item: GradingQueueItem; mark: EssayMark } | null>(null);
+  const queuedMark = useRef<GradingDraft | null>(null);
   const [heldLeave, setHeldLeave] = useState<(() => void) | null>(null);
   const [drafts, setDrafts] = useState<Record<string, GradingDraft>>({});
   const [finishes, setFinishes] = useState<Record<string, FinishState>>({});
@@ -316,8 +336,9 @@ export function useGradingQueue(params: GradingQueueParams) {
       if (!completed.has(item.attemptId)) shown.set(gradingItemKey(item), item);
     for (const draft of Object.values(drafts)) {
       const key = gradingItemKey(draft.item);
-      if (!completed.has(draft.item.attemptId) && !shown.has(key))
-        shown.set(key, draft.item);
+      const listed = shown.get(key);
+      if (completed.has(draft.item.attemptId)) continue;
+      if (!listed || isNewer(draft.item, listed)) shown.set(key, draft.item);
     }
     for (const [key, item] of held)
       if (!completed.has(item.attemptId) && !shown.has(key)) shown.set(key, item);
@@ -342,12 +363,43 @@ export function useGradingQueue(params: GradingQueueParams) {
   const unsettled =
     unsavedScore || (selected ? commentUnsettled(selected, draft) : false);
   const notify = (cause: unknown) => failureMessage(cause, t("grading.saveFailed"));
-  const report = (cause: unknown, item: GradingQueueItem | undefined) => {
+  const report = async (cause: unknown, item: GradingQueueItem | undefined) => {
     const field = item ? gradeFieldMessage(cause, item.questionId, t) : null;
     if (field !== null && item)
       setFieldError({ key: gradingItemKey(item), message: field });
     else setError(notify(cause));
-    if (item && answerReplacedRefusal(cause)) invalidate(item, false);
+    if (item && answerReplacedRefusal(cause)) await readAgain(item);
+  };
+  /**
+   * readAgain puts the answer that counts now in place of the one `item`
+   * shows. It asks the paper, since the queue no longer lists an answer that
+   * was marked elsewhere too, and drops a band still waiting to be saved for
+   * the old one.
+   */
+  const readAgain = async (item: GradingQueueItem) => {
+    invalidate(item, false);
+    const review = await getAttemptForReview(item.attemptId, signal()).catch(
+      () => null,
+    );
+    const waiting = queuedMark.current?.item;
+    if (
+      waiting &&
+      gradingItemKey(waiting) === gradingItemKey(item) &&
+      waiting.answerVersion === item.answerVersion
+    )
+      queuedMark.current = null;
+    const now = review?.answers[item.questionId];
+    if (!now?.answer || !current()) return;
+    const standing: GradingQueueItem = {
+      ...item,
+      answer: now.answer,
+      answerVersion: now.answerVersion,
+      score: now.manualScore ?? null,
+      comment: now.graderComment ?? null,
+      criteria: now.criteria ?? [],
+      ...(now.band == null ? {} : { band: now.band }),
+    };
+    setDrafts((previous) => onTheAnswersNow(previous, [standing]));
   };
   const ungraded = (item: GradingQueueItem) =>
     item.score === null && drafts[gradingItemKey(item)]?.acknowledged == null;
@@ -379,26 +431,25 @@ export function useGradingQueue(params: GradingQueueParams) {
     if (current()) setBusy(false);
     const queued = queuedMark.current;
     queuedMark.current = null;
-    if (queued && current()) void pickBand(queued.item, queued.mark, false);
+    if (queued && current()) void layBand(queued, false);
+  };
+  /**
+   * lay sets the draft of `item`'s answer, unless another answer has taken its
+   * place meanwhile: what was given to the old one stays off the new.
+   */
+  const lay = (
+    item: GradingQueueItem,
+    change: (standing: GradingDraft | undefined) => GradingDraft,
+  ) => {
+    const key = gradingItemKey(item);
+    setDrafts((previous) => {
+      const standing = previous[key];
+      if (standing && isNewer(standing.item, item)) return previous;
+      return { ...previous, [key]: change(standing) };
+    });
   };
   const draftFor = (item: GradingQueueItem): GradingDraft => {
-    const saved = drafts[gradingItemKey(item)];
-    if (saved) return saved;
-    const draft: GradingDraft = {
-      item,
-      points: item.score,
-      comment: item.comment ?? "",
-      acknowledged:
-        item.score === null
-          ? null
-          : { points: item.score, comment: item.comment ?? "" },
-    };
-    if (essay(item)) {
-      draft.mark = markOf(item);
-      if (draft.acknowledged)
-        draft.acknowledged = { ...draft.acknowledged, mark: signature(item, draft) };
-    }
-    return draft;
+    return drafts[gradingItemKey(item)] ?? draftOf(item);
   };
   const acknowledge = (item: GradingQueueItem, next: GradingDraft) => ({
     points: next.points!,
@@ -424,10 +475,7 @@ export function useGradingQueue(params: GradingQueueParams) {
       signal(),
     );
     if (!current()) return null;
-    setDrafts((previous) => ({
-      ...previous,
-      [gradingItemKey(item)]: { ...next, acknowledged: acknowledge(item, next) },
-    }));
+    lay(item, () => ({ ...next, acknowledged: acknowledge(item, next) }));
     invalidate(item, false);
     return score;
   };
@@ -453,7 +501,7 @@ export function useGradingQueue(params: GradingQueueParams) {
       return;
     setFinishReady(null);
     const next = { ...draftFor(item), points, filled: false };
-    setDrafts((previous) => ({ ...previous, [gradingItemKey(item)]: next }));
+    lay(item, () => next);
     setPicked(gradingItemKey(item));
     await save(item, next);
   };
@@ -465,7 +513,7 @@ export function useGradingQueue(params: GradingQueueParams) {
           ? { ...next, acknowledged: acknowledge(item, next) }
           : null;
       } catch (cause) {
-        if (current()) report(cause, item);
+        if (current()) await report(cause, item);
         return null;
       } finally {
         release();
@@ -480,35 +528,40 @@ export function useGradingQueue(params: GradingQueueParams) {
    * waits in the draft, which `unsavedScore` reports, and saves nothing. A
    * mark given while a save is in flight shows at once and waits for that
    * save, and only the last one waiting is saved, so a quick correction is
-   * kept. `follow` selects the answer; a waiting mark saved after a move
-   * leaves the selection where the move put it.
+   * kept.
    */
-  const pickBand = async (item: GradingQueueItem, mark: EssayMark, follow = true) => {
+  const pickBand = async (item: GradingQueueItem, mark: EssayMark) => {
     if (!essay(item) || !current()) return;
-    const key = gradingItemKey(item);
     const points = markPoints(rubricOf(item), mark, item.points);
-    const next = { ...draftFor(item), mark, points, filled: false };
-    setDrafts((previous) => ({
-      ...previous,
-      [key]: { ...(previous[key] ?? next), mark, points, filled: false },
+    await layBand({ ...draftFor(item), item, mark, points, filled: false }, true);
+  };
+  /**
+   * layBand lays a mark as it stood when it was given and saves it. `follow`
+   * selects the answer; a waiting mark saved after a move leaves the selection
+   * where the move put it.
+   */
+  const layBand = async (next: GradingDraft, follow: boolean) => {
+    const { item, mark, points } = next;
+    lay(item, (standing) => ({
+      ...(standing ?? next),
+      ...(mark ? { mark } : {}),
+      points,
+      filled: false,
     }));
     if (lock.current) {
-      queuedMark.current = { item, mark };
+      queuedMark.current = next;
       return;
     }
     setFinishReady(null);
     setFieldError(null);
-    if (follow) setPicked(key);
+    if (follow) setPicked(gradingItemKey(item));
     if (points === null || !acquire()) return;
     await save(item, next);
   };
   const comment = (item: GradingQueueItem, value: string) => {
     if (!current() || lock.current) return;
     setFinishReady(null);
-    setDrafts((previous) => ({
-      ...previous,
-      [gradingItemKey(item)]: { ...draftFor(item), comment: value },
-    }));
+    lay(item, () => ({ ...draftFor(item), comment: value }));
   };
   const fill = (item: GradingQueueItem, points: number, value: string) => {
     if (
@@ -521,14 +574,12 @@ export function useGradingQueue(params: GradingQueueParams) {
     )
       return false;
     setFinishReady(null);
-    setDrafts((previous) => ({
-      ...previous,
-      [gradingItemKey(item)]: {
-        ...draftFor(item),
-        points,
-        comment: value,
-        filled: true,
-      },
+    lay(item, () => ({
+      ...draftFor(item),
+      points,
+      comment: value,
+      suggestedComment: value,
+      filled: true,
     }));
     setPicked(gradingItemKey(item));
     return true;
@@ -544,15 +595,13 @@ export function useGradingQueue(params: GradingQueueParams) {
     if (points === null) return false;
     setFinishReady(null);
     setFieldError(null);
-    setDrafts((previous) => ({
-      ...previous,
-      [gradingItemKey(item)]: {
-        ...draftFor(item),
-        mark,
-        points,
-        comment: value,
-        filled: true,
-      },
+    lay(item, () => ({
+      ...draftFor(item),
+      mark,
+      points,
+      comment: value,
+      suggestedComment: value,
+      filled: true,
     }));
     setPicked(gradingItemKey(item));
     return true;
@@ -566,7 +615,7 @@ export function useGradingQueue(params: GradingQueueParams) {
         setFinishReady(null);
       }
     } catch (cause) {
-      if (current()) report(cause, selected);
+      if (current()) await report(cause, selected);
     } finally {
       release();
     }
@@ -597,7 +646,7 @@ export function useGradingQueue(params: GradingQueueParams) {
       action?.();
       heldLeave?.();
     } catch (cause) {
-      if (current()) report(cause, item);
+      if (current()) await report(cause, item);
     } finally {
       release();
     }
@@ -718,7 +767,7 @@ export function useGradingQueue(params: GradingQueueParams) {
         typed === undefined ? stood : { ...stood, points: typed, filled: true };
       if (typed !== undefined) {
         setFinishReady(null);
-        setDrafts((previous) => ({ ...previous, [gradingItemKey(item)]: nextDraft }));
+        lay(item, () => nextDraft);
       }
       if (nextDraft.points === null) {
         const message = markFirst(item, t);
@@ -739,7 +788,7 @@ export function useGradingQueue(params: GradingQueueParams) {
       }
       if (current() && following) setPicked(gradingItemKey(following));
     } catch (cause) {
-      if (current()) report(cause, item);
+      if (current()) await report(cause, item);
     } finally {
       release();
     }

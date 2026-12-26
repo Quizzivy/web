@@ -49,11 +49,16 @@ type GradedQuestion = Parameters<typeof AnswerReview>[0]["question"] &
  * settles with focus lost to the page, focus goes back to the score last
  * given. `opened` says the teacher moved here from another answer, so the card
  * is brought to them.
+ *
+ * When another answer (`version`) takes the place of the one shown, what was
+ * typed in the box and which score was last given go with the old one, and
+ * focus leaves its score for the card, so that Enter gives nothing by itself.
  */
 export function GradingAnswerCard({
   head,
   shared,
   question,
+  version,
   answer,
   notes,
   suggestion,
@@ -80,6 +85,8 @@ export function GradingAnswerCard({
   /** The passage or recording the question belongs to. */
   shared?: ReactNode;
   question: GradedQuestion;
+  /** Which answer to the question this is: its `answerVersion`. */
+  version: number;
   answer: Omit<ReviewAnswer, "answerVersion"> | undefined;
   /** What else the page knows of the answer, below the sample. */
   notes?: ReactNode;
@@ -117,7 +124,12 @@ export function GradingAnswerCard({
   const lastScore = useRef<string | null>(null);
   const essay = question.type === "essay";
   const rubric = useMemo(() => question.rubric ?? [], [question.rubric]);
-  const [activeCriterion, setActiveCriterion] = useState<string | null>(null);
+  const [active, setActive] = useState<{ version: number; criterion: string | null }>({
+    version,
+    criterion: null,
+  });
+  const activeCriterion = active.version === version ? active.criterion : null;
+  const answered = useRef(version);
 
   const giveScore = (value: number) => {
     lastScore.current = String(value);
@@ -180,6 +192,15 @@ export function GradingAnswerCard({
       card.current?.focus({ preventScroll: true });
   });
   useEffect(() => open(), []);
+
+  useEffect(() => {
+    if (answered.current === version) return;
+    answered.current = version;
+    typed.current = undefined;
+    lastScore.current = null;
+    if (adrift(card.current) || onScoreOf(card.current))
+      card.current?.focus({ preventScroll: true });
+  }, [version]);
 
   useEffect(() => {
     const settled = wasBusy.current && !busy;
@@ -263,10 +284,11 @@ export function GradingAnswerCard({
               lastScore.current = score;
               onBand(next);
             }}
-            onActive={setActiveCriterion}
+            onActive={(criterion) => setActive({ version, criterion })}
           />
         ) : (
           <ScoreField
+            version={version}
             max={question.points}
             points={points}
             disabled={busy}
@@ -370,6 +392,12 @@ export function GradingAnswerCard({
 function adrift(card: HTMLElement | null): boolean {
   const active = document.activeElement;
   return active === null || active.contains(card);
+}
+
+/** onScoreOf says focus is on one of the card's score or band buttons. */
+function onScoreOf(card: HTMLElement | null): boolean {
+  const active = document.activeElement;
+  return card?.contains(active) === true && active?.matches("[data-score]") === true;
 }
 
 /**

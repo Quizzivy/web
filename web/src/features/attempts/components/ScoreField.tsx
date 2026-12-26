@@ -31,9 +31,11 @@ function hintOf(max: number) {
  * holds the exact score and takes any typed one, above 4 points and wherever
  * the score given has no button. Above 9 points it is the box alone. A typed
  * score is given on leaving the box, and `typed` reports it as it is typed, or
- * null for text that is no score, so Enter can give it at once.
+ * null for text that is no score, so Enter can give it at once. Text not given
+ * yet goes when another answer (`version`) takes the place of the one shown.
  */
 export function ScoreField({
+  version,
   max,
   points,
   disabled,
@@ -42,6 +44,7 @@ export function ScoreField({
   onScore,
   onTyped,
 }: Readonly<{
+  version: number;
   max: number;
   points: number | null;
   disabled: boolean;
@@ -59,9 +62,9 @@ export function ScoreField({
   });
   const written = points === null ? "" : figure.format(points);
   const [text, setText] = useState(written);
-  const [shown, setShown] = useState(points);
-  if (points !== shown) {
-    setShown(points);
+  const [shown, setShown] = useState({ points, version });
+  if (points !== shown.points || version !== shown.version) {
+    setShown({ points, version });
     setText(written);
   }
   const choices = scoreOptions(max);

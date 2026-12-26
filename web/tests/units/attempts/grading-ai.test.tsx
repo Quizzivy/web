@@ -68,6 +68,8 @@ const suggestion: AiScoreSuggestion = {
   usage: { credits: 400, left: 18400 },
 };
 
+/** The queue's first answer, which a test may replace by the late one. */
+let open: GradingQueueItem = first;
 let suggested: { url: string; body: string }[] = [];
 let graded: unknown[] = [];
 
@@ -75,7 +77,7 @@ function serve(answer: () => Response | Promise<Response>) {
   server.use(
     http.get(`${BASE}/teacher/grading/queue`, () =>
       contractJson("/teacher/grading/queue", "get", 200, {
-        items: [first, second],
+        items: [open, second],
         groups: [],
         answersRemaining: 2,
         studentsWaiting: 2,
@@ -126,7 +128,7 @@ function renderGrading() {
       <Toaster />
     </QueryClientProvider>,
   );
-  return { router, user: userEvent.setup() };
+  return { client, router, user: userEvent.setup() };
 }
 
 function calls() {
@@ -138,6 +140,7 @@ function card() {
 }
 
 beforeEach(() => {
+  open = first;
   suggested = [];
   graded = [];
   vi.mocked(api).mockClear();
@@ -245,6 +248,40 @@ describe("the grading card's Suggest a score", () => {
       await screen.findByText("Câu trả lời 1/1 của Hà", { exact: false }),
     ).toBeVisible();
   });
+
+  it.each([
+    ["the comment it wrote goes too", "", ""],
+    [
+      "a comment the teacher changed stays",
+      " Good.",
+      "Close: the passage says play streets. Good.",
+    ],
+  ])(
+    "goes with the answer it was made for once a late one replaces it: %s",
+    async (_, typed, kept) => {
+      const { client, user } = renderGrading();
+      await user.click(await screen.findByRole("button", { name: "Gợi ý điểm" }));
+      await user.click(
+        await screen.findByRole("button", { name: "Dùng điểm và nhận xét" }),
+      );
+      const comment = screen.getByLabelText(/^Nhận xét/);
+      if (typed !== "") await user.type(comment, typed);
+      open = {
+        ...first,
+        answerVersion: 2,
+        answer: { type: "text", value: "the park" },
+      };
+      await act(async () => client.invalidateQueries());
+
+      expect(await screen.findByText("the park")).toBeVisible();
+      expect(screen.getByLabelText(/^Nhận xét/)).toHaveValue(kept);
+      expect(screen.getByRole("button", { name: "Chấm 0,5 điểm" })).toHaveAttribute(
+        "aria-pressed",
+        "false",
+      );
+      expect(graded).toEqual([]);
+    },
+  );
 
   it("asks before a route change drops a filled score, and Save and leave writes it", async () => {
     serve(() => contractJson(SCORE_PATH, "post", 200, { ...suggestion, comment: "" }));

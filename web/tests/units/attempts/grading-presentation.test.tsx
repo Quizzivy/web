@@ -30,6 +30,7 @@ function mountCard(answer = item.answer, onComment = vi.fn()) {
     <GradingAnswerCard
       head={item.studentName}
       question={item}
+      version={item.answerVersion}
       answer={{ answer, manualScore: null }}
       points={null}
       mark={{ band: null, criteria: {} }}

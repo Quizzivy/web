@@ -23,8 +23,9 @@ import { useFocusWithin, useSavedSync } from "../../savedSync";
  * page's leave guard. A grade saved elsewhere meanwhile replaces the card's
  * while it is untouched, or is named above the footer once it is not. When a
  * late answer takes the place of the one shown, the marks go and a comment not
- * saved yet stays, for the teacher to keep or change. Going on from an answer
- * nothing changed in writes nothing.
+ * saved yet stays, for the teacher to keep or change, unless the late answer
+ * was given one already. Going on from an answer nothing changed in writes
+ * nothing.
  */
 export function PaperAnswerCard({
   number,
@@ -81,7 +82,8 @@ export function PaperAnswerCard({
     setTyping(false);
     setMark(savedMark);
     const typed = comment.trim() !== seen.comment.trim();
-    if (seen.version === version || !typed) setComment(savedComment);
+    if (seen.version === version || !typed || savedComment.trim() !== "")
+      setComment(savedComment);
     setMissing(null);
   };
   const [holding, hold] = useFocusWithin();
@@ -130,6 +132,7 @@ export function PaperAnswerCard({
         }
         shared={shared}
         question={question}
+        version={version}
         answer={answer}
         notes={notes}
         points={points}

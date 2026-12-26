@@ -78,6 +78,7 @@ export function QueueAnswerCard({
         )
       }
       question={item}
+      version={item.answerVersion}
       answer={{ answer: item.answer, manualScore: points }}
       suggestion={
         handMarked(item.type) && (

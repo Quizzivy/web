@@ -44,7 +44,8 @@ import { EssayBands, GradedElsewhere } from "./BandScale";
  * hidden until the question is graded. Same grading write as G-03, one paper
  * per call; what changes is the order the teacher walks in. An answer the
  * retention policy removed shows the notice that says so and no points box,
- * and one that a late answer replaced is read again with its marks cleared.
+ * and one that a late answer replaced is read again with its marks cleared
+ * and the reason in its own row, since the list can be long.
  * The answers are read again when the window regains focus, since another
  * tab or teacher may grade these papers meanwhile. Next question, Grade per
  * paper, and a save and next that would leave another row's unsaved marks
@@ -108,11 +109,13 @@ export function GradeByQuestion({
       await queryClient.invalidateQueries({ queryKey: ["teacher-attempts"] });
     },
     onError: (cause, { row }) => {
+      const replaced = answerReplacedRefusal(cause);
       const field = gradeFieldMessage(cause, questionId, t);
-      if (field !== null) setFieldFailure({ attemptId: row.attemptId, message: field });
-      else
-        setFailure(cause instanceof ApiError ? cause.message : t("review.saveFailed"));
-      if (answerRemovedRefusal(cause) || answerReplacedRefusal(cause))
+      const reason = cause instanceof ApiError ? cause.message : t("review.saveFailed");
+      if (field !== null || replaced)
+        setFieldFailure({ attemptId: row.attemptId, message: field ?? reason });
+      else setFailure(reason);
+      if (replaced || answerRemovedRefusal(cause))
         void queryClient.invalidateQueries({
           queryKey: answersKey(assignmentId, questionId),
         });
@@ -146,6 +149,8 @@ export function GradeByQuestion({
   const goNext = () => {
     if (nextId === undefined) return;
     landing.current = true;
+    setFailure(null);
+    setFieldFailure(null);
     setQuestionId(nextId);
     setShowNames(false);
   };
@@ -334,7 +339,8 @@ export function GradeByQuestion({
                 ) : (
                   items.map((row, index) => (
                     <AnswerRow
-                      key={row.attemptId}
+                      // By question too: marks let go do not follow a student to the next.
+                      key={`${data.question.id}:${row.attemptId}`}
                       row={row}
                       label={
                         revealed

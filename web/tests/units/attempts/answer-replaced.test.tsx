@@ -31,6 +31,7 @@ interface Mark {
   questionId: string;
   answerVersion?: number;
   points: number;
+  band?: number;
   comment: string | null;
 }
 
@@ -40,12 +41,28 @@ let writes: Mark[];
 let saved: Mark | null;
 /** Whether the paper closed with nothing written for the question. */
 let blank: boolean;
+/** Whether the question is an essay marked on one band, not a short answer. */
+let essay: boolean;
+/** What the queue's answer waits for. */
+let listed: Promise<void>;
+/** What a save waits for before the server looks at it, and before its reply is sent. */
+let arrives: Promise<void>;
+let replies: Promise<void>;
 
 const text = () => (version === 1 ? SHORT : LATE);
 const accept = () => {
   version = 2;
   saved = null;
 };
+const type = () => (essay ? "essay" : "short_answer");
+/** gate is a promise and what ends it. */
+function gate() {
+  let end = () => {};
+  const until = new Promise<void>((resolve) => {
+    end = resolve;
+  });
+  return { until, end };
+}
 
 function paper(): AttemptReview {
   const base = review();
@@ -55,7 +72,7 @@ function paper(): AttemptReview {
   return {
     ...base,
     questions: base.questions.map((question) =>
-      question.id === ESSAY_ID ? { ...question, type: "short_answer" } : question,
+      question.id === ESSAY_ID ? { ...question, type: type() } : question,
     ),
     answers:
       blank && version === 1
@@ -68,6 +85,7 @@ function paper(): AttemptReview {
               requiresManual: true,
               manualScore: saved?.points ?? null,
               graderComment: saved?.comment ?? null,
+              ...(saved?.band === undefined ? {} : { band: saved.band }),
             },
           },
   };
@@ -80,6 +98,10 @@ beforeEach(async () => {
   writes = [];
   saved = null;
   blank = false;
+  essay = false;
+  listed = Promise.resolve();
+  arrives = Promise.resolve();
+  replies = Promise.resolve();
   server.use(
     http.get(`${BASE}/teacher/attempts/${ATTEMPT_ID}`, () =>
       contractJson("/teacher/attempts/{id}", "get", 200, paper()),
@@ -92,8 +114,9 @@ beforeEach(async () => {
         pageSize: 100,
       }),
     ),
-    http.get(`${BASE}/teacher/grading/queue`, () =>
-      contractJson("/teacher/grading/queue", "get", 200, {
+    http.get(`${BASE}/teacher/grading/queue`, async () => {
+      await listed;
+      return contractJson("/teacher/grading/queue", "get", 200, {
         items: saved
           ? []
           : [
@@ -105,7 +128,7 @@ beforeEach(async () => {
                 studentId: STUDENT_ID,
                 studentName: "Nguyễn Đức Minh",
                 questionNumber: 2,
-                type: "short_answer",
+                type: type(),
                 prompt: "Viết 2–3 câu tả thói quen buổi sáng.",
                 answerVersion: version,
                 answer: { type: "text", value: text() },
@@ -117,8 +140,8 @@ beforeEach(async () => {
         groups: [],
         answersRemaining: saved ? 0 : 1,
         studentsWaiting: saved ? 0 : 1,
-      }),
-    ),
+      });
+    }),
     http.get(`${BASE}/teacher/assignments/${ASSIGNMENT_ID}/answers`, () =>
       contractJson("/teacher/assignments/{id}/answers", "get", 200, {
         question: paper().questions[1],
@@ -142,6 +165,7 @@ beforeEach(async () => {
     http.post(`${BASE}/teacher/attempts/${ATTEMPT_ID}/grade`, async ({ request }) => {
       const mark = ((await request.json()) as { items: Mark[] }).items[0]!;
       writes.push(mark);
+      await arrives;
       if (mark.answerVersion !== version)
         return contractJson("/teacher/attempts/{id}/grade", "post", 409, {
           error: {
@@ -152,8 +176,9 @@ beforeEach(async () => {
           },
         });
       saved = mark;
+      await replies;
       return contractJson("/teacher/attempts/{id}/grade", "post", 200, {
-        earned: 5 + mark.points,
+        earned: 5,
         total: 10,
         pendingManual: 0,
       });
@@ -189,6 +214,9 @@ const comment = () =>
   card().querySelector<HTMLTextAreaElement>("textarea[data-grading-comment]")!;
 const score = (points: number) =>
   within(card()).getByRole("button", { name: `Chấm ${points} điểm` });
+const box = () => card().querySelector<HTMLInputElement>("input[inputmode='decimal']")!;
+const band = (value: number) =>
+  card().querySelector<HTMLButtonElement>(`[data-score="band:${value}"]`)!;
 const chosen = () =>
   within(card())
     .queryAllByRole("button", { name: /^Chấm [\d,]+ điểm$/, pressed: true })
@@ -245,8 +273,160 @@ describe.each([
       expect(chosen()).toEqual([]);
       expect(writes).toEqual([]);
     });
+
+    it("drops a score typed in the box and not given yet", async () => {
+      const { user, client } = await page();
+      await user.type(box(), "4");
+      accept();
+      await act(async () => client.invalidateQueries());
+
+      expect(await screen.findByText(LATE)).toBeInTheDocument();
+      expect(box()).toHaveValue("");
+      expect(box()).toHaveFocus();
+      await user.keyboard("{Enter}");
+      expect(await screen.findByRole("alert")).toHaveTextContent(/điểm/);
+      expect(writes).toEqual([]);
+
+      await user.type(box(), "2{Enter}");
+      await waitFor(() => expect(saved).toMatchObject({ answerVersion: 2, points: 2 }));
+    });
+
+    it("leaves no score of the old answer under focus for Enter to give again", async () => {
+      const { user } = await page();
+      accept();
+      await user.keyboard("3");
+      if (writes.length === 0) await user.keyboard("{Enter}");
+
+      expect(await screen.findByText(LATE)).toBeInTheDocument();
+      await waitFor(() => expect(card()).toHaveFocus());
+      await user.keyboard("{Enter}");
+      expect(writes.map((mark) => mark.answerVersion)).toEqual([1]);
+      expect(chosen()).toEqual([]);
+    });
   },
 );
+
+it("on the paper's page, drops a score typed over the saved one", async () => {
+  saved = { questionId: ESSAY_ID, points: 3, comment: null };
+  const { user, client } = await openPaper();
+  await user.clear(box());
+  await user.type(box(), "4");
+  accept();
+  await act(async () => client.invalidateQueries());
+
+  expect(await screen.findByText(LATE)).toBeInTheDocument();
+  expect(box()).toHaveValue("");
+  await user.keyboard("{Enter}");
+  expect(writes).toEqual([]);
+});
+
+it("on the paper's page, the reason goes with the question it is about", async () => {
+  const { user } = await openPaper();
+  accept();
+  await chooseAndSave(user, 3);
+  expect(await screen.findByText(LATE)).toBeInTheDocument();
+  expect(screen.getByRole("alert")).toHaveTextContent(REFUSAL);
+  await user.click(screen.getByRole("button", { name: /^Câu 1,/ }));
+  expect(screen.queryByText(REFUSAL)).toBeNull();
+});
+
+it("in the queue, shows the late answer and its mark when both were given elsewhere", async () => {
+  const { user } = await openQueue();
+  accept();
+  saved = { questionId: ESSAY_ID, points: 5, comment: "Đủ ý" };
+  await user.click(score(3));
+
+  expect(await screen.findByText(LATE)).toBeInTheDocument();
+  expect(screen.queryByText(SHORT)).toBeNull();
+  expect(screen.getByRole("alert")).toHaveTextContent(REFUSAL);
+  expect(chosen()).toEqual(["5"]);
+  expect(comment()).toHaveValue("Đủ ý");
+
+  await user.click(screen.getByRole("button", { name: "Lưu & câu tiếp theo" }));
+  await waitFor(() => expect(screen.queryByText(REFUSAL)).toBeNull());
+  await waitFor(() => expect(score(5)).toBeEnabled());
+  expect(writes).toHaveLength(1);
+});
+
+it("in the queue, shows the late answer as soon as the paper is read, before the queue is", async () => {
+  const { user } = await openQueue();
+  const list = gate();
+  listed = list.until;
+  accept();
+  await user.click(score(3));
+
+  expect(await screen.findByText(LATE)).toBeInTheDocument();
+  expect(screen.queryByText(SHORT)).toBeNull();
+  await waitFor(() => expect(card()).toHaveFocus());
+  await user.keyboard("{Enter}");
+  expect(writes).toHaveLength(1);
+  await user.click(score(4));
+  await waitFor(() => expect(saved).toMatchObject({ answerVersion: 2, points: 4 }));
+  list.end();
+});
+
+it("in the queue, a band given to the late answer takes nothing from the old one", async () => {
+  essay = true;
+  const { user, client } = await openQueue();
+  await user.type(comment(), "Bài cũ");
+  await user.click(band(6));
+  await waitFor(() => expect(saved).toMatchObject({ band: 6, comment: "Bài cũ" }));
+  await waitFor(() => expect(band(5)).toBeEnabled());
+  const arrival = gate();
+  arrives = arrival.until;
+  await user.click(band(5));
+  await waitFor(() => expect(writes).toHaveLength(2));
+  accept();
+  await act(async () => client.invalidateQueries());
+  expect(await screen.findByText(LATE)).toBeInTheDocument();
+  await user.click(band(7));
+  arrival.end();
+
+  await waitFor(() => expect(saved).toMatchObject({ answerVersion: 2, band: 7 }));
+  expect(saved?.comment).toBeNull();
+  expect(screen.getByText(LATE)).toBeInTheDocument();
+  expect(screen.queryByText(SHORT)).toBeNull();
+  expect(band(7)).toHaveAttribute("aria-pressed", "true");
+});
+
+it("in the queue, a mark saved as its answer was replaced does not come back on the late one", async () => {
+  const reply = gate();
+  replies = reply.until;
+  const { user, client } = await openQueue();
+  await user.click(score(3));
+  await waitFor(() => expect(saved).toMatchObject({ points: 3, answerVersion: 1 }));
+  accept();
+  await act(async () => client.invalidateQueries());
+  expect(await screen.findByText(LATE)).toBeInTheDocument();
+  expect(chosen()).toEqual([]);
+  reply.end();
+
+  await waitFor(() => expect(score(3)).toBeEnabled());
+  expect(chosen()).toEqual([]);
+});
+
+it("in the queue, a band waiting for the refused save goes with the old answer", async () => {
+  essay = true;
+  const arrival = gate();
+  arrives = arrival.until;
+  const { user, client } = await openQueue();
+  await user.click(band(6));
+  await waitFor(() => expect(writes).toHaveLength(1));
+  await user.click(band(7));
+  accept();
+  await act(async () => client.invalidateQueries());
+  expect(await screen.findByText(LATE)).toBeInTheDocument();
+  arrival.end();
+
+  expect(await screen.findByRole("alert")).toHaveTextContent(REFUSAL);
+  await waitFor(() =>
+    expect(screen.getByRole("button", { name: "Lưu & câu tiếp theo" })).toBeEnabled(),
+  );
+  expect(band(6)).toHaveAttribute("aria-pressed", "false");
+  expect(band(7)).toHaveAttribute("aria-pressed", "false");
+  expect(writes).toHaveLength(1);
+  expect(saved).toBeNull();
+});
 
 it("in the queue, takes away the mark an answer had before a late one replaced it", async () => {
   const { user, client } = await openQueue();
@@ -274,6 +454,24 @@ it("on the paper's page, a saved comment goes with the answer it was written for
   expect(screen.queryByText(/chấm ở nơi khác/)).toBeNull();
 });
 
+it.each([
+  ["the queue", openQueue, choose],
+  ["the paper's page", openPaper, chooseAndSave],
+])(
+  "in %s, a comment given with the late answer's mark stands over one typed for the old answer",
+  async (_, page, give) => {
+    const { user } = await page();
+    await user.type(comment(), "Viết dài hơn nhé");
+    accept();
+    saved = { questionId: ESSAY_ID, points: 5, comment: "Đủ ý" };
+    await give(user, 3);
+
+    expect(await screen.findByText(LATE)).toBeInTheDocument();
+    expect(comment()).toHaveValue("Đủ ý");
+    expect(chosen()).toEqual(["5"]);
+  },
+);
+
 it("on the paper's page, a mark for a question left blank does not go to the late answer accepted there", async () => {
   blank = true;
   const { user } = await openPaper();
@@ -296,6 +494,7 @@ it("by question, clears the row's points, keeps focus in its box and saves the n
 
   expect(await screen.findByText(LATE)).toBeInTheDocument();
   expect(screen.getByRole("alert")).toHaveTextContent(REFUSAL);
+  expect(box).toHaveAccessibleDescription(REFUSAL);
   expect(box).toBeInTheDocument();
   expect(box).toHaveValue(null);
   expect(box).toHaveFocus();

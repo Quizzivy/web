@@ -2,6 +2,10 @@ import { z } from "zod";
 import type { Answer } from "./api";
 
 const prefix = "quizzivy.answer-draft.";
+
+/** How long a student's unsent answers stay in a browser that other people use (spec §9). */
+const KEPT_FOR_OTHERS_MS = 7 * 24 * 60 * 60 * 1000;
+
 const answerSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("choice"), optionIds: z.array(z.string()) }),
   z.object({ type: z.literal("true_false"), value: z.boolean() }),
@@ -133,6 +137,19 @@ function leftMs(draft: AnswerDraft): number {
   return draft.deadlineAt - Date.now() - draft.offsetMs;
 }
 
+/**
+ * isOld says whether the last answer was typed too long ago for the draft to
+ * stay among other people. A draft from before v1.1 does not say when, and
+ * counts from its deadline. A typing time as far ahead is no better: the
+ * device's clock was set back since, and nobody knows how old the draft is.
+ */
+function isOld(draft: DraftFrame): boolean {
+  const typed = Object.values(draft.typedAt);
+  const now = Date.now() + draft.offsetMs;
+  if (typed.length === 0) return now - draft.deadlineAt >= KEPT_FOR_OTHERS_MS;
+  return Math.abs(now - Math.max(...typed)) >= KEPT_FOR_OTHERS_MS;
+}
+
 /** heldDrafts lists the attempts this browser holds a draft of this student's for, with the time each has left. */
 export function heldDrafts(
   studentId: string,
@@ -163,14 +180,30 @@ export function dropDraft(attemptId: string, raw: string): void {
   }
 }
 
-/** clearAnswerDrafts removes student answers from a shared browser on sign-out: every student's, or only those of `studentId`. */
-export function clearAnswerDrafts(studentId?: string): void {
+/**
+ * clearAnswerDrafts removes this student's unsent answers from the browser as
+ * they sign out. Another student's stay until that student is back: the next
+ * person on a shared computer cannot know of them.
+ */
+export function clearAnswerDrafts(studentId: string): void {
+  removeWhere((draft) => draft?.studentId === studentId);
+}
+
+/**
+ * dropOldDrafts removes the answers that students other than `studentId` left
+ * in this browser too long ago, and those nobody can read. A student's own are
+ * never too old for them: they are sent when the student is back.
+ */
+export function dropOldDrafts(studentId?: string): void {
+  removeWhere(
+    (draft) => draft === null || (draft.studentId !== studentId && isOld(draft)),
+  );
+}
+
+function removeWhere(matches: (draft: DraftFrame | null) => boolean): void {
   try {
-    for (const key of Object.keys(localStorage)) {
-      if (!key.startsWith(prefix)) continue;
-      if (studentId === undefined || writer(key) === studentId)
-        localStorage.removeItem(key);
-    }
+    for (const key of Object.keys(localStorage))
+      if (key.startsWith(prefix) && matches(frameOf(key))) localStorage.removeItem(key);
   } catch {
     return;
   }
@@ -178,7 +211,7 @@ export function clearAnswerDrafts(studentId?: string): void {
 
 /** dropDamaged removes a draft that nobody can read. */
 function dropDamaged(key: string): void {
-  if (writer(key) !== null) return;
+  if (frameOf(key) !== null) return;
   try {
     localStorage.removeItem(key);
   } catch {
@@ -186,11 +219,13 @@ function dropDamaged(key: string): void {
   }
 }
 
-/** writer is the student whose draft `key` holds, or null for one that does not parse. */
-function writer(key: string): string | null {
+type DraftFrame = z.infer<typeof schema>;
+
+/** frameOf is the draft `key` holds, whoever wrote it, or null for one that does not parse. */
+function frameOf(key: string): DraftFrame | null {
   try {
     const parsed = schema.safeParse(JSON.parse(localStorage.getItem(key) ?? "null"));
-    return parsed.success ? parsed.data.studentId : null;
+    return parsed.success ? parsed.data : null;
   } catch {
     return null;
   }

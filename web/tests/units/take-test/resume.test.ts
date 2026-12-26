@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FLUSH_DEBOUNCE_MS, useTakeTestStore } from "@/features/take-test/store";
 import { saveAnswers } from "@/features/take-test/api";
-import { clearAnswerDrafts } from "@/features/take-test/draft";
 import { ApiError } from "@/lib/api/errors";
 import { session, text } from "./support";
 
@@ -18,7 +17,7 @@ const now = "2026-09-01T08:00:00.000Z";
 const deadline = "2026-09-01T09:00:00.000Z";
 
 beforeEach(() => {
-  clearAnswerDrafts();
+  localStorage.clear();
   saved.mockReset();
   saved.mockResolvedValue({ serverTime: now, savedAt: now, deadlineAt: deadline });
   useTakeTestStore.getState().reset();

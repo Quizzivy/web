@@ -404,31 +404,39 @@ jobs:
           BUILD: ${{ needs.resolve.outputs.sha }}
           LANDING_PAGES_PROJECT: ${{ vars.LANDING_PAGES_PROJECT }}
         run: |
+          # Asks every ten seconds for up to five minutes: a host can still
+          # answer from the build before just after it named the new one.
+          again() {
+            for attempt in $(seq 1 30); do
+              "$@" && return 0
+              [ "$attempt" -eq 30 ] || sleep 10
+            done
+            return 1
+          }
+          get() { curl -fsS -m 10 "$@"; }
+          headers() { get -o /dev/null -D - "$1/"; }
+          serves() { get "$1/version.json" | grep -qF "\"build\":\"$BUILD\""; }
+          kept_out() { headers "$1" | grep -qi '^x-robots-tag:.*noindex'; }
+          let_in() { seen=$(headers "$1") && ! grep -qi '^x-robots-tag:.*noindex' <<< "$seen"; }
+          holds() { page=$(get "$1/") && grep -qF -- "$2" <<< "$page"; }
+          picture() { [ "$(get -o /dev/null -w '%{content_type}' "$1")" = image/png ]; }
+          fail() { echo "::error::$1 five minutes after its deploy"; exit 1; }
+
           sites="$STUDENT_ORIGIN $STAFF_ORIGIN"
           [ -z "$LANDING_PAGES_PROJECT" ] || sites="$sites $LANDING_ORIGIN"
           for site in $sites; do
-            for attempt in $(seq 1 30); do
-              curl -fsS -m 10 "$site/version.json" | grep -qF "\"build\":\"$BUILD\"" && break
-              [ "$attempt" -lt 30 ] || {
-                echo "::error::$site does not serve $BUILD five minutes after its deploy"; exit 1; }
-              sleep 10
-            done
+            again serves "$site" || fail "$site does not serve $BUILD"
             echo "$site serves $BUILD"
           done
-          noindex() { curl -fsS -m 10 -o /dev/null -D - "$1/" | grep -qi '^x-robots-tag:.*noindex'; }
           for app in "$STUDENT_ORIGIN" "$STAFF_ORIGIN"; do
-            noindex "$app" || { echo "::error::$app/ is not kept out of search results"; exit 1; }
+            again kept_out "$app" || fail "$app/ is not kept out of search results"
           done
           [ -n "$LANDING_PAGES_PROJECT" ] || exit 0
-          if noindex "$LANDING_ORIGIN"; then
-            echo "::error::$LANDING_ORIGIN/ tells search engines to leave it out"; exit 1
-          fi
-          page=$(curl -fsS -m 10 "$LANDING_ORIGIN/")
+          again let_in "$LANDING_ORIGIN" || fail "$LANDING_ORIGIN/ tells search engines to leave it out"
           for part in '<h1' "$LANDING_ORIGIN/share.png"; do
-            case "$page" in *"$part"*) ;; *) echo "::error::$LANDING_ORIGIN/ lacks $part"; exit 1 ;; esac
+            again holds "$LANDING_ORIGIN" "$part" || fail "$LANDING_ORIGIN/ lacks $part"
           done
-          kind=$(curl -fsS -m 10 -o /dev/null -w '%{content_type}' "$LANDING_ORIGIN/share.png")
-          [ "$kind" = image/png ] || { echo "::error::$LANDING_ORIGIN/share.png is $kind, not a picture"; exit 1; }
+          again picture "$LANDING_ORIGIN/share.png" || fail "$LANDING_ORIGIN/share.png is not a picture"
           echo "$LANDING_ORIGIN has its page and its share picture"
 
       - name: Say that the landing site was left out

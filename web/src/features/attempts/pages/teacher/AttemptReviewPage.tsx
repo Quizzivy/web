@@ -85,7 +85,7 @@ export default function AttemptReviewPage() {
         stay: t("grading.stay"),
       }}
     >
-      <ReviewPage key={id} id={id} />
+      <ReviewPage id={id} />
     </UnsavedChangesGuard>
   );
 }
@@ -100,7 +100,6 @@ function ReviewPage({ id }: Readonly<{ id: string }>) {
   const [tab, setTab] = useState<Tab>("paper");
   const [byQuestion, setByQuestion] = useState(false);
   const [picked, setCurrent] = useState<number | null>(null);
-  const [landed, setLanded] = useState<number | null>(null);
   const [arrived, setArrived] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const [fieldFailure, setFieldFailure] = useState<{
@@ -153,9 +152,7 @@ function ReviewPage({ id }: Readonly<{ id: string }>) {
   const data = review.data;
   const questions = data?.questions ?? [];
   const pendingIndexes = pendingIndexesOf(questions, data?.answers ?? {});
-  const landing = firstIndex(pendingIndexes, questions.length);
-  if (landed === null && landing !== null) setLanded(landing);
-  const current = picked ?? landed ?? landing;
+  const current = picked ?? firstIndex(pendingIndexes, questions.length);
   useCrumbs(
     data === undefined
       ? null
@@ -190,10 +187,7 @@ function ReviewPage({ id }: Readonly<{ id: string }>) {
         assignmentId={attempt.assignmentId}
         testTitle={data.testTitle}
         initialQuestionId={from}
-        onExit={() => {
-          setByQuestion(false);
-          setLanded(null);
-        }}
+        onExit={() => setByQuestion(false)}
       />
     );
   }
@@ -388,7 +382,11 @@ function ReviewPage({ id }: Readonly<{ id: string }>) {
                 }
                 opened={arrived}
                 onPick={pick}
-                onSave={(item, saved) => grade.mutate(item, { onSuccess: saved })}
+                onSave={(item, saved) => {
+                  // A refused save keeps its question open, even one marked elsewhere since.
+                  setCurrent(current);
+                  grade.mutate(item, { onSuccess: saved });
+                }}
                 onRetry={() => void review.refetch()}
               />
             )}
@@ -901,7 +899,7 @@ function pendingIndexesOf(
     .filter((i) => i >= 0);
 }
 
-/** What the page opens on, and stays on until the teacher picks: the first thing that needs a person, else the first question. */
+/** Until the teacher picks, the first thing that needs a person, else the first question. */
 function firstIndex(pendingIndexes: readonly number[], total: number): number | null {
   return pendingIndexes[0] ?? (total > 0 ? 0 : null);
 }

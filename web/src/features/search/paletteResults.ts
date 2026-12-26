@@ -10,8 +10,7 @@ import {
 } from "lucide-react";
 import type { Assignment } from "@/features/assignments/api";
 import { statusAt } from "@/features/assignments/status";
-import type { listQuestions } from "@/features/question-bank/api";
-import { promptLine } from "@/features/question-bank/promptLine";
+import { listQuestions } from "@/features/question-bank/api";
 import type { Student } from "@/features/students/api";
 import type { listTests } from "@/features/tests/api";
 import { api } from "@/lib/api/client";
@@ -79,7 +78,7 @@ const PAGE_ORDER = [
 ] as const;
 
 type TestRow = Awaited<ReturnType<typeof listTests>>["items"][number];
-type QuestionRow = Awaited<ReturnType<typeof listQuestions>>["items"][number];
+type QuestionRow = Awaited<ReturnType<typeof searchQuestions>>[number];
 
 type NavUser = Pick<components["schemas"]["CurrentUser"], "permissions" | "workspaces">;
 
@@ -173,7 +172,7 @@ export function questionEntries(items: readonly QuestionRow[]): PaletteEntry[] {
   return items.slice(0, PALETTE_LIMITS.questions).map((question) => ({
     id: `question-${question.id}`,
     group: "questions",
-    label: promptLine(question),
+    label: question.title,
     hint: question.tags.join(", "),
     Icon: question.media?.kind === "audio" ? Headphones : Library,
     to: `/teacher/question-bank/${question.id}`,
@@ -189,4 +188,17 @@ export async function searchAssignments(q: string, signal: AbortSignal) {
   if (q !== "") query["q"] = q;
   const page = await api("get", "/teacher/assignments", { query, signal });
   return page.items;
+}
+
+/**
+ * searchQuestions asks `listQuestions` for the bank questions that match `q`,
+ * each with its prompt as one plain line. What reads the Markdown is loaded
+ * with the first search, since the palette is part of every teacher page.
+ */
+export async function searchQuestions(q: string, signal: AbortSignal) {
+  const [page, { promptLine }] = await Promise.all([
+    listQuestions({ q, limit: PALETTE_LIMITS.questions }, signal),
+    import("@/features/question-bank/promptLine"),
+  ]);
+  return page.items.map((question) => ({ ...question, title: promptLine(question) }));
 }

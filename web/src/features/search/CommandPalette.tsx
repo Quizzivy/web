@@ -6,7 +6,6 @@ import { Search } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Kbd } from "@/components/ui/kbd";
 import { can, hasWorkspace } from "@/features/auth/permissions";
-import { listQuestions } from "@/features/question-bank/api";
 import { listStudents } from "@/features/students/api";
 import { listTests } from "@/features/tests/api";
 import { useDebounced } from "@/lib/useDebounced";
@@ -20,6 +19,7 @@ import {
   palettePages,
   questionEntries,
   searchAssignments,
+  searchQuestions,
   studentEntries,
   testEntries,
   type PaletteEntry,
@@ -69,8 +69,7 @@ function usePaletteEntries(
   });
   const questions = useQuery({
     queryKey: ["palette", "questions", search],
-    queryFn: ({ signal }) =>
-      listQuestions({ q: search, limit: PALETTE_LIMITS.questions }, signal),
+    queryFn: ({ signal }) => searchQuestions(search, signal),
     enabled: open && teacher && searching,
     ...common,
   });
@@ -81,7 +80,7 @@ function usePaletteEntries(
     ...(teacher ? assignmentEntries(assignments.data ?? [], now, t) : []),
     ...(students ? studentEntries(people.data?.items ?? []) : []),
     ...(teacher && searching ? testEntries(tests.data?.items ?? [], t) : []),
-    ...(teacher && searching ? questionEntries(questions.data?.items ?? []) : []),
+    ...(teacher && searching ? questionEntries(questions.data ?? []) : []),
   ];
   const settled = ![assignments, people, tests, questions].some(
     (query) => query.isFetching,

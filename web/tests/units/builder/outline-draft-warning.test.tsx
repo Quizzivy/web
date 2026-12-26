@@ -47,7 +47,7 @@ const question = {
   skill: null,
   id: QUESTION_ID,
   type: "multiple_choice" as const,
-  prompt: "Which are mammals?",
+  prompt: "Which are **mammals**?",
   media: null,
   audio: null,
   transcript: null,

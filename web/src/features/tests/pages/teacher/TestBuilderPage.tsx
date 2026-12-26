@@ -48,6 +48,7 @@ import {
 } from "@/features/question-bank/api";
 import { AiOff } from "@/features/ai/useAiAvailable";
 import { useCan } from "@/features/auth/permissions";
+import { promptLine } from "@/features/question-bank/promptLine";
 import { staleOf } from "@/features/sharing";
 import { aiReadsOf, type QuestionAi } from "@/features/question-bank/questionAi";
 import {
@@ -535,7 +536,7 @@ function Builder({ test, access }: Readonly<{ test: Test; access: TestAccess }>)
       if (questionId === undefined || !result.data) continue;
       map.set(questionId, {
         id: questionId,
-        prompt: result.data.prompt,
+        title: promptLine(result.data),
         points: result.data.points,
         type: result.data.type,
         hasAudio: result.data.media?.kind === "audio",

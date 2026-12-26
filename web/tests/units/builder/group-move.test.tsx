@@ -145,11 +145,11 @@ describe("dragging a question across a group's boundary in the outline", () => {
   const questions = new Map<string, OutlineQuestion>([
     [
       "q1",
-      { id: "q1", prompt: "Standalone one", points: 1, hasAudio: false, problem: null },
+      { id: "q1", title: "Standalone one", points: 1, hasAudio: false, problem: null },
     ],
     [
       "q2",
-      { id: "q2", prompt: "Standalone two", points: 1, hasAudio: false, problem: null },
+      { id: "q2", title: "Standalone two", points: 1, hasAudio: false, problem: null },
     ],
   ]);
 

@@ -35,11 +35,11 @@ const initial: OutlineSection[] = [
 const questions = new Map<string, OutlineQuestion>([
   [
     "q1",
-    { id: "q1", prompt: "First question", points: 2, hasAudio: false, problem: null },
+    { id: "q1", title: "First question", points: 2, hasAudio: false, problem: null },
   ],
   [
     "q2",
-    { id: "q2", prompt: "Second question", points: 3, hasAudio: true, problem: null },
+    { id: "q2", title: "Second question", points: 3, hasAudio: true, problem: null },
   ],
 ]);
 afterEach(() => vi.restoreAllMocks());

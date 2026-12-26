@@ -6,6 +6,9 @@ import { pausedOpacity, type PausedOpacityUse } from "@tests/support/pausedOpaci
 
 const SRC = resolve(import.meta.dirname, "../../../src");
 
+/** The sweep parses every source file, three to four seconds in CI on a quiet day. */
+const SWEEP_MS = 30_000;
+
 const BASELINE: Readonly<Record<string, number>> = {};
 
 function sources(dir: string): string[] {
@@ -52,12 +55,16 @@ function disagreements(
 }
 
 describe("a paused control fades its colours, never the element (D-029)", () => {
-  it("matches the baseline exactly: no new use, and a use removed is taken off the baseline", () => {
-    expect(
-      disagreements(found(SRC), BASELINE),
-      "An aria-disabled control stays focusable, and opacity on it halves its focus outline. Fade its colours (bg-primary/50, text-foreground/50) instead; when you remove a use, lower its file's count in BASELINE.",
-    ).toEqual([]);
-  });
+  it(
+    "matches the baseline exactly: no new use, and a use removed is taken off the baseline",
+    { timeout: SWEEP_MS },
+    () => {
+      expect(
+        disagreements(found(SRC), BASELINE),
+        "An aria-disabled control stays focusable, and opacity on it halves its focus outline. Fade its colours (bg-primary/50, text-foreground/50) instead; when you remove a use, lower its file's count in BASELINE.",
+      ).toEqual([]);
+    },
+  );
 
   it.each([
     "components/ui/button.tsx",

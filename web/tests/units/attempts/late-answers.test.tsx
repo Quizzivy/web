@@ -9,6 +9,7 @@ import type { LateAnswer } from "@/features/attempts/api";
 import { lateAnswersOf } from "@/features/attempts/lateAnswers";
 import AttemptReviewPage from "@/features/attempts/pages/teacher/AttemptReviewPage";
 import { useAuthStore } from "@/stores/auth";
+import { confirmDialog } from "@tests/support/confirmDialog";
 import { teacherUser } from "@tests/support/fixtures";
 import { server } from "@tests/support/server";
 import { contractJson } from "@tests/support/contractResponse";
@@ -212,7 +213,7 @@ describe("answers that arrived after the time ran out, in the teacher's review",
   it("asks before it accepts them all, then says who did and what they replaced", async () => {
     const user = await open();
     await user.click(within(summary()!).getByRole("button", { name: ACCEPT }));
-    const dialog = await screen.findByRole("alertdialog");
+    const dialog = await confirmDialog();
     expect(dialog).toHaveAccessibleName("Chấp nhận 2 câu trả lời đến muộn?");
     expect(dialog).toHaveTextContent("ở câu 1, 2 và điểm được tính lại");
     expect(dialog).toHaveTextContent("Câu tự luận trong số này sẽ chờ bạn chấm.");
@@ -253,7 +254,7 @@ describe("answers that arrived after the time ran out, in the teacher's review",
     const user = await open();
     await user.click(within(summary()!).getByRole("button", { name: ACCEPT }));
     await user.click(
-      within(await screen.findByRole("alertdialog")).getByRole("button", {
+      within(await confirmDialog()).getByRole("button", {
         name: "Huỷ",
       }),
     );
@@ -270,7 +271,7 @@ describe("answers that arrived after the time ran out, in the teacher's review",
     };
     const user = await open();
     await user.click(within(summary()!).getByRole("button", { name: ACCEPT }));
-    const dialog = await screen.findByRole("alertdialog");
+    const dialog = await confirmDialog();
     await user.click(within(dialog).getByRole("button", { name: ACCEPT }));
     expect(await within(dialog).findByText(refused.message)).toBeInTheDocument();
   });

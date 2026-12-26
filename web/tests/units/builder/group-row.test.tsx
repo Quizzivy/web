@@ -115,7 +115,7 @@ function bundle(
           type: "single_choice",
           level: null,
           skill: null,
-          prompt: "What do parks do?",
+          prompt: "What do **parks** do?",
           points: 1,
           options: [
             { text: "Cool the streets", isCorrect: true },

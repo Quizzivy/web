@@ -16,6 +16,7 @@ import {
 import { Toaster } from "@/components/ui/sonner";
 import i18n from "@/lib/i18n";
 import { useAuthStore } from "@/stores/auth";
+import { confirmDialog } from "@tests/support/confirmDialog";
 import { server } from "@tests/support/server";
 import { contractJson } from "@tests/support/contractResponse";
 import { viewport } from "@tests/support/viewport";
@@ -427,7 +428,7 @@ describe("the session popover: each action's request", () => {
     );
     const { popover, user } = await openSession("Th 7, 27 thg 9", /Kids Starters B/);
     await user.click(within(popover).getByRole("menuitem", { name: "Xoá buổi này" }));
-    const dialog = await screen.findByRole("alertdialog", {
+    const dialog = await confirmDialog({
       name: "Xoá buổi ngày 27 thg 9?",
     });
     await user.click(within(dialog).getByRole("button", { name: "Xoá buổi" }));
@@ -455,7 +456,7 @@ describe("the session popover: each action's request", () => {
     );
     const { popover, user } = await openSession("Th 7, 27 thg 9", /Kids Starters B/);
     await user.click(within(popover).getByRole("menuitem", { name: "Xoá buổi này" }));
-    const dialog = await screen.findByRole("alertdialog");
+    const dialog = await confirmDialog();
     await user.click(within(dialog).getByRole("button", { name: "Xoá buổi" }));
     expect(
       await screen.findByRole("dialog", { name: "Huỷ buổi ngày 27 thg 9?" }),

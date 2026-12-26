@@ -47,7 +47,8 @@ import { PageHead } from "@/layouts/shell/PageHead";
 import { useDisplayTimeZone } from "@/lib/i18n/datetime";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { BankFilterPanel, type BankFilterChange } from "./BankFilterPanel";
-import { activeFilterCount, promptLine, readBankFilters } from "./bankFilters";
+import { activeFilterCount, readBankFilters } from "./bankFilters";
+import { promptLine } from "@/features/question-bank/promptLine";
 import { BANK_ASIDE_WIDTH, bankColumns } from "./bankColumns";
 
 const QUERY_KEY = ["teacher-questions"] as const;

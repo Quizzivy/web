@@ -71,7 +71,7 @@ import { formatAgo, useDisplayTimeZone } from "@/lib/i18n/datetime";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { notify } from "@/lib/toast";
 import { useAuthStore } from "@/stores/auth";
-import { promptLine } from "./bankFilters";
+import { promptLine } from "@/features/question-bank/promptLine";
 import { bankColumns } from "./bankColumns";
 
 const BANK = "/teacher/question-bank";

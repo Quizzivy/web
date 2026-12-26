@@ -186,7 +186,11 @@ function QueuePage({ params }: Readonly<{ params: GradingQueueParams }>) {
     });
   };
   return (
-    <section aria-label={t("grading.title")} className="flex min-w-0 flex-col gap-4">
+    <section
+      data-slot="grading-queue"
+      aria-label={t("grading.title")}
+      className="flex min-w-0 flex-col gap-4"
+    >
       <div
         className={cn(
           "flex min-w-0 flex-col gap-4",

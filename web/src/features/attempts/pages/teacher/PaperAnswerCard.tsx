@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useUnsavedSection } from "@/features/settings/unsavedSection";
 import { useLocale } from "@/lib/i18n/useLocale";
-import type { AdminQuestion, ReviewAnswer } from "../../api";
+import { ANSWER_AS_CLOSED, type AdminQuestion, type ReviewAnswer } from "../../api";
 import { GradedElsewhere } from "../../components/BandScale";
 import { GradingAnswerCard } from "../../components/GradingAnswerCard";
 import {
@@ -65,7 +65,7 @@ export function PaperAnswerCard({
   const savedPoints = answer?.manualScore ?? null;
   const savedMark = markOf(answer ?? {});
   const savedComment = answer?.graderComment ?? "";
-  const version = answer?.answerVersion ?? null;
+  const version = answer?.answerVersion ?? ANSWER_AS_CLOSED;
   const [seen, setSeen] = useState({ version, comment: savedComment });
   const [points, setPoints] = useState(savedPoints);
   const [typing, setTyping] = useState(false);

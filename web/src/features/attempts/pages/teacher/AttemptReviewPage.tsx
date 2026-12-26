@@ -33,6 +33,7 @@ import { useLocale } from "@/lib/i18n/useLocale";
 import { formatTime, useDisplayTimeZone } from "@/lib/i18n/datetime";
 import { cn } from "@/lib/utils";
 import {
+  ANSWER_AS_CLOSED,
   answerRemovedRefusal,
   answerReplacedRefusal,
   finishGrading,
@@ -648,7 +649,7 @@ function PaperAnswer({
             onSave(
               {
                 questionId: question.id,
-                answerVersion: answer?.answerVersion ?? null,
+                answerVersion: answer?.answerVersion ?? ANSWER_AS_CLOSED,
                 ...marks,
                 comment,
               },

@@ -38,6 +38,8 @@ interface Mark {
 let version: number;
 let writes: Mark[];
 let saved: Mark | null;
+/** Whether the paper closed with nothing written for the question. */
+let blank: boolean;
 
 const text = () => (version === 1 ? SHORT : LATE);
 const accept = () => {
@@ -47,21 +49,27 @@ const accept = () => {
 
 function paper(): AttemptReview {
   const base = review();
+  const others = Object.fromEntries(
+    Object.entries(base.answers).filter(([id]) => id !== ESSAY_ID),
+  );
   return {
     ...base,
     questions: base.questions.map((question) =>
       question.id === ESSAY_ID ? { ...question, type: "short_answer" } : question,
     ),
-    answers: {
-      ...base.answers,
-      [ESSAY_ID]: {
-        answerVersion: version,
-        answer: { type: "text", value: text() },
-        requiresManual: true,
-        manualScore: saved?.points ?? null,
-        graderComment: saved?.comment ?? null,
-      },
-    },
+    answers:
+      blank && version === 1
+        ? others
+        : {
+            ...others,
+            [ESSAY_ID]: {
+              answerVersion: version,
+              answer: { type: "text", value: text() },
+              requiresManual: true,
+              manualScore: saved?.points ?? null,
+              graderComment: saved?.comment ?? null,
+            },
+          },
   };
 }
 
@@ -71,6 +79,7 @@ beforeEach(async () => {
   version = 1;
   writes = [];
   saved = null;
+  blank = false;
   server.use(
     http.get(`${BASE}/teacher/attempts/${ATTEMPT_ID}`, () =>
       contractJson("/teacher/attempts/{id}", "get", 200, paper()),
@@ -161,8 +170,9 @@ async function open(path: string, element: ReactElement, address: string) {
     </QueryClientProvider>,
   );
   const user = userEvent.setup({ delay: null });
-  if (saved) await user.click(await screen.findByRole("button", { name: /^Câu 2,/ }));
-  await screen.findByText(SHORT);
+  if (saved || blank)
+    await user.click(await screen.findByRole("button", { name: /^Câu 2,/ }));
+  if (!blank) await screen.findByText(SHORT);
   return { user, client };
 }
 
@@ -262,6 +272,19 @@ it("on the paper's page, a saved comment goes with the answer it was written for
   expect(comment()).toHaveValue("");
   expect(chosen()).toEqual([]);
   expect(screen.queryByText(/chấm ở nơi khác/)).toBeNull();
+});
+
+it("on the paper's page, a mark for a question left blank does not go to the late answer accepted there", async () => {
+  blank = true;
+  const { user } = await openPaper();
+  accept();
+  await chooseAndSave(user, 0);
+
+  expect(await screen.findByText(LATE)).toBeInTheDocument();
+  expect(screen.getByRole("alert")).toHaveTextContent(REFUSAL);
+  expect(writes.map((mark) => mark.answerVersion)).toEqual([1]);
+  expect(saved).toBeNull();
+  expect(chosen()).toEqual([]);
 });
 
 it("by question, clears the row's points, keeps focus in its box and saves the next mark for the new answer", async () => {

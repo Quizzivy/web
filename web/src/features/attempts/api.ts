@@ -123,25 +123,28 @@ export function acceptLateAnswers(id: string, questionIds: string[]) {
 }
 
 /**
+ * ANSWER_AS_CLOSED is the `answerVersion` of what the paper closed with. A
+ * question left blank has no answer to read it from, and is at this one too:
+ * a late answer accepted there is the next.
+ */
+export const ANSWER_AS_CLOSED = 1;
+
+/**
  * GradeItem is one question's mark: `points` for every type but an essay,
  * which takes `band` without a rubric or `criteria` naming every criterion.
  * `answerVersion` is the one the answer was read with. The contract makes it
- * optional for older clients; here every mark names it, or null where no
- * answer was read, so that a mark never lands on an answer nobody showed.
+ * optional for older clients; here every mark names it, so that none lands on
+ * an answer that was not shown.
  */
 export type GradeItem = Omit<
   paths["/teacher/attempts/{id}/grade"]["post"]["requestBody"]["content"]["application/json"]["items"][number],
   "answerVersion"
-> & { answerVersion: number | null };
+> & { answerVersion: number };
 
 export function gradeAttempt(id: string, items: GradeItem[], signal?: AbortSignal) {
   return api("post", "/teacher/attempts/{id}/grade", {
     path: { id },
-    body: {
-      items: items.map(({ answerVersion, ...item }) =>
-        answerVersion === null ? item : { ...item, answerVersion },
-      ),
-    },
+    body: { items },
     ...(signal ? { signal } : {}),
   });
 }

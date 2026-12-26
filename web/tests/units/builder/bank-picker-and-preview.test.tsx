@@ -22,7 +22,7 @@ function question(n: number, overrides: Partial<AdminQuestion> = {}): AdminQuest
     skill: null,
     id: `018f0000-0000-7000-8000-${String(n).padStart(12, "0")}`,
     type: "short_answer",
-    prompt: `Câu số ${n}`,
+    prompt: `**Câu** số ${n}`,
     media: null,
     audio: null,
     transcript: null,
@@ -58,7 +58,7 @@ beforeEach(() => {
       const page = Number(params.get("page") ?? "1");
       const limit = Number(params.get("limit") ?? "20");
       const matching = BANK.filter((item) =>
-        q === "" ? true : item.prompt === `Câu số ${q.replace(/^\D+/, "")}`,
+        q === "" ? true : item.prompt === `**Câu** số ${q.replace(/^\D+/, "")}`,
       );
       return contractJson("/teacher/questions", "get", 200, {
         facets: {

@@ -131,7 +131,7 @@ function question() {
     skill: null,
     id: QUESTION_ID,
     type: "single_choice" as const,
-    prompt: "Unit 5 · Người phụ nữ đề nghị làm gì?",
+    prompt: "Unit 5 · Người **phụ nữ** đề nghị làm gì?",
     media: null,
     audio: null,
     transcript: null,

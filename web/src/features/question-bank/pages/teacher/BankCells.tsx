@@ -13,7 +13,7 @@ import {
 import type { AdminQuestion } from "@/features/question-bank/api";
 import { formatDateTime, formatRelativeShort } from "@/lib/i18n/datetime";
 import { useLocale } from "@/lib/i18n/useLocale";
-import { promptLine } from "./bankFilters";
+import { promptLine } from "@/features/question-bank/promptLine";
 
 const CHIP =
   "bg-muted text-fg inline-flex h-5.5 items-center rounded-full border px-2 text-xs leading-none font-medium whitespace-nowrap";

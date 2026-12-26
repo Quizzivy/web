@@ -27,8 +27,8 @@ const start: OutlineSection[] = [
   },
 ];
 const questions = new Map<string, OutlineQuestion>([
-  ["q1", { id: "q1", prompt: "Câu một", points: 1, hasAudio: false, problem: null }],
-  ["q2", { id: "q2", prompt: "Câu hai", points: 1, hasAudio: false, problem: null }],
+  ["q1", { id: "q1", title: "Câu một", points: 1, hasAudio: false, problem: null }],
+  ["q2", { id: "q2", title: "Câu hai", points: 1, hasAudio: false, problem: null }],
 ]);
 
 function renderOutline() {

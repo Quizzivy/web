@@ -11,6 +11,7 @@ import {
 import type { Assignment } from "@/features/assignments/api";
 import { statusAt } from "@/features/assignments/status";
 import type { listQuestions } from "@/features/question-bank/api";
+import { promptLine } from "@/features/question-bank/promptLine";
 import type { Student } from "@/features/students/api";
 import type { listTests } from "@/features/tests/api";
 import { api } from "@/lib/api/client";
@@ -172,7 +173,7 @@ export function questionEntries(items: readonly QuestionRow[]): PaletteEntry[] {
   return items.slice(0, PALETTE_LIMITS.questions).map((question) => ({
     id: `question-${question.id}`,
     group: "questions",
-    label: question.prompt,
+    label: promptLine(question),
     hint: question.tags.join(", "),
     Icon: question.media?.kind === "audio" ? Headphones : Library,
     to: `/teacher/question-bank/${question.id}`,

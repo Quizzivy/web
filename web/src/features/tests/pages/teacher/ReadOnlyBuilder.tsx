@@ -8,6 +8,7 @@ import { StatusBadge } from "@/components/shared/StatusBadge";
 import { StickyAside } from "@/components/shared/StickyAside";
 import { Button } from "@/components/ui/button";
 import { getQuestion, toFormValues } from "@/features/question-bank/api";
+import { promptLine } from "@/features/question-bank/promptLine";
 import {
   QuestionReadBody,
   QuestionReadSettings,
@@ -96,7 +97,7 @@ export function ReadOnlyBuilder({ test }: Readonly<{ test: Test }>) {
     if (id === undefined || !result.data) continue;
     questions.set(id, {
       id,
-      prompt: result.data.prompt,
+      title: promptLine(result.data),
       points: result.data.points,
       type: result.data.type,
       hasAudio: result.data.media?.kind === "audio",

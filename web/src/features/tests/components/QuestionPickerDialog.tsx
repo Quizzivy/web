@@ -13,6 +13,7 @@ import { LoadMoreSentinel } from "@/components/shared/LoadMoreSentinel";
 import { SearchInput } from "@/components/shared/SearchInput";
 import { Button } from "@/components/ui/button";
 import { listQuestions, type AdminQuestion } from "@/features/question-bank/api";
+import { promptLine } from "@/features/question-bank/promptLine";
 import { useDebounced } from "@/lib/useDebounced";
 import { cn } from "@/lib/utils";
 
@@ -251,7 +252,7 @@ function BankRows({
                 {on ? <Check className="size-3" /> : null}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm">{question.prompt}</span>
+                <span className="block truncate text-sm">{promptLine(question)}</span>
                 <span className="text-muted-fg block truncate text-xs">
                   {inTest ? t("builder.bank.inTest") : questionMeta(question, t)}
                 </span>

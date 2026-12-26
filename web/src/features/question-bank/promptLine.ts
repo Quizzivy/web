@@ -20,7 +20,7 @@ const HOLDS_BLOCKS = new Set([
 interface MarkdownNode {
   type: string;
   value?: string;
-  alt?: string | null;
+  alt?: string | null | undefined;
   children?: readonly MarkdownNode[];
 }
 

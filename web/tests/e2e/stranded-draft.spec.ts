@@ -156,6 +156,40 @@ test("answers a closed tab left are saved when the student continues from Home",
   await expect.poll(() => draftAnswers(reopened)).toBeNull();
 });
 
+test("answers one student left are still there after another has signed out on the computer", async ({
+  page,
+  context,
+}) => {
+  const server = backend();
+  await strand(page, server);
+
+  const next = await context.newPage();
+  await stubApi(next, {
+    ...sessionAs({
+      ...studentUser,
+      id: "018f0000-0000-7000-8000-00000000b002",
+      fullName: "Lê Thu Hà",
+    }),
+    "GET /app/classes": { body: { items: [] } },
+    "GET /app/assignments": { body: { dueNow: [], upcoming: [], completed: [] } },
+    "POST /auth/logout": (route) => route.fulfill({ status: 204 }),
+  });
+  await next.goto("/");
+  await next.getByRole("button", { name: /^Tài khoản của/ }).click();
+  await next.getByRole("menuitem", { name: "Đăng xuất" }).click();
+  await expect(next.getByLabel("Email")).toBeVisible();
+  expect(await draftAnswers(next)).toEqual(PICKED);
+  await next.close();
+
+  const back = await context.newPage();
+  await continueFromHome(back, server);
+  expect(server.calls[0]).toEqual({
+    call: "save",
+    body: { sessionId: "session-1", answers: PICKED },
+  });
+  await expect(back.getByRole("radio", { name: "Đáp án A" })).toBeChecked();
+});
+
 test("a draft another device's takeover left behind is dropped, and the student is told", async ({
   page,
   context,

@@ -3,11 +3,13 @@ import { useAuthStore } from "@/stores/auth";
 import { saveAnswers } from "./api";
 import {
   dropDraft,
+  dropOldDrafts,
   heldDrafts,
   isOverdue,
   strandedDraft,
   type StrandedDraft,
 } from "./draft";
+import { dropEndedGroupPlays } from "./groupPlaybackDraft";
 import { keepLate } from "./lateAnswers";
 
 const LATE: ReadonlySet<string> = new Set<ApiErrorCode>([
@@ -160,7 +162,8 @@ export type SentDraft = Readonly<{ attemptId: string; fate: DraftFate }>;
  * is up, one attempt after another. `told` lists what there is to tell the
  * student, with what an earlier hand-over could not tell, `waiting` says that
  * the server could not be asked about one, and `nextDueMs` is when the next one
- * runs out of time, null when none will.
+ * runs out of time, null when none will. What other students left in this
+ * browser too long ago goes first.
  */
 export async function sendOverdueDrafts(): Promise<{
   told: SentDraft[];
@@ -169,6 +172,8 @@ export async function sendOverdueDrafts(): Promise<{
 }> {
   const studentId = useAuthStore.getState().user?.id;
   if (studentId === undefined) return { told: [], waiting: false, nextDueMs: null };
+  dropOldDrafts(studentId);
+  dropEndedGroupPlays(studentId);
   let waiting = false;
   const overdue = heldDrafts(studentId).filter(({ leftMs }) => leftMs <= 0);
   for (const { attemptId } of overdue) {

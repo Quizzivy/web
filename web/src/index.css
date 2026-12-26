@@ -386,6 +386,17 @@
   --toast-bottom: 84px;
 }
 
+/* The grading queue's card keeps its buttons 40px from the bottom, in one row
+   from 1024px and in up to two below; a toast sits above them, since one of
+   them asks for Save & next. */
+:root:has([data-slot="grading-queue"] [data-slot="grading-bar"]) {
+  --toast-bottom: 152px;
+
+  @media (width >= 1024px) {
+    --toast-bottom: 120px;
+  }
+}
+
 /* A lesson's button stays at the foot of the page; the toast that answers it
    sits above it. */
 :root:has([data-slot="lesson-bar"]) {

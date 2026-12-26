@@ -526,6 +526,23 @@ for (const theme of ["light", "dark"] as const) {
       await expect(page.getByLabel(/^Nhận xét/)).toHaveValue(
         "Very close! Check the plural: the passage says “play streets”.",
       );
+      const save = page.getByRole("button", { name: "Lưu & câu tiếp theo" });
+      const notice = page.getByText(/^Đã điền điểm và nhận xét/);
+      await expect(notice).toBeVisible();
+      await save.evaluate((button) => button.scrollIntoView({ block: "end" }));
+      await expect
+        .poll(() =>
+          page.evaluate(() => {
+            const toast = document.querySelector("[data-sonner-toast]");
+            const bar = document.querySelector("[data-slot='grading-bar']");
+            if (!toast || !bar) return null;
+            const tops = [...bar.querySelectorAll("a, button")].map(
+              (control) => control.getBoundingClientRect().top,
+            );
+            return Math.min(...tops) - toast.getBoundingClientRect().bottom;
+          }),
+        )
+        .toBeGreaterThanOrEqual(8);
       expect(counts.suggestions()).toBe(1);
       expect(counts.grades()).toBe(0);
       await expect
@@ -533,7 +550,7 @@ for (const theme of ["light", "dark"] as const) {
           page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
         )
         .toBe(true);
-      await page.getByRole("button", { name: "Lưu & câu tiếp theo" }).click();
+      await save.click();
       await expect.poll(counts.grades).toBe(1);
     });
   }

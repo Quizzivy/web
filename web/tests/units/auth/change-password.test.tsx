@@ -355,6 +355,20 @@ describe("the change a user opens by choice", () => {
     expect(router.state.location.pathname).toBe("/admin/audit");
   });
 
+  it.each(["/\\evil.example", "/.//evil.example", "//evil.example"])(
+    "leads Back home, and not to another site, when next is %j",
+    (next) => {
+      const router = renderVoluntary(
+        `/change-password?next=${encodeURIComponent(next)}`,
+      );
+      render(<RouterProvider router={router} />, { wrapper: queryWrapper() });
+      expect(screen.getByRole("link", { name: "Quay lại" })).toHaveAttribute(
+        "href",
+        "/admin",
+      );
+    },
+  );
+
   it("holds the save and says why, with the focus on the current password, while it is empty", async () => {
     changeAnswers(204);
     const user = userEvent.setup();

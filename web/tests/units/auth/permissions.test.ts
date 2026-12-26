@@ -127,6 +127,39 @@ describe("home", () => {
     expect(destinationAfterSignIn("//evil.example", adminUser)).toBe("/admin");
     expect(destinationAfterSignIn(null, studentUser)).toBe("/");
   });
+
+  it("keeps the search and the fragment of a next", () => {
+    expect(
+      destinationAfterSignIn("/teacher/tests?page=2&q=a%20b#row-3", teacherUser),
+    ).toBe("/teacher/tests?page=2&q=a%20b#row-3");
+    expect(destinationAfterSignIn("/teacher/%5Cevil.example", teacherUser)).toBe(
+      "/teacher/%5Cevil.example",
+    );
+  });
+
+  it.each([
+    "/\\evil.example",
+    "/\\/evil.example",
+    "\\\\evil.example",
+    "/\t/evil.example",
+    "/\n/evil.example",
+    "\t//evil.example",
+    "//evil.example/teacher",
+    "///evil.example",
+    "//",
+    "/.//evil.example",
+    "/..//evil.example",
+    "/%2e//evil.example",
+    "/teacher/..//evil.example",
+    "/.\\/evil.example",
+    "https://evil.example",
+    "https:/evil.example",
+    "javascript:alert(1)",
+    "teacher",
+    "",
+  ])("goes home instead of to %j", (next) => {
+    expect(destinationAfterSignIn(next, teacherUser)).toBe("/teacher");
+  });
 });
 
 describe("the hooks", () => {

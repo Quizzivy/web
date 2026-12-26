@@ -752,6 +752,26 @@ To view one, start the server above and open, for example,
   are "Quên / Khó / Nhớ / Dễ", the tab is "Lớp và tiến độ", a unit is "Chương", "Mark as done" is "Đánh dấu
   đã học", a word has one recording with the browser's voice when there is none, a word is "Đã thuộc",
   "Đang học", "Khó" or "Chưa học", and practising words is "ôn từ" everywhere.
+- 2026-12-24 — Proposal page `proposals/V1 UX Review.dc.html`, for Quizzivy/web#291: the review of the
+  whole UI and UX that Thuong asked for before v1.0. The product was run with the real API and seed data,
+  as a student, a teacher, an Admin and a visitor. The page ranks fourteen changes, nine before v1.0 and
+  five after, and draws five beside a photograph of today's screen: a new test that is ready to write in
+  (DG-235), one grading card with one meaning per key (DG-68, DG-86), today's classes on the student's Home
+  (DG-102) and the missed registers on the teacher's (DG-236), a wait that shows and a Back that keeps its
+  place (DG-237, as a demo to try), and four links from a class to its work (DG-179). The photographs are in
+  `proposals/ux-review/`; the names in them are the seed data's. Web only, no contract change. Four
+  questions for Thuong with the default drawn; none is decided. No exported page changes.
+- 2026-12-24 — A second pass for Quizzivy/web#291, after Thuong asked about the sign-in, join and error
+  screens. More than sixty screens and states were opened; three changes join the list on
+  `proposals/V1 UX Review.dc.html`, all web only: 15, no network is reported as a new version, a bug
+  (DG-238); 16, something removed is answered in several ways and sometimes drops the whole app (DG-239);
+  17, six gaps in signing in and joining a class (DG-40). They are listed and not drawn as frames: 15 and
+  16 use the card Khoá học and Từ vựng already show. None is approved.
+- 2026-12-24 — Thuong chose eight of the changes on `proposals/V1 UX Review.dc.html` for v1.0: 15, 1, 2, 3,
+  4, 5, 16 and 17 ("Làm cả tám"), built as T-R11.16 to T-R11.23 (Quizzivy/web#293 to #300). He was told the
+  defaults that come with them and did not object, so Q2 to Q4 stand as drawn: an untouched new test is
+  deleted on leaving, the digit is the score everywhere, and the sidebar counts the missed registers. DG-40,
+  68, 86, 102, 179 and 235 to 239 say so. 6 to 9 were not part of the choice; 10 to 14 stay after v1.0.
 
 ## The brand
 

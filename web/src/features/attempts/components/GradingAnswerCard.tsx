@@ -315,7 +315,10 @@ export function GradingAnswerCard({
         </fieldset>
         {notice}
       </div>
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-2.5 border-t px-5 py-3 max-[767px]:px-4">
+      <div
+        data-slot="grading-bar"
+        className="mt-auto flex flex-wrap items-center justify-between gap-2.5 border-t px-5 py-3 max-[767px]:px-4"
+      >
         <span className="text-muted-foreground text-[12.5px]">
           {position}
           <span className="ml-2.5 hidden items-center gap-1 min-[768px]:inline-flex">
